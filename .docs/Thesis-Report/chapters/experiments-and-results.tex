@@ -280,11 +280,11 @@ Table~\ref{tab:results-e3} and Figure~\ref{fig:results-e3} give the gain by the 
   \label{fig:results-e3}
 \end{figure}
 
-On the three W2 cells, the gain is already positive for users who follow nobody: \eThreeWTwoLNdcgTenZeroGain{} (low influence), \eThreeWTwoMNdcgTenZeroGain{} (middle) and \eThreeWTwoHNdcgTenZeroGain{} (high). For users with 20 or more followees, it is \eThreeWTwoLNdcgTenTwentyPlusGain{}, \eThreeWTwoMNdcgTenTwentyPlusGain{} and \eThreeWTwoHNdcgTenTwentyPlusGain{}. So the gain does not rise with the number of followees; on all three cells it is lower at 20 or more than at 0. The bin 1--4 holds only \eThreeWTwoLNdcgTenOneFourN{}, \eThreeWTwoMNdcgTenOneFourN{} and \eThreeWTwoHNdcgTenOneFourN{} users in the three cells, so it is not read.
+On the three W2 cells, the gain is already positive for users who follow nobody: \eThreeWTwoLNdcgTenZeroGain{} (low influence), \eThreeWTwoMNdcgTenZeroGain{} (middle) and \eThreeWTwoHNdcgTenZeroGain{} (high). For users with 20 or more followees, it is \eThreeWTwoLNdcgTenTwentyPlusGain{}, \eThreeWTwoMNdcgTenTwentyPlusGain{} and \eThreeWTwoHNdcgTenTwentyPlusGain{}. So the gain does not rise with the number of followees; on all three cells it is lower at 20 or more than at 0. The bin 1--4 holds only \eThreeWTwoLNdcgTenOneFourN{}, \eThreeWTwoMNdcgTenOneFourN{} and \eThreeWTwoHNdcgTenOneFourN{} users in the three cells, so it is not read. The cause is the generator: in the synthetic data a user follows nobody or at least ten accounts (Section~\ref{sec:method-data}), and a user has fewer at the test time only when some of those follows are dated later. So these data cannot show how the gain changes at a low number of followees.
 
 On \texttt{digg2009}, the gain is 0 in every bin (for example \eThreeDiggNdcgTenZeroGain{} at 0 followees and \eThreeDiggNdcgTenTwentyPlusGain{} at 20 or more).
 
-H2 says that the gain grows with social density and is about 0 for a user who follows nobody and has no community. Neither part holds on these data, so \textbf{H2 is not supported}. This experiment measures density by the number of followees only.
+H2 says that the gain grows with social density and is about 0 for a user who follows nobody and has no community. The first part does not hold on these data. This table cannot test the second part, because the bin of 0 followees also holds users who have a community. With no followee, the social term is 0, so their gain comes from the community term. The second part holds by the construction of the score: for a user with no followee, no membership and no earlier positive on a community post, both added terms are 0, so $H$ equals BL2. Because the first part does not hold, \textbf{H2 is not supported}. This experiment measures density by the number of followees only.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{E4: which term matters}
@@ -301,6 +301,8 @@ Table~\ref{tab:results-e4} removes one term of $H$ at a time and changes the pri
 \end{table}
 
 \textbf{Terms (\texttt{syn-W2M-M}).} The full $H$ gains \eFourWTwoMNdcgHTenAllGain{}. H-comm ($\alpha = 0$, community term only) gains \eFourWTwoMNdcgHCommTenAllGain{}, while H-follow ($\beta = 0$, follow terms only) gains \eFourWTwoMNdcgHFollowTenAllGain{}. So almost all of the gain comes from the community term. Removing the author term gives \eFourWTwoMNdcgHNoauthorTenAllGain{}, and removing the engager term gives \eFourWTwoMNdcgHNoengagerTenAllGain{}: each of the two follow parts changes the result very little.
+
+\textbf{Trust against a plain count.} BL6 is H-follow with every trust weight set to 1 (Chapter 3). On \texttt{syn-W2M-M}, the NDCG@10 of H-follow over all users (Table~\ref{tab:results-e4}) is above the \eOneWTwoMNdcgBLSixTenAllValue{} of BL6, so the trust weights may add something over a plain count. This is weak evidence: no interval or $p$-value was computed for this pair, and the two use different values of $\alpha$ there (\tuneWTwoMBLSixChosen{} for BL6, and for H-follow the value chosen for $H$). On \texttt{digg2009}, H-follow is slightly below the \eOneDiggNdcgBLSixTenAllValue{} of BL6.
 
 \textbf{Prior strength $m$ (\texttt{syn-W2M-M}).} With $m = 0$, 2, 5 (the frozen value) and 10, the gain is \eFourWTwoMNdcgHMZeroTenAllGain{}, \eFourWTwoMNdcgHMTwoTenAllGain{}, \eFourWTwoMNdcgHTenAllGain{} and \eFourWTwoMNdcgHMTenTenAllGain{}. $m = 2$ gives the highest gain. The frozen value was kept, because it was fixed before the test split.
 
@@ -353,7 +355,7 @@ Table~\ref{tab:results-e5} runs $H$ against BL2 in every synthetic world, each w
   \label{fig:results-e5}
 \end{figure}
 
-\textbf{Worlds.} The gain grows with the strength of social influence in the generator: \eFiveWZeroNdcgTenAllGain{} in W0 (no influence, no homophily), \eFiveWOneNdcgTenAllGain{} in W1 (homophily only), and \eFiveWTwoLNdcgTenAllGain{}, \eFiveWTwoMNdcgTenAllGain{} and \eFiveWTwoHNdcgTenAllGain{} in the low, middle and high W2 cells. In W0 the interval starts at \eFiveWZeroNdcgTenAllCiLow{}. W0 and W1 have no influence, so their gain comes from the topic signal in the community term (Section~\ref{sec:results-setup}), not from influence.
+\textbf{Worlds.} The gain is \eFiveWZeroNdcgTenAllGain{} in W0 (no influence, no homophily), \eFiveWOneNdcgTenAllGain{} in W1 (homophily only), and \eFiveWTwoLNdcgTenAllGain{}, \eFiveWTwoMNdcgTenAllGain{} and \eFiveWTwoHNdcgTenAllGain{} in the low, middle and high W2 cells. Across the three W2 cells, it grows with the strength of social influence in the generator. In W0 the interval starts at \eFiveWZeroNdcgTenAllCiLow{}. W0 and W1 have no influence, so their gain comes from the topic signal in the community term (Section~\ref{sec:results-setup}), not from influence.
 
 \textbf{$H$ on W0 with the \texttt{syn-W2M-M} values.} The gain is \eFiveWZeroTopicNdcgTenAllGain{}, with a 95\% interval from \eFiveWZeroTopicNdcgTenAllCiLow{} to \eFiveWZeroTopicNdcgTenAllCiHigh{}, and the interval contains 0.
 
@@ -363,7 +365,7 @@ Table~\ref{tab:results-e5} runs $H$ against BL2 in every synthetic world, each w
 \section{E6: ties}
 \label{sec:results-e6}
 
-Table~\ref{tab:results-e6} repeats E1 with the reversed tie-break. With it, $H$ gives \eSixWTwoMNdcgHTenAllValue{} and BL2 gives \eSixWTwoMNdcgBLTwoTenAllValue{} on \texttt{syn-W2M-M}, and $H$ and BL2 both give \eSixDiggNdcgHTenAllValue{} on \texttt{digg2009}: the same values as in E1. Over all methods and both datasets, the largest change is for BL4 on \texttt{syn-W2M-M}: its NDCG@10 goes from \eOneWTwoMNdcgBLFourTenAllValueFull{} to \eSixWTwoMNdcgBLFourTenAllValueFull{}. BL4 is the method most sensitive to ties. $H$ and BL2 do not change, so ties do not change H1 to H3.
+Table~\ref{tab:results-e6} repeats E1 with the reversed tie-break. With it, $H$ gives \eSixWTwoMNdcgHTenAllValue{} and BL2 gives \eSixWTwoMNdcgBLTwoTenAllValue{} on \texttt{syn-W2M-M}, and $H$ and BL2 both give \eSixDiggNdcgHTenAllValue{} on \texttt{digg2009}: the same values as in E1. Over all methods and both datasets, the largest change is for BL4 on \texttt{syn-W2M-M}: its NDCG@10 goes from \eOneWTwoMNdcgBLFourTenAllValueFull{} to \eSixWTwoMNdcgBLFourTenAllValueFull{}. BL4 is the method most sensitive to ties. $H$ and BL2 keep the same NDCG@10 at three decimals, also in group 0--4, so the reversed tie-break does not change what H1 compares. E6 computes no new interval or $p$-value, and it runs these two datasets only.
 
 \begin{table}[htbp]
   \centering

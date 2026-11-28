@@ -81,9 +81,9 @@ All methods rank the same candidate pool (Section~\ref{sec:method-protocol}). Ta
     BL2  & the production Explore score (engagement above), as of $t$ & the reference of H1: $H$ is BL2 plus the social terms \\
     BL2t & BL2 with its age weight tuned & the reference with the same tuning effort as $H$ \\
     BL3  & global popularity: likes as of $t$ & a popularity baseline \\
-    BL4  & Reddit ``hot''~\refcite{reddit-hot}, likes as upvotes, with the time divisor tuned & a known strong time-decay formula \\
-    BL5  & Hacker News ranking~\refcite{shirriff2013}, $(P - 1)^{0.8} / (T + 2)^{\text{gravity}}$, with the gravity tuned & a second known time-decay formula \\
-    BL6  & engagement $+\ \alpha \cdot {}$(follows the author $+$ number of followees who engaged), every trust weight 1 & shows what the trust weights add over a plain count \\
+    BL4  & Reddit ``hot''~\refcite{reddit-hot} (Equation~\ref{eq:lit-hot}) with likes as upvotes: $\log_{10} \max(\text{likes}, 1) + (t_{\text{post}} - t) / \text{divisor}$, with the divisor tuned & a known strong time-decay formula \\
+    BL5  & Hacker News ranking~\refcite{shirriff2013} (Equation~\ref{eq:lit-hn}) without penalties, $(P - 1)^{0.8} / (A + 2)^{\text{gravity}}$: $P - 1$ is the number of likes and $A$ the age of the post in hours; a post with no like ranks last; the gravity is tuned & a second known time-decay formula \\
+    BL6  & engagement $+\ \alpha \cdot {}$(follows the author $+$ number of followees who engaged), every trust weight 1 & H-follow with every trust weight set to 1: against H-follow, it shows what the trust weights add over a plain count \\
     H    & the hybrid score & the method of the thesis \\
     \bottomrule
   \end{tabularx}
@@ -118,7 +118,7 @@ The worlds, listed in Table~\ref{tab:method-worlds}, differ in homophily $h$ (si
   \end{tabularx}
 \end{table}
 
-Each world has size M: 1,000 users and 20,000 posts. Values that real data can set were calibrated to Digg 2009 (the activity shares per history group, the mean number of actions per user, the share of users with followees and their number); the rest are our own choices, each with its reason in the configuration file.
+Each world has size M: 1,000 users and 20,000 posts. Values that real data can set were calibrated to Digg 2009 (the activity shares per history group, the mean number of actions per user, the share of users with followees and the mean number of their followees); the rest are our own choices, each with its reason in the configuration file. The calibration matches these shares and means, not whole distributions. In particular, in the synthetic data a user follows nobody or at least ten accounts, while on Digg most follow lists are shorter than ten (Section~\ref{sec:disc-limits}).
 
 \textbf{Real data: Digg 2009}~\refcite{lerman-digg}\refcite{lerman-digg-archive}\refcite{hogg2012}. It was chosen against rules written before any candidate was judged (\texttt{.docs/datasets.md}): a directed follow graph with dates on the same clock as the actions, and dated positive actions on items whose author is in the same graph. Digg passed both. The two files come from the Internet Archive copy of the original page, because the original host is gone; their SHA-256 is recorded. The conversion keeps Digg's own ids, treats a vote as a like, takes the first voter of a story as its author, keeps the earliest of repeated votes, and drops links without a date and self-links. A follow counts for a test only if it is dated before that test's time. The result has 336,047 users, 3,553 stories, 3,007,345 likes and 1,729,983 dated follows.
 
