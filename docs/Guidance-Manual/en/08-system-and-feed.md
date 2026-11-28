@@ -6,7 +6,7 @@
 
 Sources: the code (`apps/backend/src/posts/`, `packages/ranking/src/`, `apps/frontend/src/components/`), super-plan P6 and P7, implementation-plan §1 and §2.6. Diagrams: [System_Architecture.md](../../System_Architecture.md). Terms: [09 Glossary](09-glossary.md).
 
-**Status.** Every section describes the code as it is on 2026-11-18, after task 8 (`p6-social-feed`) built the social feed and task 11 (`p8-repro`) put the tuned α and β in it. The design of task 8 is in `.docs/works/2026-11-10-p6-social-feed/design.md`.
+**Status.** Written on 2026-11-18, after task 8 (`p6-social-feed`) built the social feed and task 11 (`p8-repro`) put the tuned α and β in it. The feed claims (modes, cache key and time, Explore limits, input rules, parameters) were checked against the code again on 2026-11-28. For the rest of the codebase, see [13](13-codebase-map.md). The design of task 8 is in `.docs/works/2026-11-10-p6-social-feed/design.md`.
 
 ---
 
@@ -72,7 +72,7 @@ How to read it: the frontend calls `PostsController`, and `PostsService` checks 
 | For You without `algo` (logged in, `FEED_DEFAULT_ALGO` unset) | yours and your followees', no community posts | newest first |
 | `following` | your followees' only | newest first |
 | `communities` | approved posts of your communities | newest first |
-| `explore` | everyone's, no community posts, last 7 days, at most 400 newest | Explore score, then at most 3 posts per author in a window |
+| `explore` | everyone's, no community posts, last 7 days, at most 400 newest | Explore score, then at most 3 posts per author in the whole ranked list (not per page) |
 | guest | everyone's, no community posts | newest first |
 
 7. **Pages** have 10 posts. Page 1 is asked with `cursor=1`. Later pages use a token cursor: `(createdAt, id)` for the newest-first modes, `(scoreFixed, id)` for Explore, `t:score:id` for the `algo` feeds.
@@ -81,7 +81,7 @@ How to read it: the frontend calls `PostsController`, and `PostsService` checks 
 **Explore and the ranking package.** Explore calls `computeExploreScoreFixed` from `@breadit/ranking` for each of the 400 candidates: it passes counts and age, gets back one integer, and sorts by `(scoreFixed desc, id desc)`. Since task 8 it uses one time per request for the window and the age: the clock read once, or `asOf` (Bugs Report T4).
 
 **What was weak before the thesis** (and what changed):
-- For You was newest first among followees: not personal, and a new user with no follows saw only their own posts. The `algo` feeds rank a shared pool for everyone; the default stays as before until P7 decides.
+- For You was newest first among followees: not personal, and a new user with no follows saw only their own posts. The `algo` feeds rank a shared pool for everyone; the default stays as before, because H1 failed in P7 (P8).
 - Community posts never entered For You or Explore, so community affinity had nothing to rank. The `algo` feeds now include approved community posts.
 - Explore read `Date.now()` twice, so it could not be replayed at a past time. Fixed in task 8 (T4).
 

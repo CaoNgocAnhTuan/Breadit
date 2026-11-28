@@ -34,7 +34,7 @@ rng(masterSeed, stage) = sfc32 seeded from sha256("20261014:<stage>"), first 12 
 ```
 
 - **sfc32** is a small, fast, well-tested generator with 128 bits of state.
-- **One stream per stage**: `users`, `follows`, `communities`, `posts`, `interactions`, `bootstrap`, `permutation`, `parity`, `shuffle`. Adding a stage never changes another stage's numbers. Names are never reused.
+- **One stream per stage**: `users`, `follows`, `communities`, `posts`, `interactions`, `bootstrap`, `permutation`, `parity`, `shuffle`, `bootstrap-median` (the list is `STAGE_NAMES` in `eval/src/rng.ts`). Adding a stage never changes another stage's numbers. Names are never reused.
 - Not `mulberry32` from `seed.ts`: it has only 32 bits of state.
 
 **Integer scores.** Every score is `floor(score × 100)`. Sums run in a fixed order. File 03 shows why: 9.7 can become 9.6999…, and the integer step makes that harmless because every run does the same.

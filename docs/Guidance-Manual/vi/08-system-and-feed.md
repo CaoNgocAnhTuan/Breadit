@@ -6,7 +6,7 @@
 
 Nguồn: code (`apps/backend/src/posts/`, `packages/ranking/src/`, `apps/frontend/src/components/`), super-plan P6 và P7, implementation-plan §1 và §2.6. Sơ đồ: [System_Architecture.md](../../System_Architecture.md). Thuật ngữ: [09 Bảng thuật ngữ](09-glossary.md).
 
-**Trạng thái.** Mọi mục mô tả code như hiện tại, ngày 2026-11-18, sau khi task 8 (`p6-social-feed`) đã build social feed và task 11 (`p8-repro`) đã đưa α và β đã tune vào đó. Design của task 8 nằm ở `.docs/works/2026-11-10-p6-social-feed/design.md`.
+**Trạng thái.** Viết ngày 2026-11-18, sau khi task 8 (`p6-social-feed`) đã build social feed và task 11 (`p8-repro`) đã đưa α và β đã tune vào đó. Các điều nói về feed (chế độ, cache key và thời gian, giới hạn của Explore, quy tắc đầu vào, tham số) đã được đối chiếu lại với code ngày 2026-11-28. Phần còn lại của codebase xem ở [13](13-codebase-map.md). Design của task 8 nằm ở `.docs/works/2026-11-10-p6-social-feed/design.md`.
 
 ---
 
@@ -72,7 +72,7 @@ Cách đọc: frontend gửi request tới `PostsController`, `PostsService` ki�
 | For You không có `algo` (đã đăng nhập, chưa đặt `FEED_DEFAULT_ALGO`) | của bạn và của followee, không có bài community | mới nhất trước |
 | `following` | chỉ của followee | mới nhất trước |
 | `communities` | bài đã duyệt trong các community của bạn | mới nhất trước |
-| `explore` | của mọi người, không có bài community, 7 ngày gần nhất, tối đa 400 bài mới nhất | điểm Explore, rồi tối đa 3 bài mỗi tác giả trong một cửa sổ |
+| `explore` | của mọi người, không có bài community, 7 ngày gần nhất, tối đa 400 bài mới nhất | điểm Explore, rồi tối đa 3 bài mỗi tác giả trong cả danh sách đã xếp (không phải mỗi trang) |
 | khách | của mọi người, không có bài community | mới nhất trước |
 
 7. **Mỗi trang** có 10 bài. Trang 1 gửi `cursor=1`. Các trang sau dùng token cursor: `(createdAt, id)` với các chế độ mới-nhất-trước, `(scoreFixed, id)` với Explore, `t:score:id` với các feed có `algo`.
@@ -81,7 +81,7 @@ Cách đọc: frontend gửi request tới `PostsController`, `PostsService` ki�
 **Explore và package ranking.** Explore gọi `computeExploreScoreFixed` từ `@breadit/ranking` cho từng bài trong 400 ứng viên: nó đưa vào số đếm và tuổi bài, nhận lại một số nguyên, rồi sắp theo `(scoreFixed desc, id desc)`. Từ task 8, Explore dùng một thời điểm duy nhất cho mỗi request, cho cả cửa sổ thời gian lẫn tuổi bài: đồng hồ đọc một lần, hoặc `asOf` (Bugs Report T4).
 
 **Điểm yếu trước thesis** (và những gì đã đổi):
-- For You chỉ là mới nhất trước trong số followee: không cá nhân hoá, và user mới chưa follow ai chỉ thấy bài của chính mình. Các feed có `algo` xếp hạng một pool chung cho mọi người; feed mặc định giữ như cũ cho tới khi P7 quyết định.
+- For You chỉ là mới nhất trước trong số followee: không cá nhân hoá, và user mới chưa follow ai chỉ thấy bài của chính mình. Các feed có `algo` xếp hạng một pool chung cho mọi người; feed mặc định giữ như cũ, vì H1 rớt ở P7 (P8).
 - Bài community không bao giờ vào For You hay Explore, nên community affinity không có gì để xếp hạng. Các feed có `algo` giờ có cả bài community đã duyệt.
 - Explore đọc `Date.now()` hai lần, nên không thể tua lại tại một thời điểm trong quá khứ. Đã sửa trong task 8 (T4).
 

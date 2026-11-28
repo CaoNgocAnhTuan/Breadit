@@ -1,6 +1,6 @@
 # Guidance Manual · Sổ tay hướng dẫn
 
-Version 1.3 · 2026-11-28
+Version 1.4 · 2026-11-28
 
 A reading path for the author and for first-time reviewers of the Breadit thesis. It goes from **why** (the problem), to **how** (the score, the data, the protocol), to **how to defend it**. Each file answers one question and has a worked example you can check by hand.
 
@@ -31,12 +31,14 @@ Mỗi file có hai bản cùng nội dung: tiếng Anh (`en/`) và tiếng Việ
 | 10 | Defense question bank · Ngân hàng câu hỏi bảo vệ | What will the committee ask? · Hội đồng sẽ hỏi gì? | [en](en/10-defense-qa.md) | [vi](vi/10-defense-qa.md) | ✅ |
 | 11 | The experiments and what the results mean · Các thí nghiệm và ý nghĩa kết quả | What did each experiment show, and what can the thesis claim? · Mỗi thí nghiệm cho thấy gì, và thesis được phép kết luận gì? | [en](en/11-experiments-and-results.md) | [vi](vi/11-experiments-and-results.md) | ✅ |
 | 12 | The platform and the real-time layer · Nền tảng và lớp real-time | How does the whole system work, beyond the feed? · Toàn bộ hệ thống hoạt động thế nào, ngoài feed? | [en](en/12-platform-and-real-time.md) | [vi](vi/12-platform-and-real-time.md) | ✅ |
+| 13 | The codebase map and the main flows · Bản đồ code và các luồng chính | Where is each feature, and how do the main flows run? · Mỗi tính năng nằm ở đâu, các luồng chính chạy thế nào? | [en](en/13-codebase-map.md) | [vi](vi/13-codebase-map.md) | ✅ |
+| 14 | Reference cards · Thẻ tài liệu tham khảo | What does each source say, and what may I claim? · Mỗi nguồn nói gì, và mình được khẳng định gì? | [en](en/14-reference-cards.md) | [vi](vi/14-reference-cards.md) | ✅ |
 
 **Start here · Bắt đầu từ đây:** [00](en/00-core-in-one-file.md) ([vi](vi/00-core-in-one-file.md)). It covers the data, the five worlds, the nine methods, the metrics, one real user, and H0 to H2. The other files go deeper. · File này gồm dữ liệu, năm thế giới, chín phương pháp, các metric, một user thật, và H0 đến H2. Các file khác đi sâu hơn.
 
-**Full path (about 5 hours) · Lộ trình đầy đủ (khoảng 5 giờ):** 01 → 12 in order · đọc theo thứ tự.
+**Full path · Lộ trình đầy đủ:** 00, then 01 → 14 in order · đọc 00 rồi 01 → 14 theo thứ tự. (About 5 hours for 01 to 12; 00, 13 and 14 add to it · Khoảng 5 giờ cho 01 đến 12; 00, 13 và 14 là phần thêm.)
 
-**Short path (1.5 hours) · Lộ trình ngắn (1,5 giờ):** 09 → 03 → 05 → 11 → 10. Add 08 and 12 for the system · Thêm 08 và 12 để hiểu hệ thống.
+**Short path · Lộ trình ngắn:** 00 → 10 → 11. For the system add 13, then 08 and 12; for related work add 14 · Muốn hiểu hệ thống thì thêm 13, rồi 08 và 12; phần related work thì thêm 14.
 
 Also read · Đọc thêm: [System_Architecture.md](../System_Architecture.md) (the system, the diagrams and the annotated directory tree · hệ thống, sơ đồ và cây thư mục có chú thích).
 

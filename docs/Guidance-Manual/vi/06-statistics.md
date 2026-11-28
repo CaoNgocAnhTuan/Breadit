@@ -10,7 +10,7 @@ Nguồn: super-plan §5 "Statistics", implementation-plan §3.3 tới §3.5, `ev
 
 ## 1. Vì sao cần thống kê?
 
-Giả sử H có NDCG@10 = 0,120 và BL2 có 0,105 trên 174 user cold-start. H tốt hơn thật, hay chỉ may với nhóm user này? Với một mẫu user khác, thứ tự có thể đảo ngược. Thống kê cho ta biết hiệu này có thể dao động bao nhiêu do ngẫu nhiên, và nó có còn nằm trên 0 không.
+Giả sử H có NDCG@10 = 0,120 và BL2 có 0,105 trên 174 user cold-start (số tự đặt; dòng H1 thật nằm ở [00 §7.3](00-core-in-one-file.md)). H tốt hơn thật, hay chỉ may với nhóm user này? Với một mẫu user khác, thứ tự có thể đảo ngược. Thống kê cho ta biết hiệu này có thể dao động bao nhiêu do ngẫu nhiên, và nó có còn nằm trên 0 không.
 
 ## 2. Bước 1: ghép cặp theo user
 

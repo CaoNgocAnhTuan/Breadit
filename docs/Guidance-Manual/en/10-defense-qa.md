@@ -152,3 +152,37 @@ This is our reading: it fits the numbers, but no run isolated it (**not tested**
 **Q35. If H1 failed, what does the thesis contribute?**
 Three things. A hybrid score that the app runs and that was measured with a leak-free, reproducible protocol against tuned baselines. A clear negative answer: on these data the follow graph adds little for new users, and the gain comes from community history acting as a topic signal. And an app where offline numbers describe the live feed (the parity test) and one command rebuilds every number.
 *Evidence:* super-plan §1 ("a negative result with a clean protocol is still a valid result"); documents 07 and 11.
+
+## H. The hard questions (added 2026-11-28)
+
+**Q36. What does H2 say, and why is it "not supported"?**
+H2 has two parts. (a) The gain over BL2 grows with social density. (b) It is about zero for a user with no followee and no community. Part (a) is not supported: on `syn-W2M-M` the gain is 0.044 at 0 followees (280 users), 0.056 at 5–19 (159) and 0.030 at 20 or more (101), and on Digg it is 0.000 in every bin. Part (b) holds by construction: both terms are then 0, so H equals BL2. H2 has no numeric pass rule and no p-value, and friend engagement in the pool was not measured.
+*Evidence:* table e3; [00 §8.3](00-core-in-one-file.md).
+
+**Q37. Is H0 the null hypothesis of your test?**
+No. H0 is our name for a **sanity gate**: in the null world W0, H-follow must not beat BL2. The null hypothesis of the H1 randomization test is that H and BL2 are equal. They are two different things.
+*Evidence:* [06 §4 and §7](06-statistics.md).
+
+**Q38. You changed the H0 gate. Was that because your method failed it?**
+We did change it, so say so. At first the gate used the full H. On the **validation** items, the full H beat BL2 on W0, mostly through the community term. In the generator a community is a topic, so that term carries topic interest even with no influence. The gate is meant to test the follow signal, so it moved to H-follow on 2026-11-11, **before any test run**, with a dated line in the change log. We still report the full H on W0 with the W2M values: 0.011 (CI −0.001 to 0.023). It is still a choice made after seeing validation data, and Chapter 7 lists it as a limit.
+*Evidence:* super-plan change log 0.25; table e5; Chapter 7 §7.5.
+
+**Q39. On Digg, Reddit "hot" and Hacker News are about 8 times better than H. Why not use them?**
+That is a real result, and we report it: NDCG@10 is 0.197 (BL4) and 0.199 (BL5) against 0.024 (H and BL2). Our question was whether the social signals add to the **current** score, so H is BL2 plus two terms, and H1 compares with BL2. The result says that on Digg, how fast a story gets old matters far more than who the user follows. On `syn-W2M-M` the two formulas are no better than BL2 (0.009 each), so it depends on the data. A stronger time decay for Explore is future work, and it needs a test on Breadit data. Social terms on top of a time-decay base were **not** tested.
+*Evidence:* E1; Chapter 7 §7.1 and §7.4.
+
+**Q40. What is new compared with the pre-thesis?**
+Three things for the thesis: the pure ranking package, the offline evaluation (`eval/`), and the ranked For You options (`algo`) with a parity test. Around them: automatic tests (none were found at the tag `v1-prethesis`; Chapter 8 counts 1,064 now), bug and security fixes, and demo, repro and check scripts. The database got one new column (`User.passwordVersion`). The architecture, the Explore formula and the default For You order are the same. The pre-thesis report mentioned a LightFM pipeline that does not exist, and the thesis corrects it.
+*Evidence:* `git diff v1-prethesis..HEAD`; [13](13-codebase-map.md); Chapter 9.
+
+**Q41. In your synthetic data, who follows how many accounts? Can it test H2?**
+In `syn-W2M-M`, 504 of 1,000 users follow nobody, and every other user has a list of **at least 10**. On Digg, 58.1% of the users with a list follow 1–4. So the synthetic data cannot test H2 at low follow counts. The cause is how the generator splits list lengths. The calibration matched the share of users with a list and the mean length, not the shape. Say this yourself before you are asked. Digg does have users in the low bins, and the gain there is 0.000 at three decimals.
+*Evidence:* [00 §2.3](00-core-in-one-file.md). The thesis does not say this yet.
+
+**Q42. H1 failed. What would you try next?**
+A second round, offline only and clearly marked: (1) put the three terms on a common scale, (2) use a base with time decay and compare with **that same base**, (3) replace the flat prior with one from the behavior of all users. It has **not been run**. On Digg any result would be **post-hoc**, because the test split has been seen. A confirmatory test needs new data, for example a synthetic set from a new seed.
+*Evidence:* `.docs/h1-negative-result-and-hybrid-v2.md`; Chapter 9.
+
+**Q43. On the synthetic data H is far better over all users. Why is it not the default?**
+The rule was fixed before the test: the default changes only if H1 passes on **both** datasets and H0 passes. H1 failed on both. Also, the synthetic gain comes mostly from the community term, which acts as a topic signal, and on Digg, H equals BL2. Changing the rule after seeing the results would make the test meaningless.
+*Evidence:* super-plan §4 (default feed rule); E1, E4.

@@ -154,3 +154,37 @@ Luật được cố định trước test split cần cả p Holm dưới 0.05 
 **Q35. Nếu H1 fail, thesis đóng góp được gì?**
 Ba điều. Một hybrid score mà app đang chạy, được đo bằng một protocol không leak và tái lập được, so với các baseline đã tune. Một câu trả lời âm rõ ràng: trên các dữ liệu này follow graph đóng góp ít cho user mới, và gain đến từ lịch sử trong community đóng vai một tín hiệu topic. Và một app mà con số offline mô tả đúng feed live (parity test), với một lệnh dựng lại mọi con số.
 *Bằng chứng:* super-plan §1 ("a negative result with a clean protocol is still a valid result"); tài liệu 07 và 11.
+
+## H. Các câu hỏi khó (thêm ngày 2026-11-28)
+
+**Q36. H2 nói gì, và vì sao "không được ủng hộ"?**
+H2 có hai vế. (a) Gain so với BL2 tăng theo mật độ social. (b) Gain gần bằng 0 với user không có followee và không có community. Vế (a) không được ủng hộ: trên `syn-W2M-M`, gain là 0.044 ở 0 followee (280 user), 0.056 ở 5–19 (159) và 0.030 ở từ 20 trở lên (101); trên Digg là 0.000 ở mọi bin. Vế (b) đúng theo cách xây dựng công thức: khi đó cả hai term bằng 0, nên H bằng BL2. H2 không có quy tắc đậu bằng số và không có p-value, và tương tác của bạn bè trong pool chưa được đo.
+*Bằng chứng:* bảng e3; [00 §8.3](00-core-in-one-file.md).
+
+**Q37. H0 có phải null hypothesis của phép kiểm định không?**
+Không. H0 là tên chúng em đặt cho một **cổng kiểm tra tính hợp lý**: trong thế giới null W0, H-follow không được thắng BL2. Null hypothesis của randomization test cho H1 là H và BL2 bằng nhau. Đó là hai thứ khác nhau.
+*Bằng chứng:* [06 §4 và §7](06-statistics.md).
+
+**Q38. Em đã đổi cổng H0. Có phải vì phương pháp của em rớt cổng đó không?**
+Chúng em có đổi, nên hãy nói thẳng. Ban đầu cổng dùng H đầy đủ. Trên **validation item**, H đầy đủ thắng BL2 ở W0, chủ yếu nhờ community term. Trong bộ sinh dữ liệu, community là chủ đề, nên term đó mang sự quan tâm theo chủ đề ngay cả khi không có ảnh hưởng. Cổng được dùng để kiểm tra tín hiệu follow, nên nó được chuyển sang H-follow ngày 2026-11-11, **trước mọi lần chạy test**, kèm một dòng có ngày trong change log. Chúng em vẫn báo cáo H đầy đủ trên W0 với giá trị của W2M: 0.011 (CI −0.001 đến 0.023). Đó vẫn là một lựa chọn đưa ra sau khi đã xem dữ liệu validation, và Chương 7 nêu nó là một giới hạn.
+*Bằng chứng:* super-plan change log 0.25; bảng e5; Chương 7 §7.5.
+
+**Q39. Trên Digg, "hot" của Reddit và Hacker News hơn H khoảng 8 lần. Sao không dùng chúng?**
+Đó là kết quả thật, và chúng em báo cáo nó: NDCG@10 là 0.197 (BL4) và 0.199 (BL5), so với 0.024 (H và BL2). Câu hỏi của chúng em là tín hiệu social có thêm được gì vào điểm **đang dùng** hay không, nên H là BL2 cộng hai term, và H1 so với BL2. Kết quả cho thấy trên Digg, tin cũ đi nhanh thế nào quan trọng hơn nhiều so với việc user follow ai. Trên `syn-W2M-M`, hai công thức đó không hơn BL2 (đều 0.009), nên còn tuỳ dữ liệu. Time decay mạnh hơn cho Explore là hướng phát triển sau, và cần được test trên dữ liệu của Breadit. Việc cộng các term social lên một nền có time decay **chưa** được test.
+*Bằng chứng:* E1; Chương 7 §7.1 và §7.4.
+
+**Q40. So với pre-thesis thì có gì mới?**
+Ba thứ thuộc về thesis: package xếp hạng thuần, phần đánh giá offline (`eval/`), và các lựa chọn xếp hạng cho For You (`algo`) kèm parity test. Xung quanh đó: test tự động (không tìm thấy test nào ở tag `v1-prethesis`; hiện Chương 8 đếm 1,064), sửa lỗi và bảo mật, các script demo, repro và kiểm tra. Database thêm một cột (`User.passwordVersion`). Kiến trúc, công thức Explore và thứ tự mặc định của For You giữ nguyên. Báo cáo pre-thesis có nhắc một pipeline LightFM không tồn tại, và thesis đính chính điều đó.
+*Bằng chứng:* `git diff v1-prethesis..HEAD`; [13](13-codebase-map.md); Chương 9.
+
+**Q41. Trong dữ liệu synthetic, người ta follow bao nhiêu tài khoản? Nó kiểm tra được H2 không?**
+Trong `syn-W2M-M`, 504 trên 1,000 user không follow ai, và mọi user còn lại có danh sách **ít nhất 10 tài khoản**. Trên Digg, 58.1% user có danh sách chỉ follow 1–4. Vì vậy dữ liệu synthetic không kiểm tra được H2 ở mức follow thấp. Nguyên nhân là cách bộ sinh dữ liệu chia độ dài danh sách. Phần calibrate đã khớp tỉ lệ user có danh sách và độ dài trung bình, không khớp hình dạng phân bố. Hãy tự nói điều này trước khi bị hỏi. Digg thì có user ở các bin thấp, và gain ở đó là 0.000 ở ba chữ số thập phân.
+*Bằng chứng:* [00 §2.3](00-core-in-one-file.md). Thesis chưa viết điều này.
+
+**Q42. H1 rớt. Tiếp theo em sẽ thử gì?**
+Một vòng thứ hai, chỉ chạy offline và đánh dấu rõ: (1) đưa ba term về cùng một thang, (2) dùng một nền có time decay và so với **chính nền đó**, (3) thay prior phẳng bằng một prior lấy từ hành vi của mọi user. Vòng này **chưa được chạy**. Trên Digg, mọi kết quả sẽ là **post-hoc**, vì test split đã bị nhìn thấy. Muốn có một test confirmatory thì cần dữ liệu mới, ví dụ một bộ synthetic sinh từ seed mới.
+*Bằng chứng:* `.docs/h1-negative-result-and-hybrid-v2.md`; Chương 9.
+
+**Q43. Trên synthetic, tính trên mọi user thì H tốt hơn hẳn. Sao nó không làm mặc định?**
+Quy tắc đã được chốt trước khi test: mặc định chỉ đổi khi H1 đậu trên **cả hai** dataset và H0 đậu. H1 rớt cả hai. Hơn nữa, gain trên synthetic chủ yếu đến từ community term, vốn hoạt động như tín hiệu chủ đề, còn trên Digg thì H bằng BL2. Đổi quy tắc sau khi đã thấy kết quả sẽ làm phép test mất hết ý nghĩa.
+*Bằng chứng:* super-plan §4 (quy tắc feed mặc định); E1, E4.

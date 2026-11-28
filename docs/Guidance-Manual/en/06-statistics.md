@@ -10,7 +10,7 @@ Sources: super-plan §5 "Statistics", implementation-plan §3.3 to §3.5, `eval/
 
 ## 1. Why statistics?
 
-Suppose H has NDCG@10 = 0.120 and BL2 has 0.105 over 174 cold-start users. Is H better, or did it get lucky with these users? With another sample of users the order might flip. Statistics tells us how much the difference could move by chance, and whether it is still above zero.
+Suppose H has NDCG@10 = 0.120 and BL2 has 0.105 over 174 cold-start users (made-up numbers; the real H1 row is in [00 §7.3](00-core-in-one-file.md)). Is H better, or did it get lucky with these users? With another sample of users the order might flip. Statistics tells us how much the difference could move by chance, and whether it is still above zero.
 
 ## 2. Step 1: pair by user
 

@@ -34,7 +34,7 @@ rng(masterSeed, stage) = sfc32 seeded from sha256("20261014:<stage>"), first 12 
 ```
 
 - **sfc32** là một bộ sinh nhỏ, nhanh, đã được kiểm kỹ, với 128 bit trạng thái.
-- **Mỗi bước một luồng**: `users`, `follows`, `communities`, `posts`, `interactions`, `bootstrap`, `permutation`, `parity`, `shuffle`. Thêm một bước không bao giờ làm đổi số của bước khác. Tên không bao giờ được dùng lại.
+- **Mỗi bước một luồng**: `users`, `follows`, `communities`, `posts`, `interactions`, `bootstrap`, `permutation`, `parity`, `shuffle`, `bootstrap-median` (danh sách là `STAGE_NAMES` trong `eval/src/rng.ts`). Thêm một bước không bao giờ làm đổi số của bước khác. Tên không bao giờ được dùng lại.
 - Không dùng `mulberry32` của `seed.ts`: nó chỉ có 32 bit trạng thái.
 
 **Điểm số nguyên.** Mọi điểm là `floor(score × 100)`. Các phép cộng chạy theo thứ tự cố định. File 03 cho thấy lý do: 9,7 có thể thành 9,6999…, và bước làm tròn nguyên khiến điều đó vô hại vì lần chạy nào cũng giống nhau.
