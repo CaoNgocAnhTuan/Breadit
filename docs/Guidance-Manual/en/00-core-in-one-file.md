@@ -103,7 +103,7 @@ So in `syn-W2M-M` a user follows **nobody (504 users) or at least 10 accounts**.
 - **Why:** each user with a list gets 1 follow plus a share of the rest, in proportion to a random weight that is never below 1 (`eval/src/generator/follows.ts`). With a mean of about 19.4, the shortest list is 10.
 - **The calibration** matched the share of users with a list (51.19%) and the mean list length (24.26 on Digg, 24.45 here). It did not match the shape. `.docs/datasets.md` says the percentiles over users with a list were not computed.
 - **What it means:** the synthetic data cannot test H2 at low follow counts. At test time one user is in the bin 1–4, because a follow counts only if it is older than t_u.
-- Found on 2026-11-28. **The thesis does not say this yet.**
+- Found on 2026-11-28, after the test run. The thesis says it since that day (Chapters 3, 6, 7 and 9). The generator was not changed.
 
 More: [04 Data](04-data.md).
 
@@ -434,7 +434,7 @@ H0 here is **not** the "null hypothesis" of statistics. The null hypothesis of t
 - **Result by number of followees at test time (`syn-W2M-M`):** 0: 0.044 (280 users); 1–4: 1 user, not read; 5–19: 0.056 (159); 20 or more: 0.030 (101). On Digg every bin is 0.000.
 - **Part (a) is not supported:** the gain does not rise.
 - **Part (b) holds by construction:** with no followee and no community signal both terms are 0, so H = BL2. The bin "0 followees" also holds users with a community. A check on 2026-11-28 of the saved ranks split the 280: 261 with a community signal (gain 0.047) and 19 without (gain 0.000, same rank). These two numbers are not thesis numbers.
-- **The thesis text says "neither part holds". That is wrong for (b), and it is not fixed yet.**
+- The thesis text (Chapter 6, E3) says the same since 2026-11-28. An older build said "neither part holds", which was wrong for (b).
 - **Limits:** H2 has no numeric pass rule and no p-value; friend engagement in the pool was not measured; the synthetic data has almost no users with 1–9 followees (§2.3). So the "minimum level" of RQ2 is not answered.
 
 ### 8.4 What follows from H0, H1 and H2

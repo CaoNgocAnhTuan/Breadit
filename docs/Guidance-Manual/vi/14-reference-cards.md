@@ -103,7 +103,7 @@ Nguồn: `.docs/literature.md` (ghi chú và các quyết định D1 đến D7),
 
 **Anagnostopoulos và cộng sự 2008** `T[20]` `S[23]` · bản ghi
 - **Ta dùng:** chỉ để gọi tên câu hỏi "ảnh hưởng hay tương quan".
-- **Đừng nói:** phép test của họ hoạt động ra sao hay họ tìm thấy gì. **Lưu ý:** Chương 7 gọi đây là "a known hard problem" (một bài toán khó đã được biết) kèm trích dẫn này. Chỉ một tiêu đề thì không đủ cơ sở cho câu đó.
+- **Đừng nói:** phép test của họ hoạt động ra sao hay họ tìm thấy gì. Từ ngày 2026-11-28, Chương 7 chỉ trích bài này cho câu hỏi đó (bản build cũ gọi đó là "a known hard problem", tức bài toán khó đã được biết, nhiều hơn mức một tiêu đề cho phép).
 
 **Chaney và cộng sự 2018** `T[21]` `S[24]` · toàn văn
 - **Nói gì:** trong một mô phỏng (100 user, 1,000 bước thời gian, sáu phương pháp), việc train đi train lại trên dữ liệu do chính recommender góp phần tạo ra làm các user giống nhau hơn mà không tăng lợi ích.
@@ -191,7 +191,7 @@ App live không có dữ liệu train, và thời gian ít. Đây là một gi�
 DiffNet học embedding; trust của chúng em là phép đếm, nên so sánh chỉ mang tính tương tự. Đếm 2 hop cần một quy tắc cho trust với bạn của bạn, và không nguồn nào chúng em tìm được đưa ra quy tắc đó. Đây là một giới hạn.
 
 **Em có đọc hết các bài này không?**
-Trả lời đúng sự thật về việc đọc của chính bạn. Quy tắc của thesis là: nguồn chỉ xem abstract hoặc bản ghi thì chỉ được dùng cho chủ đề của nó hoặc kèm "theo abstract". Đã biết một chỗ yếu (Anagnostopoulos ở Chương 7, xem §2). Khi viết file này, không phải mọi câu còn lại đều đã được đối chiếu với ghi chú. Cũng lưu ý: Chương 2 viết rằng chỉ "a few" (một vài) nguồn được đọc theo cách này, trong khi theo ghi chú là 26 trên 44.
+Trả lời đúng sự thật về việc đọc của chính bạn. Chương 2 viết rằng với hơn một nửa số nguồn, chỉ abstract hoặc bản ghi thư mục được xem (theo ghi chú là 26 trên 44). Quy tắc ở đó: khi dùng một nguồn như vậy, câu chữ chỉ nói công trình đó làm về gì hoặc abstract của nó nói gì, và không lấy kết quả nào từ một bản ghi thư mục. Khi viết file này, không phải mọi câu dùng các nguồn như vậy đều đã được đối chiếu với ghi chú.
 
 ## 5. Tự kiểm tra
 

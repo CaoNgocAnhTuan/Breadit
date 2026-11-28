@@ -36,7 +36,7 @@ Công thức trong Orientation chỉ đếm bạn bè đã tương tác. Một b
 
 **Q6. Kết quả có phải đã được cài sẵn trong dữ liệu synthetic không? Bạn sinh like từ follow mà.**
 Đó là rủi ro chính, và thiết kế trả lời nó theo bốn cách. (1) **W0**, thế giới null nơi follow không có ảnh hưởng: H-follow không được thắng BL2 ở đó (cổng H0). (2) **W1**, nơi người giống nhau follow nhau nhưng vẫn không có ảnh hưởng: tách homophily khỏi influence. (3) Ba mức ảnh hưởng (W2L, W2M, W2H): mức cải thiện phải tăng theo ảnh hưởng. (4) **Digg 2009**, dữ liệu thật mà không ai đặt mức ảnh hưởng. Kết quả synthetic cho thấy cơ chế hoạt động; Digg là bằng chứng từ bên ngoài.
-*Bằng chứng:* super-plan §8; E5 (`.docs/results/p7-e5-worlds/`, `p7-h0/`, `p7-e5-shuffle/`): phần tăng của H so với BL2 lớn dần theo influence: W0 +0.012, W1 +0.029, W2L +0.035, W2M +0.045, W2H +0.076. Cổng H0 pass (H-follow − BL2 trên W0 = 0.001, CI −0.004 đến 0.006). Phần tăng ở W0 và W1 đến từ community term, term này mang tín hiệu sở thích topic (super-plan 0.25). Khi xáo thời gian bên trong mỗi post, phần tăng trên W2M vẫn còn +0.042.
+*Bằng chứng:* super-plan §8; E5 (`.docs/results/p7-e5-worlds/`, `p7-h0/`, `p7-e5-shuffle/`): phần tăng của H so với BL2 lớn dần theo influence trên ba ô W2 (W2L +0.035, W2M +0.045, W2H +0.076). W0 (+0.012) và W1 (+0.029) không có influence. Cổng H0 pass (H-follow − BL2 trên W0 = 0.001, CI −0.004 đến 0.006). Phần tăng ở W0 và W1 đến từ community term, term này mang tín hiệu sở thích topic (super-plan 0.25). Khi xáo thời gian bên trong mỗi post, phần tăng trên W2M vẫn còn +0.042.
 
 **Q7. Sao lại là Digg 2009? Nó cũ rồi.**
 Đây là một trong rất ít dataset công khai có cả vote có ngày lẫn đồ thị follow có ngày trên cùng một đồng hồ, đúng thứ một feed cần. Việc chọn dùng các tiêu chí cố định, viết ra trước khi chọn. Tuổi của dữ liệu không ảnh hưởng câu hỏi: hành động của bạn bè có dự đoán được hành động của bạn không?
@@ -123,7 +123,7 @@ Nó là một công thức rẻ trên các số đếm mà database đã có. T�
 ## F. Giới hạn và đạo đức
 
 **Q28. Các giới hạn chính là gì?**
-Không có kiểm thử với user thật (chỉ offline); Digg nhỏ và cũ; bằng chứng về community chỉ từ synthetic; chỉ có positive (không có dislike hay thời gian xem); mỗi user một item held-out. α và β sau khi tune thường nằm ở đỉnh lưới (1,024). Trong dữ liệu synthetic không user nào có danh sách follow từ 1 đến 9 tài khoản, nên mật độ social thấp chưa được kiểm tra. Trên Digg, H bằng BL2 ở ba chữ số thập phân; cách đọc của chúng em là các social term quá nhỏ so với số vote, nhưng điều này **chưa được kiểm tra**.
+Không có kiểm thử với user thật (chỉ offline); Digg nhỏ và cũ; bằng chứng về community chỉ từ synthetic; chỉ có positive (không có dislike hay thời gian xem); mỗi user một item held-out. α và β sau khi tune thường nằm ở đỉnh lưới (1,024). Trong dữ liệu synthetic không user nào có danh sách follow từ 1 đến 9 tài khoản, nên mật độ social thấp chưa được kiểm tra. Trên Digg, H bằng BL2 ở ba chữ số thập phân. Chúng em có hai cách đọc, cả hai **chưa được kiểm tra**. Thang đo: social term nhỏ so với số vote. Cách này đứng một mình thì yếu, vì với α = 1,024 term có trọng số này có thể đạt 2,048 điểm, khi cả hai tổng trust chạm giới hạn. Độ phủ: nhiều user test trên Digg không follow ai, và với họ H bằng BL2.
 
 **Q29. Feed social có tạo ra bong bóng lọc (filter bubble) không?**
 Có thể, một feed ưu tiên bạn bè có thể thu hẹp những gì người ta thấy. Coverage@K được báo cáo để cho thấy H có hiển thị ít bài khác nhau hơn các baseline không. Kiểm soát độ đa dạng là future work.
@@ -179,7 +179,7 @@ Ba thứ thuộc về thesis: package xếp hạng thuần, phần đánh giá o
 
 **Q41. Trong dữ liệu synthetic, người ta follow bao nhiêu tài khoản? Nó kiểm tra được H2 không?**
 Trong `syn-W2M-M`, 504 trên 1,000 user không follow ai, và mọi user còn lại có danh sách **ít nhất 10 tài khoản**. Trên Digg, 58.1% user có danh sách chỉ follow 1–4. Vì vậy dữ liệu synthetic không kiểm tra được H2 ở mức follow thấp. Nguyên nhân là cách bộ sinh dữ liệu chia độ dài danh sách. Phần calibrate đã khớp tỉ lệ user có danh sách và độ dài trung bình, không khớp hình dạng phân bố. Hãy tự nói điều này trước khi bị hỏi. Digg thì có user ở các bin thấp, và gain ở đó là 0.000 ở ba chữ số thập phân.
-*Bằng chứng:* [00 §2.3](00-core-in-one-file.md). Thesis chưa viết điều này.
+*Bằng chứng:* [00 §2.3](00-core-in-one-file.md); Chương 3 (dữ liệu) và Chương 7 (giới hạn của nghiên cứu).
 
 **Q42. H1 rớt. Tiếp theo em sẽ thử gì?**
 Một vòng thứ hai, chỉ chạy offline và đánh dấu rõ: (1) đưa ba term về cùng một thang, (2) dùng một nền có time decay và so với **chính nền đó**, (3) thay prior phẳng bằng một prior lấy từ hành vi của mọi user. Vòng này **chưa được chạy**. Trên Digg, mọi kết quả sẽ là **post-hoc**, vì test split đã bị nhìn thấy. Muốn có một test confirmatory thì cần dữ liệu mới, ví dụ một bộ synthetic sinh từ seed mới.

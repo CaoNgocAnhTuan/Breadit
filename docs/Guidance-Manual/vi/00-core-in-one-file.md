@@ -103,7 +103,7 @@ Vậy trong `syn-W2M-M`, một user **hoặc không follow ai (504 user), hoặc
 - **Vì sao:** mỗi user có danh sách được 1 follow, cộng một phần của số còn lại, chia theo một trọng số ngẫu nhiên không bao giờ nhỏ hơn 1 (`eval/src/generator/follows.ts`). Với trung bình khoảng 19.4, danh sách ngắn nhất là 10.
 - **Phần calibrate** đã khớp tỉ lệ user có danh sách (51.19%) và độ dài trung bình (24.26 trên Digg, 24.45 ở đây). Nó không khớp hình dạng phân bố. `.docs/datasets.md` ghi rằng các percentile trên những user có danh sách chưa được tính.
 - **Ý nghĩa:** dữ liệu synthetic không kiểm tra được H2 ở mức follow thấp. Tại thời điểm test có một user nằm trong bin 1–4, vì một follow chỉ được tính nếu nó có trước t_u.
-- Phát hiện ngày 2026-11-28. **Thesis chưa viết điều này.**
+- Phát hiện ngày 2026-11-28, sau lần chạy test. Thesis đã viết điều này từ ngày đó (Chương 3, 6, 7 và 9). Bộ sinh dữ liệu không bị sửa.
 
 Xem thêm: [04 Dữ liệu](04-data.md).
 
@@ -434,7 +434,7 @@ H0 ở đây **không phải** "null hypothesis" của thống kê. Null hypothe
 - **Kết quả theo số followee tại thời điểm test (`syn-W2M-M`):** 0: 0.044 (280 user); 1–4: 1 user, không đọc; 5–19: 0.056 (159); từ 20 trở lên: 0.030 (101). Trên Digg mọi bin là 0.000.
 - **Vế (a) không được ủng hộ:** gain không tăng.
 - **Vế (b) đúng theo cách xây dựng công thức:** không có followee và không có tín hiệu community thì cả hai term bằng 0, nên H = BL2. Bin "0 followee" còn chứa cả những user có community. Một lần kiểm tra ngày 2026-11-28 trên các hạng đã lưu đã tách 280 người này: 261 người có tín hiệu community (gain 0.047) và 19 người không có (gain 0.000, hạng giữ nguyên). Hai con số này không phải số của thesis.
-- **Chữ trong thesis viết "neither part holds" (cả hai vế đều không đúng). Với vế (b) câu đó sai, và chưa được sửa.**
+- Chữ trong thesis (Chương 6, E3) đã nói giống như vậy từ ngày 2026-11-28. Bản build cũ viết "neither part holds" (cả hai vế đều không đúng), câu đó sai với vế (b).
 - **Giới hạn:** H2 không có quy tắc đậu bằng số và không có p-value; tương tác của bạn bè trong pool chưa được đo; dữ liệu synthetic gần như không có user follow 1–9 tài khoản (§2.3). Vì vậy câu hỏi "mức tối thiểu" của RQ2 chưa được trả lời.
 
 ### 8.4 H0, H1, H2 dẫn tới điều gì

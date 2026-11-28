@@ -123,7 +123,7 @@ A follow counts for a test only if it is dated before that test's time, so no la
 - Synthetic results show that the **mechanism** works when the effect exists; they are not proof about real users.
 - Digg: 3,553 stories over 36 days, only front-page stories (all already popular, which helps popularity baselines); about 41% of voters are not in the friend table; the graph is one crawl from July 2009.
 - On Digg, 55% of kept cold-start test users follow nobody at their test time; for them H equals BL2.
-- The follow lists of the synthetic data do not have Digg's shape. In `syn-W2M-M` a user follows nobody or at least 10 accounts; on Digg, 58.1% of the users with a list follow 1–4. So the synthetic data cannot test H2 at low follow counts ([00 §2.3](00-core-in-one-file.md)). Found on 2026-11-28; the thesis does not say this yet.
+- The follow lists of the synthetic data do not have Digg's shape. In `syn-W2M-M` a user follows nobody or at least 10 accounts; on Digg, 58.1% of the users with a list follow 1–4. So the synthetic data cannot test H2 at low follow counts ([00 §2.3](00-core-in-one-file.md)). Found on 2026-11-28; the thesis says it since that day.
 - No dataset found has follows, interactions and communities together, so community evidence is synthetic only. Hive was the one real candidate. Task `p7-hive-check` (2026-11-12) could not get its data. The SoChainDB copy on BigQuery refused access. HiveSQL is paid and keeps community joins and follows with no time. So Hive is future work.
 
 ## 11. Check yourself

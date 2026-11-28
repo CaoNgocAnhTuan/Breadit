@@ -143,7 +143,7 @@ Gain của H so với BL2 theo số followee tại thời điểm test (bảng e
 - **Vế (a),** gain tăng theo mật độ: **không được ủng hộ**. Gain không tăng khi có nhiều followee hơn.
 - **Vế (b),** gain gần bằng 0 với user không follow ai **và không có community**: bảng này không kiểm tra được. Bin 0 còn chứa cả user có community, và community term của họ tạo ra gain. Vế (b) đúng theo cách xây dựng công thức: cả hai term bằng 0 thì H bằng BL2 ([00 §8.3](00-core-in-one-file.md)).
 
-Vì vậy **H2 không được ủng hộ**, do vế (a). Chữ ở Chương 6 (E3) vẫn viết "neither part holds" (cả hai vế đều không đúng); với vế (b) câu đó sai. Thí nghiệm này chỉ đo mật độ bằng số followee; H2 còn nêu lượng tương tác của bạn bè trong pool, phần này không được đo. Ngoài ra, trong dữ liệu synthetic không user nào có danh sách follow từ 1 đến 9 tài khoản ([00 §2.3](00-core-in-one-file.md)).
+Vì vậy **H2 không được ủng hộ**, do vế (a). Chữ ở Chương 6 (E3) đã nói giống như vậy từ ngày 2026-11-28. Thí nghiệm này chỉ đo mật độ bằng số followee; H2 còn nêu lượng tương tác của bạn bè trong pool, phần này không được đo. Ngoài ra, trong dữ liệu synthetic không user nào có danh sách follow từ 1 đến 9 tài khoản ([00 §2.3](00-core-in-one-file.md)).
 
 ## 8. E4: term nào quan trọng
 
@@ -176,9 +176,9 @@ Trên `digg2009` mọi biến thể đều có gain 0.000 (không có dòng H-co
 Dữ liệu cho hình là `fig-e5-worlds.csv`: mỗi dòng của bảng e5 là một dòng của file (tám dòng, năm world được tách riêng), với một mã `variant` ngắn (`own-tuning`, `h0-gate`, `topic-signal`, `shuffled`) thay cho nhãn dài.
 
 **Ý nghĩa:**
-- **Gain tăng theo influence**, nên khi dữ liệu có influence thì H bắt được nó.
+- **Trên ba ô W2, gain tăng theo influence**, nên khi dữ liệu có nhiều influence hơn thì H được nhiều gain hơn.
 - **W0 và W1 vẫn có gain** dù không có influence. Nó đến từ tín hiệu topic của community term: user vẫn tiếp tục thích những topic họ đã thích. Đó là dự đoán, không phải influence.
-- **Xáo thời điểm tương tác vẫn giữ phần lớn gain** (0.042 trên 0.045). Vậy gain không phụ thuộc vào việc ai tương tác trước. Điều này nghiêng về correlation (cùng sở thích) hơn là influence (làm theo người mình follow). Tách hai thứ này là một bài toán khó đã được biết (tài liệu tham khảo [23] trong super-plan §10).
+- **Xáo thời điểm tương tác vẫn giữ phần lớn gain** (0.042 trên 0.045). Vậy gain không phụ thuộc vào việc ai tương tác trước. Điều này nghiêng về correlation (cùng sở thích) hơn là influence (làm theo người mình follow). "Ảnh hưởng hay tương quan" là câu hỏi của tài liệu tham khảo [23] trong super-plan §10. Mới chỉ xem bản ghi của bài đó, nên không lấy thêm gì từ nó ([14](14-reference-cards.md)).
 
 ## 10. E6 và E8: độ vững
 
@@ -240,7 +240,7 @@ eTwoWTwoMNdcgTenZeroFourGain,0.023,p7-main/compare.csv,syn-W2M-M|F1|H|BL2|10|0-4
 ## 13. Thesis được phép kết luận gì, và không được kết luận gì
 
 **Được kết luận:**
-- Trên dữ liệu synthetic có influence, hybrid xếp hạng tốt hơn hẳn điểm Explore production trên tất cả user, chủ yếu nhờ lịch sử của user trong các community, và gain tăng theo độ mạnh của influence.
+- Trên dữ liệu synthetic có influence, hybrid xếp hạng tốt hơn hẳn điểm Explore production trên tất cả user, chủ yếu nhờ lịch sử của user trong các community, và trên ba ô W2 gain tăng theo độ mạnh của influence.
 - Protocol không bị leak (H0 gate, leakage test), và mọi con số offline được dựng lại giống từng byte bằng một lệnh (tài liệu 07).
 - Feed `social` trong app chạy đúng code đã được đánh giá (parity test) và tốn như các feed khác.
 

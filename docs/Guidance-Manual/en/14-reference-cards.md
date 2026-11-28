@@ -103,7 +103,7 @@ Sources: `.docs/literature.md` (notes and decisions D1 to D7), `.docs/super-plan
 
 **Anagnostopoulos et al. 2008** `T[20]` `S[23]` · record
 - **We use it:** only to name the question "influence or correlation".
-- **Do not say:** how their test works or what they found. **Note:** Chapter 7 calls it "a known hard problem" with this citation. That is more than a title supports.
+- **Do not say:** how their test works or what they found. Since 2026-11-28, Chapter 7 cites it only for the question (an older build called it "a known hard problem", which was more than a title supports).
 
 **Chaney et al. 2018** `T[21]` `S[24]` · full
 - **Says:** in a simulation (100 users, 1,000 time steps, six methods), training again and again on data that the recommender helped create makes users more alike, with no gain in utility.
@@ -191,7 +191,7 @@ The live app has no training data, and there was little time. It is a limit, and
 DiffNet learns embeddings; our trust is a count, so the comparison is only by analogy. A 2-hop count needs a rule for the trust of a friend of a friend, and no source we found gives one. It is a limit.
 
 **Did you read all these papers?**
-Answer with the truth about your own reading. The rule of the thesis is that a source seen only as an abstract or a record is used for its topic or "by its abstract". One weak place is known (Anagnostopoulos in Chapter 7, §2). Not every other sentence was checked against its notes when this file was written. Also note that Chapter 2 says only "a few" sources were read this way, but by the notes it is 26 of 44.
+Answer with the truth about your own reading. Chapter 2 says that for more than half of the sources only the abstract or a catalogue record was seen (by the notes, 26 of 44). Its rule: where such a source is used, the text says what the work is about or what its abstract says, and takes no result from a catalogue record. Not every sentence with such a source was checked against its notes when this file was written.
 
 ## 5. Check yourself
 

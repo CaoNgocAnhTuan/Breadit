@@ -34,7 +34,7 @@ The Orientation formula only counts friends who engaged. A fresh post by a frien
 
 **Q6. Isn't the result built into your synthetic data? You generated likes from follows.**
 That is the main risk, and the design answers it four ways. (1) **W0**, a null world where follows carry no influence: H-follow must not beat BL2 there (the H0 gate). (2) **W1**, where similar people follow each other but still with no influence: this separates homophily from influence. (3) Three influence levels (W2L, W2M, W2H): the gain should grow with influence. (4) **Digg 2009**, real data where nobody set the influence. Synthetic results show that the mechanism works; Digg is outside evidence.
-*Evidence:* super-plan §8; E5 (`.docs/results/p7-e5-worlds/`, `p7-h0/`, `p7-e5-shuffle/`): the gain of H over BL2 grows with influence: W0 +0.012, W1 +0.029, W2L +0.035, W2M +0.045, W2H +0.076. The H0 gate passed (H-follow − BL2 on W0 = 0.001, CI −0.004 to 0.006). The W0 and W1 gains come from the community term, which carries topic interest (super-plan 0.25). With the timestamps shuffled inside each post, the W2M gain stays at +0.042.
+*Evidence:* super-plan §8; E5 (`.docs/results/p7-e5-worlds/`, `p7-h0/`, `p7-e5-shuffle/`): the gain of H over BL2 grows with influence across the three W2 cells (W2L +0.035, W2M +0.045, W2H +0.076). W0 (+0.012) and W1 (+0.029) have no influence. The H0 gate passed (H-follow − BL2 on W0 = 0.001, CI −0.004 to 0.006). The W0 and W1 gains come from the community term, which carries topic interest (super-plan 0.25). With the timestamps shuffled inside each post, the W2M gain stays at +0.042.
 
 **Q7. Why Digg 2009? It is old.**
 It is one of very few public datasets with both dated votes and a dated follow graph on the same clock, which a feed needs. The selection used fixed criteria, written down before the choice. Age does not matter for the question: does a friend's action predict yours?
@@ -121,7 +121,7 @@ So that the evaluation runs exactly the production code without starting the ser
 ## F. Limits and ethics
 
 **Q28. What are the main limitations?**
-No real-user test (offline only); Digg is small and old; community evidence is synthetic only; positives only (no dislikes or time spent); one held-out item per user. The tuned α and β often sit at the top of the grid (1,024). In the synthetic data no user has a follow list of 1–9 accounts, so low social density is not tested. On Digg, H equals BL2 at three decimals; our reading is that the social terms are too small next to the vote counts, but this was **not tested**.
+No real-user test (offline only); Digg is small and old; community evidence is synthetic only; positives only (no dislikes or time spent); one held-out item per user. The tuned α and β often sit at the top of the grid (1,024). In the synthetic data no user has a follow list of 1–9 accounts, so low social density is not tested. On Digg, H equals BL2 at three decimals. We have two readings, both **not tested**. Scale: the social term is small next to the votes. This one is weak on its own, because with α = 1,024 the weighted term can reach 2,048 points, at the limit of both trust sums. Reach: many Digg test users follow nobody, and for them H equals BL2.
 
 **Q29. Can a social feed create filter bubbles?**
 Yes, a feed that favors friends can narrow what people see. Coverage@K is reported to show whether H shows fewer distinct posts than the baselines. Diversity controls are future work.
@@ -177,7 +177,7 @@ Three things for the thesis: the pure ranking package, the offline evaluation (`
 
 **Q41. In your synthetic data, who follows how many accounts? Can it test H2?**
 In `syn-W2M-M`, 504 of 1,000 users follow nobody, and every other user has a list of **at least 10**. On Digg, 58.1% of the users with a list follow 1–4. So the synthetic data cannot test H2 at low follow counts. The cause is how the generator splits list lengths. The calibration matched the share of users with a list and the mean length, not the shape. Say this yourself before you are asked. Digg does have users in the low bins, and the gain there is 0.000 at three decimals.
-*Evidence:* [00 §2.3](00-core-in-one-file.md). The thesis does not say this yet.
+*Evidence:* [00 §2.3](00-core-in-one-file.md); Chapter 3 (data) and Chapter 7 (limits of the study).
 
 **Q42. H1 failed. What would you try next?**
 A second round, offline only and clearly marked: (1) put the three terms on a common scale, (2) use a base with time decay and compare with **that same base**, (3) replace the flat prior with one from the behavior of all users. It has **not been run**. On Digg any result would be **post-hoc**, because the test split has been seen. A confirmatory test needs new data, for example a synthetic set from a new seed.

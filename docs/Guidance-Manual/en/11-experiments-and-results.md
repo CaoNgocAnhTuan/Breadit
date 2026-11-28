@@ -143,7 +143,7 @@ The gain of H over BL2 by the number of followees at test time (Table e3; figure
 - **Part (a),** the gain grows with density: **not supported**. The gain does not rise with more followees.
 - **Part (b),** the gain is about 0 for a user who follows nobody **and has no community**: this table cannot test it. The bin 0 also holds users with a community, and their community term gives the gain. Part (b) holds by construction: with both terms at 0, H equals BL2 ([00 §8.3](00-core-in-one-file.md)).
 
-So **H2 is not supported**, because of part (a). The text of Chapter 6 (E3) still says "neither part holds", which is wrong for part (b). This experiment measures density by followees only; H2 also names friend engagement in the pool, which was not measured. Also, in the synthetic data no user has a follow list of 1–9 accounts ([00 §2.3](00-core-in-one-file.md)).
+So **H2 is not supported**, because of part (a). The text of Chapter 6 (E3) says the same since 2026-11-28. This experiment measures density by followees only; H2 also names friend engagement in the pool, which was not measured. Also, in the synthetic data no user has a follow list of 1–9 accounts ([00 §2.3](00-core-in-one-file.md)).
 
 ## 8. E4: which term matters
 
@@ -176,9 +176,9 @@ On `digg2009` every variant gains 0.000 (no H-comm row: no communities).
 The figure data is `fig-e5-worlds.csv`: one row for each row of table e5 (eight rows, the five worlds one by one), with a short `variant` id (`own-tuning`, `h0-gate`, `topic-signal`, `shuffled`) in place of the long label.
 
 **What it means:**
-- **The gain grows with influence**, so when influence is in the data, H picks it up.
+- **Across the three W2 cells, the gain grows with influence**, so when there is more influence in the data, H gains more.
 - **W0 and W1 still show a gain** without any influence. It comes from the topic signal of the community term: users keep liking the topics they liked before. That is prediction, not influence.
-- **Shuffling the engagement times keeps most of the gain** (0.042 of 0.045). So the gain does not depend on who engaged first. This points to correlation (same tastes) more than influence (copying followees). Telling the two apart is a known hard problem (reference [23] of super-plan §10).
+- **Shuffling the engagement times keeps most of the gain** (0.042 of 0.045). So the gain does not depend on who engaged first. This points to correlation (same tastes) more than influence (copying followees). Influence against correlation is the question of reference [23] of super-plan §10. Only its record was seen, so nothing more is taken from it ([14](14-reference-cards.md)).
 
 ## 10. E6 and E8: robustness
 
@@ -240,7 +240,7 @@ eTwoWTwoMNdcgTenZeroFourGain,0.023,p7-main/compare.csv,syn-W2M-M|F1|H|BL2|10|0-4
 ## 13. What the thesis can claim, and what it cannot
 
 **It can claim:**
-- On synthetic data with influence, the hybrid ranks far better than the production Explore score over all users, mostly through the user's history in communities, and the gain grows with the strength of influence.
+- On synthetic data with influence, the hybrid ranks far better than the production Explore score over all users, mostly through the user's history in communities, and across the three W2 cells the gain grows with the strength of influence.
 - The protocol does not leak (H0 gate, leakage test), and every offline number is rebuilt byte for byte by one command (document 07).
 - The `social` feed in the app runs the evaluated code (the parity test) and costs the same as the other feeds.
 
