@@ -41,6 +41,13 @@ For each user, the **test item** is their last positive after T **on a post they
 
 Its time is `t_u`. From now on, everything about user u is computed **as of t_u**.
 
+**How the code keeps the "new post" rule.** `testItems` (`eval/src/checks/buckets.ts`) does not filter by post: it takes each user's last positive after T. This still follows the rule, because in the canonical datasets a user has at most one positive on a post:
+- the generator only picks posts the user has not acted on yet (`eval/src/generator/interactions.ts`);
+- the Digg adapter keeps only the earliest vote of a user on a story (`eval/src/adapters/digg.ts`);
+- so "like a post, then comment on it later" does not exist in these datasets.
+
+As a guard, if the item is on a post the user touched before, `prepareItem` (`eval/src/harness/run.ts`) stops the run with an error. It does not pick an older item. The format check (`eval/src/checks/format.ts`) has no rule for "one positive per user and post", so a new dataset must keep this property itself.
+
 ## 5. Step 3: the as-of rule (no peeking)
 
 An event is visible at t_u if:
@@ -140,7 +147,7 @@ The details, with worked examples, are in [06 Statistics](06-statistics.md).
 
 ## 13. Check yourself
 
-1. A user's last positive after T is a comment on a post they had liked before T. Is it the test item? *(No: it must be a post they had not touched before. The test item is their last positive after T on a new post.)*
+1. T = day 80. A user has positives on four different posts, on days 30, 70, 85 and 92. Which is the validation item, which is the test item, and how long is the history at test time? *(Validation: day 70, the last one at or before T. Test: day 92, the last one after T. History: 3, so group 1–4. The day-85 positive is after T but before t_u, so it counts.)*
 2. Ranks 2, 2, 11 at K = 10: what are Recall and NDCG? *(Recall 2/3 = 0.667; NDCG (0.631 + 0.631 + 0) / 3 = 0.421.)*
 3. Why does the pool drop posts the user already touched?
 4. What does it mean if H-follow beats BL2 in W0? Why does the full H beating BL2 there not mean the same?

@@ -41,6 +41,13 @@ Với mỗi user, **item test** là positive cuối cùng của họ sau T **tr�
 
 Thời điểm của nó là `t_u`. Từ đây, mọi thứ về user u được tính **tại t_u**.
 
+**Code giữ luật "bài mới" thế nào.** `testItems` (`eval/src/checks/buckets.ts`) không lọc theo bài: nó lấy positive cuối cùng sau T của mỗi user. Làm vậy vẫn đúng luật, vì trong các dataset canonical, một user có nhiều nhất một positive trên mỗi bài:
+- generator chỉ chọn những bài user chưa tương tác (`eval/src/generator/interactions.ts`);
+- Digg adapter chỉ giữ vote sớm nhất của một user trên một story (`eval/src/adapters/digg.ts`);
+- vì vậy trường hợp "like một bài rồi sau đó comment vào bài đó" không tồn tại trong các dataset này.
+
+Có một chốt chặn: nếu item nằm trên bài user đã tương tác trước đó, `prepareItem` (`eval/src/harness/run.ts`) dừng lần chạy và báo lỗi. Nó không chọn một item cũ hơn. Phần kiểm format (`eval/src/checks/format.ts`) không có luật "mỗi cặp user và bài chỉ một positive", nên một dataset mới phải tự giữ tính chất này.
+
 ## 5. Bước 3: as-of rule (không được nhìn trộm)
 
 Một sự kiện nhìn thấy được tại t_u nếu:
@@ -140,7 +147,7 @@ Chi tiết, kèm ví dụ tính tay, nằm trong [06 Thống kê](06-statistics.
 
 ## 13. Tự kiểm tra
 
-1. Positive cuối cùng sau T của một user là một comment trên bài họ đã like trước T. Đó có phải item test không? *(Không: phải là bài họ chưa từng tương tác. Item test là positive cuối cùng sau T trên một bài mới.)*
+1. T = ngày 80. Một user có positive trên bốn bài khác nhau, vào các ngày 30, 70, 85 và 92. Cái nào là item validation, cái nào là item test, và lịch sử lúc test dài bao nhiêu? *(Validation: ngày 70, cái cuối cùng tại hoặc trước T. Test: ngày 92, cái cuối cùng sau T. Lịch sử: 3, tức nhóm 1–4. Positive ngày 85 nằm sau T nhưng trước t_u, nên được tính.)*
 2. Rank 2, 2, 11 với K = 10: Recall và NDCG bằng bao nhiêu? *(Recall 2/3 = 0,667; NDCG (0,631 + 0,631 + 0) / 3 = 0,421.)*
 3. Vì sao pool bỏ các bài user đã tương tác?
 4. Nếu H-follow thắng BL2 trong W0 thì nghĩa là gì? Vì sao việc H đầy đủ thắng BL2 ở đó không mang cùng ý nghĩa?
