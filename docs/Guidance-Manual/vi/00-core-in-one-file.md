@@ -139,7 +139,7 @@ S = 1 nếu tôi follow tác giả, cộng số followee của tôi đã hành �
 
 **Social lift** đo xem user hành động trên những bài mà followee "chỉ cho" nhiều hơn ngẫu nhiên bao nhiêu lần. 1 nghĩa là không có tác dụng. Gain là NDCG@10, thí nghiệm E5, mỗi thế giới dùng α và β tune riêng. Đây là các thế giới 1,000 user, tính trên test item của chúng.
 
-**Đọc cột cuối cẩn thận.** H vẫn có gain ở W0 và W1, nơi không có ảnh hưởng. Đây **không phải bug**. Community term đếm số like trước đó của tôi trong một community. Community là một chủ đề, nên term này tìm ra mối quan tâm theo chủ đề của tôi. Ta gọi nó là **tín hiệu chủ đề** (topic signal).
+**Đọc cột cuối cẩn thận.** H cũng có gain dương ở W0 và W1, nơi không có ảnh hưởng. Ở W1, cả khoảng nằm trên 0. Ở W0 thì không: đầu dưới là −0.000146 (hiện thành 0.000), nên khoảng chứa 0, và ta không nói H thắng BL2 ở đó. Có gain trong các thế giới này **không phải bug**. Community term đếm số like trước đó của tôi trong một community. Community là một chủ đề, nên term này tìm ra mối quan tâm theo chủ đề của tôi. Ta gọi nó là **tín hiệu chủ đề** (topic signal).
 
 Vì vậy cổng H0 dùng **H-follow** (không có community term), không dùng H đầy đủ. Trên W0, H-follow − BL2 là 0.001 (khoảng −0.004 đến 0.006).
 
@@ -463,7 +463,7 @@ Quy tắc được chốt trước khi test: "For You" chỉ chuyển sang hybri
 
 1. Vì sao không được dùng số like của hôm nay khi xếp hạng tại t_u?
 2. Bài test ở hạng 4. Recall@5, NDCG@5 và NDCG@3 là bao nhiêu?
-3. Vì sao H có gain ở W0, và vì sao điều đó không có nghĩa là H0 rớt?
+3. Vì sao H có thể có gain ở W0, và vì sao điều đó không có nghĩa là H0 rớt?
 4. BL6 và H-follow khác nhau ở đâu?
 5. Holm: một p-value nhỏ thứ 3 trong 15. Nó được nhân với bao nhiêu?
 6. Vì sao dữ liệu synthetic không cho biết gain thay đổi thế nào giữa 0 và 10 followee?

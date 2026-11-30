@@ -89,7 +89,7 @@ Every term and symbol used in the thesis, in one place. Each entry is one or two
 | **Double-run test** | Two full runs must give byte-identical files. |
 | **Parity test** | The live endpoint and the harness must give the same order for 100 sampled (user, asOf) pairs (task 8). |
 | **Gain** | The mean over users of the paired difference in NDCG@10 between two methods, usually H − BL2 (`mean_diff` in `compare.csv`). Document 11. |
-| **Topic signal** | The part of the community term's gain that comes from users liking the same topics as before, not from influence. It is why H gains on W0 and W1 (E5). Document 11 §9. |
+| **Topic signal** | The part of the community term's gain that comes from users liking the same topics as before, not from influence. It explains the positive gain of H on W0 and W1 (E5); on W0 the 95% interval contains 0. Document 11 §9. |
 | **Grid edge** | A tuned value at the top or bottom of its grid, so the best value may lie outside it. On `syn-W2M-M`, H chose α = β = 1024, the top. Document 11 §3. |
 
 ## E. Statistics

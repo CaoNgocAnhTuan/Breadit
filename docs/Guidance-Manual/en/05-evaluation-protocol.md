@@ -150,5 +150,5 @@ The details, with worked examples, are in [06 Statistics](06-statistics.md).
 1. T = day 80. A user has positives on four different posts, on days 30, 70, 85 and 92. Which is the validation item, which is the test item, and how long is the history at test time? *(Validation: day 70, the last one at or before T. Test: day 92, the last one after T. History: 3, so group 1–4. The day-85 positive is after T but before t_u, so it counts.)*
 2. Ranks 2, 2, 11 at K = 10: what are Recall and NDCG? *(Recall 2/3 = 0.667; NDCG (0.631 + 0.631 + 0) / 3 = 0.421.)*
 3. Why does the pool drop posts the user already touched?
-4. What does it mean if H-follow beats BL2 in W0? Why does the full H beating BL2 there not mean the same?
+4. What does it mean if H-follow beats BL2 in W0? If the full H beat BL2 there, why would that not mean the same?
 5. Why is the test split run only once?

@@ -72,7 +72,7 @@ S(u, p, t)      = [u follows author(p)] + number of followees of u who acted on 
 
 **Did it work?** The P3 check measures the **social lift**: how much more likely a user acts on a post a followee "showed" them, compared with chance. On size M: W0 1.09, W1 1.57, W2L 2.24, W2M 3.78, W2H 7.64. W0 is near 1 (no effect), W1 is higher (homophily alone makes friends agree), and the W2 cells grow with influence. That is exactly the design.
 
-**Why W0 matters most.** In W0, follows have no effect. So if **H-follow** (H without the community term) beats BL2 there, it is not using a real social effect: it must be a bug or a leak (the H0 gate). The full H **does** beat BL2 on W0 (E5: +0.012). That is not a bug: its community term finds the user's topic interest, because a community is a topic ([00 §3.2](00-core-in-one-file.md)).
+**Why W0 matters most.** In W0, follows have no effect. So if **H-follow** (H without the community term) beats BL2 there, it is not using a real social effect: it must be a bug or a leak (the H0 gate). The full H also shows a gain over BL2 on W0. On validation it scored higher than BL2, which is why the gate moved to H-follow. On the test items (E5) the gain is +0.012, but the 95% interval contains 0: its lower end is −0.000146, which the tables round to 0.000. So we do not say that the full H beats BL2 there. A gain of the full H in W0 would not be a bug: its community term finds the user's topic interest, because a community is a topic ([00 §3.2](00-core-in-one-file.md)).
 
 ## 5. Sizes and dataset ids
 

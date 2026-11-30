@@ -166,7 +166,7 @@ Trên `digg2009` mọi biến thể đều có gain 0.000 (không có dòng H-co
 
 | Run | Gain | Khoảng 95% |
 |---|---|---|
-| W0 (không influence, không homophily), tune riêng | 0.012 | 0.000 đến 0.024 |
+| W0 (không influence, không homophily), tune riêng | 0.012 | −0.000146 (bảng e5 hiện 0.000) đến 0.024 |
 | W1 (chỉ homophily) | 0.029 | 0.017 đến 0.041 |
 | W2 influence thấp / vừa / cao | 0.035 / 0.045 / 0.076 | đều trên 0 |
 | H0 gate: H-follow trên W0 | 0.001 | −0.004 đến 0.006 |
@@ -177,7 +177,7 @@ Dữ liệu cho hình là `fig-e5-worlds.csv`: mỗi dòng của bảng e5 là m
 
 **Ý nghĩa:**
 - **Trên ba ô W2, gain tăng theo influence**, nên khi dữ liệu có nhiều influence hơn thì H được nhiều gain hơn.
-- **W0 và W1 vẫn có gain** dù không có influence. Nó đến từ tín hiệu topic của community term: user vẫn tiếp tục thích những topic họ đã thích. Đó là dự đoán, không phải influence.
+- **W0 và W1 vẫn có gain dương** dù không có influence. Ở W1, khoảng nằm trên 0. Ở W0, khoảng chứa 0, nên gain ở W0 không rõ ràng nằm trên 0. Phần H được thêm ở đó đến từ tín hiệu topic của community term: user vẫn tiếp tục thích những topic họ đã thích. Đó là dự đoán, không phải influence.
 - **Xáo thời điểm tương tác vẫn giữ phần lớn gain** (0.042 trên 0.045). Vậy gain không phụ thuộc vào việc ai tương tác trước. Điều này nghiêng về correlation (cùng sở thích) hơn là influence (làm theo người mình follow). "Ảnh hưởng hay tương quan" là câu hỏi của tài liệu tham khảo [23] trong super-plan §10. Mới chỉ xem bản ghi của bài đó, nên không lấy thêm gì từ nó ([14](14-reference-cards.md)).
 
 ## 10. E6 và E8: độ vững

@@ -139,7 +139,7 @@ S = 1 if I follow the author, plus the number of my followees who already acted 
 
 **Social lift** measures how much more often users act on posts their followees "showed" them than by chance. 1 means no effect. The gains are NDCG@10, experiment E5, each world with its own tuned α and β. These are the 1,000-user worlds on their test items.
 
-**Read the last column with care.** H also gains in W0 and W1, where there is no influence. This is **not a bug**. The community term counts the likes I gave before in a community. A community is a topic, so the term finds my topic interest. We call it the **topic signal**.
+**Read the last column with care.** H also shows a positive gain in W0 and W1, where there is no influence. In W1 the whole interval is above 0. In W0 it is not: the lower end is −0.000146 (shown as 0.000), so the interval contains 0, and we do not say that H beats BL2 there. A gain in these worlds is **not a bug**. The community term counts the likes I gave before in a community. A community is a topic, so the term finds my topic interest. We call it the **topic signal**.
 
 That is why the H0 gate uses **H-follow** (no community term) and not the full H. On W0, H-follow − BL2 is 0.001 (interval −0.004 to 0.006).
 
@@ -463,7 +463,7 @@ The rule was fixed before the test: "For You" switches to the hybrid only if **H
 
 1. Why is a like count of today not allowed in the ranking at t_u?
 2. A test post is at rank 4. What are Recall@5, NDCG@5 and NDCG@3?
-3. Why does H gain in W0, and why is that not a failed H0?
+3. Why can H show a gain in W0, and why is that not a failed H0?
 4. What is the difference between BL6 and H-follow?
 5. Holm: a p-value is the 3rd smallest of 15. By what is it multiplied?
 6. Why can the synthetic data not say how the gain changes between 0 and 10 followees?

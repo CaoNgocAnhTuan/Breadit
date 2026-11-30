@@ -53,7 +53,7 @@ Hypotheses were frozen before the first test-split run. Each has a rule written 
 
 | | Claim | How it is judged |
 |---|---|---|
-| **H0** (sanity, checked first) | In the null world W0, where follows carry no influence, **H-follow** (H without the community term) does **not** beat BL2 | On `syn-W0-M`, the 95% CI of H-follow − BL2 (NDCG@10, all users) must not lie above 0. If it does: a bug or a leak. Stop and fix. Until 2026-11-11 the gate used the full H; it changed before the test split ([05 §11](05-evaluation-protocol.md)). The full H does beat BL2 on W0, through its community term |
+| **H0** (sanity, checked first) | In the null world W0, where follows carry no influence, **H-follow** (H without the community term) does **not** beat BL2 | On `syn-W0-M`, the 95% CI of H-follow − BL2 (NDCG@10, all users) must not lie above 0. If it does: a bug or a leak. Stop and fix. Until 2026-11-11 the gate used the full H; it changed before the test split ([05 §11](05-evaluation-protocol.md)). On validation, the full H scored higher than BL2 on W0, almost only through its community term. On the test items its gain is still positive (+0.012), but the 95% interval contains 0 (lower end −0.000146) |
 | **H1** (RQ1) | For users with 0–4 earlier interactions, H has a higher NDCG@10 than BL2 | Holm-adjusted p < 0.05 **and** CI lower end > 0. Tested twice, each on its own: `syn-W2M-M` and `digg2009` |
 | **H2** (RQ2) | The gain over BL2 grows with social density and is about zero for a user with no followee and no community | the gain is tabulated by density bin (experiment E3); shown with confidence intervals, no single p-value |
 

@@ -72,7 +72,7 @@ S(u, p, t)      = [u follows author(p)] + number of followees of u who acted on 
 
 **Có hoạt động không?** Bước kiểm của P3 đo **social lift**: user dễ hành động trên một bài mà followee đã "cho họ thấy" hơn bao nhiêu lần so với ngẫu nhiên. Ở cỡ M: W0 1,09, W1 1,57, W2L 2,24, W2M 3,78, W2H 7,64. W0 gần 1 (không có hiệu ứng), W1 cao hơn (chỉ homophily thôi cũng khiến bạn bè đồng ý với nhau), và các ô W2 tăng theo mức ảnh hưởng. Đúng như thiết kế.
 
-**Vì sao W0 quan trọng nhất.** Trong W0, follow không có tác dụng. Vì vậy nếu **H-follow** (H không có community term) thắng BL2 ở đó, nó không thể đang dùng một hiệu ứng social thật: chắc chắn là bug hoặc leak (cổng H0). H đầy đủ **có** thắng BL2 trên W0 (E5: +0.012). Đó không phải bug: community term của nó tìm ra mối quan tâm theo chủ đề của user, vì một community là một chủ đề ([00 §3.2](00-core-in-one-file.md)).
+**Vì sao W0 quan trọng nhất.** Trong W0, follow không có tác dụng. Vì vậy nếu **H-follow** (H không có community term) thắng BL2 ở đó, nó không thể đang dùng một hiệu ứng social thật: chắc chắn là bug hoặc leak (cổng H0). H đầy đủ cũng có gain so với BL2 trên W0. Trên validation, nó có điểm cao hơn BL2, và đó là lý do cổng được chuyển sang H-follow. Trên test item (E5), gain là +0.012, nhưng khoảng 95% chứa 0: đầu dưới là −0.000146, các bảng làm tròn thành 0.000. Vì vậy ta không nói H đầy đủ thắng BL2 ở đó. H đầy đủ có gain trong W0 cũng không phải bug: community term của nó tìm ra mối quan tâm theo chủ đề của user, vì một community là một chủ đề ([00 §3.2](00-core-in-one-file.md)).
 
 ## 5. Kích cỡ và dataset id
 

@@ -91,7 +91,7 @@ Thuật ngữ chuyên ngành được giữ nguyên tiếng Anh, vì thesis và 
 | **Double-run test** | Hai lần chạy đầy đủ phải cho ra file giống hệt nhau từng byte. |
 | **Parity test** | Endpoint thật và harness phải cho cùng thứ tự với 100 cặp (user, asOf) lấy mẫu (task 8). |
 | **Gain** | Trung bình trên các user của hiệu số theo cặp về NDCG@10 giữa hai phương pháp, thường là H − BL2 (`mean_diff` trong `compare.csv`). Tài liệu 11. |
-| **Tín hiệu topic (topic signal)** | Phần gain của community term đến từ việc user thích lại những topic họ đã thích, không phải từ influence. Đây là lý do H có gain trên W0 và W1 (E5). Tài liệu 11 §9. |
+| **Tín hiệu topic (topic signal)** | Phần gain của community term đến từ việc user thích lại những topic họ đã thích, không phải từ influence. Nó giải thích gain dương của H trên W0 và W1 (E5); trên W0, khoảng 95% chứa 0. Tài liệu 11 §9. |
 | **Mép grid (grid edge)** | Một giá trị được tune nằm ở đỉnh hoặc đáy của grid, nên giá trị tốt nhất có thể nằm ngoài grid. Trên `syn-W2M-M`, H chọn α = β = 1024, là đỉnh. Tài liệu 11 §3. |
 
 ## E. Thống kê

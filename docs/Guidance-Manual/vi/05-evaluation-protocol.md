@@ -150,5 +150,5 @@ Chi tiết, kèm ví dụ tính tay, nằm trong [06 Thống kê](06-statistics.
 1. T = ngày 80. Một user có positive trên bốn bài khác nhau, vào các ngày 30, 70, 85 và 92. Cái nào là item validation, cái nào là item test, và lịch sử lúc test dài bao nhiêu? *(Validation: ngày 70, cái cuối cùng tại hoặc trước T. Test: ngày 92, cái cuối cùng sau T. Lịch sử: 3, tức nhóm 1–4. Positive ngày 85 nằm sau T nhưng trước t_u, nên được tính.)*
 2. Rank 2, 2, 11 với K = 10: Recall và NDCG bằng bao nhiêu? *(Recall 2/3 = 0,667; NDCG (0,631 + 0,631 + 0) / 3 = 0,421.)*
 3. Vì sao pool bỏ các bài user đã tương tác?
-4. Nếu H-follow thắng BL2 trong W0 thì nghĩa là gì? Vì sao việc H đầy đủ thắng BL2 ở đó không mang cùng ý nghĩa?
+4. Nếu H-follow thắng BL2 trong W0 thì nghĩa là gì? Nếu H đầy đủ thắng BL2 ở đó, vì sao điều đó không mang cùng ý nghĩa?
 5. Vì sao split test chỉ chạy một lần?

@@ -166,7 +166,7 @@ On `digg2009` every variant gains 0.000 (no H-comm row: no communities).
 
 | Run | Gain | 95% interval |
 |---|---|---|
-| W0 (no influence, no homophily), own tuning | 0.012 | 0.000 to 0.024 |
+| W0 (no influence, no homophily), own tuning | 0.012 | −0.000146 (table e5 shows 0.000) to 0.024 |
 | W1 (homophily only) | 0.029 | 0.017 to 0.041 |
 | W2 low / middle / high influence | 0.035 / 0.045 / 0.076 | all above 0 |
 | H0 gate: H-follow on W0 | 0.001 | −0.004 to 0.006 |
@@ -177,7 +177,7 @@ The figure data is `fig-e5-worlds.csv`: one row for each row of table e5 (eight 
 
 **What it means:**
 - **Across the three W2 cells, the gain grows with influence**, so when there is more influence in the data, H gains more.
-- **W0 and W1 still show a gain** without any influence. It comes from the topic signal of the community term: users keep liking the topics they liked before. That is prediction, not influence.
+- **W0 and W1 still show a positive gain** without any influence. In W1 the interval is above 0. In W0 it contains 0, so the W0 gain is not clearly above 0. What H gains there comes from the topic signal of the community term: users keep liking the topics they liked before. That is prediction, not influence.
 - **Shuffling the engagement times keeps most of the gain** (0.042 of 0.045). So the gain does not depend on who engaged first. This points to correlation (same tastes) more than influence (copying followees). Influence against correlation is the question of reference [23] of super-plan §10. Only its record was seen, so nothing more is taken from it ([14](14-reference-cards.md)).
 
 ## 10. E6 and E8: robustness
