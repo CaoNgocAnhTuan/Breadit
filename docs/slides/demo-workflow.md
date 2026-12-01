@@ -1,5 +1,7 @@
 # Breadit demo: how to run it and check it
 
+**English** (below) · [Bản tiếng Việt](#bản-tiếng-việt). The two have the same content. English is the reference: if they differ, follow the English one.
+
 This guide takes you from a fresh clone to every step of the demo. Each step says what to do, what you should see, and what it shows. The slide numbers refer to the slides of the meeting of 2026-12-01 (`progress-2026-11-30.pdf`, sent separately).
 
 The data is **generated** (the synthetic dataset `syn-W2M-M`: 1,000 users and 20,000 posts). Nothing is real user data.
@@ -258,3 +260,270 @@ On 2026-12-01, on macOS, in a new clone of the `test-app` branch (cloned from th
 - Steps 1–6 were run in separate headless Chrome windows controlled by a script, not by hand.
 - This run found that the buttons on a profile page (Message, Follow, Edit profile) reacted only on a thin strip at the bottom. It was fixed afterwards. The fix was checked with a script on the author's copy, at five window widths.
 - In step 6, a script window that signed in as the admin through the form stopped receiving any click. The cause was not found. When the script set the admin session directly, the **Admin Console** link, the search, the ban and the forced logout all worked with simulated mouse clicks.
+
+---
+
+# Bản tiếng Việt
+
+[English](#breadit-demo-how-to-run-it-and-check-it). Hai bản có cùng nội dung. Bản tiếng Anh là bản chuẩn: nếu hai bản khác nhau, làm theo bản tiếng Anh. Tên nút trên giao diện và các thông báo của chương trình được giữ nguyên tiếng Anh.
+
+Hướng dẫn này đi từ lúc clone mới repo đến hết các bước demo. Mỗi bước ghi rõ cần làm gì, sẽ thấy gì, và bước đó cho thấy điều gì. Số slide là số slide của buổi gặp ngày 2026-12-01 (`progress-2026-11-30.pdf`, gửi riêng).
+
+Dữ liệu là dữ liệu **được sinh ra** (bộ dữ liệu synthetic `syn-W2M-M`: 1,000 user và 20,000 bài). Không có dữ liệu của người dùng thật.
+
+| Có thể kiểm tra | Ở đâu |
+|---|---|
+| App chạy được, "For You" có ba cách xếp hạng | Bước 1–3 |
+| Real-time (thời gian thực): tin nhắn, thông báo, buộc đăng xuất | Bước 4–6 |
+| Một test user được đo thế nào trong phần đánh giá | Bước 7 |
+| Feed thật có cùng thứ tự với code đánh giá | Mục 5 (tuỳ chọn) |
+
+## 1. Cần có gì
+
+- **macOS hoặc Linux.** Các script demo dùng `bash`, `lsof`, `ps` và `curl`. Hướng dẫn này mới chỉ được kiểm tra trên macOS. Chưa thử trên Windows.
+- **git**, **nvm** (để dùng Node.js `v22.23.4`, đúng phiên bản trong `.nvmrc`), **Docker** có Docker Compose (Docker Desktop có sẵn cả hai), và một trình duyệt (Chrome).
+- Có Internet cho lần cài đầu tiên (các package npm và hai Docker image).
+- Các port sau phải đang trống: **3000** (frontend), **4000** (backend), **5433** (Postgres), **6378** (Redis).
+
+**Không** cần file `.env`, máy chủ email, tài khoản Cloudinary hay các file Digg 2009.
+
+## 2. Cài đặt (làm một lần)
+
+Mọi lệnh chạy từ thư mục gốc của repo. Code của luận văn nằm ở nhánh **`test-app`**, không phải `main`.
+
+```bash
+git clone --branch test-app https://github.com/CaoNgocAnhTuan/Breadit.git
+cd Breadit
+nvm install        # only if this Node version is not installed yet
+nvm use
+npm ci
+npx prisma generate --schema=apps/backend/prisma/schema.prisma
+npm run build -w @breadit/ranking
+```
+
+Dòng `nvm install` chỉ cần khi máy chưa có phiên bản Node này. Lệnh cuối cùng build package ranking. Bước 7 và các kiểm tra ở mục 5 cần nó.
+
+Bật Postgres và Redis, rồi đợi đến khi cả hai ở trạng thái `healthy`:
+
+```bash
+docker compose up db redis -d
+docker compose ps
+```
+
+Có thể thấy cảnh báo `The "JWT_SECRET" variable is not set`. Ở đây cảnh báo này vô hại: chỉ bản chạy toàn bộ bằng Docker mới dùng biến đó, và demo này không chạy bản đó.
+
+Sinh dữ liệu:
+
+```bash
+npm run gen -w @breadit/eval
+```
+
+Lệnh in một dòng cho mỗi bộ trong tám bộ dữ liệu. Dòng của `syn-W2M-M` phải kết thúc bằng mã hash (chuỗi dùng để kiểm tra nội dung) sau:
+
+```text
+a144074779cbd1187c825a8c872c9d9e196a90da5061067d8488ae63224962ed
+```
+
+Đây là cùng mã hash ghi trong `.docs/results/p7-main/manifest.json`. Như vậy dữ liệu vừa sinh đúng bằng dữ liệu đã dùng cho kết quả luận văn.
+
+## 3. Khởi động demo
+
+Chạy lệnh này **ngay trước** khi demo, vì bài mới nhất sẽ mang giờ lúc khởi động:
+
+```bash
+npm run demo:start
+```
+
+Lệnh này nạp dữ liệu vào database schema `eval_demo` (dời mốc thời gian về hiện tại), thêm một admin, bật backend và frontend, rồi chọn hai user. Nó kết thúc bằng dòng `== the demo is up ==` (khoảng nửa phút trên máy đã thử; lần chạy đầu có thể lâu hơn).
+
+| Vai trò | Tên gọi trong hướng dẫn | Đăng nhập bằng | Mật khẩu |
+|---|---|---|---|
+| User có lịch sử dài (28 tương tác trước đó) | **User 64** | `u0000000064@example.com` | `password` |
+| User có ít lịch sử (2 tương tác trước đó) | **User 787** | `u0000000787@example.com` | `password` |
+| Admin | **Admin** | `demo-admin@example.com` | `password` |
+
+Nếu script in ra user khác thì dùng user đó. Trong mỗi nhóm, script chọn user follow nhiều tài khoản, để feed Social của hai user khác nhau rõ ràng. Vì vậy User 787 có ít lịch sử nhưng vẫn follow 273 tài khoản.
+
+Mở hai cửa sổ, mỗi cửa sổ rộng hơn khoảng 1,270 px. Ở cửa sổ hẹp hơn, thanh bên trái chỉ hiện icon, không có chữ.
+
+- **Cửa sổ A:** cửa sổ thường.
+- **Cửa sổ B:** cửa sổ ẩn danh (private/incognito), để đăng nhập được user thứ hai.
+
+Mọi bài đều có tên dạng `Post <số>`, và mọi user dùng chung một ảnh mặc định, vì dữ liệu được sinh ra.
+
+## 4. Các bước demo
+
+### Bước 1: đăng nhập
+
+**Làm:** mở `http://localhost:3000/sign-in` ở cả hai cửa sổ. Ở A đăng nhập User 64, ở B đăng nhập User 787. Đăng nhập bằng email, không dùng username.
+
+**Sẽ thấy:** cả hai cửa sổ hiện "For you" có bài.
+
+Nếu Chrome hiện pop-up về mật khẩu (ví dụ cảnh báo mật khẩu bị lộ), hãy đóng nó. `password` chỉ là mật khẩu demo.
+
+### Bước 2: ba cách xếp hạng (slide 7 và 12)
+
+**Làm:** ở "For you", bấm **Chronological**, rồi **Engagement**, rồi **Social**. Làm ở cả A và B. Trang đầu tiên được cache 10 giây.
+
+**Sẽ thấy:** ngay sau khi khởi động, ba bài đầu tiên là:
+
+| Cách xếp hạng | Cửa sổ A (User 64) | Cửa sổ B (User 787) |
+|---|---|---|
+| Chronological | 19994, 19992, 19991 | 19994, 19992, 19990 |
+| Engagement | 19981, 19957, 19821 | 19981, 19957, 19821 |
+| Social | 19479, 19445, 19168 | 19997, 19930, 19850 |
+
+- **Chronological:** bài của tài khoản đang follow đứng trước, mới nhất trước.
+- **Engagement:** một điểm chung cho mọi người, tính từ like, comment, repost và tuổi bài. Ở đây hai user thấy các bài đầu giống nhau.
+- **Social:** hybrid score (điểm kết hợp) của luận văn. Nó dùng việc user follow ai, community của user và các tương tác trước đó, nên hai danh sách khác nhau. Ở A thấy nhiều bài có nhãn community (`c/c5`, `c/c6`) và ít hoặc không có like. Điều này khớp với một kết quả của luận văn: phần lớn mức cải thiện đến từ phần community của điểm (slide 25).
+
+Các số bài có thể đổi sau những bước tiếp theo (một like mới làm đổi điểm) hoặc sau nhiều giờ. Muốn in 10 bài đầu của mỗi cách xếp hạng cho cả hai user, chạy lệnh sau ở một terminal khác:
+
+```bash
+npm run demo:users
+```
+
+Khi không chọn cách xếp hạng nào, "For you" giống như trước khi có luận văn. Feed mặc định không đổi, vì giả thuyết chính không đạt.
+
+### Bước 3: Explore
+
+**Làm:** ở A, bấm tab **Explore** phía trên.
+
+**Sẽ thấy:** các bài trong một ngày gần nhất. Danh sách gần giống Engagement nhưng không trùng hoàn toàn: Explore dùng cùng điểm số, trên tập bài riêng của nó, và giới hạn số bài của mỗi tác giả.
+
+### Bước 4: tin nhắn trực tiếp theo thời gian thực
+
+**Làm:**
+
+1. Ở B, bấm **Messages** ở thanh bên trái. Bấm **+** (New message), gõ `u0000000064`, rồi bấm **User 64**.
+2. Ở A, bấm **Messages**, rồi bấm vào cuộc trò chuyện với **User 787**.
+3. Ở B, gõ tin nhắn chậm, rồi gửi bằng nút mũi tên.
+
+**Sẽ thấy:** ở A hiện dấu ba chấm "đang gõ" khi B gõ. Sau đó tin nhắn hiện ra **mà không cần tải lại trang**.
+
+### Bước 5: thông báo theo thời gian thực
+
+**Làm:** để A ở trang bất kỳ. Ở B, mở `http://localhost:3000/u0000000064` và bấm **trái tim** của bài đầu tiên.
+
+**Sẽ thấy:** ở A, một con số hiện trên **Notifications** mà không cần tải lại trang. Mở Notifications ở A: có dòng **"User 787 liked your post"**.
+
+### Bước 6: admin ban thì user bị đăng xuất
+
+**Làm:**
+
+1. Ở A, mở menu tài khoản (nút ba chấm ở cuối thanh bên trái) và bấm **Logout**.
+2. Ở A, đăng nhập bằng **Admin**. Trang "For you" của admin trống, vì admin không follow ai.
+3. Bấm **Admin Console** ở thanh bên trái. Nó mở trang **Manage Users**. Nếu không mở được, vào thẳng `http://localhost:3000/admin-console/users`.
+4. Gõ `u0000000787`, bấm **Search**, và kiểm tra danh sách chỉ còn user này. Sau đó bấm **Ban**.
+
+**Sẽ thấy:** cửa sổ B, không cần bấm gì, chuyển về trang đăng nhập với thông báo **"Your account has been suspended. Please contact support."** Ở A, dòng của user hiện **BANNED**. User 787 không đăng nhập lại được.
+
+Chỉ ban User 787. Lệnh `npm run demo:stop` sẽ gỡ ban.
+
+### Bước 7: một test user được đo thế nào (slide 14 và 15)
+
+Bước này chạy trong terminal. Nó chỉ cần phần cài đặt ở mục 2: không cần app đang chạy và không cần database.
+
+Cách đánh giá như sau. Giấu đi một tương tác thật của user, dựng danh sách bài ứng viên tại thời điểm đó (tối đa 2,000 bài), xếp hạng chúng chỉ bằng các sự kiện xảy ra trước đó, rồi xem bài bị giấu đứng ở vị trí nào. Lệnh dùng cùng package ranking với app, với thiết lập trong `eval/config/runs/p7-main.json`. Các lệnh này dùng bộ dữ liệu **gốc** với mốc thời gian gốc, không dùng bản demo đã dời về hôm nay.
+
+**User 521**, có 2 tương tác trước đó. Bài bị giấu là 18501. `BL2` là điểm của feed Explore hiện tại, còn `H` là hybrid score mới.
+
+```bash
+npm run -s rank -w @breadit/eval -- --dataset syn-W2M-M --method BL2 --user 521 --asof 22177045 --before-event 20790 --top 2000 --config p7-main | grep -nx 18501
+npm run -s rank -w @breadit/eval -- --dataset syn-W2M-M --method H   --user 521 --asof 22177045 --before-event 20790 --top 2000 --config p7-main | grep -nx 18501
+```
+
+**Sẽ thấy** (định dạng là `vị trí:số bài`):
+
+```text
+272:18501
+1:18501
+```
+
+Bài này không có like nào. H đưa nó lên đầu chủ yếu vì hai tương tác trước đó của user đều ở cùng community với nó:
+
+| Phần của H với bài 18501 | Điểm (làm tròn) |
+|---|---:|
+| engagement (không có like, khoảng 16 giờ tuổi) | −4 |
+| phần follow (user có follow tác giả) | 49 |
+| phần community | 475 |
+| **H** | **520** |
+
+**User 24**, có 1 tương tác trước đó, là trường hợp H **không** giúp được. Bài bị giấu là 18971.
+
+```bash
+npm run -s rank -w @breadit/eval -- --dataset syn-W2M-M --method BL2 --user 24 --asof 22406405 --before-event 21935 --top 2000 --config p7-main | grep -nx 18971
+npm run -s rank -w @breadit/eval -- --dataset syn-W2M-M --method H   --user 24 --asof 22406405 --before-event 21935 --top 2000 --config p7-main | grep -nx 18971
+```
+
+**Sẽ thấy:** `835:18971` và `869:18971`.
+
+Đây là hai ví dụ, không đại diện cho trung bình. Chúng được chọn theo một quy tắc cố định: trong các test user có 1–4 tương tác trước đó và follow ít nhất một tài khoản, lấy user số nhỏ nhất mà H đưa bài bị giấu vào top 10, và user số nhỏ nhất mà H không đưa được. Trong 58 user như vậy, H đưa bài vào top 10 cho 4 user.
+
+Muốn xem 10 bài đầu của một cách xếp hạng, dùng `--top 10` và bỏ phần `| grep ...`. Kết quả của toàn bộ test user nằm trong `.docs/results/p7-report/results.md`.
+
+## 5. Kiểm tra tuỳ chọn
+
+**Thứ tự của feed thật bằng thứ tự của code đánh giá** (slide 7). Chạy `npm run demo:stop` trước. Postgres và Redis phải đang chạy. Lệnh đầu tiên xoá sạch schema `eval_load` rồi nạp dữ liệu gốc vào đó. Test dùng Redis database 2.
+
+```bash
+npm run load -w @breadit/eval -- syn-W2M-M
+npm run test:parity -w @breadit/backend
+```
+
+**Sẽ thấy:** `Tests: 102 passed, 102 total` (chưa tới một phút trên máy đã thử). Test so sánh toàn bộ thứ tự và hai trang đầu của mỗi cách xếp hạng, với 100 cặp user và thời điểm.
+
+**Unit test của code ranking và code đánh giá:**
+
+```bash
+npm run test -w @breadit/ranking     # 85 tests pass
+npm run verify -w @breadit/eval      # typecheck, then 444 tests pass
+```
+
+Lệnh thứ nhất có 85 test đạt. Lệnh thứ hai chạy typecheck, sau đó có 444 test đạt.
+
+**Những gì hướng dẫn này không làm:** nó không chạy lại các thí nghiệm. Việc đó là lệnh `npm run thesis:repro`. Lệnh này cần hai file Digg 2009 tải bằng tay, và chạy khoảng 3 giờ. Nó cũng **xoá rồi tạo lại** các file kết quả và `eval/data/`. Trước khi chạy, hãy đọc phần "Commands" trong `CLAUDE.md` và mục 4 của `.docs/datasets.md`.
+
+## 6. Tắt và dọn dẹp
+
+```bash
+npm run demo:stop
+```
+
+**Sẽ thấy:** `bans: lifted for u0000000787` (nếu đã làm bước 6), sau đó frontend và backend tắt, và Redis database 3 được xoá sạch.
+
+Muốn tắt cả Postgres và Redis:
+
+```bash
+docker compose down
+```
+
+Lệnh này vẫn giữ dữ liệu trong database. Mục 7 của [Running_the_App.md](../Running_the_App.md) (bản tiếng Anh) giải thích cách xoá dữ liệu.
+
+Demo chỉ ghi vào database schema `eval_demo` và Redis database 3. Nó không gửi email nào.
+
+## 7. Khi có lỗi
+
+| Vấn đề | Cách xử lý |
+|---|---|
+| `port 3000 (or 4000) is in use` | `npm run demo:stop`. Nếu chương trình khác đang dùng port, hãy tắt nó (`lsof -nP -iTCP:3000 -sTCP:LISTEN` cho biết đó là chương trình nào) |
+| `not Node 22`, hoặc npm từ chối cài | `nvm install`, rồi `nvm use` |
+| Docker không phản hồi, hoặc `db or redis is not running` | Mở Docker, rồi `docker compose up db redis -d` |
+| Port 5433 hoặc 6378 đang bị dùng | Tắt Postgres hoặc Redis khác đang chạy |
+| Thiếu `eval/data/syn-W2M-M` | `npm run gen -w @breadit/eval` |
+| Lỗi liên quan tới Prisma client | Chạy lại lệnh `npx prisma generate ...` ở mục 2 |
+| `Cannot find package ... @breadit/ranking/dist/index.js` | `npm run build -w @breadit/ranking` |
+| `Too many requests` khi đăng nhập | Giới hạn là 10 lần đăng nhập mỗi phút. Đợi một phút |
+| Bấm đổi feed mà vẫn thấy danh sách cũ | Đợi 10 giây (cache) |
+| Backend hoặc frontend không khởi động | Đọc `.claude/state/backend.log` hoặc `.claude/state/demo/frontend.log`, chạy `npm run demo:stop`, rồi khởi động lại |
+
+Nếu demo đã được khởi động từ nhiều giờ trước, chạy `npm run demo:stop` rồi `npm run demo:start` lại.
+
+## 8. Hướng dẫn này đã được kiểm tra thế nào
+
+Ngày 2026-12-01, trên macOS, trong một bản clone mới của nhánh `test-app` (clone từ bản trên máy của tác giả, không tải từ GitHub), với database trống:
+
+- Đã chạy các lệnh của mục 2, 3, 5, 6 và bước 7. Các package npm, Node và Docker image đã có sẵn trên máy đó. Mục 2 và bước 7 còn được kiểm tra thêm trong một bản clone mới thứ hai, không khởi động demo.
+- Bước 1–6 được chạy trong các cửa sổ Chrome ẩn (headless) riêng biệt do script điều khiển, không bấm bằng tay.
+- Lần chạy này phát hiện các nút trên trang profile (Message, Follow, Edit profile) chỉ phản hồi ở một dải mỏng phía dưới. Lỗi đã được sửa sau đó. Bản sửa được kiểm tra bằng script trên máy của tác giả, ở năm chiều rộng cửa sổ.
+- Ở bước 6, cửa sổ của script đăng nhập admin qua form thì không nhận được cú click nào nữa. Chưa tìm ra nguyên nhân. Khi script đặt thẳng phiên đăng nhập của admin, link **Admin Console**, tìm kiếm, ban và buộc đăng xuất đều chạy đúng với click chuột giả lập.
