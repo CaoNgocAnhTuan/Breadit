@@ -134,8 +134,6 @@ When no ranking is selected, "For you" is the same as before the thesis. The def
 
 **See:** in A, typing dots appear while B types. The message then appears **without reloading the page**.
 
-Please start the conversation from the Messages page, not from the profile page (see "Known issue" in section 8).
-
 ### Step 5: a live notification
 
 **Do:** keep A on any page. In B, open `http://localhost:3000/u0000000064` and click the **heart** of the first post.
@@ -252,14 +250,11 @@ The demo writes only to the database schema `eval_demo` and Redis database 3. It
 
 If the demo ran many hours ago, run `npm run demo:stop` and `npm run demo:start` again.
 
-## 8. Known issue
-
-On a **profile page**, only a thin strip at the bottom of the **Message** and **Follow** buttons reacts to a click. The name block under the buttons covers the rest of them. This was found while checking this guide and is **not fixed yet**. The demo does not need these two buttons: step 4 uses the Messages page.
-
-## 9. How this guide was checked
+## 8. How this guide was checked
 
 On 2026-12-01, on macOS, in a new clone of the `test-app` branch (cloned from the author's local copy, not downloaded from GitHub) with an empty database:
 
 - The commands of sections 2, 3, 5 and 6 and of step 7 were run. The npm packages, Node and the Docker images were already on that machine. Section 2 and step 7 were also checked in a second new clone, without starting the demo.
 - Steps 1–6 were run in separate headless Chrome windows controlled by a script, not by hand.
+- This run found that the buttons on a profile page (Message, Follow, Edit profile) reacted only on a thin strip at the bottom. It was fixed afterwards. The fix was checked with a script on the author's copy, at five window widths.
 - In step 6, a script window that signed in as the admin through the form stopped receiving any click. The cause was not found. When the script set the admin session directly, the **Admin Console** link, the search, the ban and the forced logout all worked with simulated mouse clicks.
