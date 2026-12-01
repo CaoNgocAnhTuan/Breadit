@@ -1,0 +1,1008 @@
+%% Slides for the supervisor meeting of 2026-12-01 (first made for the progress check of 2026-11-30, task p10-progress-slides).
+%% This PDF is also sent to the supervisor, so it must read well without a speaker.
+%% Build, from this folder: latexmk -pdf -outdir=<scratch folder> progress-2026-11-30.tex, then copy the PDF back here.
+%% Every result number is a macro of \resultsdir/results-macros.tex (written by `npm run report -w @breadit/eval`), never typed.
+%% Typed by hand: frozen settings and names of Chapter 3, dataset sizes, and the numbers marked "SOURCE:" next to them
+%% (counts from the saved datasets and per-user ranks, and the worked example, checked with @breadit/ranking).
+%% The speaker notes are in progress-2026-11-30-notes.md. The presenting version is progress-2026-11-30-present.html:
+%% it has the same slide numbers and titles.
+\documentclass[aspectratio=169,11pt]{beamer}
+
+%% ── Encoding and packages ────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[main=english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+%% ── A plain theme: white page, one dark blue, no logos of other organisations ─
+\usetheme{default}
+\definecolor{slideblue}{RGB}{28,60,120}
+\setbeamercolor{structure}{fg=slideblue}
+\setbeamercolor{frametitle}{fg=slideblue}
+\setbeamercolor{block title}{fg=white,bg=slideblue}
+\setbeamercolor{block body}{fg=black,bg=slideblue!6}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamerfont{title}{series=\bfseries,size=\large}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamersize{text margin left=0.9cm,text margin right=0.9cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\scriptsize$\bullet$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.1ex}{\scriptsize$-$}}
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{frametitle}{%
+  \vskip2mm\nointerlineskip
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par
+  \vskip0.8mm{\color{slideblue}\hrule height 0.6pt}}
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{\hspace{0.9cm}{\color{gray}\scriptsize Breadit\ \textperiodcentered\ progress meeting\ \textperiodcentered\ 2026-12-01}\hfill
+  {\color{gray}\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{0.9cm}}\vskip3mm}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.15}
+
+%% ── Results, the same way as main.tex ────────────────────────────────────────
+\newcommand{\resultsdir}{../../.docs/results/p7-report}
+\newcommand{\imagesdir}{../../.docs/Thesis-Report/images}
+\input{\resultsdir/results-macros.tex}
+
+%% The title registered with the school (the same text as main.tex).
+\newcommand{\thesistitle}{Breadit: A real-time hybrid social networking platform with social-graph-aware personalized feed ranking}
+
+%% Screenshot by name: \slideshot{<name>}{<width>}{<height>} shows ../images/<name>.png (or .pdf) if it exists,
+%% else a framed placeholder with the file name, like \thesisdiagram of main.tex. The deck builds either way.
+\newcommand{\slideshot}[3]{%
+  \IfFileExists{\imagesdir/#1.png}{\includegraphics[width=#2,height=#3,keepaspectratio]{\imagesdir/#1.png}}{%
+  \IfFileExists{\imagesdir/#1.pdf}{\includegraphics[width=#2,height=#3,keepaspectratio]{\imagesdir/#1.pdf}}{%
+  \fbox{\parbox[c][#3][c]{\dimexpr#2-2\fboxsep-2\fboxrule\relax}{\centering\small Screenshot to add:\\[2pt]\footnotesize\texttt{#1.png}\\ in \texttt{.docs/Thesis-Report/images/}}}}}}
+
+%% ── Filters and look of the three figures (copied from chapters/experiments-and-results.tex) ──
+\pgfplotsset{
+  discard if not/.style 2 args={
+    x filter/.code={
+      \edef\resfigtempa{\thisrow{#1}}%
+      \edef\resfigtempb{#2}%
+      \ifx\resfigtempa\resfigtempb\else\def\pgfmathresult{inf}\fi
+    }
+  },
+  discard if/.style 2 args={
+    x filter/.code={
+      \edef\resfigtempa{\thisrow{#1}}%
+      \edef\resfigtempb{#2}%
+      \ifx\resfigtempa\resfigtempb\def\pgfmathresult{inf}\fi
+    }
+  },
+  keep rows/.style n args={4}{
+    x filter/.code={
+      \edef\resfigtempa{\thisrow{#1}}%
+      \edef\resfigtempb{#2}%
+      \edef\resfigtempc{\thisrow{#3}}%
+      \edef\resfigtempd{#4}%
+      \ifx\resfigtempa\resfigtempb\else\def\pgfmathresult{inf}\fi
+      \ifx\resfigtempc\resfigtempd\def\pgfmathresult{inf}\fi
+    }
+  },
+  gainplot/.style={
+    height=4.5cm,
+    width=0.36\textwidth,
+    tick label style={font=\scriptsize},
+    label style={font=\scriptsize},
+    title style={font=\footnotesize},
+    ylabel={Gain in NDCG@10 ($H - \mathrm{BL2}$)},
+    scaled y ticks=false,
+    yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
+    extra y ticks={0},
+    extra y tick labels={},
+    extra y tick style={grid=major, grid style={dashed, black!70}},
+    error bars/y dir=both,
+    error bars/y explicit,
+    error bars/error bar style={thick},
+    error bars/error mark options={rotate=90, mark size=2pt},
+    every axis plot/.append style={black, only marks, mark size=2pt},
+  },
+}
+
+\title[Breadit]{\thesistitle}
+\subtitle{Progress meeting}
+\author{Cao Ngoc Anh Tuan -- ITCSIU21244}
+\institute[IU]{School of Computer Science and Engineering\\The International University, VNU-HCM}
+\date{2026-12-01}
+\titlegraphic{\IfFileExists{\imagesdir/IU.png}{\includegraphics[height=1.7cm]{\imagesdir/IU.png}}{}}
+
+\begin{document}
+
+%% ── 1. Title ────────────────────────────────────────
+\begin{frame}[plain]
+  \titlepage
+  \vspace{-2mm}
+  \centering{\small Supervisor: MSc. Nguyen Trung Nghia}
+\end{frame}
+
+%% ── 2. Today ────────────────────────────────────────
+\begin{frame}
+  \frametitle{This meeting in one page}
+  \small
+  \begin{block}{Where the thesis stands}
+    I added follow trust and community affinity to the ranking of Breadit. I built it into the app and tested it offline. \textbf{The main hypothesis (H1) fails} on both tests: I could not show that the new score helps users with little history.
+  \end{block}
+  \textbf{What I ask for today:} confirm or change the question, the data, the score and the way of measuring, \textbf{before} any new run. The questions are on the last two slides.
+  \par\vspace{2mm}
+  \footnotesize
+  \begin{tabular}{@{}rll@{}}
+    \toprule
+    & Part & Slides \\
+    \midrule
+    1 & The question, and what changed from your Orientation & 3--5 \\
+    2 & The system and a live demo & 6--8 \\
+    3 & The data & 9--11 \\
+    4 & The hybrid score, with an example & 12--13 \\
+    5 & How it is measured & 14--17 \\
+    6 & The results & 18--26 \\
+    7 & If something must change; status; questions & 27--31 \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+%% ── 3. Problem ────────────────────────────────────────
+\begin{frame}
+  \frametitle{1.1 -- The problem and the research questions}
+  \begin{itemize}
+    \item ``For You'' in Breadit shows the posts of you and your followees, newest first. The follow graph does not decide which post comes first.
+    \item Explore uses one engagement score for everyone (likes, comments, reposts, age), not the follow graph.
+    \item A new user has no history, so there is little to personalize with.
+  \end{itemize}
+  \vspace{1mm}
+  \begin{block}{RQ1}
+    Does adding social-graph signals (follow trust and community affinity) to the ranking improve the ``For You'' feed over the current heuristic, especially for users with little history?
+  \end{block}
+  \begin{block}{RQ2}
+    How does the level of social interaction between users change the ranking quality? What is the minimum level where the social signal starts to help?
+  \end{block}
+\end{frame}
+
+%% ── 4. Hypotheses ────────────────────────────────────────
+\begin{frame}
+  \frametitle{1.2 -- The hypotheses, frozen before the first test run}
+  \small
+  \begin{block}{H1 (RQ1)}
+    For users with 0--4 earlier interactions, the hybrid has higher NDCG@10 than BL2. It passes if the paired 95\% confidence interval of the difference is above 0 after Holm correction. Two co-primary tests, each with this pass rule and each reported on its own: test 1 on synthetic data (the middle cell of world W2, size M: \texttt{syn-W2M-M}), test 2 on real data (Digg 2009: \texttt{digg2009}).
+  \end{block}
+  \begin{block}{H2 (RQ2)}
+    The gain over BL2 grows with social density (number of followees, amount of friend engagement in the pool). It is about zero when the user follows nobody and has no community.
+  \end{block}
+  \begin{block}{H0 (sanity gate)}
+    In the null world W0 (follows are random), H-follow must not beat BL2. A win means a bug or a leak.
+  \end{block}
+  \footnotesize \textbf{BL2} is the score of the current Explore feed (likes, comments, reposts, age). \textbf{H} is the new hybrid score. \textbf{NDCG@10} says how high the right post is in the top 10 (slide 16). If a hypothesis fails, the thesis reports it as it is.
+\end{frame}
+
+%% ── 5. Orientation ────────────────────────────────────────
+\begin{frame}
+  \frametitle{1.3 -- From your Orientation (Direction A) to this thesis}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+    \toprule
+    Item & Orientation & This thesis & Why \\
+    \midrule
+    Score form & engagement $+\,\alpha\,\cdot$ trust of friends who engaged $+\,\beta\,\cdot$ community weight & Same form, plus an \textbf{author term} (trust in a followed author) & A new post of a followee that nobody touched yet would get nothing \\
+    Trust & interactions with the friend / all interactions & The same share, \textbf{smoothed} with a prior $m = 5$ & With no history the share is $0/0$ \\
+    Cold start & 3 phases (0, $\geq 5$, $\geq 20$) & \textbf{One smooth curve}; history groups only for reporting & The phases overlap at 5 and jump \\
+    Data & Logs of real users, else a Pareto simulation & \textbf{Digg 2009} (real) and seeded synthetic worlds & Breadit has no real users \\
+    Split & Leave-one-out & One global cut time, one test item per user, only past events & No training on the future \\
+    Baselines & Chronological, engagement, popularity & These three, plus tuned time-decay and follow-count baselines & So the baselines are not weak \\
+    Metrics & Recall, NDCG, Coverage at 5, 10, 20 & The same; NDCG@10 is the main one & -- \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{1mm}
+  \scriptsize Not done: the graph neural network of Option B (out of scope). The LightFM sentence of the pre-thesis report is corrected in Chapter 9; the old report is not edited.
+\end{frame}
+
+%% ── 6. Architecture ────────────────────────────────────────
+\begin{frame}
+  \frametitle{2.1 -- The system: one ranking code for the app and for the evaluation}
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, font=\footnotesize, minimum height=0.95cm},
+      app/.style={box, fill=blue!7, draw=blue!50!black},
+      pkg/.style={box, fill=magenta!9, draw=magenta!55!black},
+      evl/.style={box, fill=yellow!14, draw=yellow!45!black},
+      sto/.style={box, fill=orange!11, draw=orange!60!black},
+      >={Stealth[length=2mm]},
+      link/.style={->, thick, draw=black!70},
+      lab/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+    \node[app] (br) at (0.9,3.7) {Web\\browser};
+    \node[app] (fe) at (4.0,3.7) {Frontend\\Next.js 15, React 19};
+    \node[app, minimum width=3.6cm] (be) at (8.2,3.7) {Backend\\NestJS 10 on Fastify\\Socket.IO gateway};
+    \node[sto] (pg) at (12.2,4.25) {PostgreSQL 16};
+    \node[sto] (rd) at (12.2,3.15) {Redis 7};
+    \node[pkg, minimum width=3.6cm] (rk) at (8.2,1.75) {\texttt{@breadit/ranking}\\pure ranking code};
+    \node[evl, minimum width=3.4cm] (ev) at (2.2,1.75) {\texttt{eval/}\\generator, Digg 2009, harness};
+    \node[evl] (cs) at (2.2,0.2) {CSV datasets and results};
+    \draw[link] (br) -- node[lab, above] {page} (fe);
+    \draw[link] (fe) -- node[lab, above] {REST} (be);
+    \draw[link, <->, dashed] (br.north) to[bend left=28] node[lab, above] {WebSocket} (be.north);
+    \draw[link] (be.east) -- ($(be.east)+(0.9,0)$) |- (pg.west);
+    \draw[link] (be.east) -- ($(be.east)+(0.9,0)$) |- (rd.west);
+    \draw[link] (be) -- node[lab, right] {feed, Explore} (rk);
+    \draw[link] (ev) -- node[lab, above] {same functions} (rk);
+    \draw[link, <->] (ev) -- (cs);
+  \end{tikzpicture}
+  \par\vspace{1mm}
+  \begin{itemize}\setlength\itemsep{0pt}\small
+    \item Nothing imports \texttt{eval/}. The harness never uses Postgres, Redis or HTTP.
+    \item \texttt{@breadit/ranking} has no Nest, Prisma, Redis, clock or random numbers.
+  \end{itemize}
+\end{frame}
+
+%% ── 7. Feed flow ────────────────────────────────────────
+\begin{frame}
+  \frametitle{2.2 -- How one page of ``For You'' is ranked}
+  \centering
+  \begin{tikzpicture}[
+      st/.style={draw=slideblue, fill=slideblue!6, rounded corners=2pt, align=center, font=\footnotesize, text width=2.3cm, minimum height=1.55cm, inner sep=3pt, font=\scriptsize},
+      >={Stealth[length=2mm]}, link/.style={->, thick, draw=black!70}]
+    \node[st] (a) at (0,0) {\textbf{1. Load}\\ posts of the last 7 days, follows, communities, the user's earlier likes};
+    \node[st] (b) at (3.1,0) {\textbf{2. Pool}\\ at most 2,000 newest; no own, seen or blocked posts};
+    \node[st] (c) at (6.2,0) {\textbf{3. Features}\\ only events \textbf{before} the ranking time $t$};
+    \node[st] (d) at (9.3,0) {\textbf{4. Score}\\ with the chosen method (BL0, BL2 or H)};
+    \node[st] (e) at (12.4,0) {\textbf{5. Sort}\\ by (score, post id); 10 posts per page};
+    \draw[link] (a) -- (b); \draw[link] (b) -- (c); \draw[link] (c) -- (d); \draw[link] (d) -- (e);
+  \end{tikzpicture}
+  \par\vspace{1mm}
+  \footnotesize Step 1 is in the backend. Steps 2--5 are in \texttt{@breadit/ranking}; the evaluation calls the same functions.
+  \par\vspace{1mm}
+  \raggedright
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \footnotesize\textbf{Three \texttt{algo} feeds}
+      \begin{itemize}\scriptsize\setlength\itemsep{0pt}
+        \item \texttt{chrono} (BL0): followee posts first, newest first.
+        \item \texttt{engagement} (BL2): the Explore score on the same pool.
+        \item \texttt{social} (H): the hybrid score.
+        \item The cursor is \texttt{t:score:id}, so every page ranks at the same $t$.
+        \item \textbf{Parity test:} the live order equals the order of the evaluation.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \footnotesize\textbf{Real-time layer (Socket.IO)}
+      \begin{itemize}\scriptsize\setlength\itemsep{0pt}
+        \item One gateway with the Redis adapter; it reads the session cookie.
+        \item It pushes notifications, direct messages and typing signals.
+        \item A banned user is logged out at once.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ── 8. Demo ────────────────────────────────────────
+\begin{frame}
+  \frametitle{2.3 -- Live demo: what you will see}
+  \footnotesize
+  Generated data (\texttt{syn-W2M-M}) moved to today. Two browser windows: \textbf{A} is a user with a long history, \textbf{B} a user with little history.
+  \par\vspace{2mm}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}rp{0.30\textwidth}p{0.40\textwidth}p{0.18\textwidth}@{}}
+    \toprule
+    & Step & What to look at & Shows \\
+    \midrule
+    1 & Sign in as A and B & Both land on ``For You'' & the app \\
+    2 & Click Chronological, Engagement, Social in A and in B & Engagement: the same top posts for both. Social: a different list for each user & the ranking (C2) \\
+    3 & Open Explore & Posts from the last day & BL2 in the app \\
+    4 & B sends a direct message to A & Typing dots, then the text, with no reload & real-time (C3) \\
+    5 & B likes a post of A & The notification count of A goes up & real-time (C3) \\
+    6 & An admin bans B & B is logged out at once & real-time (C3) \\
+    7 & One test user in the terminal (slide 15) & The same post: rank 272 with BL2, rank 1 with H & the measurement \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{2mm}
+  \scriptsize The posts are named ``Post 123'' and users have no picture, because the data is generated.
+\end{frame}
+
+%% ── 9. Data sources ────────────────────────────────────────
+\begin{frame}
+  \frametitle{3.1 -- Two data sources, because each tests what the other cannot}
+  \footnotesize
+  \centering
+  % SOURCE: row counts of the CSV files in eval/data/ (the Digg sizes are also in Chapter 3).
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & \texttt{syn-W2M-M} (generated) & \texttt{digg2009} (real) \\
+    \midrule
+    Users & 1,000 & 336,047 \\
+    Posts & 20,000 & 3,553 stories \\
+    Follows, with dates & 12,126 & 1,729,983 \\
+    Interactions & 22,258 likes, comments, reposts & 3,007,345 votes (= likes) \\
+    Communities / memberships & 20 / 1,773 & none \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{2mm}
+  \raggedright
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Synthetic: what it is for}
+      \begin{itemize}\scriptsize\setlength\itemsep{0pt}
+        \item A \textbf{null world} where follows mean nothing (the sanity check).
+        \item Several strengths of influence.
+        \item The \textbf{only} data with communities.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Digg 2009: what it is for}
+      \begin{itemize}\scriptsize\setlength\itemsep{0pt}
+        \item Real behaviour. Nobody in this study set the influence.
+        \item Follows and votes have dates on one clock.
+        \item Small and special: one month, only front-page stories. Files from an Internet Archive copy.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \par\vspace{1mm}
+  \raggedright\scriptsize Records: \texttt{users(user\_id, joined\_at)}, \texttt{posts(post\_id, author\_id, community\_id, created\_at)}, \texttt{follows(follower\_id, followee\_id, created\_at)}, \texttt{memberships(user\_id, community\_id, joined\_at)}, \texttt{interactions(event\_id, user\_id, post\_id, type, created\_at)}.
+\end{frame}
+
+%% ── 10. Generator ────────────────────────────────────────
+\begin{frame}
+  \frametitle{3.2 -- How the synthetic data is made}
+  \small
+  A seeded program, five steps: \textbf{users} (each has a hidden main topic) $\to$ \textbf{follows} $\to$ \textbf{communities} (one per topic) $\to$ \textbf{posts} $\to$ \textbf{interactions}.
+  \par\vspace{1mm}
+  For each action, the user picks one post of the last 7 days (not their own, not touched before). The chance of a post grows with:
+  \vspace{-2mm}{\footnotesize\[ \text{topic interest} \times \text{freshness} \times (1 + n_{\text{actions}}) \times (1 + g_s\, S) \times (1 + g_c\,\mathbf{1}[\text{member of its community}]) \]}\vspace{-2mm}
+  \footnotesize $S$ = (1 if the user follows the author) + (number of followees who already acted on the post).
+  \par\vspace{2mm}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \scriptsize\setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        World & homophily & $g_s$ & $g_c$ \\
+        \midrule
+        W0 (null) & 0 & 0 & 0 \\
+        W1 & 0.7 & 0 & 0 \\
+        W2L / \textbf{W2M} / W2H & 0.7 & 0.5 / \textbf{2} / 8 & 0.5 / \textbf{2} / 8 \\
+        \bottomrule
+      \end{tabular}
+      \par\vspace{1mm}\scriptsize Homophily: users with similar interests follow each other.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{To keep in mind}
+        \footnotesize The rule uses follows and membership, the \textbf{same signals that H reads}. So some gain on W2 is expected by design. W0, W1 and a time shuffle check how much (slide 24). The generator never ranks a feed.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ── 11. Shape ────────────────────────────────────────
+\begin{frame}
+  \frametitle{3.3 -- Where the synthetic data differs from Digg}
+  \small
+  \centering
+  % SOURCE: counted on 2026-12-01. Followees: column n_followees of the per-user ranks of run p7-main (kept test users,
+  % one method). Interactions per post: eval/data/<id>/interactions.csv over all posts of posts.csv.
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & \texttt{syn-W2M-M} & \texttt{digg2009} \\
+    \midrule
+    Kept test users & 541 & 64,573 \\
+    \quad follow nobody at the test time & \textbf{280} & 27,824 \\
+    \quad follow 1--9 accounts & \textbf{9} & 27,010 \\
+    \quad follow 10 or more & 252 & 9,739 \\
+    Interactions per post, median (90th percentile) & \textbf{1} (3) & 526 (1,783) \\
+    Communities & one per topic & none \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{3mm}
+  \raggedright
+  \begin{itemize}\footnotesize
+    \item The generator was set to match Digg in \textbf{averages and shares} (activity of users, share of users with a follow list, mean list length), \textbf{not in the whole shape}.
+    \item So the synthetic data barely tests a user with \textbf{a few} follows, which RQ2 asks about. This was found after the test run, and the generator was not changed.
+    \item Most synthetic posts have very few interactions, so the engagement part of the score has little to work with there (my reading, not tested).
+    \item Digg has no communities, so the community term has \textbf{synthetic evidence only}.
+  \end{itemize}
+\end{frame}
+
+%% ── 12. Score ────────────────────────────────────────
+\begin{frame}
+  \frametitle{4.1 -- The hybrid score $H$}
+  \small
+  \[ H(p,u,t) = \mathrm{engagement}(p,t) + \alpha \cdot \mathrm{social}(p,u,t) + \beta \cdot \mathrm{community}(p,u,t) \]
+  \vspace{-4mm}
+  \begin{align*}
+    \mathrm{engagement}(p,t) &= \text{likes} + 2\cdot\text{comments} + 3\cdot\text{reposts} - 0.25\cdot\text{ageHours} \quad(=\text{BL2})\\
+    \mathrm{social}(p,u,t) &= \mathbf{1}[u \text{ follows } a(p)]\cdot\mathrm{trust}(u,a(p),t) + \sum_{f\ \text{engaged before}\ t}\mathrm{trust}(u,f,t)\\
+    \mathrm{trust}(u,f,t) &= \frac{n_{uf} + m/|F_u|}{N_u + m}\\
+    \mathrm{community}(p,u,t) &= \frac{c_{u,c(p)} + m\cdot\mathbf{1}[u \text{ is a member of } c(p)]\,/\,|M_u|}{N_u + m}
+  \end{align*}
+  \vspace{-4mm}
+  \begin{itemize}\footnotesize
+    \item $a(p)$: the author of $p$. $n_{uf}$: earlier positives of $u$ on posts by $f$. $N_u$: all earlier positives of $u$. $F_u$: followees. $M_u$: communities. $c_{u,c}$: earlier positives of $u$ in community $c$.
+    \item The prior $m = 5$ (frozen): a user with no history gives every followee the same trust, $1/|F_u|$, so the score is defined for new users. Its weight falls as history grows.
+    \item $\alpha$ and $\beta$ were tuned on validation items only. On \texttt{syn-W2M-M}: $\alpha / \beta$ = \tuneWTwoMHChosen{}, the values in the live \texttt{social} feed.
+  \end{itemize}
+\end{frame}
+
+%% ── 13. Example ────────────────────────────────────────
+\begin{frame}
+  \frametitle{4.2 -- An example with two posts}
+  \scriptsize
+  User $u$ follows \textbf{An} and \textbf{Binh}. Post \textbf{A} (by An): 1 like, 4 hours old. Post \textbf{B} (by Binh): 10 likes, 8 hours old. No communities, no engaging followees. $\alpha = \beta = 1024$, $m = 5$.
+  \par\vspace{2mm}
+  % SOURCE: made-up inputs; every score checked with scorer('BL2') and scorer('H') of @breadit/ranking on 2026-12-01.
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{$u$ has history: 3 earlier interactions}
+        \scriptsize 2 on posts of An, 1 on another account, 0 on Binh.\\[3pt]
+        $\mathrm{trust}(\text{An}) = (2 + 5/2)/(3+5) = 0.5625$\\
+        $\mathrm{trust}(\text{Binh}) = (0 + 5/2)/(3+5) = 0.3125$\\[4pt]
+        \begin{tabular}{@{}lrr@{}}
+          \toprule
+          & Post A & Post B \\
+          \midrule
+          BL2 & 0 & \textbf{8} \\
+          H & \textbf{576} & 328 \\
+          \bottomrule
+        \end{tabular}\\[3pt]
+        H puts \textbf{A} first.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{$u$ is new: no history}
+        \scriptsize Only the prior is left.\\[3pt]
+        $\mathrm{trust}(\text{An}) = (0 + 5/2)/(0+5) = 0.5$\\
+        $\mathrm{trust}(\text{Binh}) = (0 + 5/2)/(0+5) = 0.5$\\[4pt]
+        \begin{tabular}{@{}lrr@{}}
+          \toprule
+          & Post A & Post B \\
+          \midrule
+          BL2 & 0 & \textbf{8} \\
+          H & 512 & \textbf{520} \\
+          \bottomrule
+        \end{tabular}\\[3pt]
+        H puts \textbf{B} first, like BL2.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \par\vspace{2mm}
+  \begin{itemize}\scriptsize
+    \item With history, the score becomes personal. With none, it only says ``by someone you follow'', and engagement decides between followees.
+    \item With $\alpha = 1024$, the social part can be much larger than engagement. This value is the \textbf{edge} of the tuning grid.
+  \end{itemize}
+\end{frame}
+
+%% ── 14. One user ────────────────────────────────────────
+\begin{frame}
+  \frametitle{5.1 -- How one user is tested}
+  \centering
+  \begin{tikzpicture}[>={Stealth[length=2.2mm]}, lab/.style={font=\scriptsize, align=center}]
+    \draw[->, thick] (0,0) -- (13.4,0) node[lab, below] {time};
+    \draw[very thick, slideblue] (7.2,-0.55) -- (7.2,0.9);
+    \node[lab, above] at (7.2,0.9) {cut time $T$\\(80\% of all events)};
+    \node[lab, below] at (3.4,-0.15) {\textbf{before $T$}: choose $\alpha$, $\beta$\\and the baseline settings};
+    \fill[orange!25] (8.3,0.08) rectangle (11.6,0.42);
+    \node[lab, above] at (9.95,0.45) {pool: posts of the\\7 days before $t_u$};
+    \fill[black] (11.6,0) circle (3pt);
+    \node[lab, below] at (11.6,-0.2) {$t_u$: the \textbf{hidden}\\test interaction};
+  \end{tikzpicture}
+  \par\vspace{2mm}
+  \raggedright\small
+  \begin{enumerate}
+    \item \textbf{Hide} the user's last like, comment or repost after $T$, on a post they had not touched. This post is the \textbf{test item}.
+    \item \textbf{Build the pool} at that moment: at most 2,000 posts, the same function as in the app. If the test item is not in it, the user is left out and counted.
+    \item \textbf{Rank the whole pool} with each method. Only events before $t_u$ are used.
+    \item \textbf{Look at the rank} of the test item. Higher is better.
+  \end{enumerate}
+  \footnotesize Everything that is tuned is chosen on items before $T$. The test items are used \textbf{once}. A leakage test checks that events after $t_u$ cannot change a result.
+\end{frame}
+
+%% ── 15. Two users ────────────────────────────────────────
+\begin{frame}
+  \frametitle{5.2 -- Two real test users from \texttt{syn-W2M-M}}
+  \footnotesize
+  % SOURCE: per-user ranks of run p7-main; both rankings reproduced with `npm run rank` (pool of 2,000 posts); the score
+  % parts were computed again from eval/data/syn-W2M-M. Rule of the choice: group 1--4 with at least one followee,
+  % the lowest user id with H rank <= 10, and the lowest user id with H rank > 10. 4 of those 58 users are a hit.
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{User 521: H finds the post}
+        \footnotesize 2 earlier interactions, both in community 6. 15 followees, 4 communities.\\[3pt]
+        Test item: post 18501. \textbf{0 likes}, about 16 hours old, in community 6, by a followee.\\[4pt]
+        \begin{tabular}{@{}lr@{}}
+          \toprule
+          Part of $H$ & Points \\
+          \midrule
+          engagement & $-4$ \\
+          social ($1024 \times 0.048$) & 49 \\
+          community ($1024 \times 0.464$) & 475 \\
+          \midrule
+          $H$ & 520 \\
+          \bottomrule
+        \end{tabular}\\[5pt]
+        Rank: BL2 \textbf{272} $\to$ H \textbf{1}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{User 24: H cannot find it}
+        \footnotesize 1 earlier interaction. 20 followees, no community.\\[3pt]
+        Test item: post 18971. 0 likes, about 49 hours old, in no community, not by a followee.\\[4pt]
+        \begin{tabular}{@{}lr@{}}
+          \toprule
+          Part of $H$ & Points \\
+          \midrule
+          engagement & $-12$ \\
+          social & 0 \\
+          community & 0 \\
+          \midrule
+          $H$ & $-12$ \\
+          \bottomrule
+        \end{tabular}\\[5pt]
+        Rank: BL2 \textbf{835} $\to$ H \textbf{869}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \par\vspace{2mm}
+  These two were taken by a fixed rule (the lowest user ids). They show the steps, not the average: of the 58 users of group 1--4 who follow someone, H has the test item in its top 10 for 4.
+\end{frame}
+
+%% ── 16. Metrics ────────────────────────────────────────
+\begin{frame}
+  \frametitle{5.3 -- Metrics and baselines}
+  \footnotesize
+  With one test item at rank $r$:
+  \textbf{Recall@10} = 1 if $r \leq 10$, else 0. \quad
+  \textbf{NDCG@10} = $1/\log_2(r+1)$ if $r \leq 10$, else 0 ($r = 1$: 1; $r = 3$: 0.5; $r = 11$: 0).
+  \textbf{Coverage@10} = how many different posts appear in any top 10. The reported value is the mean over users. \textbf{Gain} = mean of (H $-$ BL2) per user.
+  \par\vspace{2mm}
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabular}{@{}lp{0.80\textwidth}@{}}
+    \toprule
+    Id & Method \\
+    \midrule
+    BL0 & current ``For You'': followee posts first, then the rest, newest first \\
+    BL1 & newest first \\
+    BL2 & current Explore score: likes $+\,2\cdot$comments $+\,3\cdot$reposts $-\,0.25\cdot$ageHours \\
+    BL2t & BL2 with its age weight tuned \\
+    BL3 & most liked \\
+    BL4 & Reddit ``hot'' (log of likes plus a time term), tuned \\
+    BL5 & Hacker News ranking (likes divided by a power of the age), tuned \\
+    BL6 & BL2 plus a plain count of follow signals, tuned \\
+    \textbf{H} & the hybrid score, tuned. Variants for study: H-follow (no community term), H-comm (community term only) \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+%% ── 17. Statistics ────────────────────────────────────────
+\begin{frame}
+  \frametitle{5.4 -- When does a difference count?}
+  \small
+  \begin{itemize}
+    \item \textbf{95\% confidence interval} (paired bootstrap): the range where the gain probably lies. If it contains 0, the gain may be zero.
+    \item \textbf{$p$-value} (paired randomization test): how often chance alone gives a difference this large.
+    \item \textbf{Holm correction:} we make many comparisons, so each $p$ is made stricter.
+    \item 10,000 draws each, with fixed random seeds.
+  \end{itemize}
+  \begin{block}{Fixed before the test run}
+    \textbf{H1 passes on a dataset only if} the Holm-adjusted $p$ is below 0.05 \textbf{and} the lower end of the interval is above 0 (NDCG@10, history group 0--4).\\[2pt]
+    \textbf{Default feed:} ``For You'' becomes \texttt{social} only if H1 passes on \textbf{both} tests and the H0 gate passes.
+  \end{block}
+  \footnotesize \textbf{Reproducible:} one command, \texttt{npm run thesis:repro}, rebuilds every result except the time measurement (E7) and compares each file with a recorded hash.
+\end{frame}
+
+%% ── 18. Counts ────────────────────────────────────────
+\begin{frame}
+  \frametitle{6.1 -- The results in plain counts}
+  \small
+  Number of test users whose hidden post is in the \textbf{top 10}
+  \par\vspace{3mm}
+  \centering
+  % SOURCE: per-user ranks of run p7-main (rank <= 10), kept test users; counted on 2026-12-01. Count / users = Recall@10.
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Test users & Users & BL2 & BL4 (Reddit hot) & \textbf{H} \\
+    \midrule
+    \texttt{syn-W2M-M}, all & 541 & 9 & 12 & \textbf{51} \\
+    \texttt{syn-W2M-M}, 0--4 interactions & 174 & 4 & 4 & \textbf{11} \\
+    \texttt{digg2009}, all & 64,573 & 3,233 & \textbf{21,527} & 3,236 \\
+    \texttt{digg2009}, 0--4 interactions & 20,644 & 1,139 & \textbf{7,017} & 1,144 \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{4mm}
+  \raggedright
+  \begin{itemize}
+    \item \textbf{Synthetic:} H finds far more posts than BL2. But for new users the difference is only \textbf{7 users}.
+    \item \textbf{Digg:} H and BL2 are almost the same. A time-decay formula finds many times more.
+    \item The numbers are small on synthetic data because one post must be found among up to 2,000.
+  \end{itemize}
+\end{frame}
+
+%% ── 19. E1 ────────────────────────────────────────
+\begin{frame}
+  \frametitle{6.2 -- The sanity gate (H0), then all methods (E1)}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \begin{block}{H0 gate: passes}
+        \small H-follow against BL2 on W0: gain \hZeroWZeroNdcgHFollowTenAllGain{}, 95\% interval from \hZeroWZeroNdcgHFollowTenAllCiLow{} to \hZeroWZeroNdcgHFollowTenAllCiHigh{}. The interval contains 0, so random follows do not help. A win here would mean a bug or a leak.
+      \end{block}
+      \begin{itemize}\small
+        \item \texttt{syn-W2M-M}: $H$ reaches \eOneWTwoMNdcgHTenAllValue{}, BL2 only \eOneWTwoMNdcgBLTwoTenAllValue{}.
+        \item \texttt{digg2009}: $H$ and BL2 are equal (\eOneDiggNdcgHTenAllValue{} and \eOneDiggNdcgBLTwoTenAllValue{}). The ``hot'' baselines BL4 and BL5 are far better.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \small NDCG@10 on the test split, all users\\[1mm]
+      \footnotesize
+      \begin{tabular}{lrr}
+        \toprule
+        Method & \texttt{syn-W2M-M} & \texttt{digg2009} \\
+        \midrule
+        BL0  & \eOneWTwoMNdcgBLZeroTenAllValue{}  & \eOneDiggNdcgBLZeroTenAllValue{} \\
+        BL1  & \eOneWTwoMNdcgBLOneTenAllValue{}   & \eOneDiggNdcgBLOneTenAllValue{} \\
+        BL2  & \eOneWTwoMNdcgBLTwoTenAllValue{}   & \eOneDiggNdcgBLTwoTenAllValue{} \\
+        BL2t & \eOneWTwoMNdcgBLTwoTTenAllValue{}  & \eOneDiggNdcgBLTwoTTenAllValue{} \\
+        BL3  & \eOneWTwoMNdcgBLThreeTenAllValue{} & \eOneDiggNdcgBLThreeTenAllValue{} \\
+        BL4  & \eOneWTwoMNdcgBLFourTenAllValue{}  & \eOneDiggNdcgBLFourTenAllValue{} \\
+        BL5  & \eOneWTwoMNdcgBLFiveTenAllValue{}  & \eOneDiggNdcgBLFiveTenAllValue{} \\
+        BL6  & \eOneWTwoMNdcgBLSixTenAllValue{}   & \eOneDiggNdcgBLSixTenAllValue{} \\
+        \midrule
+        $H$  & \textbf{\eOneWTwoMNdcgHTenAllValue{}} & \textbf{\eOneDiggNdcgHTenAllValue{}} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ── 20. H1 ────────────────────────────────────────
+\begin{frame}
+  \frametitle{6.3 -- H1 fails on both co-primary tests (E2)}
+  \centering
+  \small
+  Gain of $H$ over BL2 in NDCG@10, history group 0--4\\[1.5mm]
+  \footnotesize
+  \begin{tabular}{lrrrrrl}
+    \toprule
+    Test & Users & Gain & CI low & CI high & Holm $p$ & H1 \\
+    \midrule
+    \texttt{syn-W2M-M} & \eTwoWTwoMNdcgTenZeroFourN{} & \eTwoWTwoMNdcgTenZeroFourGain{} & \eTwoWTwoMNdcgTenZeroFourCiLow{} & \eTwoWTwoMNdcgTenZeroFourCiHigh{} & \eTwoWTwoMNdcgTenZeroFourPHolm{} & fails \\
+    \texttt{digg2009}  & \eTwoDiggNdcgTenZeroFourN{} & \eTwoDiggNdcgTenZeroFourGainFull{} & \eTwoDiggNdcgTenZeroFourCiLowFull{} & \eTwoDiggNdcgTenZeroFourCiHighFull{} & \eTwoDiggNdcgTenZeroFourPHolm{} & fails \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{2mm}
+  \raggedright\small
+  \begin{itemize}
+    \item \textbf{\texttt{syn-W2M-M}:} the gain is positive, but the interval contains 0 and the Holm $p$ is above 0.05. There are few users in the group, so the interval is wide.
+    \item \textbf{\texttt{digg2009}:} the lower end of the interval is above 0, but only by a very small amount (six decimals shown). The Holm $p$ is above 0.05. H1 needs both conditions.
+    \item At $K = 20$, groups 0 and 0--4 of Digg pass both conditions, with tiny gains. H1 was fixed at $K = 10$, so this is not read as a pass.
+    \item The only row of family F1 at $K = 10$ where both conditions hold is the opposite of the hope: users of \texttt{syn-W2M-M} with 20 or more earlier interactions gain \eTwoWTwoMNdcgTenTwentyPlusGain{} (interval \eTwoWTwoMNdcgTenTwentyPlusCiLow{} to \eTwoWTwoMNdcgTenTwentyPlusCiHigh{}, Holm $p$ \eTwoWTwoMNdcgTenTwentyPlusPHolm{}).
+  \end{itemize}
+\end{frame}
+
+%% ── 21. E2 figure ────────────────────────────────────────
+\begin{frame}
+  \frametitle{6.4 -- E2: the gain by history group}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      name=left, gainplot,
+      title={\texttt{syn-W2M-M}},
+      xlabel={History group},
+      symbolic x coords={0,1-4,0-4,5-19,20+},
+      xtick={0,1-4,0-4,5-19,20+},
+      xticklabels={0,1--4,0--4,5--19,20+},
+    ]
+      \addplot[black] table[col sep=comma, x=bin, y=mean_diff,
+        y error plus expr=\thisrow{ci_high}-\thisrow{mean_diff},
+        y error minus expr=\thisrow{mean_diff}-\thisrow{ci_low},
+        discard if not={dataset}{syn-W2M-M}]{\resultsdir/fig-e2-history.csv};
+    \end{axis}
+    \begin{axis}[
+      at={(left.east)}, anchor=west, xshift=1.9cm, gainplot,
+      title={\texttt{digg2009}},
+      xlabel={History group},
+      symbolic x coords={0,1-4,0-4,5-19,20+},
+      xtick={0,1-4,0-4,5-19,20+},
+      xticklabels={0,1--4,0--4,5--19,20+},
+      scaled y ticks=base 10:4,
+      yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=0},
+    ]
+      \addplot[black] table[col sep=comma, x=bin, y=mean_diff,
+        y error plus expr=\thisrow{ci_high}-\thisrow{mean_diff},
+        y error minus expr=\thisrow{mean_diff}-\thisrow{ci_low},
+        discard if not={dataset}{digg2009}]{\resultsdir/fig-e2-history.csv};
+    \end{axis}
+  \end{tikzpicture}
+  \par\vspace{1mm}
+  \raggedright\footnotesize
+  Marks: mean gain with the 95\% interval, $K = 10$. The dashed line is 0. Group 0--4 is the group of H1. \texttt{digg2009} is on its own, much smaller scale.\par
+  \small On \texttt{syn-W2M-M} the gain grows with history: \eTwoWTwoMNdcgTenZeroFourGain{} in group 0--4 and \eTwoWTwoMNdcgTenTwentyPlusGain{} in group 20+. On Digg it is near 0 in every group.
+\end{frame}
+
+%% ── 22. Orientation groups ────────────────────────────────────────
+\begin{frame}
+  \frametitle{6.5 -- Your groups: 5 or fewer against more than 20 interactions (exploratory)}
+  \centering
+  \footnotesize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llrcll}
+    \toprule
+    Test & Group & Users & Recall@10: BL2 $\to$ H & Recall@10 gain [CI] & NDCG@10 gain [CI] \\
+    \midrule
+    \texttt{syn-W2M-M} & 5 or fewer & \orientWTwoMZeroFiveN{} & \orientWTwoMRecallBLTwoTenZeroFiveValue{} $\to$ \orientWTwoMRecallHTenZeroFiveValue{} & \orientWTwoMRecallTenZeroFiveGain{} [\orientWTwoMRecallTenZeroFiveCiLow{}, \orientWTwoMRecallTenZeroFiveCiHigh{}] & \orientWTwoMNdcgTenZeroFiveGain{} [\orientWTwoMNdcgTenZeroFiveCiLow{}, \orientWTwoMNdcgTenZeroFiveCiHigh{}] \\
+    \texttt{syn-W2M-M} & more than 20 & \orientWTwoMTwentyOnePlusN{} & \orientWTwoMRecallBLTwoTenTwentyOnePlusValue{} $\to$ \orientWTwoMRecallHTenTwentyOnePlusValue{} & \orientWTwoMRecallTenTwentyOnePlusGain{} [\orientWTwoMRecallTenTwentyOnePlusCiLow{}, \orientWTwoMRecallTenTwentyOnePlusCiHigh{}] & \orientWTwoMNdcgTenTwentyOnePlusGain{} [\orientWTwoMNdcgTenTwentyOnePlusCiLow{}, \orientWTwoMNdcgTenTwentyOnePlusCiHigh{}] \\
+    \texttt{digg2009} & 5 or fewer & \orientDiggZeroFiveN{} & \orientDiggRecallBLTwoTenZeroFiveValue{} $\to$ \orientDiggRecallHTenZeroFiveValue{} & \orientDiggRecallTenZeroFiveGain{} [\orientDiggRecallTenZeroFiveCiLow{}, \orientDiggRecallTenZeroFiveCiHigh{}] & \orientDiggNdcgTenZeroFiveGain{} [\orientDiggNdcgTenZeroFiveCiLow{}, \orientDiggNdcgTenZeroFiveCiHigh{}] \\
+    \texttt{digg2009} & more than 20 & \orientDiggTwentyOnePlusN{} & \orientDiggRecallBLTwoTenTwentyOnePlusValue{} $\to$ \orientDiggRecallHTenTwentyOnePlusValue{} & \orientDiggRecallTenTwentyOnePlusGain{} [\orientDiggRecallTenTwentyOnePlusCiLow{}, \orientDiggRecallTenTwentyOnePlusCiHigh{}] & \orientDiggNdcgTenTwentyOnePlusGain{} [\orientDiggNdcgTenTwentyOnePlusCiLow{}, \orientDiggNdcgTenTwentyOnePlusCiHigh{}] \\
+    \bottomrule
+  \end{tabular}}
+  \par\vspace{2mm}
+  \raggedright\small
+  \begin{itemize}
+    \item \textbf{Exploratory.} The bounds come from your Orientation, not from the frozen groups, and the table was added after the test run: a paired bootstrap interval (CI), no $p$-value. H1 does not change. Thesis: Chapter 6 and Appendix B (Recall and Coverage at $K$ = 5, 10, 20).
+    \item \textbf{\texttt{syn-W2M-M}, 5 or fewer:} both intervals are above 0, but for group 0--4 (E2) the interval contains 0. The only difference is the users with exactly 5 interactions (\orientWTwoMZeroFiveN{} against \eTwoWTwoMNdcgTenZeroFourN{} users). With so few users, the result depends on where the group ends.
+    \item \textbf{More than 20} gains the most: again the opposite of ``better at cold start''. \textbf{Digg:} H and BL2 are about equal in both groups.
+  \end{itemize}
+\end{frame}
+
+%% ── 23. E3 ────────────────────────────────────────
+\begin{frame}
+  \frametitle{6.6 -- E3: the gain by number of followees (H2)}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      name=left, gainplot,
+      title={W2 cells (synthetic)},
+      xlabel={Followees},
+      symbolic x coords={0,1-4,5-19,20+},
+      xtick={0,1-4,5-19,20+},
+      xticklabels={0,1--4,5--19,20+},
+      legend style={font=\scriptsize, at={(0.5,-0.32)}, anchor=north, legend columns=-1},
+    ]
+      \addplot[black, xshift=-5pt, mark=triangle*, mark options={solid, fill=white}] table[col sep=comma, x=bin, y=mean_diff,
+        y error plus expr=\thisrow{ci_high}-\thisrow{mean_diff},
+        y error minus expr=\thisrow{mean_diff}-\thisrow{ci_low},
+        keep rows={dataset}{syn-W2L-M}{n}{1}]{\resultsdir/fig-e3-density.csv};
+      \addlegendentry{W2L}
+      \addplot[black, xshift=0pt, mark=*] table[col sep=comma, x=bin, y=mean_diff,
+        y error plus expr=\thisrow{ci_high}-\thisrow{mean_diff},
+        y error minus expr=\thisrow{mean_diff}-\thisrow{ci_low},
+        keep rows={dataset}{syn-W2M-M}{n}{1}]{\resultsdir/fig-e3-density.csv};
+      \addlegendentry{W2M}
+      \addplot[black, xshift=5pt, mark=square*, mark options={solid, fill=white}] table[col sep=comma, x=bin, y=mean_diff,
+        y error plus expr=\thisrow{ci_high}-\thisrow{mean_diff},
+        y error minus expr=\thisrow{mean_diff}-\thisrow{ci_low},
+        keep rows={dataset}{syn-W2H-M}{n}{1}]{\resultsdir/fig-e3-density.csv};
+      \addlegendentry{W2H}
+    \end{axis}
+    \begin{axis}[
+      at={(left.east)}, anchor=west, xshift=1.9cm, gainplot,
+      title={\texttt{digg2009}},
+      xlabel={Followees},
+      symbolic x coords={0,1-4,5-19,20+},
+      xtick={0,1-4,5-19,20+},
+      xticklabels={0,1--4,5--19,20+},
+      scaled y ticks=base 10:4,
+      yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=0},
+    ]
+      \addplot[black] table[col sep=comma, x=bin, y=mean_diff,
+        y error plus expr=\thisrow{ci_high}-\thisrow{mean_diff},
+        y error minus expr=\thisrow{mean_diff}-\thisrow{ci_low},
+        discard if not={dataset}{digg2009}]{\resultsdir/fig-e3-density.csv};
+    \end{axis}
+  \end{tikzpicture}
+  \par\vspace{1mm}
+  \raggedright\footnotesize
+  Bin 1--4 holds too few users in the W2 cells and has no mark. The dashed line is 0.\par
+  \small The gain is already there at 0 followees (W2L \eThreeWTwoLNdcgTenZeroGain{}, W2M \eThreeWTwoMNdcgTenZeroGain{}, W2H \eThreeWTwoHNdcgTenZeroGain{}) and is lower at 20 or more (\eThreeWTwoLNdcgTenTwentyPlusGain{}, \eThreeWTwoMNdcgTenTwentyPlusGain{}, \eThreeWTwoHNdcgTenTwentyPlusGain{}). \textbf{H2 is not supported.} With few followees, these data cannot say (slide 11). With 0 followees, the gain comes from communities.
+\end{frame}
+
+%% ── 24. E5 ────────────────────────────────────────
+\begin{frame}
+  \frametitle{6.7 -- E5: is the result built into the data?}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      gainplot,
+      width=0.88\textwidth,
+      height=4.9cm,
+      symbolic x coords={syn-W0-M,syn-W1-M,syn-W2L-M,syn-W2M-M,syn-W2H-M,h0-gate,topic-signal,shuffled,own-tuning,syn-W2M-M-shuffled},
+      xmin=syn-W0-M, xmax=shuffled,
+      enlarge x limits=0.08,
+      xtick={syn-W0-M,syn-W1-M,syn-W2L-M,syn-W2M-M,syn-W2H-M,h0-gate,topic-signal,shuffled},
+      xticklabels={W0,W1,W2L,W2M,W2H,{W0, H-follow (gate)},{W0, W2M values},{W2M, shuffled}},
+      xticklabel style={rotate=25, anchor=east},
+      legend style={font=\scriptsize, at={(0.02,0.97)}, anchor=north west},
+      legend cell align=left,
+    ]
+      \addplot[black, mark=*] table[col sep=comma, x=dataset, y=mean_diff,
+        y error plus expr=\thisrow{ci_high}-\thisrow{mean_diff},
+        y error minus expr=\thisrow{mean_diff}-\thisrow{ci_low},
+        discard if not={variant}{own-tuning}]{\resultsdir/fig-e5-worlds.csv};
+      \addlegendentry{Each world with its own tuning}
+      \addplot[black, mark=square*, mark options={solid, fill=white}] table[col sep=comma, x=variant, y=mean_diff,
+        y error plus expr=\thisrow{ci_high}-\thisrow{mean_diff},
+        y error minus expr=\thisrow{mean_diff}-\thisrow{ci_low},
+        discard if={variant}{own-tuning}]{\resultsdir/fig-e5-worlds.csv};
+      \addlegendentry{Control runs}
+    \end{axis}
+  \end{tikzpicture}
+  \par
+  \raggedright\small
+  \begin{itemize}\setlength\itemsep{0pt}
+    \item The gain grows with the influence in the data: W0 \eFiveWZeroNdcgTenAllGain{}, W1 \eFiveWOneNdcgTenAllGain{}, W2L \eFiveWTwoLNdcgTenAllGain{}, W2M \eFiveWTwoMNdcgTenAllGain{}, W2H \eFiveWTwoHNdcgTenAllGain{}.
+    \item W0 and W1 have no influence and the gain is still positive (on W0 the interval contains 0): the community term works as a topic signal. Shuffled engagement times keep most of the gain (\eFiveWTwoMShuffledNdcgTenAllGain{} against \eFiveWTwoMNdcgTenAllGain{}).
+  \end{itemize}
+\end{frame}
+
+%% ── 25. Answers ────────────────────────────────────────
+\begin{frame}
+  \frametitle{6.8 -- The answers}
+  \small
+  \begin{block}{RQ1: I could not show it on these data}
+    \footnotesize H1 fails on both tests.
+    \begin{itemize}
+      \item Synthetic: few users in group 0--4 (\eTwoWTwoMNdcgTenZeroFourN{}), and for a new user the score has little to say (slide 13). The gain grows with history.
+      \item Digg: the social terms change almost nothing. What works there is \textbf{time decay} (BL4, BL5). Why the social part is so weak is not tested.
+    \end{itemize}
+  \end{block}
+  \begin{block}{RQ2: in what these data can test, no level where it starts to help}
+    \footnotesize The gain is already there at 0 followees and does not rise (H2 not supported). Users with only a few followees are barely tested.
+  \end{block}
+  \textbf{What the hybrid really uses (E4, \texttt{syn-W2M-M}):} the community term alone gains \eFourWTwoMNdcgHCommTenAllGain{}, the follow terms alone \eFourWTwoMNdcgHFollowTenAllGain{}, the full score \eFourWTwoMNdcgHTenAllGain{}.\\
+  \footnotesize In the generator a community is a topic. So the gain is a \textbf{topic-interest signal}. It is personalization, but it is not the social signal that RQ1 asked about.
+\end{frame}
+
+%% ── 26. Breadit and limits ────────────────────────────────────────
+\begin{frame}
+  \frametitle{6.9 -- For Breadit, and the limits}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{For Breadit}
+      \begin{itemize}\small
+        \item \textbf{The default feed stays as it is.} H1 failed, so the rule keeps ``For You'' unchanged. \texttt{algo=social} stays as an option. A later study can change the default with one variable, no new code.
+        \item \textbf{Cost is not the reason} (E7): median time of page 1 is \eSevenChronoMedian{}~ms (\texttt{chrono}), \eSevenEngagementMedian{}~ms (\texttt{engagement}), \eSevenSocialMedian{}~ms (\texttt{social}); one machine, one virtual user.
+        \item \textbf{The offline numbers are about the live code}: same package, parity test.
+        \item A stronger time decay may help Explore, but only on some data. It needs its own test. Future work.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Limits}
+      \begin{itemize}\small
+        \item Synthetic data: we wrote the generator, and a community is a topic in it.
+        \item Synthetic users follow nobody or at least ten accounts.
+        \item Digg is small, special and has no communities.
+        \item No real data for the community term (the Hive data refused access).
+        \item Small group 0--4. The tuned $\alpha$ and $\beta$ sit at the edge of the grid.
+        \item Offline test: one item per user. It does not measure whether users are happier.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ── 27. Cost of change ────────────────────────────────────────
+\begin{frame}
+  \frametitle{7.1 -- If something must change: what has to be done again}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}p{0.25\textwidth}p{0.47\textwidth}p{0.22\textwidth}@{}}
+    \toprule
+    Change & Work & Round 1 results \\
+    \midrule
+    Wording or explanation & Edit slides and thesis text. No new run. & unchanged \\
+    A new user group, or a metric that needs only the rank of the test item & New table from the saved per-user ranks. No new ranking. Reported as exploratory. & unchanged \\
+    A rule of the score & New method name; tune on validation; run the test; rewrite parts of Chapters 3, 6, 7, 9 and the abstract. & kept; a new Digg result is \textbf{post-hoc} \\
+    The synthetic generator & New settings and a new seed; new datasets; tune every tuned method again; run the synthetic experiments again; rewrite the same chapters. & the old files are kept \\
+    A new real dataset, or a new protocol & New code to convert or to test, then every run. The largest change; not estimated yet. & may no longer compare \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{2mm}
+  \begin{block}{Rules for a second round, so the result stays honest}
+    \scriptsize We already saw the test results. So: write down all changes and the pass rule \textbf{before} any run; tune on validation only; run the test once; keep round 1 in the thesis; no more changes after the new test result.
+  \end{block}
+\end{frame}
+
+%% ── 28. Round 2 proposal ────────────────────────────────────────
+\begin{frame}
+  \frametitle{7.2 -- A proposal for a second round (not run yet)}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \textbf{Why H may have failed}
+      \begin{enumerate}\footnotesize
+        \item \textbf{Scale} (my reading, not tested): engagement has no upper limit; the social part has one.
+        \item \textbf{Weak base in time} (seen on Digg): BL4 and BL5 reach \eOneDiggNdcgBLFourTenAllValue{} and \eOneDiggNdcgBLFiveTenAllValue{}, BL2 only \eOneDiggNdcgBLTwoTenAllValue{}.
+        \item \textbf{Cold start} (my reading): every followee gets the same trust; and group 0--4 is small.
+        \item \textbf{Topic signal} (seen on synthetic data): the gain is mostly the community term.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Score: a new method, ``Hv2''}
+      \begin{itemize}\footnotesize
+        \item One scale for the three parts.
+        \item A base with time decay (the BL4 form), and Hv2 is compared with \textbf{that same base}, so the social part is measured alone.
+        \item A prior from the activity of all users, not an equal share.
+        \item My estimate: about 2 days of code and runs.
+      \end{itemize}
+      \textbf{Data: a new generator version}
+      \begin{itemize}\footnotesize
+        \item Follow lists with the \textbf{shape} of Digg's. Posts with more interactions: to decide.
+        \item A new seed gives a synthetic test that nobody has seen.
+        \item Matched to Digg, never adjusted to make H win. Effort not estimated yet.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \par\vspace{2mm}
+  \footnotesize These change the score or the data. They cannot promise a better result: cause 4 may stay.
+\end{frame}
+
+%% ── 29. Status ────────────────────────────────────────
+\begin{frame}
+  \frametitle{7.3 -- Status: what is done and what is left}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{Done}
+      \begin{itemize}\scriptsize
+        \item \textbf{Data} (P3, P4): the synthetic generator, the Digg 2009 adapter, the loader into Postgres.
+        \item \textbf{Ranking and harness} (P5): \texttt{@breadit/ranking}, metrics, statistics, the leakage and double-run tests.
+        \item \textbf{Social feed in the app} (P6): \texttt{algo}, the parity test, the feed toggle.
+        \item \textbf{Experiments} (P7): E1 to E8, the H0 gate, the cost benchmark E7, and your Orientation metrics.
+        \item \textbf{Reproduction} (P8): \texttt{npm run thesis:repro}, and the default feed decided by the rule.
+        \item \textbf{Thesis} (P9): Chapters 1 to 9, abstract and appendix in LaTeX; the final checks passed on 2026-11-28.
+        \item \textbf{App and demo} (P10): page sweep and fixes, security fixes, the demo script, a run guide.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \textbf{Left}
+      \begin{itemize}\scriptsize
+        \item The figures of Chapter 4 (drawn by hand).
+        \item After your feedback: revise the chapters and the abstract.
+        \item Round 2 (Hv2), if you agree; otherwise future work.
+        \item Defense slides, then the freeze (\texttt{thesis:check} again, tag, clean clone).
+        \item Future work: the schema migration, the Hive check, NestJS and Fastify upgrades.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ── 30. Questions 1 ────────────────────────────────────────
+\begin{frame}
+  \frametitle{Questions (1/2): please confirm or change before any new run}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}rp{0.58\textwidth}p{0.34\textwidth}@{}}
+    \toprule
+    & Question & My proposal \\
+    \midrule
+    Q1 & \textbf{Question and hypotheses.} Do you confirm RQ1, RQ2, H1, H2 and the H0 gate (slides 3--4)? & Keep them as written \\
+    Q2 & \textbf{Data.} Are Digg 2009 and the synthetic worlds acceptable? Digg is ``for research purposes only'' with no license text: is this enough? & Keep both and state the limits \\
+    Q3 & \textbf{Generator.} Must the synthetic data change: the follow lists, or the interactions per post (slide 11)? & Change it only in a second round \\
+    Q4 & \textbf{Score.} Do you accept the author term and the prior $m$ instead of 3 phases? Is there a rule you want changed (scale, time decay, prior)? & H stays as round 1; any change is a new method \\
+    Q5 & \textbf{Measurement.} Do you accept one test item per user, one global cut time, NDCG@10 and group 0--4? Is your ``5 or fewer / more than 20'' comparison right as an exploratory part? & Keep the frozen rule; your groups stay exploratory \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+%% ── 31. Questions 2 ────────────────────────────────────────
+\begin{frame}
+  \frametitle{Questions (2/2): results, next steps and school rules}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}rp{0.58\textwidth}p{0.34\textwidth}@{}}
+    \toprule
+    & Question & My proposal \\
+    \midrule
+    Q6 & \textbf{Negative result.} Do you accept it as the main result? Does a gain from the community term (a topic signal) count as an answer to RQ1? & Report it as it is; a topic signal is not the social signal of RQ1 \\
+    Q7 & \textbf{Second round.} Do you want one (slide 28), or should it be future work in Chapter 9? & One round only, and only if you want a change \\
+    Q8 & \textbf{Default feed.} H1 failed, so ``For You'' stays as it is and \texttt{social} stays an option. Do you agree? & Yes, by the rule set before the test \\
+    Q9 & \textbf{Format.} Is the limit of 120 pages with or without the appendix? Are our nine chapters the required ones? & -- \\
+    Q10 & \textbf{Dates.} When are the submission and the defense? When do you want to see the next version? & The dates decide if a second round fits \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\end{document}
