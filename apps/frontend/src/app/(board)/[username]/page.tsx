@@ -131,7 +131,9 @@ const UserPage = async ({
                 />
               </div>
             </div>
-            <div className="flex w-full items-center justify-end gap-2 p-2">
+            {/* relative: keeps the buttons above the name block below, which is pulled up over this row.
+                No z-index: it would trap the Edit profile modal under the sticky header. */}
+            <div className="relative flex w-full items-center justify-end gap-2 p-2">
               {userId && userId !== user.id && (
                 <MessageButton targetUserId={user.id} />
               )}
