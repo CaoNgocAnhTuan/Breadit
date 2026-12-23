@@ -13,7 +13,7 @@ An edge goes straight from box to box, or through the points written in the file
 **One style for all figures** (sample: Figure 4.9).
 
 - 586 px wide is the text width (15.5 cm), so a figure is drawn at its real size. Arial 11 px (8.25 pt in print).
-- Grey box: a part of the platform. **Blue box: a new part of the thesis.** Amber: stored data. Dashed box: an outside service. The colours can be told apart by colour-blind readers, and the shape says the same as the colour.
+- Light green box: a part of the platform. **Light blue box with a thick border: a new part of the thesis.** Amber: stored data. White dashed box: outside the platform (the browser, SMTP, Cloudinary). The colours can be told apart by colour-blind readers, and the shape says the same as the colour.
 - Icons only in the architecture figures. They are inside the `.drawio` file: Lucide (ISC licence) and Simple Icons (CC0). A logo names the product it stands for.
 - Use case, activity, sequence and ERD figures follow UML or crow's foot notation and have no icons.
 
