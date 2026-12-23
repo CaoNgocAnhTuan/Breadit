@@ -104,7 +104,7 @@ You can check every number: `scorer('H')` in `@breadit/ranking` gives 1050, 1000
 
 | Id | Rule | Why it is in the study |
 |---|---|---|
-| BL0 | followees first, newest first | the current "For You" |
+| BL0 | followees first, newest first | stands for the current "For You" |
 | BL1 | newest first | the simplest feed |
 | BL2 | engagement | the current Explore; **the reference for H1**, because the question is "better than what the app does now" |
 | BL2t | engagement with a tuned age weight | so that H is not the only tuned method |

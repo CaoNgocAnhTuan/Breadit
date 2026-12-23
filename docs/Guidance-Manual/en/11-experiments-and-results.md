@@ -89,7 +89,7 @@ NDCG@10, all users (Table e1):
 
 | Method | `syn-W2M-M` | `digg2009` |
 |---|---|---|
-| BL0 (production For You) | 0.005 | 0.026 |
+| BL0 (stands for the production For You) | 0.005 | 0.026 |
 | BL2 (production Explore) | 0.009 | 0.024 |
 | BL2t (BL2, tuned age weight) | 0.011 | 0.027 |
 | BL4 (Reddit hot) | 0.009 | **0.197** |
@@ -102,7 +102,7 @@ NDCG@10, all users (Table e1):
 - **Digg:** H equals BL2, and the two "hot" formulas are about eight times better. Digg stories are all front-page stories with many votes; what predicts the next vote is how fresh a story is. BL4 and BL5 divide by a power of age; BL2 only subtracts a small linear age term.
 - **Coverage@10:** on `syn-W2M-M`, H covers fewer distinct posts than BL2 (0.210 against 0.250); on Digg both are 0.144. A personal score concentrates on what each user already likes.
 
-**Against today's For You (BL0).** H1 compares H with BL2, but the For You feed of today is BL0. This comparison was planned (family F2) and is in the table `for-you`. H minus BL0, NDCG@10:
+**Against BL0, which stands for today's For You.** H1 compares H with BL2. The For You feed of today is a time order, and BL0 stands for it: the live feed shows only your posts and those of your followees, and BL0 adds the rest of the pool after them. This comparison was planned (family F2) and is in the table `for-you`. H minus BL0, NDCG@10:
 
 | Dataset | Group | Users | BL0 | H | Gain | 95% interval | p (Holm) |
 |---|---|---|---|---|---|---|---|
@@ -190,12 +190,12 @@ The figure data is `fig-e5-worlds.csv`: one row for each row of table e5 (eight 
 **What it means:**
 - **Across the three W2 cells, the gain grows with influence**, so when there is more influence in the data, H gains more.
 - **W0 and W1 still show a positive gain** without any influence. In W1 the interval is above 0. In W0 it contains 0, so the W0 gain is not clearly above 0. What H gains there comes from the topic signal of the community term: users keep liking the topics they liked before. That is prediction, not influence.
-- **Shuffling the engagement times keeps most of the gain** (0.042 of 0.045). So the gain does not depend on who engaged first. This points to correlation (same tastes) more than influence (copying followees). Influence against correlation is the question of reference [23] of super-plan §10. Only its record was seen, so nothing more is taken from it ([14](14-reference-cards.md)).
+- **Shuffling the engagement times keeps most of the gain** (0.042 of 0.045). So the gain does not depend on who engaged first. This points to correlation (same tastes) more than influence (copying followees). The test follows the shuffle test of Anagnostopoulos et al. (2008), section 3.2, reference [23] of super-plan §10 ([14](14-reference-cards.md)).
 
 ## 10. E6 and E8: robustness
 
 - **E6, ties.** With the reversed tie-break, NDCG@10 changes by at most 0.001 (BL4: 0.009 → 0.008 on `syn-W2M-M` and 0.197 → 0.196 on `digg2009`; BL5 on `syn-W2M-M`: 0.009 → 0.010; all others equal at 3 decimals). Ties do not change any conclusion.
-- **E8, a larger pool** (14 days, 4,000 posts instead of 7 days, 2,000). On `syn-W2M-M`: H 0.054 → 0.048, BL2 0.009 → 0.008, BL6 0.011 → 0.010. Every method drops a little (more posts compete), and the order stays the same.
+- **E8, a larger pool** (14 days, 4,000 posts instead of 7 days, 2,000). On `syn-W2M-M`: H 0.054 → 0.048, BL2 0.009 → 0.008, BL6 0.011 → 0.010. Every method drops a little, and the order stays the same. The two pools do not have the same users: with the larger pool no test user is left out.
 
 ## 11. E7: the cost of the three feeds
 

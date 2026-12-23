@@ -51,7 +51,7 @@ Thuật ngữ chuyên ngành được giữ nguyên tiếng Anh, vì thesis và 
 
 | Id | Nghĩa |
 |---|---|
-| **BL0** | "For You" của production: bài của followee trước, mới nhất trước, sau đó tới các bài còn lại. |
+| **BL0** | Đại diện cho "For You" của production: bài của followee trước, mới nhất trước, sau đó tới các bài còn lại của pool. Feed thật chỉ hiện bài của bạn và của followee, không có bài community. |
 | **BL1** | Mới nhất trước. |
 | **BL2** | Điểm Explore của production (= engagement). **Phương pháp tham chiếu của H1.** |
 | **BL2t** | BL2 với trọng số tuổi bài được tune (lưới 0,0625 … 1, production là 0,25). |

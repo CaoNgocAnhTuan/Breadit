@@ -104,7 +104,7 @@ Bạn có thể tự kiểm mọi con số: `scorer('H')` trong `@breadit/rankin
 
 | Id | Luật | Vì sao có trong nghiên cứu |
 |---|---|---|
-| BL0 | followee trước, mới nhất trước | "For You" hiện tại |
+| BL0 | followee trước, mới nhất trước | đại diện cho "For You" hiện tại |
 | BL1 | mới nhất trước | feed đơn giản nhất |
 | BL2 | engagement | Explore hiện tại; **tham chiếu cho H1**, vì câu hỏi là "có tốt hơn cái app đang làm không" |
 | BL2t | engagement với trọng số tuổi được tune | để H không phải là phương pháp duy nhất được tune |

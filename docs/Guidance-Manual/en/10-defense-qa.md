@@ -72,7 +72,7 @@ Sampled metrics can change which method looks best (Krichene and Rendle 2020). W
 RQ1 is about users with little history, and 10 is about one screen of a feed. Fixing one primary metric and group before the test run avoids picking the best-looking number afterwards.
 
 **Q16. Why is BL2 the reference and not BL5, the strongest baseline?**
-BL2 is the score of today's Explore feed, and it is also the engagement part of H. So H minus BL2 shows exactly what the social and community terms add. Today's For You is BL0, see Q44. H is also compared with every other baseline (family F2), so a reader sees how it does against BL5.
+BL2 is the score of today's Explore feed, and it is also the engagement part of H. So H minus BL2 shows exactly what the social and community terms add. BL0 stands for today's For You, see Q44. H is also compared with every other baseline (family F2), so a reader sees how it does against BL5.
 *Evidence:* implementation-plan §3.3; E1 (`.docs/results/p7-main/`): on `digg2009`, BL5 (0.199) and BL4 (0.197) are far above H (0.024); on `syn-W2M-M`, H (0.054) is far above every baseline.
 
 **Q17. Are the baselines tuned as well as your method?**
@@ -172,7 +172,7 @@ That is a real result, and we report it: NDCG@10 is 0.197 (BL4) and 0.199 (BL5) 
 *Evidence:* E1; Chapter 7 §7.1 and §7.4.
 
 **Q40. What is new compared with the pre-thesis?**
-Three things for the thesis: the pure ranking package, the offline evaluation (`eval/`), and the ranked For You options (`algo`) with a parity test. Around them: automatic tests (none were found at the tag `v1-prethesis`; Chapter 8 counts 1,064 now), bug and security fixes, and demo, repro and check scripts. The database got one new column (`User.passwordVersion`). The architecture, the Explore formula and the default For You order are the same. The pre-thesis report mentioned a LightFM pipeline that does not exist, and the thesis corrects it.
+Three things for the thesis: the pure ranking package, the offline evaluation (`eval/`), and the ranked For You options (`algo`) with a parity test. Around them: automatic tests (none were found at the tag `v1-prethesis`; Chapter 8 counts 1,074 now), bug and security fixes, and demo, repro and check scripts. The database got one new column (`User.passwordVersion`). The architecture, the Explore formula and the default For You order are the same. The pre-thesis report mentioned a LightFM pipeline that does not exist, and the thesis corrects it.
 *Evidence:* `git diff v1-prethesis..HEAD`; [13](13-codebase-map.md); Chapter 9.
 
 **Q41. In your synthetic data, who follows how many accounts? Can it test H2?**
@@ -188,5 +188,5 @@ The rule was fixed before the test: the default changes only if H1 passes on **b
 *Evidence:* super-plan §4 (default feed rule); E1, E4.
 
 **Q44. Is the hybrid better than the For You feed that users have today?**
-It depends on the data. On the synthetic data, yes over all users (+0.049 NDCG@10, Holm p 0.008); for users with 0–4 interactions the gain (+0.028) is not significant after Holm (p 0.315). On Digg it is better for users with 0–4 interactions (+0.007, Holm p 0.008), but worse for users with 20 or more (−0.016) and over all users (−0.003). On Digg H and BL2 score almost the same, so this gain comes from ranking by engagement, not from the follow graph. This is not H1, so it does not change the default feed.
+It was compared with BL0, which stands for that feed but is not the same: the live feed shows only your posts and those of your followees, and BL0 adds the rest of the pool after them. The answer depends on the data. On the synthetic data, yes over all users (+0.049 NDCG@10, Holm p 0.008); for users with 0–4 interactions the gain (+0.028) is not significant after Holm (p 0.315). On Digg it is better for users with 0–4 interactions (+0.007, Holm p 0.008), but worse for users with 20 or more (−0.016) and over all users (−0.003). On Digg H and BL2 score almost the same, so this gain comes from ranking by engagement, not from the follow graph. This is not H1, so it does not change the default feed.
 *Evidence:* [11 §5](11-experiments-and-results.md); `.docs/results/p7-report/tables/for-you.tex` (family F2, planned before the test).

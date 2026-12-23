@@ -49,7 +49,7 @@ Every term and symbol used in the thesis, in one place. Each entry is one or two
 
 | Id | Meaning |
 |---|---|
-| **BL0** | Production "For You": posts of followees first, newest first, then the rest. |
+| **BL0** | Stands for the production "For You": posts of followees first, newest first, then the rest of the pool. The live feed shows only your posts and those of your followees, and no community posts. |
 | **BL1** | Newest first. |
 | **BL2** | Production Explore score (= engagement). **The reference method of H1.** |
 | **BL2t** | BL2 with its age weight tuned (grid 0.0625 … 1, production 0.25). |

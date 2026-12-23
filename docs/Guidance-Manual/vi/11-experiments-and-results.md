@@ -89,7 +89,7 @@ NDCG@10, tất cả user (bảng e1):
 
 | Phương pháp | `syn-W2M-M` | `digg2009` |
 |---|---|---|
-| BL0 (For You production) | 0.005 | 0.026 |
+| BL0 (đại diện cho For You production) | 0.005 | 0.026 |
 | BL2 (Explore production) | 0.009 | 0.024 |
 | BL2t (BL2, age weight đã tune) | 0.011 | 0.027 |
 | BL4 (Reddit hot) | 0.009 | **0.197** |
@@ -102,7 +102,7 @@ NDCG@10, tất cả user (bảng e1):
 - **Digg:** H bằng BL2, còn hai công thức "hot" tốt hơn khoảng tám lần. Mọi story của Digg đều là story trang nhất với rất nhiều vote; điều dự đoán được vote tiếp theo là story còn mới tới đâu. BL4 và BL5 chia cho một luỹ thừa của tuổi bài; BL2 chỉ trừ đi một term tuổi tuyến tính nhỏ.
 - **Coverage@10:** trên `syn-W2M-M`, H phủ ít bài khác nhau hơn BL2 (0.210 so với 0.250); trên Digg cả hai là 0.144. Một điểm cá nhân hoá tập trung vào những gì mỗi user đã thích.
 
-**So với For You hiện tại (BL0).** H1 so H với BL2, nhưng feed For You hiện tại là BL0. So sánh này đã có trong kế hoạch (family F2) và nằm trong bảng `for-you`. H trừ BL0, NDCG@10:
+**So với BL0, baseline đại diện cho For You hiện tại.** H1 so H với BL2. Feed For You hiện tại xếp theo thời gian, và BL0 đại diện cho nó: feed thật chỉ có bài của bạn và của followee, còn BL0 thêm phần còn lại của pool ở phía sau. So sánh này đã có trong kế hoạch (family F2) và nằm trong bảng `for-you`. H trừ BL0, NDCG@10:
 
 | Dataset | Nhóm | User | BL0 | H | Gain | Khoảng 95% | p (Holm) |
 |---|---|---|---|---|---|---|---|
@@ -190,12 +190,12 @@ Dữ liệu cho hình là `fig-e5-worlds.csv`: mỗi dòng của bảng e5 là m
 **Ý nghĩa:**
 - **Trên ba ô W2, gain tăng theo influence**, nên khi dữ liệu có nhiều influence hơn thì H được nhiều gain hơn.
 - **W0 và W1 vẫn có gain dương** dù không có influence. Ở W1, khoảng nằm trên 0. Ở W0, khoảng chứa 0, nên gain ở W0 không rõ ràng nằm trên 0. Phần H được thêm ở đó đến từ tín hiệu topic của community term: user vẫn tiếp tục thích những topic họ đã thích. Đó là dự đoán, không phải influence.
-- **Xáo thời điểm tương tác vẫn giữ phần lớn gain** (0.042 trên 0.045). Vậy gain không phụ thuộc vào việc ai tương tác trước. Điều này nghiêng về correlation (cùng sở thích) hơn là influence (làm theo người mình follow). "Ảnh hưởng hay tương quan" là câu hỏi của tài liệu tham khảo [23] trong super-plan §10. Mới chỉ xem bản ghi của bài đó, nên không lấy thêm gì từ nó ([14](14-reference-cards.md)).
+- **Xáo thời điểm tương tác vẫn giữ phần lớn gain** (0.042 trên 0.045). Vậy gain không phụ thuộc vào việc ai tương tác trước. Điều này nghiêng về correlation (cùng sở thích) hơn là influence (làm theo người mình follow). Phép thử này làm theo shuffle test của Anagnostopoulos và cộng sự (2008), mục 3.2, tài liệu [23] trong super-plan §10 ([14](14-reference-cards.md)).
 
 ## 10. E6 và E8: độ vững
 
 - **E6, hoà điểm.** Với tie-break đảo ngược, NDCG@10 thay đổi nhiều nhất 0.001 (BL4: 0.009 → 0.008 trên `syn-W2M-M` và 0.197 → 0.196 trên `digg2009`; BL5 trên `syn-W2M-M`: 0.009 → 0.010; mọi giá trị khác bằng nhau ở 3 chữ số thập phân). Hoà điểm không làm đổi kết luận nào.
-- **E8, pool lớn hơn** (14 ngày, 4,000 bài thay vì 7 ngày, 2,000 bài). Trên `syn-W2M-M`: H 0.054 → 0.048, BL2 0.009 → 0.008, BL6 0.011 → 0.010. Mọi phương pháp giảm nhẹ (nhiều bài cạnh tranh hơn), và thứ tự giữa chúng không đổi.
+- **E8, pool lớn hơn** (14 ngày, 4,000 bài thay vì 7 ngày, 2,000 bài). Trên `syn-W2M-M`: H 0.054 → 0.048, BL2 0.009 → 0.008, BL6 0.011 → 0.010. Mọi phương pháp giảm nhẹ, và thứ tự giữa chúng không đổi. Hai pool không có cùng tập user: với pool lớn hơn, không test user nào bị loại.
 
 ## 11. E7: chi phí của ba feed
 

@@ -74,7 +74,7 @@ Metric trên mẫu có thể đổi phương pháp trông như thắng (Krichene
 RQ1 nói về user có ít lịch sử, và 10 bài là khoảng một màn hình feed. Cố định một metric và một nhóm chính trước lần chạy test giúp tránh việc chọn con số đẹp nhất sau khi đã thấy kết quả.
 
 **Q16. Vì sao tham chiếu là BL2 mà không phải BL5, baseline mạnh nhất?**
-BL2 là điểm của feed Explore hiện tại, và cũng chính là phần engagement của H. Vì vậy H trừ BL2 cho thấy đúng phần mà term social và community thêm vào. For You hiện tại là BL0, xem Q44. H cũng được so với mọi baseline khác (family F2), nên người đọc thấy H đứng thế nào so với BL5.
+BL2 là điểm của feed Explore hiện tại, và cũng chính là phần engagement của H. Vì vậy H trừ BL2 cho thấy đúng phần mà term social và community thêm vào. BL0 đại diện cho For You hiện tại, xem Q44. H cũng được so với mọi baseline khác (family F2), nên người đọc thấy H đứng thế nào so với BL5.
 *Bằng chứng:* implementation-plan §3.3; E1 (`.docs/results/p7-main/`): trên `digg2009`, BL5 (0.199) và BL4 (0.197) cao hơn H (0.024) rất nhiều; trên `syn-W2M-M`, H (0.054) cao hơn mọi baseline rất nhiều.
 
 **Q17. Các baseline có được tune kỹ như phương pháp của bạn không?**
@@ -174,7 +174,7 @@ Chúng em có đổi, nên hãy nói thẳng. Ban đầu cổng dùng H đầy �
 *Bằng chứng:* E1; Chương 7 §7.1 và §7.4.
 
 **Q40. So với pre-thesis thì có gì mới?**
-Ba thứ thuộc về thesis: package xếp hạng thuần, phần đánh giá offline (`eval/`), và các lựa chọn xếp hạng cho For You (`algo`) kèm parity test. Xung quanh đó: test tự động (không tìm thấy test nào ở tag `v1-prethesis`; hiện Chương 8 đếm 1,064), sửa lỗi và bảo mật, các script demo, repro và kiểm tra. Database thêm một cột (`User.passwordVersion`). Kiến trúc, công thức Explore và thứ tự mặc định của For You giữ nguyên. Báo cáo pre-thesis có nhắc một pipeline LightFM không tồn tại, và thesis đính chính điều đó.
+Ba thứ thuộc về thesis: package xếp hạng thuần, phần đánh giá offline (`eval/`), và các lựa chọn xếp hạng cho For You (`algo`) kèm parity test. Xung quanh đó: test tự động (không tìm thấy test nào ở tag `v1-prethesis`; hiện Chương 8 đếm 1,074), sửa lỗi và bảo mật, các script demo, repro và kiểm tra. Database thêm một cột (`User.passwordVersion`). Kiến trúc, công thức Explore và thứ tự mặc định của For You giữ nguyên. Báo cáo pre-thesis có nhắc một pipeline LightFM không tồn tại, và thesis đính chính điều đó.
 *Bằng chứng:* `git diff v1-prethesis..HEAD`; [13](13-codebase-map.md); Chương 9.
 
 **Q41. Trong dữ liệu synthetic, người ta follow bao nhiêu tài khoản? Nó kiểm tra được H2 không?**
@@ -190,5 +190,5 @@ Quy tắc đã được chốt trước khi test: mặc định chỉ đổi khi
 *Bằng chứng:* super-plan §4 (quy tắc feed mặc định); E1, E4.
 
 **Q44. Hybrid có tốt hơn feed For You mà user đang dùng không?**
-Tuỳ dữ liệu. Trên synthetic thì có, nếu tính mọi user (+0.049 NDCG@10, p Holm 0.008); với user có 0–4 tương tác, gain (+0.028) không có ý nghĩa thống kê sau Holm (p 0.315). Trên Digg, nó tốt hơn cho user có 0–4 tương tác (+0.007, p Holm 0.008), nhưng kém hơn cho user có từ 20 tương tác trở lên (−0.016) và khi tính mọi user (−0.003). Trên Digg, H và BL2 có điểm gần như bằng nhau, nên gain này đến từ việc xếp theo tương tác, không phải từ follow graph. Đây không phải H1, nên feed mặc định không đổi.
+Hybrid được so với BL0. BL0 đại diện cho feed đó nhưng không giống hệt: feed thật chỉ có bài của bạn và của followee, còn BL0 thêm phần còn lại của pool ở phía sau. Câu trả lời tuỳ dữ liệu. Trên synthetic thì có, nếu tính mọi user (+0.049 NDCG@10, p Holm 0.008); với user có 0–4 tương tác, gain (+0.028) không có ý nghĩa thống kê sau Holm (p 0.315). Trên Digg, nó tốt hơn cho user có 0–4 tương tác (+0.007, p Holm 0.008), nhưng kém hơn cho user có từ 20 tương tác trở lên (−0.016) và khi tính mọi user (−0.003). Trên Digg, H và BL2 có điểm gần như bằng nhau, nên gain này đến từ việc xếp theo tương tác, không phải từ follow graph. Đây không phải H1, nên feed mặc định không đổi.
 *Bằng chứng:* [11 §5](11-experiments-and-results.md); `.docs/results/p7-report/tables/for-you.tex` (family F2, có trong kế hoạch trước khi test).

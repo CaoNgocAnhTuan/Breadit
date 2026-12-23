@@ -198,7 +198,7 @@ CommonJS, built with `tsc` to `dist/`, tested with Jest (82 unit tests). Build i
 
 | Id | Method | Tuned parameter |
 |---|---|---|
-| BL0 | production "For You": followee posts first, newest first | — |
+| BL0 | stands for the production "For You": followee posts first, newest first, then the rest of the pool | — |
 | BL1 | newest first | — |
 | BL2 | production Explore score | — |
 | BL2t | BL2 with a tuned age weight | `ageWeight` |

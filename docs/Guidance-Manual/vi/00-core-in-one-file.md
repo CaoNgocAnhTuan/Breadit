@@ -151,7 +151,7 @@ Vì vậy cổng H0 dùng **H-follow** (không có community term), không dùng
 
 | Id | Điểm | Giá trị đã tune: `syn-W2M-M` / `digg2009` | Vì sao có mặt |
 |---|---|---|---|
-| **BL0** | bài của followee trước, mới nhất trước; sau đó các bài còn lại, mới nhất trước | không có | "For You" hiện nay |
+| **BL0** | bài của followee trước, mới nhất trước; sau đó các bài còn lại, mới nhất trước | không có | đại diện cho "For You" hiện nay (feed thật chỉ có bài của bạn và followee, không có bài community) |
 | **BL1** | mới nhất trước | không có | feed đơn giản nhất |
 | **BL2** | `likes + 2·comments + 3·reposts − 0.25·age` | không có | điểm Explore hiện nay; **mốc so sánh của H1** |
 | **BL2t** | BL2 với trọng số tuổi được tune thay cho 0.25 | 0.125 / 4 | BL2 được tune công sức ngang H |
@@ -332,7 +332,7 @@ Với BL2, dùng `--method BL2`, không có `--param`, và `--top 70` (15863 n�
 
 ## 7. H so với BL2 trên mọi user
 
-**Vì sao BL2 là mốc so sánh.** H là BL2 cộng hai term. Vì vậy H − BL2 đo đúng phần mà hai tín hiệu social thêm vào. "For You hiện nay" là BL0; nó cũng được so (E1 và family F2).
+**Vì sao BL2 là mốc so sánh.** H là BL2 cộng hai term. Vì vậy H − BL2 đo đúng phần mà hai tín hiệu social thêm vào. BL0 đại diện cho "For You" hiện nay; nó cũng được so (E1 và family F2).
 
 ### 7.1 Bốn bước
 

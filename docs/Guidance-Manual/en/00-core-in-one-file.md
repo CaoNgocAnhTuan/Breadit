@@ -151,7 +151,7 @@ That is why the H0 gate uses **H-follow** (no community term) and not the full H
 
 | Id | Score | Tuned value: `syn-W2M-M` / `digg2009` | Why it is there |
 |---|---|---|---|
-| **BL0** | posts of followees first, newest first; then the rest, newest first | none | today's "For You" |
+| **BL0** | posts of followees first, newest first; then the rest, newest first | none | stands for today's "For You" (which shows only you and your followees, no community posts) |
 | **BL1** | newest first | none | the simplest feed |
 | **BL2** | `likes + 2·comments + 3·reposts − 0.25·age` | none | today's Explore score; **the reference of H1** |
 | **BL2t** | BL2 with a tuned age weight in place of 0.25 | 0.125 / 4 | BL2 with the same tuning effort as H |
@@ -332,7 +332,7 @@ For BL2, use `--method BL2`, no `--param`, and `--top 70` (15863 is line 67). Th
 
 ## 7. H against BL2 over all users
 
-**Why BL2 is the reference.** H is BL2 plus two terms. So H − BL2 measures what the two social signals add. "Today's For You" is BL0; it is also compared (E1 and family F2).
+**Why BL2 is the reference.** H is BL2 plus two terms. So H − BL2 measures what the two social signals add. BL0 stands for today's "For You"; it is also compared (E1 and family F2).
 
 ### 7.1 Four steps
 
