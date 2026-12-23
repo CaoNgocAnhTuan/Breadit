@@ -1,15 +1,16 @@
-% Abstract. Draft: drafts/00-abstract.md
-% Numbers: macros only (\resultsdir/results-macros.tex), never typed by hand. Every result sentence is the same as a sentence or table of Chapter 6
-% (the pairs are listed in the Result section of .docs/works/2026-11-22-p9-ch9-front-back/design.md).
-% A macro followed by a space needs {} after it (TeX drops the space after a control word).
+% Abstract.
+% Numbers: macros only (\resultsdir/results-macros.tex), never typed by hand. Every macro here is also in Chapter 6, and every result
+% sentence agrees with a sentence or a table there. No citations. A macro before a space needs {}.
 
-Breadit is a social platform that joins X-style following with Reddit-style communities. Its For You feed shows the posts of followed accounts newest first, so its order is not personal. This thesis asks whether adding the follow graph and the community memberships to the ranking improves the feed, most of all for users with little history (RQ1), and how much social interaction is needed before it helps (RQ2).
+Breadit is a real-time social platform with follows and communities, but its For You feed orders posts by time only. This thesis adds follow trust and community affinity to the engagement score of the Explore feed, and asks if this hybrid ranks better, especially for users with little history.
 
-We built a hybrid score: the engagement score of the Explore feed plus a follow-trust term and a community-affinity term, with a prior that gives every user a score. We tested it offline with an as-of time rule, tuned baselines and Holm-corrected paired statistics, on a seeded synthetic generator and on the real Digg 2009 data. The hypotheses and settings were frozen before the test split, and the sanity check on a null world passed.
+We tested it offline on synthetic data from our own generator and real votes from Digg 2009. The main hypothesis, fixed before the test, failed on both datasets.
 
-The main hypothesis (H1) failed on both data sets. For users with 0--4 earlier interactions, the gain in NDCG@10 over BL2 (the current Explore score) is \eTwoWTwoMNdcgTenZeroFourGain{} on the synthetic data (95\% interval \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}, Holm-adjusted $p$ \eTwoWTwoMNdcgTenZeroFourPHolm{}) and \eTwoDiggNdcgTenZeroFourGainFull{} on Digg 2009 (Holm-adjusted $p$ \eTwoDiggNdcgTenZeroFourPHolm{}). The gain does not grow with the number of followees, so for RQ2 we found no threshold in the range that the data can test. Over all synthetic users the hybrid is better (NDCG@10 \eOneWTwoMNdcgHTenAllValue{} against \eOneWTwoMNdcgBLTwoTenAllValue{}), but almost all of this gain comes from the community term, which acts as a topic signal. On Digg the social terms change almost nothing, and the ``hot'' formulas of Reddit and Hacker News are far better (\eOneDiggNdcgBLFourTenAllValue{} and \eOneDiggNdcgBLFiveTenAllValue{}).
+For users with 0 to 4 earlier interactions, the gain in NDCG@10 over the Explore score is \eTwoWTwoMNdcgTenZeroFourGain{} on the synthetic data (95\% interval \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}, Holm-adjusted $p$ \eTwoWTwoMNdcgTenZeroFourPHolm{}) and \eTwoDiggNdcgTenZeroFourGainFull{} on Digg (Holm-adjusted $p$ \eTwoDiggNdcgTenZeroFourPHolm{}). We could not show that the hybrid helps these users, but the small synthetic group does not rule out a gain.
 
-The platform pushes notifications and messages in real time over Socket.IO. One ranking package serves the live feed and the evaluation, and one command rebuilds every result and compares file hashes. The hybrid feed stays in the app as an option, and the default For You feed keeps its order.
+Over all synthetic users, the hybrid is better (\eOneWTwoMNdcgHTenAllValue{} against \eOneWTwoMNdcgBLTwoTenAllValue{}), but almost all of this gain comes from the community term, which measures topic interest. On Digg, it is level with the Explore score (\eOneDiggNdcgHTenAllValue{}) and far below the formulas of Reddit (\eOneDiggNdcgBLFourTenAllValue{}) and Hacker News (\eOneDiggNdcgBLFiveTenAllValue{}). Against a baseline that stands for today's For You feed, it is better over all synthetic users and worse over all Digg users. We found no minimum number of followees for a gain, but the synthetic data cannot test low numbers.
+
+The default feed therefore stays; the hybrid is an option. The live feed and the evaluation share one ranking package, and one command rebuilds every offline result.
 
 \medskip
 \noindent\textbf{Keywords:} social recommendation, feed ranking, cold start, offline evaluation, reproducibility.
