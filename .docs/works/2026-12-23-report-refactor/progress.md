@@ -12,7 +12,7 @@ Plan (approved by the author on 2026-12-23): limits, 28 references, phases 0 to 
 - [x] Phase 2, wave 3: Ch.1, Ch.9 and the abstract written, reviewed and fixed (one open box: R16, a full rebuild before the freeze, for the author)
 - [x] References in the order of first appearance (28), Guidance Manual 14 with the new numbers (both languages)
 - [x] Phase 3: two reviews of the whole report (`reviews/whole-A.md`, 21 findings; `reviews/whole-B.md`, 15 findings, no wrong number), all applied but A21 (acknowledgements, for the author). Every page was looked at as an image. Final build: 84 pages, 28 references, `thesis:check` 6 PASS, results manifest equal.
-- [ ] The author reads `.docs/Thesis-Report-new/main.pdf` and `decisions.md`.
-- [ ] The author types `/approve report`: then copy the chapters and `main.tex` over `.docs/Thesis-Report/`, build there, delete the PNG and `.mmd` files of the replaced figures, run `node .claude/hooks/task.cjs report-done`, remove the working copy.
+- [x] The author typed `/approve report` on 2026-12-24. The new chapters and `main.tex` replaced the November text in `.docs/Thesis-Report/` (one commit for each chapter). The working copy `.docs/Thesis-Report-new/` and the PNG and `.mmd` files of the replaced figures are gone (git keeps them). The drafts in `drafts/` carry a note that they are old. The files in `facts/` and `reviews/` still name the working copy: read `.docs/Thesis-Report/` there.
+- [ ] The author reads `.docs/Thesis-Report/main.pdf` and answers `decisions.md`.
 
 State: refactored, waits for the author's review.

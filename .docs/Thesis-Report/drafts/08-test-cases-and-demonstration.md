@@ -1,5 +1,7 @@
 # Chapter 8. Test Cases and Demonstration
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **Draft, 2026-11-22.** Budget: about 9 pages. This chapter has no experiment result: every result is in Chapter 6. Test counts are facts and are typed. Every file, command and count was checked against the repository on 2026-11-22; where each count comes from is in the notes at the end. Remove this box and the notes at the end before the final version.
 
 This chapter shows how we know that the platform works. Section 8.1 summarizes the test levels in one table. Section 8.2 describes the twelve test cases that matter most for the thesis. Section 8.3 says what the tests and the checks found. Section 8.4 shows the demonstration with eight screenshots. Chapter 5 says how the tests run, and Appendix A lists every test suite.

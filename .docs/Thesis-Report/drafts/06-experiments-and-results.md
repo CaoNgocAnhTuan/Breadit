@@ -1,5 +1,7 @@
 # Chapter 6. Experiments and Results
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **Draft, 2026-11-19.** Every result number is a macro from `.docs/results/p7-report/results-macros.tex`, which `npm run report -w @breadit/eval` writes from the result CSVs. A mark `[MACRO?: …]` is a number the text needs that has no macro yet; the list is in "Notes for the author" at the end. "Table 6.x" points to a file in `.docs/results/p7-report/tables/`. Remove this box and the notes before the final version.
 
 This chapter gives the results of the offline experiments E1 to E6 and E8, and of the cost benchmark E7. Chapter 3 describes the data, the protocol, the methods and the statistics, so this chapter only reports what was measured. Chapter 7 discusses what the results mean.

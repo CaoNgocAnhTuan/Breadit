@@ -1,5 +1,7 @@
 # Chapter 2. Literature Review
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **Draft, 2026-11-22.** Budget: about 10 pages. This chapter has no result numbers of this thesis. The numbers it gives (sizes of data sets, percentages, counts) are facts of the cited papers, with the paper named. References in square brackets use the numbers of the super-plan §10 for now. Remove this box and the notes at the end before the final version.
 
 This chapter reviews the work that the thesis builds on. The thesis ranks the posts of a social feed with signals from the social graph, and it tests the ranking offline. So the review has three main parts: social recommendation (Section 2.2), feed ranking in practice (Section 2.3) and offline evaluation of recommenders (Section 2.4). Section 2.5 is a short part on the architecture of real-time social platforms. Section 2.6 shows what the literature decided in the design of the thesis. Section 2.7 says what is missing in this work and what the thesis adds. Chapter 3 then defines the method.

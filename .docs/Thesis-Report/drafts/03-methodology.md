@@ -1,5 +1,7 @@
 # Chapter 3. Methodology
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **Draft, 2026-11-19.** Budget: about 12 pages. This chapter has no result numbers, so it has no macros. The values it gives are **frozen settings** from the super-plan §7 and the run configs (K, buckets, grids, seeds, T); they are typed here, and `p10-final-checks` decides whether they also become macros. References in square brackets use the numbers of the super-plan §10 for now. Remove this box and the notes at the end before the final version.
 
 This chapter describes how the research questions are answered. Section 3.1 gives the research design. Sections 3.2 and 3.3 define the hybrid score and the methods it is compared with. Section 3.4 describes the two data sources, Section 3.5 the evaluation protocol, Section 3.6 the tuning, and Section 3.7 the statistics. Section 3.8 explains how the results are made reproducible, and Section 3.9 how the cost of the live feed is measured. Chapter 6 reports the results.

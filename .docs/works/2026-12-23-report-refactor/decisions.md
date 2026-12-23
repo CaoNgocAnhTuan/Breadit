@@ -1,10 +1,9 @@
 # For the author
 
-The report is refactored and waits for your review. The PDF to read: `.docs/Thesis-Report-new/main.pdf`. No result, question, hypothesis, frozen value or claim of `thesis-plan.md` changed.
+The report is refactored and waits for your review. The PDF to read: `.docs/Thesis-Report/main.pdf`. No result, question, hypothesis, frozen value or claim of `thesis-plan.md` changed.
 
 ## 1. Only you can do
 
-- **Type `/approve report`** when you want the new chapters to replace the old ones in `.docs/Thesis-Report/`.
 - **Acknowledgements:** five red placeholders. One sentence thanks friends for trying the app and giving feedback. Keep it only if it is true, because Chapter 1 says that Breadit has no real users.
 - **Signature page:** "Committee name here", four times.
 - **The school:** its similarity tool, and its rule on AI use. Agents read most sources for the notes, and a browser tool drove the walk-through and the demo (Chapter 8 says so).

@@ -1,5 +1,7 @@
 # Chapter 5. Implementation
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **Draft, 2026-11-20.** Budget: about 10 pages. This chapter has no result numbers: results and timings are in Chapter 6, and the test summary is in Chapter 8. The one tuned value it needs, α and β of the live `social` feed, is the macro `\tuneWTwoMHChosen` (printed as α/β). Every file, command, route, environment variable, version and count was checked against the repository on 2026-11-20. The chapter cites no reference, so it adds no key to `references.tex`. Remove this box and the notes at the end before the final version.
 
 Chapter 4 designs the platform. This chapter describes what was built. Section 5.1 lists the technology, and Section 5.2 the monorepo. Sections 5.3 and 5.4 describe the backend and the real-time layer. Section 5.5 shows how the feed works in the app, and Section 5.6 describes the package that holds the ranking code. Section 5.7 describes the evaluation code, Section 5.8 explains how every result can be rebuilt, and Section 5.9 describes the tests. Chapter 3 defines the method, Chapter 6 gives the results, and Chapter 8 summarizes the tests.

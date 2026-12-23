@@ -1,5 +1,7 @@
 # Chapter 1. Introduction
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **Draft, 2026-11-22.** Budget: about 5 pages. Numbers are macros from `.docs/results/p7-report/results-macros.tex`, as in Chapter 6; the `\e…` names below are those macros. References in square brackets use the numbers of the super-plan §10 for now. Remove this box and the notes at the end before the final version.
 
 This chapter introduces the thesis. Section 1.1 gives the background and Section 1.2 the problem. Section 1.3 explains the words of the title. Section 1.4 states the research questions and the hypotheses, and Section 1.5 the contributions. Section 1.6 gives the scope, and Section 1.7 the outline of the other chapters.

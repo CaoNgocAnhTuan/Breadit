@@ -1,5 +1,7 @@
 # Chapter 7. Discussion
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **Draft, 2026-11-19.** Numbers are macros from `.docs/results/p7-report/results-macros.tex`, as in Chapter 6. A mark `[MACRO?: …]` is a number that has no macro yet. References in square brackets use the numbers of the super-plan §10 for now; they become the thesis bibliography later. Remove this box and the notes at the end before the final version.
 
 This chapter explains what the results of Chapter 6 mean. Section 7.1 answers RQ1 and Section 7.2 answers RQ2. Section 7.3 looks at what the hybrid score really uses, and Section 7.4 says what the results mean for Breadit. Section 7.5 lists the limits of the study.

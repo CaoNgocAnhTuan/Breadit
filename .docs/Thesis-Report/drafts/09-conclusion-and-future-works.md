@@ -1,5 +1,7 @@
 # Chapter 9. Conclusion and Future Works
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **First draft 2026-11-22, before the supervisor's feedback.** Budget: 3 pages (2–4 allowed). Numbers are macros from `.docs/results/p7-report/results-macros.tex`, as in Chapter 6 (written here as `\name`). The bug IDs (T6, N3 and so on) are IDs of `.docs/Bugs Report.md`, as in Chapter 8. Remove this box and the notes at the end before the final version.
 
 This chapter closes the thesis. Section 9.1 answers the two research questions, and Section 9.2 says what each contribution delivered. Section 9.3 gives the limits in short, and Section 9.4 lists the future work.

@@ -1,5 +1,7 @@
 # Abstract
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **First draft 2026-11-22, before the supervisor's feedback.** Budget: one page, about 250–300 words. Numbers are macros from `.docs/results/p7-report/results-macros.tex`, as in Chapter 6 (written here as `\name`). Every result sentence is the same as a sentence or table of Chapter 6; the pairs are in the Result section of `.docs/works/2026-11-22-p9-ch9-front-back/design.md`. Remove this box and the notes at the end before the final version.
 
 Breadit is a social platform that joins X-style following with Reddit-style communities. Its For You feed shows the posts of followed accounts newest first, so its order is not personal. This thesis asks whether adding the follow graph and the community memberships to the ranking improves the feed, most of all for users with little history (RQ1), and how much social interaction is needed before it helps (RQ2).

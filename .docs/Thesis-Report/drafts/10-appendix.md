@@ -1,5 +1,7 @@
 # Appendix
 
+> **Old draft (November 2026).** The report was written again on 2026-12-24, straight in `chapters/`. The `.tex` file is the source now. Do not take text or numbers from here.
+
 > **First draft 2026-11-22, before the supervisor's feedback.** Appendix A (full test list) and Appendix B (full result tables). Budget: at most 10 pages for the two together. Every file and count of Appendix A was checked against the repository on 2026-11-22; Appendix B reads the committed result file at build time (see the notes at the end). Remove this box and the notes at the end before the final version.
 
 ## Appendix A. Full test list

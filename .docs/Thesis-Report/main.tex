@@ -174,6 +174,10 @@
 %% The title registered with the school. Change it here only: the title page uses it twice.
 \newcommand{\thesistitle}{Breadit: A real-time hybrid social networking platform with social-graph-aware personalized feed ranking}
 
+% The caption of a table stands above it: leave a small space between the caption and the first rule.
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{\setlength{\belowcaptionskip}{6pt}}
+
 \begin{document}
 \onehalfspacing                  % match docx 1.5 line spacing
 \pagenumbering{roman}
@@ -280,11 +284,11 @@
 \newpage
 \tableofcontents
 \newpage
-\listoftables
 \addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
 \newpage
-\listoffigures
 \addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
 \newpage
 
 %% ── ABSTRACT ─────────────────────────────────────────────────────────────────
@@ -293,7 +297,7 @@
 \input{chapters/abstract}
 
 %% ── CHAPTERS ─────────────────────────────────────────────────────────────────
-%% Nine chapters, about 95 pages (drafts/Report Architecture.md). Each chapter has its Markdown draft in drafts/.
+%% Nine chapters (drafts/Report Architecture.md). The .tex files are the source; the Markdown drafts of November 2026 in drafts/ are old.
 %% Print only: page 1 must be a front side (odd sheet side), or the binding margins of the whole body are on the wrong side.
 \ifprintlayout\cleardoublepage\fi
 \chapter{INTRODUCTION}
