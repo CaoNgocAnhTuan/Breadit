@@ -102,6 +102,18 @@ NDCG@10, all users (Table e1):
 - **Digg:** H equals BL2, and the two "hot" formulas are about eight times better. Digg stories are all front-page stories with many votes; what predicts the next vote is how fresh a story is. BL4 and BL5 divide by a power of age; BL2 only subtracts a small linear age term.
 - **Coverage@10:** on `syn-W2M-M`, H covers fewer distinct posts than BL2 (0.210 against 0.250); on Digg both are 0.144. A personal score concentrates on what each user already likes.
 
+**Against today's For You (BL0).** H1 compares H with BL2, but the For You feed of today is BL0. This comparison was planned (family F2) and is in the table `for-you`. H minus BL0, NDCG@10:
+
+| Dataset | Group | Users | BL0 | H | Gain | 95% interval | p (Holm) |
+|---|---|---|---|---|---|---|---|
+| `syn-W2M-M` | 0–4 | 174 | 0.007 | 0.035 | 0.028 | 0.008 to 0.052 | 0.315 |
+| `syn-W2M-M` | all | 541 | 0.005 | 0.054 | 0.049 | 0.034 to 0.066 | 0.008 |
+| `digg2009` | 0–4 | 20,644 | 0.022 | 0.029 | 0.007 | 0.005 to 0.009 | 0.008 |
+| `digg2009` | 20+ | 23,142 | 0.036 | 0.021 | −0.016 | −0.018 to −0.013 | 0.008 |
+| `digg2009` | all | 64,573 | 0.026 | 0.024 | −0.003 | −0.004 to −0.001 | 0.008 |
+
+On Digg, H and BL2 score almost the same, so these differences show engagement order against time order, not the social signals. New users do better with engagement order. Users with 20 or more interactions do better with newest first, also without follows (BL1 gives them 0.033).
+
 **Why all values are small.** Each user has one test post, and the method ranks the whole pool (up to 2,000 posts). NDCG@10 is 0 unless that one post is in the top 10. Compare methods with each other, never with NDCG values from papers that sample 100 negatives (document 05).
 
 ## 6. E2: users with little history (H1)

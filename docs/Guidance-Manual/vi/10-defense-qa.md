@@ -74,7 +74,7 @@ Metric trên mẫu có thể đổi phương pháp trông như thắng (Krichene
 RQ1 nói về user có ít lịch sử, và 10 bài là khoảng một màn hình feed. Cố định một metric và một nhóm chính trước lần chạy test giúp tránh việc chọn con số đẹp nhất sau khi đã thấy kết quả.
 
 **Q16. Vì sao tham chiếu là BL2 mà không phải BL5, baseline mạnh nhất?**
-H1 hỏi "có tốt hơn cái app đang làm không?" BL2 là điểm của production. H cũng được so với mọi baseline khác (family F2), nên người đọc thấy H đứng thế nào so với BL5.
+BL2 là điểm của feed Explore hiện tại, và cũng chính là phần engagement của H. Vì vậy H trừ BL2 cho thấy đúng phần mà term social và community thêm vào. For You hiện tại là BL0, xem Q44. H cũng được so với mọi baseline khác (family F2), nên người đọc thấy H đứng thế nào so với BL5.
 *Bằng chứng:* implementation-plan §3.3; E1 (`.docs/results/p7-main/`): trên `digg2009`, BL5 (0.199) và BL4 (0.197) cao hơn H (0.024) rất nhiều; trên `syn-W2M-M`, H (0.054) cao hơn mọi baseline rất nhiều.
 
 **Q17. Các baseline có được tune kỹ như phương pháp của bạn không?**
@@ -188,3 +188,7 @@ Một vòng thứ hai, chỉ chạy offline và đánh dấu rõ: (1) đưa ba t
 **Q43. Trên synthetic, tính trên mọi user thì H tốt hơn hẳn. Sao nó không làm mặc định?**
 Quy tắc đã được chốt trước khi test: mặc định chỉ đổi khi H1 đậu trên **cả hai** dataset và H0 đậu. H1 rớt cả hai. Hơn nữa, gain trên synthetic chủ yếu đến từ community term, vốn hoạt động như tín hiệu chủ đề, còn trên Digg thì H bằng BL2. Đổi quy tắc sau khi đã thấy kết quả sẽ làm phép test mất hết ý nghĩa.
 *Bằng chứng:* super-plan §4 (quy tắc feed mặc định); E1, E4.
+
+**Q44. Hybrid có tốt hơn feed For You mà user đang dùng không?**
+Tuỳ dữ liệu. Trên synthetic thì có, nếu tính mọi user (+0.049 NDCG@10, p Holm 0.008); với user có 0–4 tương tác, gain (+0.028) không có ý nghĩa thống kê sau Holm (p 0.315). Trên Digg, nó tốt hơn cho user có 0–4 tương tác (+0.007, p Holm 0.008), nhưng kém hơn cho user có từ 20 tương tác trở lên (−0.016) và khi tính mọi user (−0.003). Trên Digg, H và BL2 có điểm gần như bằng nhau, nên gain này đến từ việc xếp theo tương tác, không phải từ follow graph. Đây không phải H1, nên feed mặc định không đổi.
+*Bằng chứng:* [11 §5](11-experiments-and-results.md); `.docs/results/p7-report/tables/for-you.tex` (family F2, có trong kế hoạch trước khi test).

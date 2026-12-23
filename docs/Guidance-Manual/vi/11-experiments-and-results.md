@@ -102,6 +102,18 @@ NDCG@10, tất cả user (bảng e1):
 - **Digg:** H bằng BL2, còn hai công thức "hot" tốt hơn khoảng tám lần. Mọi story của Digg đều là story trang nhất với rất nhiều vote; điều dự đoán được vote tiếp theo là story còn mới tới đâu. BL4 và BL5 chia cho một luỹ thừa của tuổi bài; BL2 chỉ trừ đi một term tuổi tuyến tính nhỏ.
 - **Coverage@10:** trên `syn-W2M-M`, H phủ ít bài khác nhau hơn BL2 (0.210 so với 0.250); trên Digg cả hai là 0.144. Một điểm cá nhân hoá tập trung vào những gì mỗi user đã thích.
 
+**So với For You hiện tại (BL0).** H1 so H với BL2, nhưng feed For You hiện tại là BL0. So sánh này đã có trong kế hoạch (family F2) và nằm trong bảng `for-you`. H trừ BL0, NDCG@10:
+
+| Dataset | Nhóm | User | BL0 | H | Gain | Khoảng 95% | p (Holm) |
+|---|---|---|---|---|---|---|---|
+| `syn-W2M-M` | 0–4 | 174 | 0.007 | 0.035 | 0.028 | 0.008 đến 0.052 | 0.315 |
+| `syn-W2M-M` | all | 541 | 0.005 | 0.054 | 0.049 | 0.034 đến 0.066 | 0.008 |
+| `digg2009` | 0–4 | 20,644 | 0.022 | 0.029 | 0.007 | 0.005 đến 0.009 | 0.008 |
+| `digg2009` | 20+ | 23,142 | 0.036 | 0.021 | −0.016 | −0.018 đến −0.013 | 0.008 |
+| `digg2009` | all | 64,573 | 0.026 | 0.024 | −0.003 | −0.004 đến −0.001 | 0.008 |
+
+Trên Digg, H và BL2 có điểm gần như bằng nhau, nên các chênh lệch này cho thấy xếp theo tương tác so với xếp theo thời gian, không phải tín hiệu xã hội. User mới hợp với thứ tự theo tương tác hơn. User có từ 20 tương tác trở lên hợp với mới nhất trước hơn, kể cả khi không dùng follow (BL1 cho nhóm này 0.033).
+
 **Vì sao mọi giá trị đều nhỏ.** Mỗi user có một bài test, và phương pháp xếp hạng toàn bộ pool (tối đa 2,000 bài). NDCG@10 bằng 0 trừ khi bài đó nằm trong top 10. Hãy so các phương pháp với nhau, đừng bao giờ so với NDCG của các bài báo lấy mẫu 100 negative (tài liệu 05).
 
 ## 6. E2: user ít lịch sử (H1)

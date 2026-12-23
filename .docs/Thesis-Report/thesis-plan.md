@@ -17,10 +17,11 @@ We added the follow graph and the community memberships to Breadit's feed rankin
 
 1. **The platform works.** Breadit joins follows, communities and real-time delivery in one tested system (C1, C3), and For You can be ranked in three ways.
 2. **H1 fails on both tests.** Users with 0–4 earlier interactions, hybrid (H) minus Explore score (BL2): +0.023 on synthetic data (95% interval −0.002 to 0.051, Holm p 0.680, 174 users) and +0.0001 on Digg 2009 (Holm p 0.335, 20,644 users). A small gain is still possible on the synthetic data. On Digg the gain is close to 0.
-3. **The gain is mostly topic interest, not follows.** Over all synthetic users H reaches 0.054 against 0.009 for BL2 (+0.045). The community term alone gives +0.043, the follow terms alone +0.007. The gain is largest for users with 20 or more interactions (+0.078).
-4. **No minimum level was found (RQ2).** The gain is already +0.044 for users who follow nobody, and it does not rise with followees. The data barely test 1 to 9 followees.
-5. **On Digg, time matters more than the social terms.** The Reddit and Hacker News formulas reach 0.197 and 0.199, H and BL2 0.024.
-6. **The numbers describe the live feed.** One ranking package, a parity test between the live order and the evaluated order, and the same cost for one user (about 36 ms median for page 1 of each feed).
+3. **Against today's For You (BL0: posts of followees first, then the rest, each newest first), the answer depends on the data.** On synthetic data H is better over all users (+0.049, Holm p 0.008), but +0.028 for 0–4 interactions is not significant after Holm (p 0.315). On Digg H is better for 0–4 interactions (+0.007, Holm p 0.008), and worse for 20 or more (−0.016) and over all users (−0.003), both Holm p 0.008. On Digg H and BL2 score almost the same, so this is the effect of ranking by engagement and not by time, not of the social signals. The comparison was planned (family F2, table `for-you`) and is not part of H1.
+4. **The gain is mostly topic interest, not follows.** Over all synthetic users H reaches 0.054 against 0.009 for BL2 (+0.045). The community term alone gives +0.043, the follow terms alone +0.007. The gain is largest for users with 20 or more interactions (+0.078).
+5. **No minimum level was found (RQ2).** The gain is already +0.044 for users who follow nobody, and it does not rise with followees. The data barely test 1 to 9 followees.
+6. **On Digg, time matters more than the social terms.** The Reddit and Hacker News formulas reach 0.197 and 0.199, H and BL2 0.024.
+7. **The numbers describe the live feed.** One ranking package, a parity test between the live order and the evaluated order, and the same cost for one user (about 36 ms median for page 1 of each feed).
 
 ## Limits that stay next to the results
 
@@ -37,23 +38,12 @@ Pages: now (build of 2026-11-30) → target. Order of work: 3, 6, 7, 4, 5, 8, 2,
 | # | Chapter | Its one message | Serves | Pages |
 |---|---|---|---|---|
 | 1 | Introduction | For You ignores what the platform already knows about a new user; we ask if using it helps | all | 5 → 5 |
-| 2 | Literature Review | Social signals and offline tests are well studied; our search found no recent paper whose abstract adds both signals to an engagement score | 2, 3 | 9 → 8 |
-| 3 | Methodology | A simple score, and a test that was fixed before the results | 2–5 | 6 → 8 |
-| 4 | System Analysis and Design | What the platform must do, and how its parts fit together | 1, 6 | 19 → 14 |
-| 5 | Implementation | How it is built, and why the evaluated feed is the live feed | 1, 6 | 12 → 9 |
-| 6 | Experiments and Results | What was measured, with no explanation | 2–6 | 11 → 12 |
-| 7 | Discussion | Why the follow signal added little, and what this does not prove | 2–5 | 5 → 6 |
+| 2 | Literature Review | Social signals and offline tests are well studied; our search found no recent paper whose abstract adds both signals to an engagement score | 2, 4 | 9 → 8 |
+| 3 | Methodology | A simple score, and a test that was fixed before the results | 2–6 | 6 → 8 |
+| 4 | System Analysis and Design | What the platform must do, and how its parts fit together | 1, 7 | 19 → 14 |
+| 5 | Implementation | How it is built, and why the evaluated feed is the live feed | 1, 7 | 12 → 9 |
+| 6 | Experiments and Results | What was measured, also against today's For You, with no explanation | 2–7 | 11 → 12 |
+| 7 | Discussion | Why the follow signal added little, and what this does not prove | 2–6 | 5 → 6 |
 | 8 | Test Cases and Demonstration | The system does what Chapters 4 and 5 say | 1 | 9 → 7 |
 | 9 | Conclusion and Future Works | The two answers, and the next test worth doing | all | 4 → 3 |
 | | **Total** | | | **80 → 72** |
-
-## For the author to decide
-
-**Add a message about today's For You feed?** H1 compares H with the Explore score (BL2). Today's For You is newest first (BL0). That comparison was planned (family F2) and is in Appendix B.2, but Chapters 6 and 7 do not discuss it, and a committee will ask. H minus BL0:
-
-| Data | 0–4 interactions | All users |
-|---|---|---|
-| Synthetic | +0.028 (0.008 to 0.052), Holm p 0.315 | +0.049 (0.034 to 0.066), Holm p 0.008 |
-| Digg 2009 | +0.007 (0.005 to 0.009), Holm p 0.008 | −0.003 (−0.004 to −0.001), Holm p 0.008 |
-
-On Digg, H and BL2 are almost the same, so the gain there for new users comes from ranking by engagement, not from the social signals. Proposal: report this in Chapter 6 and explain it in Chapter 7. H1 and its result do not change.

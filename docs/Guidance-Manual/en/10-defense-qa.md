@@ -72,7 +72,7 @@ Sampled metrics can change which method looks best (Krichene and Rendle 2020). W
 RQ1 is about users with little history, and 10 is about one screen of a feed. Fixing one primary metric and group before the test run avoids picking the best-looking number afterwards.
 
 **Q16. Why is BL2 the reference and not BL5, the strongest baseline?**
-H1 asks "is it better than what the app does now?" BL2 is the production score. H is also compared with every other baseline (family F2), so a reader sees how it does against BL5.
+BL2 is the score of today's Explore feed, and it is also the engagement part of H. So H minus BL2 shows exactly what the social and community terms add. Today's For You is BL0, see Q44. H is also compared with every other baseline (family F2), so a reader sees how it does against BL5.
 *Evidence:* implementation-plan §3.3; E1 (`.docs/results/p7-main/`): on `digg2009`, BL5 (0.199) and BL4 (0.197) are far above H (0.024); on `syn-W2M-M`, H (0.054) is far above every baseline.
 
 **Q17. Are the baselines tuned as well as your method?**
@@ -186,3 +186,7 @@ A second round, offline only and clearly marked: (1) put the three terms on a co
 **Q43. On the synthetic data H is far better over all users. Why is it not the default?**
 The rule was fixed before the test: the default changes only if H1 passes on **both** datasets and H0 passes. H1 failed on both. Also, the synthetic gain comes mostly from the community term, which acts as a topic signal, and on Digg, H equals BL2. Changing the rule after seeing the results would make the test meaningless.
 *Evidence:* super-plan §4 (default feed rule); E1, E4.
+
+**Q44. Is the hybrid better than the For You feed that users have today?**
+It depends on the data. On the synthetic data, yes over all users (+0.049 NDCG@10, Holm p 0.008); for users with 0–4 interactions the gain (+0.028) is not significant after Holm (p 0.315). On Digg it is better for users with 0–4 interactions (+0.007, Holm p 0.008), but worse for users with 20 or more (−0.016) and over all users (−0.003). On Digg H and BL2 score almost the same, so this gain comes from ranking by engagement, not from the follow graph. This is not H1, so it does not change the default feed.
+*Evidence:* [11 §5](11-experiments-and-results.md); `.docs/results/p7-report/tables/for-you.tex` (family F2, planned before the test).
