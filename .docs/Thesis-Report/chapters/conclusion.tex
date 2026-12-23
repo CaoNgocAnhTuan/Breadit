@@ -1,81 +1,74 @@
-% Chapter 9. Conclusion and Future Works. Draft: drafts/09-conclusion-and-future-works.md
-% Numbers: macros only (\resultsdir/results-macros.tex), never typed by hand. The result numbers here are the macros of Chapter 6;
-% the bug IDs (T6, N3 and so on) are IDs of .docs/Bugs Report.md, as in Chapter 8.
-% The \chapter command is in main.tex, so this file starts with the introduction and then the sections.
-% Citations: \refcite{ma2008} and \refcite{wu2019}, keys of chapters/references.tex (no new key).
-% A macro followed by a space needs {} after it (TeX drops the space after a control word).
+% Chapter 9. Conclusion and Future Works.
+% Numbers: result numbers are macros only (\resultsdir/results-macros.tex), never typed by hand, and all of them are in Chapter 6.
+% The other numbers typed here are the group and the level of the interval (Chapter 3) and counts of Chapters 5 and 8. A macro before a space needs {}.
+% The \chapter command is in main.tex. Citations: \refcite{<key>}, with the keys of chapters/references.tex.
 
 \label{ch:concl}
 
-This chapter closes the thesis. Section~\ref{sec:concl-answers} answers the two research questions, and Section~\ref{sec:concl-contrib} says what each contribution delivered. Section~\ref{sec:concl-limits} gives the limits in short, and Section~\ref{sec:concl-future} lists the future work.
+The main hypothesis of this thesis, H1, failed on both datasets.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Answers to the research questions}
 \label{sec:concl-answers}
 
-\textbf{RQ1: we could not show it on these data.} We could not show that adding the follow graph and the community memberships to the ranking improves the For You feed for users with little history. For users with 0--4 earlier interactions, the gain in NDCG@10 over BL2 is \eTwoWTwoMNdcgTenZeroFourGain{} on \texttt{syn-W2M-M}, with a 95\% interval from \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}, and \eTwoDiggNdcgTenZeroFourGainFull{} on \texttt{digg2009}. The Holm-adjusted $p$ is \eTwoWTwoMNdcgTenZeroFourPHolm{} and \eTwoDiggNdcgTenZeroFourPHolm{}. So H1 fails on both co-primary tests (Section~\ref{sec:results-e2}). The synthetic interval contains 0, so a small gain cannot be ruled out there. On Digg the gain is close to 0.
+\textbf{RQ1: we could not show that the two social signals help users with little history.} For users with 0 to 4 earlier interactions, the gain in NDCG@10 over the Explore score (BL2) is \eTwoWTwoMNdcgTenZeroFourGain{} on the synthetic world W2M, with a 95\% interval from \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{} and a Holm $p$ of \eTwoWTwoMNdcgTenZeroFourPHolm{}. On Digg 2009 it is \eTwoDiggNdcgTenZeroFourGainFull{}, with a Holm $p$ of \eTwoDiggNdcgTenZeroFourPHolm{} (Section~\ref{sec:results-e2}). This does not prove that the signals have no effect. The W2M group has only \eTwoWTwoMNdcgTenZeroFourN{} users, and its interval contains 0 but also a gain as large as the one over all users. On Digg, the gain is close to zero.
 
-\textbf{RQ2: we found no level where the social signal starts to help.} The gain is already there for users who follow nobody (\eThreeWTwoMNdcgTenZeroGain{} on the middle W2 world), where it comes from the community term, and it does not rise with the number of followees. On Digg it stays at \eThreeDiggNdcgTenZeroGain{} in every bin of followees. So H2 is not supported (Section~\ref{sec:results-e3}). The synthetic data hold only a few test users with between one and nine followees, so they cannot rule out a level in that range.
+\textbf{Over all users, the result depends on the data.} On W2M, the hybrid reaches an NDCG@10 of \eOneWTwoMNdcgHTenAllValue{}, against \eOneWTwoMNdcgBLTwoTenAllValue{} for BL2 (with no $p$-value), and is significantly better than the seven other baselines. Almost all of the gain over BL2 comes from the community term: alone it gains \eFourWTwoMNdcgHCommTenAllGain{}, and the follow terms alone gain \eFourWTwoMNdcgHFollowTenAllGain{} (Section~\ref{sec:results-e4}). In our generator a community is a topic, so the term measures topic interest. For users with little history, no lead over these seven is significant, and we cannot say which term matters.
 
-\textbf{What the hybrid score does use.} Over all users of \texttt{syn-W2M-M}, the hybrid reaches an NDCG@10 of \eOneWTwoMNdcgHTenAllValue{}, against \eOneWTwoMNdcgBLTwoTenAllValue{} for BL2. Almost all of this gain comes from the community term: H-comm alone gains \eFourWTwoMNdcgHCommTenAllGain{} and H-follow alone gains \eFourWTwoMNdcgHFollowTenAllGain{} (Section~\ref{sec:results-e4}). In the generator a community is a topic, so the term works as a topic signal (Chapter~\ref{ch:discussion}). On Digg, the hybrid and BL2 give the same NDCG@10 (\eOneDiggNdcgHTenAllValue{}), and the two ``hot'' formulas BL4 and BL5 are far better (\eOneDiggNdcgBLFourTenAllValue{} and \eOneDiggNdcgBLFiveTenAllValue{}).
+On Digg, the hybrid and BL2 have the same NDCG@10 at three decimals, and the hybrid is significantly worse than five of the seven other baselines (Table~\ref{tab:method-methods}): BL0, BL2t, BL4, BL5 and BL6. For users with little history it is worse than four of them, all but BL0. The formulas of Reddit (BL4) and Hacker News (BL5) reach \eOneDiggNdcgBLFourTenAllValue{} and \eOneDiggNdcgBLFiveTenAllValue{}, and the hybrid \eOneDiggNdcgHTenAllValue{} (Section~\ref{sec:results-e1}).
 
+\textbf{Today's For You feed} was not compared directly; BL0 only stands for it. Over all users, the hybrid is better than BL0 on W2M and worse on Digg. For users with little history, it is significantly better only on Digg (Section~\ref{sec:results-foryou}).
+
+\textbf{The sanity check H0 passed.} Its present form and the wider tuning grids were chosen after validation results, before the test (Section~\ref{sec:method-tuning}).
+
+\textbf{RQ2: we found no minimum level.} H2 has no formal test, and the gains do not support it (Section~\ref{sec:results-e3}). On W2M, users who follow nobody already gain \eThreeWTwoMNdcgTenZeroGain{}, and the gain does not rise steadily with the number of followees. The synthetic worlds have almost no test users with a low number of followees, so they cannot rule out a minimum there. On Digg, the gain is close to zero at every number of followees. The gain is higher in the worlds with more influence, but the community term alone may explain this (Section~\ref{sec:disc-rq2}). Two parts of H2 were never measured: the engagement of followees, and users with no followee and no community.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Contributions as delivered}
 \label{sec:concl-contrib}
 
-\textbf{C1. A hybrid social networking architecture.} Breadit joins communities with threaded discussion, X-style following and a personal timeline in one platform. Chapter 4 designs it, Chapter 5 describes it, and all automatic tests of Chapter 8 pass.
+\textbf{C1, the platform (from the pre-thesis).} All automatic tests pass (Section~\ref{sec:test-strategy}). Of 48 counted problems, 8 are open and one is fixed only in part. Five more are known outside this count (Section~\ref{sec:test-bugs}).
 
-\textbf{C2. Social-graph-aware hybrid ranking for the For You feed.} It was delivered as four things:
-\begin{itemize}
-  \item the hybrid score: the Explore score plus a follow-trust term and a community-affinity term, with two weights tuned on validation data and a prior that gives every user a score;
-  \item an offline evaluation with an as-of time rule, one global cut time, full ranking, tuned baselines, paired statistics with Holm correction, a null world and real data;
-  \item one ranking package for the live feed and the evaluation, with a parity test that checks that the live order equals the order of the evaluation;
-  \item one command that rebuilds every result and compares every output file with a recorded hash.
+\textbf{C2, the ranking and its evaluation (new).} It has four parts:
+\begin{itemize}[nosep]
+  \item a hybrid score, which adds follow trust and community affinity to the Explore score and has a prior for users with no history;
+  \item an offline evaluation on synthetic and real data, with the rule for H1 fixed before the test;
+  \item one ranking package for the app and the evaluation, and a parity test that found the same order on both sides for 100 pairs of a synthetic user and a time;
+  \item one command that rebuilds every result except the time measurements and compares the files with recorded hashes.
 \end{itemize}
-The result of C2 is negative (Section~\ref{sec:concl-answers}). The \texttt{social} feed is in the app as an option (\texttt{algo=social}). On our setup it costs the same time as the other two feeds (a median of \eSevenSocialMedian{}~ms for page 1, against \eSevenChronoMedian{}~ms for \texttt{chrono}, Section~\ref{sec:results-e7}). The default For You feed keeps its order, because H1 failed, and one environment variable (\texttt{FEED\_DEFAULT\_ALGO}) can change it later.
 
-\textbf{C3. A real-time interaction layer.} Breadit pushes notifications, direct messages, typing signals and the forced logout of a banned user over Socket.IO. Real socket clients test it (for example TC-11 and TC-12 in Chapter 8), and the demonstration shows it. It is tested for function and not for speed.
+The result of C2 is negative, so the default For You feed does not change. The hybrid stays an option (\texttt{algo=social}). For one request at a time, we saw no difference in time between the three orders (Section~\ref{sec:results-e7}).
+
+\textbf{C3, the real-time layer (from the pre-thesis).} Notifications, direct messages, typing signals and bans reach an open browser without a reload. Tests check that an event reaches the right user, but not how fast, and only with one backend process.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Limits in short}
 \label{sec:concl-limits}
 
-The answers hold under the limits of Section~\ref{sec:disc-limits}. The synthetic data come from our own generator. Digg is small and special (one month, only front-page stories) and has no communities, and no public data set had follows, dated actions and dated memberships together, so the community term has synthetic evidence only. Group 0--4 of \texttt{syn-W2M-M} has \eTwoWTwoMNdcgTenZeroFourN{} users, so a small gain could be missed. A synthetic user follows nobody or at least ten accounts, so a low social density is barely tested there. The chosen $\alpha$ and $\beta$ are at the edge of the grid. And the test is offline: it does not tell whether users are happier.
+Section~\ref{sec:disc-limits} explains all limits. These weigh most:
+\begin{itemize}[nosep]
+  \item We wrote the generator, and it favours the hybrid by design. The synthetic results show what the method does in a world with known rules, not what real users would do.
+  \item The community term has no test on real data, because Digg has no communities. Digg is a special case: about one month of front-page stories.
+  \item Some weights are at the edge of their grid, also for baselines.
+  \item The test is offline. It looks at one action per user, not at satisfaction, and includes no learned model.
+\end{itemize}
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Future work}
 \label{sec:concl-future}
 
-\subsection{The ranking study}
+The most useful step comes first. The test data have been used, so a new claim needs new data.
 
-\begin{itemize}
-  \item \textbf{Real data for the community term.} Find a data set with follows, dated actions and dated community memberships. Hive was the one candidate, and it could not be accessed (Chapter~\ref{ch:discussion}). The community term carries the synthetic gain and has no real-data test.
-  \item \textbf{More users and a better measure of density.} Build the synthetic size L, which was cut from the plan, so that group 0--4 is larger. Measure social density also by the friend engagement in the pool, which H2 names and E3 did not use. Draw the follow lists of the generator with the shape of Digg's, so that users with a few followees can be tested.
-  \item \textbf{Digg and the prior.} Run a larger $\alpha$ grid on Digg to test the reading about scale (Chapter~\ref{ch:discussion}); it would be exploratory, because the test split was used. Tune $m$ with $\alpha$ and $\beta$.
-  \item \textbf{A stronger time decay for Explore.} BL4 and BL5 beat BL2 on Digg, but not on the synthetic data. Test them on Breadit data first.
-  \item \textbf{A richer social signal.} Use 2 hops of the follow graph, let trust fade with time, and add learned social baselines such as SoRec~\refcite{ma2008} or DiffNet~\refcite{wu2019}.
-  \item \textbf{Real users.} A pilot with an impression log, then an online A/B test. If H1 then passes, \texttt{FEED\_DEFAULT\_ALGO} changes the default.
-\end{itemize}
+\begin{enumerate}
+  \item \textbf{Test the community term with real users.} The test needs follows, actions and memberships, all with their dates, and we found no public dataset of this kind that we could use. A pilot of Breadit could record them, together with the posts that each user was shown. One baseline should be a plain count of liked topics, to see if a community says more than a topic.
 
-\subsection{The platform}
+  \item \textbf{Repeat the synthetic test with a better design.} A power analysis should set the number of users, and each world should be drawn several times. The follow lists should have the shape of those on Digg. RQ2 needs groups of users with few followees, and with no followee and no community.
 
-Chapter 8 (Section~\ref{sec:test-bugs}) lists 8 open items that are future work: the four items of one schema migration (T6, N3, N10 and the schema part of R4) and four small items (R5, N7, N9 and B8).
-\begin{itemize}
-  \item \textbf{The schema migration.} T6: likes, saves and follows have no unique key, so two fast requests make a duplicate row; the migration removes the duplicates and adds the keys. With it come N3 (one conversation for a pair of users), N10 (one report for a user and a post) and the schema part of R4 (unused models and columns).
-  \item \textbf{R5.} The list of users to connect with is built in memory; page it in the database.
-  \item \textbf{N7.} Small API mistakes: an unknown profile gives 200 and not 404, \texttt{\%} in a search works as a wildcard, and an empty search returns a different response shape.
-  \item \textbf{N9.} Follow, unfollow and follow again sends the notification again.
-  \item \textbf{B8.} The notification of a comment like says ``liked your post''.
-\end{itemize}
-The packages that need a major version (NestJS 12 and Fastify 5, the rest of R3) are also left for later. Two kinds of test are also missing: the delay of a socket message, and an automatic test of the frontend.
+  \item \textbf{Test a score whose votes fade with age.} BL4 and BL5 are far above the Explore score on Digg, perhaps in part because of how Digg showed its stories, but only level with it on W2M. They should be tested for Explore on data from Breadit, and then as the base of the hybrid.
 
-\subsection{Learned models}
+  \item \textbf{Try richer signals and learned models.} The prior strength $m$ can be tuned, trust can fade with time as in RealGraph~\refcite{kamath2014}, and it can look two steps into the follow graph, the depth that works best in DiffNet~\refcite{wu2019}. Learned social models, such as DiffNet or SoRec~\refcite{ma2008}, can be compared under the same protocol. The pre-thesis report wrongly said that For You already had a learned model (LightFM); Breadit has none.
 
-The pre-thesis report said that the For You feed had an offline pipeline with matrix factorization (LightFM). This was wrong. Breadit has no learned model. Before this thesis the For You feed was ordered by time only, and now it has three rule-based options (\texttt{chrono}, \texttt{engagement} and \texttt{social}); the default is still newest first. A learned recommender is a good next step: for example matrix factorization trained on likes, comments and reposts, with richer signals such as view time, which Breadit does not record today. It can be compared with the hybrid under the same protocol.
+  \item \textbf{Close the gaps of the platform.} Likes, saves and follows need unique keys, because two fast requests can store a row twice. Every list must treat blocked users and deleted posts the same way (Section~\ref{sec:design-architecture}). The last check found 30 known security issues in the packages, one of them critical; new major versions are needed before the app is public. Browser tests, a load test and a test with several processes are missing.
+\end{enumerate}
 
-%% ─────────────────────────────────────────────────────────────────────────────
-\section{Closing remark}
-\label{sec:concl-close}
-
-The thesis set out to make the For You feed personal with the follow graph and the communities. On these data we could not show that this helps new users more than the current heuristic. The hypotheses, the tuning and the test configs were frozen before the test split, so this answer was not picked after seeing the test results. Breadit now has a feed that can be ranked three ways, a test that tells which way is better, and a method that anyone can rebuild.
+One command rebuilds this negative result, and the platform is there to test the question again.
