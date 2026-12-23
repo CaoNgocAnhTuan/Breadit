@@ -7,6 +7,8 @@ paths:
 
 The steps for one chapter are in `/chapter` (`.claude/commands/chapter.md`). These rules hold for every edit of the report. The author decides the claims, the structure and the content. Claude proposes, drafts, edits and looks for errors, and is never a source of facts.
 
+The experiments are done and the results are final. A refactor changes the text and the figures, never a result. If a number looks wrong, stop and tell the author.
+
 ## Principles
 
 - **Short, exact, easy to read.** The report never looks more complex than the work is.
@@ -52,4 +54,4 @@ A chart of measured data is never drawn by hand. It is pgfplots reading a CSV of
 
 ## AI use
 
-The report declares how AI was used, for the text and also for the code and the experiments, and only what is true. The place and the wording wait for the supervisor's answer.
+If the school asks for a statement on AI use, it says only what is true, for the text, the code and the experiments.
