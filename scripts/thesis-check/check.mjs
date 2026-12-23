@@ -5,6 +5,7 @@
 //   npm run thesis:check                 build the PDF with latexmk, then run the checks
 //   npm run thesis:check -- --no-build   skip the build and read the last main.log and main.toc
 //   npm run thesis:check -- --slides     check the slides too (numbers and citations)
+//   npm run thesis:check -- --thesis=.docs/Thesis-Report-new   check another copy of the thesis folder
 //
 // Checks on the thesis: numbers (typed decimals and percentages, undefined result macros), citations (every key defined,
 // every entry cited and "verified" in super-plan section 10), abstract (its macros are in Chapter 6), overlap (runs of
@@ -63,7 +64,8 @@ const WORD_LIMITS = {
 const OVERLAP_WORDS = 8; // the length of a shared run of words
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const THESIS = '.docs/Thesis-Report';
+const THESIS_ARG = process.argv.find((a) => a.startsWith('--thesis='));
+const THESIS = THESIS_ARG ? THESIS_ARG.slice('--thesis='.length) : '.docs/Thesis-Report';
 const CHAPTERS = `${THESIS}/chapters`;
 const SLIDES = 'docs/slides/Latex/progress-2026-11-30.tex';
 const MACROS = '.docs/results/p7-report/results-macros.tex';
@@ -107,7 +109,8 @@ function parseArgs(argv) {
   for (const a of argv) {
     if (a === '--no-build') opts.build = false;
     else if (a === '--slides') opts.slides = true;
-    else throw new Error(`unknown argument: ${a} (the options are --no-build and --slides)`);
+    else if (a === THESIS_ARG) continue;
+    else throw new Error(`unknown argument: ${a} (the options are --no-build, --slides and --thesis=<folder>)`);
   }
   return opts;
 }
