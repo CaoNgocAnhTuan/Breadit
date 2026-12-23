@@ -20,3 +20,18 @@ What needs your decision, and where the text took the more careful wording. Fill
 
 - **The shuffle test of E5 is not our own idea.** The old report cited Anagnostopoulos et al. (2008) and said in the same place that the check is our own. Their paper proposes the shuffle test (section 3.2). The report now says that ours follows it. Read that section (`refs-manual/txt/anagnostopoulos2008.txt`), because a committee member may know the paper.
 - **The second half of H2 was never measured:** "about zero when the user follows nobody and has no community". The report now says so. A reviewer counted it on the test ranks and found a gain of about +0.045 for 76 such users on W2M, because the community term also counts communities the user has not joined. This number is not in the report: it is a new analysis, made after the test. Decide if you want it as an exploratory result.
+
+## Possible defects in the app (found by reading the code, not run, not fixed)
+
+- The saved list shows posts that were deleted: `getSavedPosts` in `users.service.ts` has no `deletedAt` filter.
+- A repost still shows its original after the original is deleted, or when its author is blocked: `rePost` is loaded with no filter in `posts.service.ts`. The `algo` feeds leave repost rows out, so the results of the thesis are not affected.
+- `PostsService.create` with `rePostId` checks that the original is not deleted, but not that it is approved.
+
+These are not in the Bugs Report. Use `/bugfix` if you want them fixed; the report does not hide them (Chapter 4 says what the filters test).
+
+## Sentences to confirm
+
+- Chapter 6 says that the table against BL0 was made after the results were known, although the comparison itself was planned (family F2). This is true and careful. Keep it?
+- Chapters 3 and 6 say that E7 was run twice (placeholder weights first, then the tuned ones). Keep it?
+- Table E4 shows m = 2 as better than the frozen m = 5. A committee member may ask: with m = 2 or 0 the interval of group 0-4 on W2M is above 0 (no p-value). m was frozen before the test, so the report keeps m = 5.
+

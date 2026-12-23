@@ -6,7 +6,6 @@ appendix.tex	95\%	bootstrap	the level of the confidence interval, a setting of t
 conclusion.tex	95\%	interval	the level of the confidence interval, a setting of the method (Chapter 3)
 experiments-and-results.tex	0.02	legend style	legend position in a figure: layout setting, not a result
 experiments-and-results.tex	0.08	enlarge x limits	figure axis margin: layout setting, not a result
-experiments-and-results.tex	0.25	change log (version	version number of the super-plan change log, not a result
 experiments-and-results.tex	0.32	legend style	legend position in a figure: layout setting, not a result
 experiments-and-results.tex	0.37	width=	figure width: layout setting, not a result
 experiments-and-results.tex	0.5	legend style	legend position in a figure: layout setting, not a result

@@ -1,0 +1,154 @@
+% Chapter 2. Literature Review.
+% Numbers: macros only for results. This chapter has no result of the thesis; the few typed numbers are facts of the cited sources.
+% The \chapter command is in main.tex. Citations: \refcite{<key>}, with the keys of chapters/references.tex.
+% Sources read only as an abstract or a record are cited for their topic, never for a finding.
+
+\label{ch:literature}
+
+This chapter reviews three fields: recommenders that use a social network, the ranking of feeds on real platforms, and the offline testing of recommenders. The last section describes the gap.
+
+Not every source was read in full. Five were read only as an abstract~\refcite{tang2013}\refcite{ma2008}\refcite{sedhain2014}\refcite{zhou2024}\refcite{jaspal2025} and two only as a catalogue record~\refcite{smucker2007}\refcite{holm1979}. For these seven, the text says what the work is about and reports no finding. Of two papers~\refcite{sharma2024}\refcite{anagnostopoulos2008} and two code releases~\refcite{twitter-code2023}\refcite{xai-x-algorithm}, we read only the parts used here.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Social recommendation}
+\label{sec:lit-social}
+
+\subsection{Models that learn from the network}
+\label{sec:lit-models}
+
+A social recommender works with two kinds of data: what users did with items, and how users are linked to each other. The links are useful for two reasons: people connect with others who are like them (homophily), and connected people change each other's taste (influence)~\refcite{sharma2024}.
+
+Most of this research learns from data. The early systems used matrix factorization~\refcite{sharma2024}, which describes each user and each item by a short list of learned numbers. SoRec, by its abstract, builds such a model from the ratings and the social network together~\refcite{ma2008}. A review by Tang, Hu and Liu covers the field up to 2013~\refcite{tang2013}. Later work moved to neural networks. In a graph neural network, the numbers of a user are updated from those of the neighbours in the graph. A survey found 84 papers on social recommenders of this kind, up to October 2022~\refcite{sharma2024}.
+
+A learned model needs many recorded actions, which Breadit does not have. The hybrid score therefore counts: follow trust and community affinity are smoothed ratios of a user's own earlier positives, and only the two weights of these signals are tuned (Section~\ref{sec:method-hybrid}). We also built no learned baseline, not even on the test data, which is a limit of the study (Section~\ref{sec:disc-limits}).
+
+\subsection{Users with little history}
+\label{sec:lit-coldstart}
+
+Can social links help a user who has done little so far? DiffNet is a graph neural network for social recommendation. Its gain over a model that sees only the ratings is largest for users with fewer than 16 ratings, and it shrinks as this number grows~\refcite{wu2019}. But DiffNet uses links together with other data about users and items, and the paper gives no separate number for the links in this group. The group is also wider than ours (0 to 4 earlier interactions), and users with almost no ratings and links were removed before the test. Sedhain et al. study people who have not bought anything yet, but who share side data such as their Facebook friends and the pages they like~\refcite{sedhain2014}.
+
+A method that counts has its own problem with such users. One like out of one gives a ratio of 1, which proves little, and with no likes there is no ratio at all. The $m$-estimate repairs this by mixing the count with a prior guess that weighs as much as $m$ extra events, so the guess decides at first and the data take over later. Castellano et al. study this estimate inside a simple classifier, naive Bayes~\refcite{castellano2020}.
+
+RQ1 asks what the social signals add for these users. Follow trust and community affinity take the form of the $m$-estimate (Section~\ref{sec:method-hybrid}). For a new user, they start from an even split over the accounts the user follows and the communities the user joined.
+
+\subsection{Steps and density in the network}
+\label{sec:lit-hops}
+
+Contacts of contacts may also tell something about a user. In each layer, DiffNet mixes the vector of a user with the average vector of the users that this user trusts, so its authors compare layers with steps in the network. Two layers work best. On Yelp and Flickr, one layer puts liked items in the top 10 less often, by 2.50\% and 2.96\%, and a third layer lowers the result again~\refcite{wu2019}.
+
+For RQ2, the level of social interaction, DiffNet gives a hint. Over the best model without links, it gains close to 30\% on Flickr but about 13\% on Yelp, where the network is less dense. The authors only guess at a reason, a stronger influence between users on Flickr~\refcite{wu2019}.
+
+This thesis tests RQ2 on groups of users by their number of followees, the accounts that a user follows (Section~\ref{sec:results-e3}). It takes only one step in the network. DiffNet is evidence against this choice, at least for a learned model. But learned graph models are outside our scope, and these sources give no rule for how much a score that counts should trust a contact of a contact. One step is a limit of the study (Section~\ref{sec:disc-limits}).
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Feed ranking in practice}
+\label{sec:lit-feed}
+
+\subsection{Formulas of votes and time}
+\label{sec:lit-formulas}
+
+Some sites rank posts with a short formula that is the same for every reader. The ``hot'' order of Reddit, in its archived code, adds a part for votes and a part for time~\refcite{reddit-hot}:
+\begin{equation}
+  \text{hot} = \operatorname{sign}(s) \cdot \log_{10} \max(|s|, 1) + \frac{t_{\text{post}} - 1134028003}{45000},
+  \label{eq:lit-hot}
+\end{equation}
+\noindent where $s$ is the number of up votes minus down votes, and $t_{\text{post}}$ is the time of the post in Unix seconds. Because of the logarithm, when $s$ is positive, ten times more votes weigh the same as being posted 45,000 seconds later, which is twelve and a half hours.
+
+For Hacker News, Shirriff followed the 60 top stories for several days and found this published formula mostly right~\refcite{shirriff2013}:
+\begin{equation}
+  \text{score} = \frac{(\text{votes} - 1)^{0.8}}{(\text{age in hours} + 2)^{1.8}} \times \text{penalties}.
+  \label{eq:lit-hn}
+\end{equation}
+\noindent A story that gets no new votes loses score with every hour. The penalties on the site differ from the published code~\refcite{shirriff2013}.
+
+The Explore score of Breadit belongs to the same family: it adds up engagement and takes off a fixed amount for each hour of age. Both formulas are therefore baselines in this thesis, with the changes given in Section~\ref{sec:method-baselines}.
+
+\subsection{Ranking by the tie between two users}
+\label{sec:lit-ties}
+
+The RealGraph of Twitter gives each one-way link between two users a weight, which estimates how likely the first user is to interact with the second one later. The weight comes from a logistic regression, a model that learns to predict a probability, here from earlier interactions, the follow links and the activity of both users. Old interactions lose value with time~\refcite{kamath2014}.
+
+In 2023 Twitter described how its For You feed uses this weight. On average, half of the feed comes from followed accounts, and the post calls Real Graph the most important part of the ranking there. For the other half, one source looks for tweets that followed accounts recently engaged with. A neural network then scores all candidates by the predicted chance of ten kinds of engagement~\refcite{twitter2023}. The code of that year passes the RealGraph scores on as input, but the files we read do not show how much the ranking model relies on them~\refcite{twitter-code2023}. The code that X published in 2026 has no RealGraph file: one large neural network (a transformer) ranks the posts of followed and other accounts together~\refcite{xai-x-algorithm}.
+
+Both follow terms of the hybrid score have a parallel here (Section~\ref{sec:method-hybrid}). The author term weights the author of a post, as RealGraph does, and the engager term looks at what followed accounts engaged with. The weight itself is simpler: follow trust is not trained, and it does not fade with time as RealGraph does. We did not test if a fade would help.
+
+\subsection{Communities as a signal}
+\label{sec:lit-communities}
+
+The communities that a user joined can say something about the user's taste, even before the first like. On Orkut, Chen et al. recommend new communities to a user from the ones already joined. Membership is the only input: the study uses no friends and no posts~\refcite{chen2009}.
+
+Twitter uses communities that nobody joined. Its SimClusters algorithm finds groups around influential accounts and describes each user and each tweet by these groups. They are one source of tweets from accounts that the reader does not follow~\refcite{twitter2023}.
+
+Neither source orders posts by the communities that a user chose to join, so neither shows that this helps a feed. The experiments therefore also test our community term alone (Section~\ref{sec:results-e4}).
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Offline evaluation}
+\label{sec:lit-eval}
+
+An offline test replays recorded behaviour. A method ranks the posts that existed at a past moment, and the test checks how high it puts the post that the user chose next. This needs no live users, but it can mislead in several known ways.
+
+\subsection{Time in the test}
+\label{sec:lit-leakage}
+
+The first trap is to use the future. Meng et al. test seven recommenders on two grocery datasets and compare ways to split the data. The order of the recommenders changes with the split, mostly among the best ones, and the authors advise one cut in time for all users~\refcite{meng2020}. A common alternative holds out the last item of each user, and then later events of other users can still reach the training data~\refcite{meng2020}\refcite{ji2023}. Ji et al. add such later events step by step. Compared with the result without them, the accuracy rises by as much as 89.5\% or falls by as much as 38.1\%, and the order of the models changes too~\refcite{ji2023}.
+
+In this thesis, one cut in time separates tuning from testing. Ji et al. study training data and not counted features, so we add a rule for these: the features of a user count only events before the test time of that user (Section~\ref{sec:method-protocol}).
+
+\subsection{Metrics, ties and baselines}
+\label{sec:lit-metrics}
+
+To save time, many studies rank the right item against a small random sample of other items. Krichene and Rendle show that this can turn the order of two methods around, even on average, and they advise against it~\refcite{krichene2020}. The Orkut study and DiffNet both use such a test, with 1000 random items for each user~\refcite{chen2009}\refcite{wu2019}, and DiffNet also splits its data at random and not by time. Their results could change in a stricter test.
+
+Ties are another trap. When posts have equal scores, their order is arbitrary, but it can still change the metric. McSherry and Najork adapt six measures so that they give the average over all orders of the tied results~\refcite{mcsherry2008}. Ge et al. also ask for measures other than accuracy, such as how much of the catalogue the system ever shows~\refcite{ge2010}.
+
+The last trap is a weak baseline. Ferrari Dacrema et al. could reproduce only 7 of 18 recent neural recommenders, and 6 of these 7 did not always beat simple methods that had been tuned with care~\refcite{ferraridacrema2019}.
+
+This thesis ranks every post of the pool, a set of recent posts (Section~\ref{sec:method-protocol}), with no sampling. It repeats the test with the opposite rule for ties (Section~\ref{sec:results-e6}) and reports coverage. The Reddit and Hacker News formulas are tuned on the same validation data as the hybrid. The Explore score, the baseline of H1, stays as it runs in the app, and a tuned copy is tested next to it (Section~\ref{sec:method-tuning}).
+
+\subsection{Chance, simulated data and repeatability}
+\label{sec:lit-stats}
+
+A difference between two averages can be due to chance. Smucker et al. compare the significance tests used for this in information retrieval~\refcite{smucker2007}, and the procedure of Holm corrects the p-values when many comparisons are made~\refcite{holm1979}. This thesis uses paired tests per user with that correction (Section~\ref{sec:method-stats}).
+
+Simulated data have limits. Chaney et al. simulate a recommender that is trained again and again on choices it has shaped. Its users become more alike, with no gain for them~\refcite{chaney2018}. Our generator has no recommender in the loop, so this effect is outside our study.
+
+A social signal brings another question: do connected users like the same posts through influence, or only through similar taste? Social recommenders have been criticised for not separating the two~\refcite{sharma2024}. Anagnostopoulos et al. propose a shuffle test: they mix the times of the users' actions, and if connected users still act about as much alike, influence is not a likely cause~\refcite{anagnostopoulos2008}. Experiment E5 follows this test with a shuffle inside each post, and measures the gain of the hybrid (Section~\ref{sec:results-e5}). Two of our synthetic worlds also have no influence, and a second dataset holds real data (Section~\ref{sec:method-data}).
+
+Sandve et al. give ten rules for computational research that others can repeat, such as noting how each result was made and which random seeds were used~\refcite{sandve2013}. Here, one command rebuilds every offline ranking result and compares it with the recorded one (Section~\ref{sec:method-repro}).
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{The gap, and what the thesis adds}
+\label{sec:lit-gap}
+
+We searched for recent work on 24 October 2026. Six fixed queries, on the web and in OpenAlex, combined words such as follow trust, community, engagement and feed ranking. More queries covered four topics: social recommendation, cold start with social data, feeds built on the follow graph, and audits of feeds. We also looked at the papers that cite SoRec, RealGraph and Sedhain et al. We kept a paper if it was from 2022 or later, fitted one of these topics and had a DOI or an arXiv record, stopped at 12 papers, and read their abstracts.
+
+None of these 12 abstracts describes a score that adds both follow trust and community affinity to engagement. This does not prove that no such work exists: we stopped at 12, with only three on feeds built on the follow graph, left out most papers on graph neural networks, and could not open a few candidates.
+
+Two of the 12 are nearest to our idea, in our judgement from the abstracts; the other ten study trust in recommendation, the recommendation of communities, the design of feeds and the effects of feed algorithms. Zhou et al. (in Chinese; we read the abstract) use a form of both signals: an interaction strength between users, and the groups that users take part in~\refcite{zhou2024}. But these serve a matrix factorization that predicts ratings, not a ranking of posts. Jaspal et al., in a preprint, use the social graph where there is little engagement yet, but for new items and not for new users. An item is first shown to the connections of its creator, and then spreads through early engagement and learned user vectors~\refcite{jaspal2025}. The abstract names no community signal.
+
+Outside the 12, the 2023 feed of Twitter is the closest: engagement, ties and communities all play a part in it. But it is a large learned system, its communities are found by an algorithm, and the post reports no test of the ranking~\refcite{twitter2023}. Table~\ref{tab:lit-gap} puts these works next to the thesis.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The closest work. Two other works use both ties and communities, but inside learned models. This thesis adds both to engagement in one open formula. An asterisk marks work that was read only as an abstract.}
+  \label{tab:lit-gap}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.0cm}@{}}
+    \toprule
+    Work & Engagement & Tie between users & Communities & Model & What is ranked \\
+    \midrule
+    RealGraph~\refcite{kamath2014} & only between the two users & chance of a later interaction & not used & logistic regression & nothing: the weight is input for other systems \\
+    Twitter feed, 2023~\refcite{twitter2023} & predicted, ten kinds & RealGraph, and what followed accounts engaged with & groups found by an algorithm & neural network & posts \\
+    DiffNet~\refcite{wu2019} & ratings, as training data & average of the trusted users, two layers & not used & graph neural network & items \\
+    Orkut study~\refcite{chen2009} & not used & not used & joined or not joined & learned from memberships & communities \\
+    Zhou et al.*~\refcite{zhou2024} & not named & interaction strength & groups that users take part in & matrix factorization & nothing: it predicts ratings \\
+    Jaspal et al.*~\refcite{jaspal2025} & early engagement & connections of the creator of an item & not named & two stages, with learned user vectors & new items \\
+    \midrule
+    This thesis & likes, comments, reposts & follow trust & community affinity & one formula, two tuned weights & posts \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The thesis adds both social signals to engagement in one explicit score, and tests it under the rules of Section~\ref{sec:lit-eval}, on synthetic data and on real data that has no communities. Three parts are our own design: the $m$-estimate as a weight in a feed, with our value of $m$; the community term; and the rule for the time of counted features. The live feed and the test use the same ranking package, so the same data give the same order in both.

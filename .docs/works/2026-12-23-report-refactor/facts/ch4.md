@@ -55,7 +55,7 @@ Each row was read in the code on 2026-12-23. Paths: `B/` = `apps/backend/src/`, 
 | 400 unknown `algo` or with another feed; 401 guest | `tab:design-uc-feed`, `alg:design-feedpage` line 1 | `B/feed/feed.options.ts:26-59` |
 | 400 for a cursor older than 24 hours; format `t:score:id` | same | `B/feed/feed.cursor.ts:6-42` |
 | No default set; For You is own posts and followees, newest first, no community post | same | `.env.example:20`; `docker-compose.yml:55`; `B/posts/posts.service.ts:275-285, 230` |
-| BL0: followees first, then the rest, newest first | after `tab:design-uc-feed` | `R/scorers.ts` (case `BL0`) |
+| BL0: followees first, then the rest of the pool, each part newest first. It stands for today's For You and is not the same feed | after `tab:design-uc-feed` | `R/scorers.ts` (case `BL0`); `B/feed/feed.service.ts` (the pool); `report-map.md` section 2 |
 | Sign-up: account first, code second, a failed email is only logged | 4.3 | `B/auth/auth.service.ts:185-205` |
 | A new code replaces the old one; six digits | 4.3 | `B/auth/auth.service.ts:28-31, 104-114` |
 | 5 tries in 15 minutes for each email, then 429, also for the right code | 4.3 | `B/auth/auth.service.ts:55-56, 296-308` (the count is checked before the code) |
@@ -84,13 +84,18 @@ Each row was read in the code on 2026-12-23. Paths: `B/` = `apps/backend/src/`, 
 | The unread-count key is deleted | 4.5 | `B/messages/messages.service.ts:269, 323, 339` |
 | Blocked users left out: feeds, search, comments, notifications, conversations | 4.5 | `B/posts/posts.service.ts:227`; `B/search/search.service.ts`; `B/comments/comments.service.ts` (`findByPost`); `B/notifications/notifications.service.ts` (`findAll`); `B/messages/messages.service.ts` (`getConversations`) |
 | The filters do not test the original inside a repost | 4.5 | `B/posts/posts.service.ts:172, 305, 337, 412` (`rePost: { include }`, no filter) |
-| The package has no database, clock or randomness; Explore uses its score | 4.5 | `R/asof.ts`, `R/explore.ts`; `B/posts/posts.service.ts:17, 352` |
+| The package has no database, clock or randomness | 4.5 | `R/asof.ts`, `R/pool.ts`, `R/features.ts`, `R/scorers.ts`, `R/rank.ts` |
+| Explore takes only its score from the package; its candidates and its limit per author are in the backend | 4.5 | `B/posts/posts.service.ts:17, 328-357`; `applyExploreDiversity` `B/posts/posts.service.ts:63-77` |
+| `buildPool`, `userFeaturesAsOf`, `scorer` and `rankPool` are the same functions in the evaluation | 4.5 | `eval/src/harness/run.ts:1, 174, 200, 210` |
+| The evaluation counts the reactions of a post with a faster index; a test checks equal scores | 4.5 | `eval/src/harness/post-features.ts:11-20`; `eval/src/harness/post-features.test.ts:45, 67` |
+| Parity test: the two orders must be equal | 4.5, caption of `fig:design-boundary` | `npm run test:parity`, 102 tests pass (`facts/test-counts.md`) |
 
 ## Database
 
 | What | Source |
 |---|---|
-| 25 tables | 25 `model` blocks in `P` |
+| 25 tables, 23 in the two figures | 25 `model` blocks in `P`; 15 in `fig4-11-erd`, 8 in `fig4-12-erd-community` (dashed tables not counted), `Account` and `Session` in none |
+| `User.followers` = the accounts that this user follows | `P:42` and `P:220`: the relation `UserFollowers` joins on `Follow.followerId` |
 | No code reads `Account` and `Session` | search for `prisma.account`, `prisma.session` in `apps`, `packages`, `scripts`, `eval`: none |
 | `followerId` follows `followingId` | `P:211-222`; `B/feed/feed.mapping.ts:38-40` |
 | `createdAt` on posts, likes, comments, follows, memberships | `P:103, 161, 213, 323, 359` |

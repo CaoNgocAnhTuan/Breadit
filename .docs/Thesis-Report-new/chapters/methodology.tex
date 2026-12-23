@@ -1,0 +1,230 @@
+% Chapter 3. Methodology.
+% Numbers are macros only (\resultsdir/results-macros.tex). This chapter defines and reports no result, so it uses no result macro;
+% the typed numbers are frozen settings of the method and sizes of the datasets.
+% The \chapter command is in main.tex. Citations: \refcite{<key>}, with the keys of chapters/references.tex.
+
+This chapter defines what the later chapters use: the score, the compared methods, the data, the test and the decision rules. The results are in Chapter 6.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Research design}
+\label{sec:method-design}
+
+The thesis asks two questions.
+\begin{itemize}
+  \item \textbf{RQ1.} Does adding social-graph signals (follow trust and community affinity) to the ranking improve the ``For You'' feed over the current heuristic, especially for users with little history?
+  \item \textbf{RQ2.} How does the level of social interaction between users change the ranking quality? What is the minimum level where the social signal starts to help?
+\end{itemize}
+
+Three hypotheses make them testable. BL2 is the score of today's Explore feed, and W0 and W2 are synthetic worlds (Section~\ref{sec:method-data}).
+\begin{itemize}
+  \item \textbf{H1 (RQ1).} For users with 0--4 earlier interactions, the hybrid has higher NDCG@10 than BL2.
+  \item \textbf{H2 (RQ2).} The gain over BL2 grows with social density (number of followees, amount of friend engagement in the pool). It is about zero when the user follows nobody and has no community.
+  \item \textbf{H0 (sanity).} In the null world W0 (no social influence), H-follow (the hybrid with $\beta = 0$, at the $\alpha$ chosen on the middle W2 cell) must not beat BL2.
+\end{itemize}
+
+H1 has two tests, one on synthetic and one on real data, and each is judged alone. H0 is a gate that comes first: follows are random in W0, so a win of the follow terms there would point to a bug or a leak.
+
+The evaluation is offline. For each user we return to one past moment, rank the posts that existed then, and look at the place of the post that the user really acted on. This needs no live users and can be repeated exactly, but it measures one action and not satisfaction (Section~\ref{sec:disc-limits}).
+
+Three rules protect the result. Parameters are tuned on validation data only. A ranking uses only events from before its time. The live feed and the evaluation run the same ranking code (Chapter 5), so the numbers describe the feed that the app can serve.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{The hybrid score}
+\label{sec:method-hybrid}
+
+The hybrid keeps the Explore score and adds two personal terms. For a post $p$, a user $u$ and a time $t$,
+\begin{equation}
+  H(p,u,t) = \text{engagement}(p,t) + \alpha \cdot \text{social}(p,u,t) + \beta \cdot \text{community}(p,u,t).
+  \label{eq:method-hybrid}
+\end{equation}
+\noindent The weights $\alpha$ and $\beta$ turn the two social signals into engagement points.
+
+\textbf{Engagement} is the Explore score, with its weights unchanged:
+\begin{equation}
+  \text{engagement}(p,t) = \text{likes} + 2 \cdot \text{comments} + 3 \cdot \text{reposts} - 0.25 \cdot \text{ageHours}.
+  \label{eq:method-engagement}
+\end{equation}
+
+The personal terms are built from the \textbf{positives} of a user: likes, comments and reposts. \textbf{Follow trust} is the share of the earlier positives of $u$ that went to posts of followee $f$, smoothed by a prior of strength $m$:
+\begin{equation}
+  \text{trust}(u,f,t) = \frac{n_{uf} + m/|F_u|}{N_u + m}.
+  \label{eq:method-trust}
+\end{equation}
+\noindent $N_u$ counts all positives of $u$ before $t$, $n_{uf}$ those on posts by $f$, and $F_u$ is the set of followees of $u$ at $t$. The social term adds this trust up over the followees behind the post:
+\begin{equation}
+  \text{social}(p,u,t) = \underbrace{\mathbf{1}[\text{author}(p) \in F_u] \cdot \text{trust}(u,\text{author}(p),t)}_{\text{author term}}
+  + \underbrace{\sum_{f \in F_u \cap A_p} \text{trust}(u,f,t)}_{\text{engager term}},
+  \label{eq:method-social}
+\end{equation}
+\noindent where $A_p$ is the set of users with a positive on $p$ before $t$. \textbf{Community affinity} has the same form for the community $c$ of the post:
+\begin{equation}
+  \text{community}(p,u,t) = \frac{n_{uc} + m \cdot \mathbf{1}[c \in M_u] / |M_u|}{N_u + m}.
+  \label{eq:method-community}
+\end{equation}
+\noindent $n_{uc}$ counts the earlier positives of $u$ in $c$, and $M_u$ is the set of communities that $u$ has joined. A post outside any community gets 0.
+
+\textbf{The prior.} Without it, trust would be $n_{uf}/N_u$, which is $0/0$ for a user with no history, and RQ1 is about these users. Adding $m$ times a prior to the count and $m$ to the total is the $m$-estimate, known from naive Bayes classifiers~\refcite{castellano2020}. Its use here, the equal prior for every followee and community, and the value $m = 5$ are our own choices. At $N_u = 0$, each followee has trust $1/|F_u|$ and each joined community has affinity $1/|M_u|$. The prior then weighs $m/(N_u + m)$, so it fades as the user acts, and new users need no separate rule.
+
+\textbf{The author term.} Without it, a new post by a followee would get nothing until another followee engages with it. Twitter used this tie too: its RealGraph model estimates the chance that one user will interact with another~\refcite{kamath2014}, and in 2023 the company named it as the main component for ranking posts of followed accounts~\refcite{twitter2023}. Our trust is simpler: a smoothed count, with nothing learned.
+
+\textbf{Integer scores.} The score is rounded down to a whole number of hundredths, and equal scores are ordered by post id. The order then never depends on how a database returns its rows. Algorithm~\ref{alg:method-rank} gives the whole ranking.
+
+\begin{algorithm}[htbp]
+  \caption{Ranking the pool of user $u$ at time $t$ with the hybrid score}
+  \label{alg:method-rank}
+  \begin{algorithmic}[1]
+    \Require user $u$, time $t$, posts and dated events, weights $\alpha$ and $\beta$, prior strength $m$
+    \Ensure the pool of $u$ at $t$, best post first
+    \State $F_u, M_u \gets$ followees and communities of $u$, dated before $t$
+    \State $N_u, n_{uf}, n_{uc} \gets$ positives of $u$ before $t$: in total, by author, by community
+    \State $P \gets$ approved root posts, not deleted, created in the 7 days before $t$
+    \State remove from $P$ the posts of $u$, of blocked users, and with an earlier positive of $u$
+    \State $P \gets$ the newest 2,000 posts of $P$
+    \ForAll{$p \in P$}
+      \State $e \gets \text{engagement}(p,t)$, from the positives on $p$ before $t$
+      \State $s \gets \text{trust}(u,\text{author}(p),t)$ if $\text{author}(p) \in F_u$, else $0$
+      \ForAll{$f \in F_u \cap A_p$, in the order of their ids}
+        \State $s \gets s + \text{trust}(u,f,t)$
+      \EndFor
+      \State $b \gets \text{community}(p,u,t)$, which is $0$ if $p$ has no community
+      \State $\text{score}(p) \gets \lfloor 100 \cdot (e + \alpha s + \beta b) \rfloor$
+    \EndFor
+    \State \Return $P$ sorted by $\text{score}(p)$, highest first; for equal scores, the larger post id first
+  \end{algorithmic}
+\end{algorithm}
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Methods compared}
+\label{sec:method-baselines}
+
+The methods of Table~\ref{tab:method-methods} differ only in the score; the pool and the rule for equal scores are the same.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The methods compared. BL2 is the reference, because $H$ is BL2 plus the two social signals.}
+  \label{tab:method-methods}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{5cm}@{}}
+    \toprule
+    Id & Order of the pool & Role \\
+    \midrule
+    BL0  & Posts of followees first, then the rest, each part newest first & Today's For You feed \\
+    BL1  & Newest first & The simplest feed \\
+    BL2  & Engagement (Equation~\ref{eq:method-engagement}) & The Explore score, the reference \\
+    BL2t & Engagement with a tuned age weight & The reference, tuned like $H$ \\
+    BL3  & Most likes first & Popularity alone \\
+    BL4  & Reddit ``hot''~\refcite{reddit-hot} (Equation~\ref{eq:lit-hot}), likes as votes, tuned time divisor & A known formula with time decay \\
+    BL5  & Hacker News~\refcite{shirriff2013} (Equation~\ref{eq:lit-hn}), likes as $\text{votes} - 1$, no penalties, tuned gravity & A second one \\
+    BL6  & Engagement $+\ \alpha \cdot {}$(1 if the author is a followee $+$ number of followees who engaged) & The follow terms without trust \\
+    $H$  & The hybrid score (Equation~\ref{eq:method-hybrid}) & This thesis \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The live For You feed shows only posts of the user and of the followees, so BL0 adds the other posts of the pool after them. The limit on posts per author of the Explore page is not applied to any method. BL5 is computed as a logarithm, which keeps its order.
+
+In one reproduction study, most of the neural recommenders that could be rerun did not consistently beat simple, well-tuned methods~\refcite{ferraridacrema2019}. So BL4 and BL5 are included, and BL2t, BL4, BL5 and BL6 are tuned by the same rule as $H$.
+
+The \textbf{ablations} (E4) switch off one part of $H$ and keep its other values, with no new tuning. \textbf{H-follow} has no community term ($\beta = 0$), and \textbf{H-comm} has no social term ($\alpha = 0$). \textbf{H-noauthor} and \textbf{H-noengager} each lose one of the two follow terms. $H$ is also run with $m = 0$, 2 and 10.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Data}
+\label{sec:method-data}
+
+Each of the two sources can test what the other cannot. In the synthetic data we set the social influence, so a world without it is possible, and there are communities. In Digg 2009 nobody set the influence, but there are no communities.
+
+\textbf{Synthetic data.} A seeded program creates users, follows, communities, posts and interactions. Each user has one hidden main topic out of 20. Each topic has one community, and a post in a community has the topic of that community. For every action, the user draws one post of the last 7 days. The weight of a post is the product of five factors: interest in its topic, freshness, popularity so far, social influence and community influence. The social factor is $1 + g_s S$, where $S$ is the number of followees who acted on the post before, plus one if the author is a followee. The community factor is $1 + g_c$ for a member of its community. No feed is ranked, so no tested method shapes its own test data, a known danger~\refcite{chaney2018}.
+
+The five worlds of Table~\ref{tab:method-worlds} use the same random streams and differ in two settings: the influence $g_s = g_c$, and the homophily $h$, which says how strongly users follow and join by shared interest.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The synthetic worlds separate shared interest from influence. W2M is the world of H1.}
+  \label{tab:method-worlds}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}l c c >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    World & Homophily $h$ & Influence $g_s = g_c$ & What it is \\
+    \midrule
+    W0 & 0 & 0 & Null world: follows are random and have no effect (H0) \\
+    W1 & 0.7 & 0 & Has homophily only: similar users follow each other \\
+    W2L, W2M, W2H & 0.7 & 0.5, 2, 8 & The three cells of W2: low, middle and high influence \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Each world has 1,000 users and 20,000 posts over 80 days. Where Digg 2009 gives a value, the generator is calibrated to it: the shares of users with 1, 2--4, 5--19 and 20 or more actions, the mean number of actions, the share of users who follow anyone, and the mean number of their followees. The other settings, influence included, are our own choices. One known limit is that a synthetic user follows nobody or at least ten accounts (Section~\ref{sec:disc-limits}).
+
+\textbf{Digg 2009.} Digg was a site where users voted for news stories. The dataset holds the votes from 31 May to 5 July 2009 on stories that reached the front page, and the dated follow links of the voters~\refcite{lerman-digg-archive}; its page asks users to cite~\refcite{hogg2012}. We chose it by rules written before its files were opened: a directed follow graph with dates on the same clock as the actions, and dated positive actions on items whose author is a user of the graph. Of the datasets we checked, only Digg met both.
+
+The first voter of a story is its author, and every other vote is a like. Repeated votes, undated links and self-links are dropped. This leaves 336,047 users, 3,553 stories, 3,007,345 likes and 1,729,983 follows. The community term is always 0 here, so only the synthetic data test it.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Evaluation protocol}
+\label{sec:method-protocol}
+
+Figure~\ref{fig:method-protocol} shows the test of one user.
+
+\begin{figure}[htbp]
+  \centering
+  \thesisdiagram{fig3-1-protocol}{\textwidth}
+  \caption{One user in the test: only events before the test time $t_u$ count, and the pool holds the posts of the last 7 days.}
+  \label{fig:method-protocol}
+\end{figure}
+
+\textbf{Split.} One cut time $T$ divides each dataset. With all $n$ positives sorted by time, $T$ is the time of number $\lceil 0.8 \cdot n \rceil$. Tuning uses items up to $T$, and the test uses items after it. Meng et al.\ recommend such a global cut as the default, because a split for each user can leak later events~\refcite{meng2020}.
+
+\textbf{Test item.} The \textbf{test item} of a user is the last positive after $T$, on a post that the user had not touched before. Its time is the \textbf{test time} $t_u$. A user with no positive after $T$ is not tested. The validation item is the last positive up to $T$.
+
+\textbf{The as-of rule.} A method sees only what was known just before $t_u$, in every count, follow, membership and trust value. A positive at exactly $t_u$ counts only if its event id is smaller than the test item's; a follow or a membership must be strictly earlier. Training on interactions from after the test moment is a known leak~\refcite{ji2023}, and we extend the idea to every feature. A test changes and deletes later events and checks that the result stays the same.
+
+\textbf{The pool} holds the posts that every method must rank (lines 3 to 5 of Algorithm~\ref{alg:method-rank}). A user whose test item is not in the pool is left out and counted. The whole pool is ranked, not a random sample, because metrics on samples can reverse the order of two methods~\refcite{krichene2020}. E8 compares $H$ and BL2 again on a pool of 14 days and 4,000 posts.
+
+\textbf{Metrics.} Let $r$ be the rank of the test item. NDCG@$K$ is $1/\log_2(r+1)$ if $r \le K$ and 0 otherwise. Recall@$K$ is 1 if $r \le K$ and 0 otherwise; with one test item it equals the hit rate. Coverage@$K$ is the share of all pool posts that appear in the top $K$ of at least one user, after the catalogue coverage of Ge et al.~\refcite{ge2010}. $K$ is 5, 10 and 20, and NDCG@10 is the main metric. The \textbf{gain} is the mean over users of the paired difference in NDCG@10, against BL2 unless another method is named.
+
+\textbf{Groups.} The history of a user is the number of positives before $t_u$. The groups are 0, 1--4, 5--19 and 20 or more (E2), and users with little history are those with 0--4. For H2, the same bounds group users by their followees at $t_u$ (E3). The engagement of followees, which H2 also names, is not measured separately. One comparison was added after the test run: the gain for users with 5 or fewer earlier interactions and for users with more than 20. It is exploratory, with an interval and no $p$-value (Section~\ref{sec:results-orient}).
+
+\textbf{Checks.} E5 asks if the result is built into the data. It runs all five worlds, and a copy of W2M in which the users who engaged with a post are shuffled over the times of these engagements, so the counts stay and the order of the people is lost. Telling influence from correlation is a known problem~\refcite{anagnostopoulos2008}; this check is our own. E6 reverses the order of equal scores, because ties can change a metric~\refcite{mcsherry2008}.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Tuning and freezing}
+\label{sec:method-tuning}
+
+For $H$, every pair of $\alpha$ and $\beta$ from the grid 0, 1, 2, 4, \ldots, 1,024 is tried on the validation items. The pair with the best NDCG@10 over all users wins, and a tie goes to the smaller pair. The same rule sets $\alpha$ of BL6 and the parameters of BL2t (age weight, 0.0625 to 4 per hour), BL4 (divisor, 11,250 to 720,000 seconds) and BL5 (gravity, 0.6 to 2.4). Each dataset is tuned alone. The chosen values were frozen before the test items were used.
+
+Two things were changed after we had seen validation results, and before any test result. First, the H0 gate had used the full hybrid. On W0 the hybrid scored above BL2 through its community term: in the generator a community is a topic, so this is topic interest and not a leak. The gate moved to H-follow. Second, the grids were widened, because the best values sat at their edge.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Statistics and decision rules}
+\label{sec:method-stats}
+
+The unit is the user, with one paired difference between two methods. A \textbf{paired bootstrap} draws the users again 10,000 times and gives the 95\% confidence interval of the mean difference. A \textbf{paired randomization test} flips the sign of each difference at random, 10,000 times; the two-sided $p$-value is the share of results at least as far from 0 as the real mean, which is counted too. Smucker et al.\ compare such tests for information retrieval~\refcite{smucker2007}.
+
+Many comparisons raise the chance of a false win, so $p$-values are corrected with the method of Holm~\refcite{holm1979}. On W2M and on Digg there are two families, both planned before the test:
+\begin{itemize}
+  \item \textbf{F1, confirmatory:} $H$ against BL2, for every $K$ and the groups 0, 1--4, 0--4, 5--19 and 20 or more (15 comparisons).
+  \item \textbf{F2, secondary:} $H$ against each of the seven other baselines, today's For You (BL0) included, for every $K$ and the groups 0--4, 5--19, 20 or more, and all users (84 comparisons). F2 decides no hypothesis.
+\end{itemize}
+\noindent Every other comparison, such as $H$ against BL2 over all users, has an interval and no $p$-value.
+
+The decision rules were fixed before the test:
+\begin{itemize}
+  \item \textbf{H1} passes on a dataset if, for NDCG@10 and the group 0--4, the Holm-adjusted $p$-value is below 0.05 and the interval lies above 0. Holm corrects $p$-values only, so the interval itself is not corrected.
+  \item \textbf{The H0 gate} passes if, for NDCG@10 over all users of W0, the interval of H-follow against BL2 does not lie above 0.
+  \item \textbf{H2} has no formal test. It is read from the gains by number of followees.
+  \item \textbf{The default feed} becomes the hybrid only if H1 passes on both datasets and the H0 gate passes.
+\end{itemize}
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Reproducibility}
+\label{sec:method-repro}
+
+\textbf{Class D} results are data, rankings, metrics and statistics, and every run must give the same bytes. The code reads no clock, all random numbers come from one master seed (20261014) with a separate stream for each step, and the software versions are fixed. Recording seeds and exact versions follows common advice~\refcite{sandve2013}. Each file has a stored SHA-256 hash, and one command rebuilds and compares them all (Section~\ref{sec:impl-repro}). \textbf{Class R} results are time measurements. They depend on the machine, so they can be repeated but are never identical.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Measuring the cost of the live feed}
+\label{sec:method-cost}
+
+Experiment E7 measures the running backend, with W2M in its database and the page cache off. In one run, one virtual user asks for page 1 of the feed for 100 fixed pairs of a user and a past time. BL0, BL2 and $H$ each get five runs in turn; the first is a warm-up and is dropped, and one failed request stops the benchmark. The reported time is the median of the four run medians, with a bootstrap interval. The database queries of each request are counted in a separate pass.

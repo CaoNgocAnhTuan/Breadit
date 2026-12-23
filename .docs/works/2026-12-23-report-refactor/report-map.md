@@ -208,3 +208,8 @@ All are `images/<name>.drawio`, built to PDF. `\thesisdiagram{<name>}{<width>}`.
 - The generator favours the hybrid by design in two ways: its influence factor counts the followees who acted (the count that BL6 uses), and a community is a topic.
 - On Digg, a user who follows nobody gets the same order from H and BL2, because the community term is always 0 there.
 - The evaluation counts the engagement of a post with a faster index (`fastPostFeatures`), not with `postFeaturesAsOf`; a test checks that the scores are the same. The other package functions are the same code in both.
+- "Almost all of the gain comes from the community term" holds over all users of W2M only. In group 0-4 neither term alone reaches H, and all three intervals contain 0. Do not use the claim for users with little history.
+- On Digg over all users, BL0, BL1, BL2t and BL6 are also above H (BL1 not significantly), not only BL4 and BL5.
+- E3: the bin 5-19 has the largest gain in all three W2 worlds, so the gain "does not rise steadily with the number of followees".
+- E8: the larger pool brings back the left-out users, so its averages cover other users than E1. Do not explain the drop of H with "more posts compete".
+
