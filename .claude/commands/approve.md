@@ -5,7 +5,7 @@ disable-model-invocation: true
 
 # /approve
 
-The author typed /approve. The UserPromptSubmit hook (`.claude/hooks/on-prompt.cjs`) has already written the approval, or it said why it could not. Its message is in your context: "APPROVED: spec", "APPROVED: design", "APPROVED: plan", "APPROVED: outline", "APPROVED: text" (the last two for a chapter of the report), or "/approve did nothing".
+The author typed /approve. The UserPromptSubmit hook (`.claude/hooks/on-prompt.cjs`) has already written the approval, or it said why it could not. Its message is in your context: "APPROVED: spec", "APPROVED: design", "APPROVED: plan", "APPROVED: outline", "APPROVED: text" (the last two for a chapter of the report), "APPROVED: report" (a refactor of the whole report), or "/approve did nothing".
 
 If it did nothing, say why in one line and stop. Do not edit any status line yourself.
 
@@ -63,3 +63,14 @@ When the author decides a finding, change the text, write the decision next to t
 3. Check what else the change touches: other chapters that repeat or point to it, `docs/System_Architecture.md`, the Guidance Manual (both languages). Fix the docs. List the changes other chapters need in Result; do not make them here.
 4. Fill in section 4 (Result), run `node .claude/hooks/task.cjs done`, and commit.
 5. Report the pages before and after, the thesis:check summary and the open points. Then ask the author three questions the committee could ask about this chapter, to answer without help. Nothing is pushed.
+
+## APPROVED: report → refactor the whole report
+
+The author typed `/approve report`: one approval for a refactor of every chapter, with no stop between the steps. It opens a report run (`.claude/state/report-run`, at most 3 days). Chapters, drafts and `scripts/thesis-check/allow-numbers.tsv` can be edited; other code still needs its own approval.
+
+1. Use the newest folder `.docs/works/*-report-refactor/`: `report-map.md` (what each section says, its evidence, figures, labels and word limit), `facts/chN.md` (the fact table of a chapter), `reviews/chN.md`, `decisions.md`, `progress.md`. Update progress.md after every step, so the run can go on after a stop.
+2. One agent writes one chapter, straight into `chapters/<name>.tex`, new from the sources. It edits only its chapter and its facts file. It does not build, and it does not use git.
+3. One fresh agent reviews each chapter and changes no file (the review rules are under "APPROVED: outline", step 3). Check every BLOCKER in the raw source yourself. The agent that wrote the chapter makes the fixes. At most two rounds.
+4. Only the main session builds, runs `npm run thesis:check` and commits, one commit for each chapter, on `test-app`. Never push.
+5. A question only the author can answer: take the more careful wording and write it in decisions.md. Never change a result, a research question, a hypothesis or a claim of `thesis-plan.md`.
+6. At the end run `node .claude/hooks/task.cjs report-done`. The report is "refactored, waits for the author's review". No status line says "approved".

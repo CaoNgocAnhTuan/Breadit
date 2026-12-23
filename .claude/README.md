@@ -39,6 +39,7 @@ The one-page plan of the whole thesis is `.docs/Thesis-Report/thesis-plan.md`. E
 
 - `/approve` refuses the text while a review finding is open in `outline.md` (at most 300 lines).
 - The principles, the style, the rules on sources and plagiarism, diagrams and charts are in `rules/thesis-report.md`.
+- **The whole report at once** (decided 2026-12-23): the author types `/approve report`. It opens a report run for at most 3 days: agents write the chapters, fresh agents review them, and Claude builds and commits, with no stop. The steps are in `commands/approve.md`. Claude cannot open a run, and no status line becomes "approved": the author reads the result at the end.
 - **Other writing** (a README, a guide, a note): no task folder. Write it, check the facts, commit.
 
 Task state lives in status lines: `Spec status:` and `Design status:` in `design.md`, `Status:` in `plan.md`, `Outline status:` and `Text status:` in `outline.md` (`draft`, `approved`, `done`). Only the author's `/approve` writes "approved". Folders in `.docs/works/` with no such line are old records and are ignored.
@@ -70,7 +71,7 @@ Each rule loads only when Claude works on files that match its `paths`.
 ## Scripts
 
 - `node .claude/hooks/test-hooks.cjs`: tests for the hooks (a throwaway git repo in the temp folder; the real repo is not touched).
-- `node .claude/hooks/task.cjs status | use <folder> | done`: task helper (`new` is run by `/task`, `/bugfix` and `/chapter`).
+- `node .claude/hooks/task.cjs status | use <folder> | done | report-done`: task helper; `report-done` closes a report run (`new` is run by `/task`, `/bugfix` and `/chapter`).
 - `bash .claude/hooks/verify.sh [--quick]`: shared build, frontend typecheck and lint, backend build, unit tests, integration tests (when db and redis run).
 - `bash .claude/hooks/run-safe.sh start|stop|status`: backend on :4000 with email and Cloudinary off, for curl checks.
 

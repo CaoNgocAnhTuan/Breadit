@@ -45,7 +45,21 @@ function nextStage(task) {
   return { problem: `nothing left to approve (${h.statusLine(task)}).` };
 }
 
+/** /approve report: opens a report run. It does not look at the active task and approves no status line. */
+function openReportRun() {
+  const date = h.today();
+  h.writeState(h.REPORT_RUN, `approved · ${date}`);
+  return {
+    user: `[harness] Report run open (${date}, at most ${h.REPORT_RUN_DAYS} days): Claude may edit the chapters, the drafts and the allow list with no question. Close it with \`node .claude/hooks/task.cjs report-done\`.`,
+    context:
+      `APPROVED: report. The author typed /approve report on ${date}: one approval for the refactor of the whole report. ` +
+      'Chapters, drafts and scripts/thesis-check/allow-numbers.tsv can be edited now. Other code still needs its own approval, ' +
+      'and no status line becomes "approved". See "APPROVED: report" in .claude/commands/approve.md.',
+  };
+}
+
 function approve(arg) {
+  if (arg === 'report') return openReportRun();
   const task = h.activeTask();
   if (!task) return fail('no active task. Choose one with `node .claude/hooks/task.cjs use <folder>`, then type /approve again.');
   const stages = task.type === 'chapter' ? h.CHAPTER_STAGES : h.STAGES;

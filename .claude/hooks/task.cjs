@@ -8,6 +8,7 @@
  *   node .claude/hooks/task.cjs use <folder>          make an existing task the active one
  *   node .claude/hooks/task.cjs status [--all]        where the active task (and the others) stand
  *   node .claude/hooks/task.cjs done [--force]        close the task after the work is verified
+ *   node .claude/hooks/task.cjs report-done           close the report run that /approve report opened
  */
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +17,7 @@ const h = require('./lib.cjs');
 const [command, ...rest] = process.argv.slice(2);
 const flags = parseFlags(rest);
 
-const COMMANDS = { new: cmdNew, use: cmdUse, status: cmdStatus, done: cmdDone };
+const COMMANDS = { new: cmdNew, use: cmdUse, status: cmdStatus, done: cmdDone, 'report-done': cmdReportDone };
 if (!COMMANDS[command]) die(usage());
 COMMANDS[command]();
 
@@ -95,6 +96,12 @@ function cmdDone() {
   h.clearState('active-task');
   console.log(`${task.folder} is done (${path.basename(file)}: ${chapter ? 'Text status' : 'Status'}: done · ${h.today()}). No active task now.`);
   if (!resultBody) console.log('Warning: the Result section is empty. Fill it in: what was done, test counts, commits, changes from the plan.');
+}
+
+function cmdReportDone() {
+  const open = h.reportRun();
+  h.clearState(h.REPORT_RUN);
+  console.log(open ? `Report run of ${open.date} closed. Chapter edits ask the author again.` : 'No report run is open.');
 }
 
 function parseFlags(args) {

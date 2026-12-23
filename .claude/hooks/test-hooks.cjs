@@ -325,6 +325,35 @@ expect('after done, a chapter .tex asks again', run('pre-edit.cjs', write(TEX, '
 put(O, lines(301));
 expect('outline.md with 301 lines is blocked', run('post-edit.cjs', write(O, '')), 'block', (x) => /limit for outline.md is 300/.test(reason(x)));
 
+// ---------------------------------------------------------------- one approval for a whole refactor of the report
+
+const RUN = '.claude/state/report-run';
+const ALLOW_LIST = 'scripts/thesis-check/allow-numbers.tsv';
+const daysAgo = (n) => new Date(Date.parse(today()) - n * 86400000).toISOString().slice(0, 10);
+r = cli('new', 'open-task');
+const openTask = `.docs/works/${today()}-open-task/design.md`;
+expect('Write the report-run state is denied', run('pre-edit.cjs', write(RUN, `approved · ${today()}`)), 'deny', (x) => /\/approve report/.test(reason(x)));
+expect('a shell redirect to the report-run state is denied', run('pre-bash.cjs', bash(`echo x > ${RUN}`)), 'deny');
+expect('writing the report-run state from node -e is denied', run('pre-bash.cjs', bash(`node -e "require('fs').writeFileSync('${RUN}', 'x')"`)), 'deny');
+expect('Edit the allow list asks with no report run', run('pre-edit.cjs', write(ALLOW_LIST, 'x')), 'ask');
+r = run('on-prompt.cjs', prompt('/approve report'));
+expect('/approve report opens the report run', r, 'context', (x) => /APPROVED: report/.test(x.out.hookSpecificOutput.additionalContext));
+check('it does not approve the active task', /^Spec status: draft/m.test(read(openTask)), read(openTask).slice(0, 200));
+expect('Edit a chapter .tex passes in a report run', run('pre-edit.cjs', write(TEX, 'x')), 'pass');
+expect('Write a chapter draft passes in a report run', run('pre-edit.cjs', write(DRAFT, 'x')), 'pass');
+expect('a shell write to a chapter .tex passes in a report run', run('pre-bash.cjs', bash(`echo x > ${TEX}`)), 'pass');
+expect('Edit the allow list passes in a report run', run('pre-edit.cjs', write(ALLOW_LIST, 'x')), 'pass');
+expect('other code still asks in a report run', run('pre-edit.cjs', write('scripts/thesis-check/check.mjs', 'x')), 'ask');
+expect('an "approved" status line is still denied in a report run', run('pre-edit.cjs', edit(openTask, 'Spec status: draft', 'Spec status: approved')), 'deny');
+expect('session start names the open report run', run('session-start.cjs', {}), 'context', (x) => /Report run/.test(x.out.hookSpecificOutput.additionalContext));
+put(RUN, `approved · ${daysAgo(4)}\n`);
+expect('a report run ends after 3 days', run('pre-edit.cjs', write(TEX, 'x')), 'ask');
+put(RUN, `approved · ${daysAgo(3)}\n`);
+expect('a report run of 3 days ago is still open', run('pre-edit.cjs', write(TEX, 'x')), 'pass');
+r = cli('report-done');
+check('cli report-done closes the run', r.status === 0 && !fs.existsSync(abs(RUN)), r.stdout + r.stderr);
+expect('after report-done, a chapter .tex asks again', run('pre-edit.cjs', write(TEX, 'x')), 'ask');
+
 // ---------------------------------------------------------------- the off switch
 
 expect('BREADIT_HARNESS=off turns the hooks off', run('pre-edit.cjs', write('Latex/main.tex', 'x'), { BREADIT_HARNESS: 'off' }), 'pass');

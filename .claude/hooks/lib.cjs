@@ -71,6 +71,9 @@ function protectedReason(rel) {
   if (/(^|\/)\.env(\.[^/]+)?$/.test(rel) && !/\.example$/.test(rel)) {
     return '.env files hold live secrets (SMTP, Cloudinary). Change the .env.example file instead and tell the author';
   }
+  if (rel === REPORT_RUN_FILE) {
+    return 'only the author opens a report run, by typing /approve report. Close it with `node .claude/hooks/task.cjs report-done`';
+  }
   if (rel === 'datasets/humans_v1.sql') {
     return 'humans_v1 is a frozen dataset that mirrors the *_data_humans_v1* migrations';
   }
@@ -90,6 +93,7 @@ function protectedReason(rel) {
  * Editing these needs an approved plan for the active task.
  */
 function isGated(rel) {
+  if (rel === 'scripts/thesis-check/allow-numbers.tsv' && reportRun()) return false;
   if (rel.startsWith('.docs/')) return /^\.docs\/results\//.test(rel);
   if (rel.startsWith('docs/')) return false;
   if (rel === '.claude/state' || rel.startsWith('.claude/state/')) return false;
@@ -103,9 +107,10 @@ const THESIS_TEX_RE = /^\.docs\/Thesis-Report\/chapters\/[^/]+\.tex$/;
 /**
  * Why an edit of the report's text needs the author's OK, or null (author's decision, 2026-12-23).
  * A draft needs an approved outline, the LaTeX an approved text. main.tex, diagrams.md, images/ and the
- * plan files are free.
+ * plan files are free. In a report run (/approve report) the author has approved every chapter edit at once.
  */
 function thesisReason(rel, task) {
+  if (reportRun()) return null;
   const s = task && task.type === 'chapter' ? task.status : {};
   if (THESIS_DRAFT_RE.test(rel) && s.outline !== 'approved') return 'a chapter draft needs an approved outline';
   if (THESIS_TEX_RE.test(rel) && s.text !== 'approved') return 'a chapter in LaTeX changes only after its text is approved';
@@ -187,6 +192,22 @@ function today() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/**
+ * A report run: the author's one approval for a refactor of the whole report by agents (/approve report,
+ * author's decision, 2026-12-23). While it is open, the chapters, the drafts and the allow list of thesis:check can be
+ * edited with no question. No status line becomes "approved": the author still reads the result. It ends by itself
+ * after REPORT_RUN_DAYS days. Returns { date } or null.
+ */
+const REPORT_RUN = 'report-run';
+const REPORT_RUN_FILE = `.claude/state/${REPORT_RUN}`;
+const REPORT_RUN_DAYS = 3;
+function reportRun() {
+  const m = /^approved · (\d{4}-\d{2}-\d{2})$/.exec(readState(REPORT_RUN) || '');
+  if (!m) return null;
+  const days = (Date.parse(today()) - Date.parse(m[1])) / 86400000;
+  return days >= 0 && days <= REPORT_RUN_DAYS ? { date: m[1] } : null;
 }
 
 // ---------------------------------------------------------------- task files
@@ -410,6 +431,9 @@ module.exports = {
   readState,
   writeState,
   clearState,
+  REPORT_RUN,
+  REPORT_RUN_DAYS,
+  reportRun,
   today,
   statusOf,
   setStatus,

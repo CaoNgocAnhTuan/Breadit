@@ -38,6 +38,10 @@ if (/Status:[ \t]*approved/i.test(cmd.noHeredoc) && WRITE_HINT.test(cmd.noHeredo
   h.deny('only the author approves, by typing /approve. Claude never writes "Status: approved".');
 }
 
+if (/\bstate\/report-run\b/.test(raw) && (WRITE_HINT.test(raw) || /\bwriteState\b/.test(raw))) {
+  h.deny('only the author opens a report run, by typing /approve report.');
+}
+
 for (const seg of cmd.segments) {
   if (seg.tokens.some((t) => /(^|\/)\.env(\.(local|development|production|test)(\.local)?)?$/.test(t))) {
     h.deny('.env files hold live secrets (SMTP, Cloudinary). Read .env.example instead, or ask the author.');

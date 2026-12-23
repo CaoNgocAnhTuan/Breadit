@@ -30,6 +30,14 @@ lines.push(
 );
 lines.push(dockerLine());
 
+const reportRun = h.reportRun();
+if (reportRun) {
+  lines.push(
+    `Report run open since ${reportRun.date} (the author typed /approve report): chapters can be edited. ` +
+      'The newest folder `.docs/works/*-report-refactor/` holds progress.md: read it first and go on from there.',
+  );
+}
+
 const active = h.activeTask();
 let summary = 'no active task';
 if (active) {
