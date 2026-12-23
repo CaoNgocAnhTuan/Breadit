@@ -1,104 +1,113 @@
-% Chapter 7. Discussion. Draft: drafts/07-discussion.md
-% Numbers: macros only (\resultsdir/results-macros.tex), never typed by hand. This chapter uses the macros of Chapter 6
-% and the same \macromissing mark (defined in chapters/experiments-and-results.tex); no mark is left in this chapter.
-% The \chapter command is in main.tex, so this file starts with the introduction and then the sections.
-% Citations: \refcite{<key>}, with the keys of chapters/references.tex.
-% A macro followed by a space needs {} after it (TeX drops the space after a control word).
+% Chapter 7. Discussion.
+% Numbers are macros only (\resultsdir/results-macros.tex), never typed by hand. The few numbers typed here are settings of
+% Chapter 3 or follow from its formulas with these settings. A macro before a space needs {}.
+% The \chapter command is in main.tex. Citations: \refcite{<key>}, with the keys of chapters/references.tex.
+% This chapter explains. An explanation that no experiment tested is called a reading.
 
 \label{ch:discussion}
 
-This chapter explains what the results of Chapter 6 mean. Section~\ref{sec:disc-rq1} answers RQ1 and Section~\ref{sec:disc-rq2} answers RQ2. Section~\ref{sec:disc-hybrid} looks at what the hybrid score really uses, and Section~\ref{sec:disc-breadit} says what the results mean for Breadit. Section~\ref{sec:disc-limits} lists the limits of the study.
-
-The main finding is a negative one: on these data, the follow graph adds little to the ranking, and we could not show that the hybrid helps users with little history more than the current heuristic. This is still a valid result. The hypotheses, the tuning and the test configs were frozen before the test split was run, the H0 gate passed, and every offline number can be rebuilt byte for byte with one command. So the result was not picked after seeing the test results. It still depends on how the study is set up, and Section~\ref{sec:disc-limits} gives the limits.
+This chapter explains the results of Chapter 6. It keeps apart what was measured, what follows from the formula of the score, and what is only a possible explanation, called a \textbf{reading}.
 
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{RQ1: does the social signal help users with little history?}
+\section{RQ1: do the social signals help users with little history?}
 \label{sec:disc-rq1}
 
-\textbf{Answer: we could not show it on these data.} H1 fails on both co-primary tests (Section~\ref{sec:results-e2}).
+\textbf{Answer: we could not show it on these data.} H1 fails on both tests (Section~\ref{sec:results-e2}), but in two different ways. On W2M the size of the gain is uncertain. On Digg the gain is close to zero. Over all users, the hybrid is better than BL2 on W2M and level with it on Digg.
 
-\textbf{Synthetic data.} On \texttt{syn-W2M-M}, the hybrid is better than BL2 over all users (\eOneWTwoMNdcgHTenAllValue{} against \eOneWTwoMNdcgBLTwoTenAllValue{}), and its gain is positive in every history group. But the gain is largest for users with a long history and smallest for new users, which is the opposite of what RQ1 hoped for. In group 0--4 the interval contains 0.
+\textbf{Against the other baselines, the hybrid loses on Digg.} It is significantly worse than five of the seven over all users, and than four for users with little history. On W2M, it beats all seven over all users, but none significantly for users with little history. There it also shows fewer different posts than BL2 (Section~\ref{sec:results-e1}).
 
-We see two reasons, and both may play a part:
+\textbf{W2M: the interval is too wide to decide.} Group 0--4 holds \eTwoWTwoMNdcgTenZeroFourN{} users, and the interval of the gain runs from \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}. These data fit no gain at all, and they also fit a gain as large as the one over all users (\eFiveWTwoMNdcgTenAllGain{}). The group of 5 or fewer interactions, added after the test, has an interval above 0 but no $p$-value (Section~\ref{sec:results-orient}). It does not rescue H1, which was fixed for 0--4.
+
+\textbf{The score knows little about a new user.} This follows from the formula (Section~\ref{sec:method-hybrid}). With no earlier interactions, only the prior is left: every followee has the same trust, and every joined community has the same affinity. The score can say that a post comes from an account the user follows, but not which of these accounts the user likes. A new user who follows nobody and has joined nothing gets the BL2 order. Trust is an average of the prior and the user's own history, and after 4 interactions the prior still has 5/9 of the weight.
+
+Our reading is that this keeps the gain of the group small. It fits the largest gain on W2M, which is for users with 20 or more interactions. But the gain does not grow at every step (\eTwoWTwoMNdcgTenZeroGain{} with no history, \eTwoWTwoMNdcgTenOneFourGain{} with 1 to 4 interactions). On W2M, E4 changes the strength of the prior but not its form, and its intervals overlap, so it does not settle this. For $m = 0$ and $m = 2$ the interval of group 0--4 lies above 0, with no $p$-value, but $m = 5$ was fixed before the test.
+
+\textbf{Digg: many users cannot show a difference.} Digg has no communities, so $H$ and BL2 give the same score to every post when a user follows nobody. This is the case for more than half of group 0--4. The gain of these users is always 0, and this pulls the mean towards 0. It does not hide a large gain. The upper end of the interval is \eTwoDiggNdcgTenZeroFourCiHighFull{}. Without these users, it would be only a little more than twice as large.
+
+For the users who do follow someone, the follow terms still change little. We have three readings:
 \begin{itemize}
-  \item \textbf{Few users.} Group 0--4 holds only \eTwoWTwoMNdcgTenZeroFourN{} users, so the interval is wide (\eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}). A real but small gain for new users cannot be told apart from 0 with this many users. The groups of the Orientation show how fragile this is (Section~\ref{sec:results-orient}): with the bound ``5 or fewer'' instead of 0--4, which only adds the users with exactly 5 interactions, the interval of the NDCG@10 gain runs from \orientWTwoMNdcgTenZeroFiveCiLow{} to \orientWTwoMNdcgTenZeroFiveCiHigh{}, above 0. That comparison is exploratory and does not change H1, but it shows that with this many users the result depends on where the group ends.
-  \item \textbf{The score has little to say about a new user.} For a user with no history, the smoothing (Chapter 3) gives every followee the same trust and every joined community the same weight. The score then only says ``this post is by someone you follow'' or ``this post is in a community you joined''. It cannot say which of them the user likes. As history grows, the counts replace the prior, and the score becomes personal. This fits the result that the gain grows with history (Section~\ref{sec:results-e2}). The smoothing makes the score safe for new users, but it does not make it strong for them.
+  \item \textbf{Scale.} Engagement has no upper limit, and a typical Digg story collects hundreds of votes. Trust is a number from 0 to 1. At the chosen $\alpha$ of 1,024, the vote of one followee adds about 341 points for a new user with 3 followees, but only about 51 with 20. This reading fits users with long follow lists better.
+  \item \textbf{Content.} The votes of followees may say little that the number of votes does not say already.
+  \item \textbf{Reach.} By the formula, the follow terms can lift a story only if a followee posted it or voted for it. The thesis does not report how often this was the case.
 \end{itemize}
+\noindent BL6 tests the first reading in part. It gives every followee behind a post the full weight, with the same $\alpha$, and on Digg it is significantly better than the hybrid in every history group. Our trust weights therefore cost something there, which speaks for scale. But BL6 still reaches only \eOneDiggNdcgBLSixTenAllValue{} over all users, against \eOneDiggNdcgBLTwoTenAllValue{} for BL2, so weight alone does not explain the small gain. For both methods $\alpha$ is at the edge of the grid, so the question stays open.
 
-\textbf{Digg.} On \texttt{digg2009}, the social terms change almost nothing (Section~\ref{sec:results-e2} and E4 in Section~\ref{sec:results-e4}). We have two possible readings, and neither was tested. The first is scale. The engagement part of the score grows with the number of votes, and Digg stories have many votes, because every story in the data reached the front page (Chapter 3). The social part has a fixed upper bound: by the formula in Chapter 3, each sum of trust values is at most 1, so the social term is at most 2 before its weight $\alpha$. This reading is weak on its own. The tuning chose the largest $\alpha$ in the grid, 1,024, so the weighted term can reach 2,048 points, which is not small next to the votes of a story. It reaches that size only when both sums of trust are at their limit, and we did not measure how large the term is in practice. The choice at the edge of the grid also suggests that the grid may not reach the scale that Digg needs. The second reading is reach. For a user who follows nobody, the social term is 0 and $H$ equals BL2, and many test users on Digg follow nobody (Table~\ref{tab:results-e3}). Many voters are also not in the friend table (Chapter 3).
-
-\textbf{What does work on Digg is time.} BL5 divides the score by a power of the post's age. BL4 adds a time term to the logarithm of the likes, which works like an exponential decay of the likes. BL2 only subtracts a small linear age term. On Digg, BL2 is close to plain popularity (BL3, Table~\ref{tab:results-e1}), and the ``hot'' formulas are far better than both (Section~\ref{sec:results-e1}). Even BL2t, with the largest age weight of its grid, stays far below them (its tuned age weight is \tuneDiggBLTwoTChosen{}). So on these data, how fast a post gets old matters much more than who the user follows.
+\textbf{On Digg, it matters more how a score joins votes and time.} Newest first (BL1) and most likes first (BL3) are both weak there, and so is the hybrid. BL4 and BL5 are scores whose votes fade with age, and they reach \eOneDiggNdcgBLFourTenAllValue{} and \eOneDiggNdcgBLFiveTenAllValue{} (Table~\ref{tab:results-e1}). BL2 only subtracts points for age, at most 42 in a pool of 7 days. Next to hundreds of votes this is small, so BL2 is close to BL3 on Digg, and the hybrid is built on BL2. Inside our grid, a larger age weight helps a little: BL2t reaches \eOneDiggNdcgBLTwoTTenAllValue{}. Its validation score still rises at the top of the grid, and we did not try larger weights.
 
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{RQ2: when does the social signal start to help?}
+\section{The hybrid against BL0, which stands for today's For You}
+\label{sec:disc-foryou}
+
+Whether the hybrid beats BL0 depends on the data. For users who follow nobody, BL0 shows posts that today's feed leaves out, so it is harder to beat (Section~\ref{sec:results-foryou}).
+
+\textbf{W2M.} Over all users, the lead of the hybrid over BL0 (\eOneWTwoMNdcgHVsBLZeroTenAllGain{}) is mostly its lead over BL2 (\eFiveWTwoMNdcgTenAllGain{}). It therefore comes mostly from what the hybrid adds to engagement (Section~\ref{sec:disc-hybrid}). For users with little history, the lead over BL0 is not significant.
+
+\textbf{Digg.} Here the comparison says little about the social signals. $H$ and BL2 score almost the same, so $H$ against BL0 is mostly engagement order against time order. Engagement order is better for users with little history (a gain of \eOneDiggNdcgHVsBLZeroTenZeroFourGain{} against BL0). Time order is better for users with 20 or more interactions (\eOneDiggNdcgHVsBLZeroTenTwentyPlusGain{}). Over all users, the hybrid is significantly worse than BL0 (\eOneDiggNdcgHVsBLZeroTenAllGain{}). Time order does not need follows for this: in the group of 20 or more, newest first alone (BL1) already does better than the hybrid (Appendix~B). Our reading is that active users act on stories while they are new, and that less active users act on stories that already have many votes.
+
+\textbf{A modest hint for a platform:} one order may not suit new and active users equally well. This comes from one news site and was not tested on Breadit.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{RQ2: when do the social signals start to help?}
 \label{sec:disc-rq2}
 
-\textbf{Answer: in what these data can test, we found no level of follows where it starts to help.} H2 is not supported (Section~\ref{sec:results-e3}). On the W2 cells, the gain is already there for users who follow nobody, and it does not rise with the number of followees. On Digg it is 0 in every bin. For a user with only a few followees, the synthetic data cannot answer the question: only a few synthetic test users have between one and nine (Section~\ref{sec:disc-limits}).
+\textbf{Answer: we found no minimum level in the range that the data can test.} H2 is not supported (Section~\ref{sec:results-e3}).
 
-The gain at 0 followees comes from the community term, which does not need any follows. So the question of RQ2, ``how much social interaction is needed'', gets a different answer than expected: on the synthetic data, the signal that helps is what the user joined and did inside communities, not the size of the follow graph.
+\textbf{Number of followees.} In the three W2 worlds, users who follow nobody already gain. By the formula, their gain can only come from the community term, because their follow terms are 0. The gain also does not rise steadily with the number of followees. Our reading is that each followee counts less when there are more, because by the formula the trust in all of them adds up to at most 1.
 
-E5 adds one more view (Section~\ref{sec:results-e5}). Across the three W2 cells, the gain grows with the strength of influence that the generator puts into the data. So when there is more influence in the data, the hybrid gains more. But W0 and W1 have no influence and still show a positive gain (W1, which adds homophily, more than W0; on W0 the interval contains 0, Section~\ref{sec:results-e5}), and shuffling the engagement times inside each post keeps most of the gain. Both point the same way: most of the gain comes from correlation (users like the same topics as before), not from influence (users like what their followees liked first). Influence and correlation in social networks is a research question of its own~\refcite{anagnostopoulos2008}. Our tests do not settle it, but they show that the gain does not depend much on the order of engagements.
+\textbf{The follow terms alone.} On Digg only the follow terms can work, and the gain is close to 0 in every group by followees, also for 20 or more. So at no number of followees do the follow terms of this score help much there. On W2M the question stays open, because almost no test user has 1 to 9 followees, the range where a minimum could lie.
 
-This study measures social density by the number of followees only. H2 also names the amount of friend engagement in the pool, which was not measured (Section~\ref{sec:disc-limits}).
+\textbf{Strength of influence.} In E5, the gain does grow with the influence, from W2L to W2H (Section~\ref{sec:results-e5}). But these worlds raise the influence of followees and of communities together, each has its own tuned weights, and we removed single terms only in W2M. The growth may come from the community term alone, so it is no evidence for the follow signal.
 
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{What the hybrid score really uses}
+\section{What the hybrid really uses}
 \label{sec:disc-hybrid}
 
-E4 shows that on \texttt{syn-W2M-M}, almost all of the gain comes from the community term (H-comm gains \eFourWTwoMNdcgHCommTenAllGain{} of the \eFourWTwoMNdcgHTenAllGain{} of the full score), while the follow terms alone add \eFourWTwoMNdcgHFollowTenAllGain{} (Section~\ref{sec:results-e4}).
+\textbf{Over all users of W2M, it uses communities much more than follows.} The community term alone brings \eFourWTwoMNdcgHCommTenAllGain{} of the gain of \eFourWTwoMNdcgHTenAllGain{}. The follow terms alone bring \eFourWTwoMNdcgHFollowTenAllGain{}, and the interval contains 0 (Section~\ref{sec:results-e4}). This does not carry over to users with little history. In group 0--4, neither part alone reaches the full hybrid, and all three intervals contain 0, so we cannot say which signal matters for them.
 
-In the generator, a community is a topic. The community term counts the user's earlier likes in the post's community, so it counts the user's earlier likes on that topic. In practice, the hybrid works on synthetic data as a \textbf{topic-interest signal}: ``you liked posts in this community before, so here is another one''. This is real personalization, and it explains why the full hybrid beat BL2 even on W0 on the validation items (Section~\ref{sec:results-setup}). On the test items its gain on W0 is still positive, but the interval contains 0 (Section~\ref{sec:results-e5}). But it is not the social signal that RQ1 was about. On real data, a community is not always one topic, so this result may not carry over. Digg has no communities, and the Hive check failed (Section~\ref{sec:disc-limits}), so we could not test it on real data.
+\textbf{The community term measures interest in a topic.} In the generator, a community is a topic, and each user prefers one main topic. Earlier positives in a community are therefore earlier positives on a topic. The term does not even need a membership, because it also counts positives in communities that the user has not joined.
 
-Two smaller points from E4:
-\begin{itemize}
-  \item \textbf{The author term.} Removing it does not lower the gain (\eFourWTwoMNdcgHNoauthorTenAllGain{} against \eFourWTwoMNdcgHTenAllGain{}). We added it so that a new post by a followee is not ignored (Chapter 3). On these data it is not needed, but it does no harm.
-  \item \textbf{The prior strength $m$.} $m = 2$ gives a higher gain than the frozen $m = 5$ (\eFourWTwoMNdcgHMTwoTenAllGain{} against \eFourWTwoMNdcgHTenAllGain{}). The difference is small, it is on one dataset, and $m$ was frozen before the test split, so we keep $m = 5$. Tuning $m$ with $\alpha$ and $\beta$ is future work.
-\end{itemize}
+This is real personalization, but it is not the effect of other people. A plain count of liked topics could do much of the same work here without any social feature, but we did not build one. In W2M the term can also pick up the community influence that we built in, so interest is not its only source.
+
+\textbf{Over all users, a gain does not need influence.} In W1, a world without influence, the gain is \eFiveWOneNdcgTenAllGain{}, with an interval above 0; in W0, the other one, the interval just contains 0. On W2M, which has influence, the gain is still \eFiveWTwoMShuffledNdcgTenAllGain{} after the users of each post have exchanged their times at random, a check that follows the shuffle test of Anagnostopoulos et al.~\refcite{anagnostopoulos2008}.
+
+The check is weak here: a post in W2M collects about one action, so many actions keep their time. It says only that who acted first matters little, not that the result is free of what we built in.
+
+\textbf{For users with little history, this does not hold.} Of the five worlds, only W2H, with the highest influence, has an interval above 0 for this group (Section~\ref{sec:results-e2}). Our reading is that the gain of these users may depend on the strength of influence, which we chose ourselves. One result does not fit: in W2M with shuffled times, the interval of this group is above 0.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{What this means for Breadit}
 \label{sec:disc-breadit}
 
-\textbf{The default feed stays as it is.} The default feed rule (Chapter 3) was set before the test split: ``For You'' switches to the \texttt{social} feed only if H1 passes on both co-primary tests and the H0 gate passes. H1 failed, so ``For You'' keeps its current order. The \texttt{social} feed stays in the app as an option (\texttt{algo=social}). Changing the default is one environment variable (\texttt{FEED\_DEFAULT\_ALGO}), so a later study can switch it without new code.
+\textbf{The default feed stays.} H1 failed, so by the rule fixed before the test (Section~\ref{sec:method-stats}) For You keeps its order. The \texttt{social} feed is an option that the user can open. The gain over all users of W2M does not change this, because it comes from a world that we built.
 
-\textbf{Cost is not the reason.} E7 shows that the \texttt{social} feed takes the same time as the other two feeds on our setup (Section~\ref{sec:results-e7}). The decision rests on the quality results only.
+\textbf{Cost is not the reason.} For one user, the three feeds show no visible difference in time (Section~\ref{sec:results-e7}).
 
-\textbf{The offline numbers describe the live feed.} The live feed and the evaluation call the same ranking package, and the parity test checks that the live order equals the harness order (Chapter 5). So the results of Chapter 6 are about the code that runs in the app, not about a separate model.
-
-\textbf{A stronger time decay may help Explore, but only on some data.} On Digg, BL4 and BL5 are far better than the production Explore score (BL2). On \texttt{syn-W2M-M}, they are not better than BL2 (Table~\ref{tab:results-e1}). So the gain depends on the data, and a change to Explore needs its own test on Breadit data. We list it as future work and do not change Explore.
+\textbf{A score whose votes fade with age is the next thing to test for Explore.} On Digg, BL4 and BL5 are far above the Explore score, although this may partly come from how Digg showed its stories (Section~\ref{sec:disc-limits}). On W2M they are level with it, and the tuning chose the weakest decay of both grids. Our reading is that the number of votes makes the difference. On Digg, the votes are so many that age hardly changes the Explore order, while a post in W2M collects about one action. Breadit would then need such a score only when its posts get many likes. Without a test on its own data, we did not change Explore.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Limits of the study}
 \label{sec:disc-limits}
 
-\textbf{Synthetic data.} We designed the generator, so the synthetic results show that the method works under our assumptions, not that it works for real users. The W0 null world, W1, the three W2 cells and the timestamp shuffle (E5) guard against a result that is built into the data. The fact that a community is a topic in the generator is the main assumption behind the community result.
+\textbf{We wrote the synthetic data.} The strength of influence is our own choice, and the generator favours the hybrid in two ways. Its influence factor counts the followees who acted on a post, which is what the follow terms weigh, and a community is a topic. The synthetic results show what the score can use if such signals exist, not that real users behave this way. Each world was drawn only once, so the intervals do not cover a new draw.
 
-\textbf{Follow lists of the synthetic data.} The calibration matched the share of users with followees and the mean length of their lists, not the shape of the distribution. The generator gives each of these users one follow and a share of the remaining links, in proportion to a random weight that is never below one. As a result, in every synthetic dataset a user follows nobody or at least ten accounts, while on Digg most lists are shorter than ten. At the test time, only a few synthetic users have between one and nine followees, because some of their follows are dated later. So the synthetic data barely test a low social density, which H2 and RQ2 ask about. We found this after the test run, and we did not change the generator.
+\textbf{The community term has no test on real data.} It carries most of the gain over all synthetic users, and Digg has no communities. We found no public dataset that has follows, dated actions and dated memberships together and that we could use. Hive was the one candidate, but the public copy refused access, and the paid service lists memberships without their dates. Real communities can mix topics, so the term could be weaker there.
 
-\textbf{Digg.} The data is small and special (Chapter 3): one month of stories, only stories that reached the front page, so every story is already popular. Many voters are not in the friend table and have no follows. The follow graph is one crawl, so a follow that was removed before the crawl is missing. The files come from an Internet Archive copy, because the original host is gone. Digg also has no communities.
+\textbf{The synthetic test of H1 is small.} Group 0--4 has few users, and we made no power analysis. The failed test does not show that the gain is zero.
 
-\textbf{No real data for the community term.} We found no public dataset with a follow graph, dated interactions and dated community membership together. Hive was the only candidate, and the check failed: the public copy of the data refused access, and the paid service keeps memberships without a join time (super-plan \S 8). So the community term, which carries most of the synthetic gain, has synthetic evidence only.
+\textbf{Digg is a special case.} It covers about one month, and only stories that reached the front page, so every story is already popular. The author of a story is its first voter, as the dataset page says~\refcite{lerman-digg-archive}; the files cannot confirm it. We also assume that votes and follows use one clock. Follows that were removed before the data were collected are missing. Digg has votes only, so the weights of comments and reposts have no test on real data.
 
-\textbf{Statistical power.} Group 0--4 of \texttt{syn-W2M-M} is small (Section~\ref{sec:disc-rq1}), so a small gain for new users may exist and not be detected. A larger synthetic world would help, but size L was cut from the plan.
+\textbf{The synthetic follow lists have the wrong shape.} A synthetic user follows nobody or at least ten accounts, counted over the whole period, while most Digg lists are shorter (Section~\ref{sec:method-data}). We found this after the test run and did not change the data. Low numbers of followees are almost untested there.
 
-\textbf{Tuning at the edge of the grid.} The chosen $\alpha$ and $\beta$ are the largest values of the widened grid (Section~\ref{sec:results-tuning}), so the best values may be larger. The live feed uses these edge values.
+\textbf{Some weights are at the edge of their grid.} This holds for $H$ ($\alpha$ and $\beta$ on W2M, $\alpha$ on Digg), for BL4 and BL5 on W2M, and for BL2t and BL6 on Digg, although the grids had been widened. Better values may lie outside, for the hybrid and for its rivals. The prior strength $m = 5$ was set by us and not tuned, and in E4 $m = 2$ has a higher gain, with overlapping intervals. The \texttt{social} feed uses the edge values.
 
-\textbf{Choices made after looking at validation results.} Two changes were made before the test split: the H0 gate moved to H-follow, and the grids were widened (Section~\ref{sec:results-setup}). Both were decided from validation results only and recorded with their date, but they are still choices made by us after seeing data.
+\textbf{Some choices came after we had seen results.} The H0 gate moved to H-follow and the grids were widened after validation results, but before any test result. The groups of 5 or fewer and more than 20 interactions were added after the test, so they are exploratory. E7 was run a second time after its first result was seen, with the tuned weights.
 
-\textbf{What the offline test measures.} Each user has one test item: the last post they liked, commented on or reposted. The test asks whether a method ranks that post high. It does not measure whether users are happier with the feed. The logged likes also depend on what the users were shown at the time, for example the Digg front page. Recommendation systems trained or tested on such logs can be biased towards what was already shown~\refcite{chaney2018}.
+\textbf{The H0 gate is a weak check.} On W2M, which has influence, H-follow has an interval that contains 0 too. The gate could therefore miss a small leak.
 
-\textbf{Social density.} E3 uses only the number of followees, not the amount of friend engagement in the pool, which H2 also names.
+\textbf{One test item is one action, in a log shaped by the site.} The test asks if a method puts the last post that a user acted on near the top. Users whose test item is not in the pool of 7 days are not ranked at all (Section~\ref{sec:results-leftout}). The test does not measure satisfaction, and it cannot credit a post that the user would have liked but never saw. Chaney et al.\ warn about such logs: a method that resembles the site's own can look better than it is~\refcite{chaney2018}. If Digg showed new stories first, its data favour the formulas with time decay. We did not check this.
 
-\textbf{One hop only.} Trust uses 1 hop: only the accounts that the user follows count, and the accounts that those accounts follow do not (Chapter 2). DiffNet, a learned model, gives its best result at 2 steps~\refcite{wu2019}, so 1 hop may leave a gain unused. Our trust is a count, so this is only a hint. We did not test 2 hops.
+\textbf{H2 was tested only in part.} We measured the number of followees, but not how much the followees engage with the posts in the pool. The part of H2 about users with no followee and no community was not measured either.
 
-\textbf{No fade of trust over time.} Trust is a smoothed count of earlier positives, so an old like counts as much as a new one. RealGraph decays old interactions~\refcite{kamath2014}. We did not test whether a fade would help.
+\textbf{The score and its rivals are simple.} Trust looks one step into the follow graph, while DiffNet, a learned model, works best with two layers~\refcite{wu2019}. Trust does not fade, while RealGraph lets old interactions lose value~\refcite{kamath2014}. We tested neither change. We also compared no learned model, and such a model may be stronger.
 
-\textbf{No learned social baseline.} Every baseline is a fixed formula or a count, tuned like the hybrid. We did not compare with a learned social model such as SoRec~\refcite{ma2008} or DiffNet~\refcite{wu2019}, and such a model may be stronger.
-
-\textbf{Cost.} E7 ran on one machine with one virtual user and the page cache off, and the machine was not quiet at the start (its load is in the E7 manifest). It shows that the three feeds cost about the same for one user. It says nothing about many users at once.
-
-%% ─────────────────────────────────────────────────────────────────────────────
-\section{Summary}
-\label{sec:disc-summary}
-
-On these data, we could not show that the social-graph-aware hybrid helps users with little history more than the current heuristic, on synthetic data or on Digg. On synthetic data it is better than BL2 over all users, but the gain comes from the user's history in communities, which acts as a topic signal, and it grows with history. On Digg, the social terms change almost nothing, and a stronger time decay is what matters. The \texttt{social} feed costs the same as the other feeds, and its live order equals the evaluated order. So the app keeps its current ``For You'' and offers the \texttt{social} feed as an option. Chapter 9 lists the future work that follows from these limits.
+\textbf{Cost was measured for one user at a time.} E7 ran on one machine, which was not idle, with the page cache off. It says nothing about many users at once.
