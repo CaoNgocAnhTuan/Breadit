@@ -87,12 +87,12 @@ Table~\ref{tab:design-nfr} says how well the platform must do this. Three rows c
 \section{Use cases}
 \label{sec:design-usecases}
 
-Four kinds of people use Breadit, as Figure~\ref{fig:design-usecase} shows. A \textbf{Guest} has no session. A \textbf{User} is signed in. A \textbf{community owner or moderator} is a User with a role in one community, so the same person can moderate one community and be a plain member of another. An \textbf{Admin} has a role for the whole platform. The email service is an outside system that delivers codes and reset links.
+Four kinds of people use Breadit, as Figure~\ref{fig:design-usecase} shows. A \textbf{Guest} has no session. A \textbf{User} is signed in. A \textbf{community owner or moderator} is a User with a role in one community, so the same person can moderate one community and be a plain member of another. An \textbf{Admin} is a User with a role for the whole platform. Codes and reset links go out through an outside email service.
 
 \begin{figure}[htbp]
   \centering
   \thesisdiagram{fig4-1-usecase}{\textwidth}
-  \caption{What each actor can do in Breadit.}
+  \caption{What each actor can do in Breadit; orange marks what the thesis adds.}
   \label{fig:design-usecase}
 \end{figure}
 
@@ -276,7 +276,7 @@ Table~\ref{tab:design-events} lists the events. New posts are not pushed into an
 
 \textbf{The listings share three rules.} The feeds, the search, the comments, the notifications and the conversations leave out blocked users, whichever of the two made the block. The feeds and the search also leave out deleted posts and posts that wait for approval. The filters test the listed post itself, not the original inside a repost.
 
-\textbf{One ranking package serves both sides} (Figure~\ref{fig:design-boundary}). If the backend and the evaluation each had their own score, the two could drift apart, and an offline result would no longer describe the live feed. The package has no database, no clock and no randomness, so the same input always gives the same order. The pool, the user features, the scores and the order come from the same functions on both sides. Only the likes, comments and reposts of a post are counted by a faster index in the evaluation, and a test checks that the scores are the same (Section~\ref{sec:impl-eval}). Explore takes only its score from the package, and this score is BL2. Its candidates and its limit per author are its own.
+\textbf{One ranking package serves both sides} (Figure~\ref{fig:design-boundary}). If the backend and the evaluation each had their own score, the two could drift apart, and an offline result would no longer describe the live feed. The package has no database, no clock and no randomness, so the same input always gives the same order. The pool, the user features, the scores and the order come from the same functions on both sides. Only the likes, comments and reposts of a post are counted by a faster index in the evaluation, and a test checks that the scores are the same (Section~\ref{sec:impl-ranking}). Explore takes only its score from the package, and this score is BL2. Its candidates and its limit per author are its own.
 
 \begin{figure}[htbp]
   \centering
@@ -296,14 +296,14 @@ The follow graph needs care with names. In \texttt{Follow}, \texttt{followerId} 
 \begin{figure}[htbp]
   \centering
   \thesisdiagram{fig4-11-erd}{\textwidth}
-  \caption[Users, the follow graph, posts and comments.]{Users, the follow graph, posts and comments: blue marks users and the follow graph, green marks posts and comments.}
+  \caption[Users, the follow graph, posts and comments.]{Users and the follow graph (blue), posts and comments (green).}
   \label{fig:design-erd}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \thesisdiagram{fig4-12-erd-community}{\textwidth}
-  \caption[Communities, messages and notifications.]{Communities, messages and notifications: violet marks communities, grey marks messages and notifications. A dashed table belongs to Figure~\ref{fig:design-erd}.}
+  \caption[Communities, messages and notifications.]{Communities (violet), messages and notifications (grey). A dashed table belongs to Figure~\ref{fig:design-erd}.}
   \label{fig:design-erd-community}
 \end{figure}
 

@@ -41,6 +41,10 @@ class Build(unittest.TestCase):
         _, _, found = problems(box("a", 0, 0, 40, 14, text="one two three four five six"))
         self.assertTrue(any("does not fit" in m for _, m in found))
 
+    def test_a_bare_ampersand_keeps_the_text_after_it(self):
+        lines = build.layout("?cursor=1&algo=social", {"html": "1", "fontSize": "11"}, None)
+        self.assertEqual("".join(run[0] for run in lines[0][0]), "?cursor=1&algo=social")
+
     def test_a_line_through_a_box_is_an_error_and_a_crossing_is_a_warning(self):
         three = [box("a", 0, 0), box("b", 200, 0), box("c", 400, 0)]
         _, _, found = problems(*three, edge("e", "a", "c"))

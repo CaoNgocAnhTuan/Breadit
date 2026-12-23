@@ -27,6 +27,10 @@ What needs your decision, and where the text took the more careful wording. Fill
 - A repost still shows its original after the original is deleted, or when its author is blocked: `rePost` is loaded with no filter in `posts.service.ts`. The `algo` feeds leave repost rows out, so the results of the thesis are not affected.
 - `PostsService.create` with `rePostId` checks that the original is not deleted, but not that it is approved.
 
+- Likes and comments have no block check: when Bob has blocked Alice, she can still like his post through the API, and Bob gets the notification (`interactions.service.ts`, `comments.service.ts`, `notifications.service.ts`).
+- A quote reads no hashtags and no mentions from its text, and a repost or an edit does not raise the feed cache version, so the author's own feed can be up to 10 seconds old.
+- The hashtag page does not filter blocked users.
+
 These are not in the Bugs Report. Use `/bugfix` if you want them fixed; the report does not hide them (Chapter 4 says what the filters test).
 
 ## Sentences to confirm

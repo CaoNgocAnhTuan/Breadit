@@ -51,7 +51,7 @@ Docker Compose starts the whole system as four services: PostgreSQL, Redis, the 
 \section{The repository}
 \label{sec:impl-monorepo}
 
-The code is one repository with five npm packages (Table~\ref{tab:impl-workspaces}). The ranking code is a package of its own because two programs need it: the backend and the evaluation.
+The code is one repository with five npm packages (Table~\ref{tab:impl-workspaces}). The ranking code is a package of its own, because the backend and the evaluation both need it.
 
 \begin{table}[htb]
   \centering
@@ -74,7 +74,7 @@ The code is one repository with five npm packages (Table~\ref{tab:impl-workspace
 
 The direction of these imports is a rule. No package imports \texttt{eval}, so evaluation code cannot reach users. The ranking package imports nothing from outside its own folder, except modules of Node.js itself, and a test fails if that changes. A second test allows the Prisma client in only one file of \texttt{eval}, the loader of Section~\ref{sec:impl-eval}.
 
-The types in \texttt{@breadit/shared} are used by the frontend only. The backend does not import them, so the compiler does not check that both sides agree on an answer.
+Only the frontend uses the types in \texttt{@breadit/shared}. The compiler therefore does not check that the backend answers in the same form.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{The backend}
@@ -84,14 +84,14 @@ The types in \texttt{@breadit/shared} are used by the frontend only. The backend
 
 One function, \texttt{setupApp}, applies the global settings: cookies, uploads, allowed origin, validation of request bodies and one JSON shape for errors. The integration tests call the same function, so they test the app with its real settings. A global rate limit counts requests in Redis, by default 1,000 per minute for each route and IP address.
 
-Important settings are read once, at the start, and a wrong value stops the backend. Examples are a short token secret in production or an unknown default ranking.
+Important settings are read once, at the start. A wrong value, such as an unknown default ranking, stops the backend.
 
 \textbf{Authentication.} A login compares the password with its bcrypt hash and puts a signed JSON Web Token in the cookie \texttt{breadit\_session}, which scripts in the page cannot read. The token is valid for 30 days. A signature alone cannot be taken back, so the server also checks two facts that can change:
 \begin{itemize}[nosep]
   \item \textit{Logout.} The id of a logged-out token stays on a list in Redis until the token would have expired.
   \item \textit{Password reset.} Each user has a password version, and each token carries the version it was made with. A reset raises the version, which ends every older session.
 \end{itemize}
-The function \texttt{readSession} makes these checks for the routes and for the sockets, so a session that has ended on one side has also ended for new connections on the other.
+The function \texttt{readSession} makes these checks for the routes and for every new socket.
 
 Each route names its guards, in order. \texttt{JwtAuthGuard} calls \texttt{readSession} and sets the user of the request; \texttt{OptionalJwtAuthGuard} does the same on public routes, and lets a request without a valid session continue as a guest. The other guards build on that user. \texttt{BannedUserGuard} reads the ban from the database, because the token may be weeks old. \texttt{EmailVerifiedGuard} blocks posting, reacting and messaging until the email address is confirmed, and \texttt{RolesGuard} keeps the admin routes for administrators.
 
@@ -109,7 +109,7 @@ One Socket.IO gateway, \texttt{NotificationsGateway}, holds the real-time code o
 
 \textbf{Rooms.} The room of a user carries notifications, direct messages and the notice of a ban. A conversation has a second room for the typing signals. The gateway lets a socket join it only after the database confirms that the user is a member of the conversation. A socket can send typing signals only to a room that it has joined, and the signal carries the username of the session.
 
-\textbf{Save first, push second.} A notification or a message is written to PostgreSQL before it is pushed. The push is allowed to fail: a user who is offline misses the event, but finds the saved row when the list is opened. The database is therefore the record, and the socket only makes it visible sooner. A user gets no notification for their own action.
+\textbf{Save first, push second.} A notification or a message is written to PostgreSQL before it is pushed. The push is allowed to fail: a user who is offline misses the event, but finds the saved row when the list is opened. A user gets no notification for their own action.
 
 \textbf{More than one process.} If the backend runs as several processes, the receiver of an event may be connected to another process than the sender. The gateway therefore uses the Redis adapter of Socket.IO, which passes each event through Redis to all processes. Our Docker setup starts one backend process, so this path is in place but not tested with several. The thesis checks that events arrive (Chapter 8) and does not measure how fast.
 
@@ -119,7 +119,7 @@ One Socket.IO gateway, \texttt{NotificationsGateway}, holds the real-time code o
 
 \textbf{The request path.} The four tabs of the home page and the community pages get their posts from one route, \texttt{GET /api/posts}, and one method, \texttt{PostsService.findAll}. It checks the options, reads the clock once, looks in the cache, and then chooses the query or the ranking that belongs to the request. Algorithm~\ref{alg:design-feedpage} gives the branches.
 
-\textbf{The option \texttt{algo}.} A logged-in user can choose how For You is ordered. The values \texttt{chrono}, \texttt{engagement} and \texttt{social} run the methods BL0, BL2 and $H$ of Chapter 3, and the home page offers them as three links under the tab. An unknown value, or \texttt{algo} on another feed, is refused with an error. The setting \texttt{FEED\_DEFAULT\_ALGO} chooses the order for a request without \texttt{algo}. When it is not set, For You keeps the query it had before this work: the posts of the user and of the followees, newest first. BL0 carries this order over to the shared pool, where the posts of all other accounts follow after those of the followees.
+\textbf{The option \texttt{algo}.} A logged-in user can choose how For You is ordered. The values \texttt{chrono}, \texttt{engagement} and \texttt{social} run the methods BL0, BL2 and $H$ of Chapter 3, and the home page offers them as three links under the tab. An unknown value, or \texttt{algo} on another feed, is refused with an error. The setting \texttt{FEED\_DEFAULT\_ALGO} chooses the order for a request without \texttt{algo}. When it is not set, For You keeps the query it had before this work: the posts of the user and of the followees, newest first, without community posts. BL0 stands for this feed in the evaluation but is not the same feed. It adds the rest of the pool after the followees' posts, so that it ranks the same posts as every other method.
 
 \textbf{The feed service.} \texttt{FeedService.rank} returns the whole ranked pool of a user at a time $t$, as pairs of post id and score. It never reads the clock, because $t$ is an argument, and it contains no ranking rule. Its own work is to load rows from PostgreSQL and turn them into plain arrays, with every time in whole seconds. Listing~\ref{lst:impl-rank-call} shows the method without the queries.
 
@@ -169,7 +169,7 @@ The first query shows how strict this separation is. It selects the root posts o
 
 \textbf{Pure code.} The functions take plain arrays and return plain values. They use no framework, database, clock or random number, so the same input always gives the same output. A test reads every source file of the package and fails on a call that would break this, for example \texttt{Date.now}, \texttt{Math.random}, or a sort without a compare function.
 
-\textbf{Time is an argument.} A function that depends on time receives \texttt{asOf}: the time $t$ and, optionally, the id of an event. A like, comment or repost counts if it happened before $t$. At exactly $t$, it counts only if its id is smaller than the given one. The evaluation passes the id of the test item, because several events can fall into the same second. The live feed passes no id, so it uses only events before $t$.
+\textbf{Time is an argument.} A function that depends on time receives \texttt{asOf}: the time $t$ and, optionally, the id of an event. A like, comment or repost counts if it happened before $t$. At exactly $t$, it counts only if its id is smaller than the given one. The evaluation passes $t_u$ and the id of the test event, because several events can fall into the same second. The live feed passes only $t$, so it uses only events before $t$.
 
 \textbf{One order.} Each score is a whole number: most methods multiply the score by 100 and round it down. Of two posts with equal scores, the one with the larger id comes first. Each pool therefore has exactly one order, whatever the order of the rows from the database.
 
@@ -181,7 +181,7 @@ The first query shows how strict this separation is. It selects the root posts o
 
 \begin{table}[htb]
   \centering
-  \caption{The two programs load data differently and rank the same way.}
+  \caption{The two programs rank with one package, but load the data differently.}
   \label{tab:impl-sides}
   \footnotesize
   \renewcommand{\arraystretch}{1.15}
@@ -190,15 +190,15 @@ The first query shows how strict this separation is. It selects the root posts o
     Step & Live feed & Evaluation \\
     \midrule
     Load the data & rows from PostgreSQL & CSV files \\
-    Time $t$ & clock of the request, or the cursor & time and id of the test item \\
+    Time $t$ & clock of the request, or the cursor & $t_u$ and the id of the test event \\
     User features, pool & \multicolumn{2}{l@{}}{the same functions: \texttt{userFeaturesAsOf}, \texttt{buildPool}} \\
-    Post features & \texttt{postFeaturesAsOf} & a faster version, tested against \texttt{postFeaturesAsOf} \\
+    Post features & \texttt{postFeaturesAsOf} & a faster index, tested against \texttt{postFeaturesAsOf} \\
     Score and sort & \multicolumn{2}{l@{}}{the same functions: \texttt{scorer}, \texttt{rankPool}} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-One step has two versions. The evaluation ranks the pools of tens of thousands of users, so it reads the counts of each post from an index and does not search all events each time. A slower reference mode calls \texttt{postFeaturesAsOf} itself, and a test checks that both modes write the same bytes.
+Four of the five functions are the same code on both sides. The features of a post are the exception, which Section~\ref{sec:impl-eval} explains.
 
 \textbf{The parity test} covers what the package cannot: the queries, the conversion of rows, the settings and the paging. The evaluation draws 100 pairs of a user and a time from the synthetic data, 25 for each history group, and stores its order for each pair and each value of \texttt{algo}. The same dataset is loaded into PostgreSQL, and the real backend is asked for the same feeds. Two things must be equal: the complete order from \texttt{FeedService.rank}, compared by hash, and the first 20 posts from two pages of the REST route.
 
@@ -216,9 +216,11 @@ The package \texttt{@breadit/eval} turns datasets into the numbers of Chapter 6.
 
 \textbf{Runs.} A run is described by one JSON file, which names the datasets, the split, the methods and the parameters. There are 13 such files. The file is checked before any data is loaded, and an unknown key or a missing parameter stops the run. Two guards protect the test split. A run on it needs the written approval of the author in its file, and no command-line option can change the split. The ten files for the test split were written by a program from the results of the tuning, so no tuned value was copied by hand.
 
+\textbf{Features of a post.} The evaluation ranks for tens of thousands of users, so its runs read the features of a post from a faster index of their own and do not call \texttt{postFeaturesAsOf}. Tests check that both ways give the same scores, and that complete runs on two small datasets write the same bytes. The parity test covers this step too, because its expected orders come from the index.
+
 \textbf{Checks on the evaluation itself.} Three kinds of tests look for errors that would produce wrong but believable numbers. The first compares a run on a tiny dataset with ranks worked out by hand. The second changes the events after a user's test time and expects the same result for that user, which would fail if future data leaked in. The third repeats a run and expects the same bytes.
 
-\textbf{Report.} The last program reads the result files, checks each one against its manifest, and writes the LaTeX macros and tables of this thesis. No result in the text is typed by hand.
+\textbf{Report.} The last program checks each result file against its manifest and writes the LaTeX macros and tables of this thesis, so no result is typed by hand.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Reproducibility}

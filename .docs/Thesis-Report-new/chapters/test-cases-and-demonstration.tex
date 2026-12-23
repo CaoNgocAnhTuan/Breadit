@@ -1,210 +1,186 @@
-% Chapter 8. Test Cases and Demonstration. Draft: drafts/08-test-cases-and-demonstration.md
-% Numbers: macros only (\resultsdir/results-macros.tex), never typed by hand. This chapter has no experiment result:
-% it points to Chapter 6. The test counts are facts of the code (counted on 2026-11-22) and are typed; Appendix A lists them by suite.
+% Chapter 8. Test Cases and Demonstration.
+% Numbers: result numbers are macros only (\resultsdir/results-macros.tex). This chapter has no experiment result;
+% the numbers typed here are counts of tests, checks and problems, and settings of the tests.
 % The \chapter command is in main.tex, so this file starts with the introduction and then the sections.
-% This chapter cites no reference, so it adds no key to references.tex.
-% Figures: \thesisdiagram{<name>}{<width>} (macro in main.tex) shows images/<name>.png; the eight names are fig8-1 to fig8-8.
-% Layout settings for this chapter only (they are put back at the end of this file): the tables hold long file names,
-% and the figures may sit at the top of a page with text below them, so no page is left half empty.
+% Figures: images/fig8-1 to fig8-8 are screenshots of 1440 x 727 pixels. \demoshot shows only the part that matters,
+% because the text of a whole screenshot is too small to read. The image files are not changed.
+% Layout settings for this chapter only (they are put back at the end of this file).
 \setlength{\emergencystretch}{3em}
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.7}
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.8}
+%% \demoshot{<name>}{<left bottom right top>}: images/<name>.png as wide as the line, without these margins (in pixels).
+\newcommand{\demoshot}[2]{\includegraphics[trim=#2,clip,width=\linewidth]{#1.png}}
 
 \label{ch:tests}
 
-This chapter shows how we know that the platform works. Section~\ref{sec:test-strategy} summarizes the test levels in one table. Section~\ref{sec:test-cases} describes the twelve test cases that matter most for the thesis. Section~\ref{sec:test-bugs} says what the tests and the checks found. Section~\ref{sec:test-demo} shows the demonstration with eight screenshots. Section~\ref{sec:impl-tests} says how the tests run, and Appendix~A lists every test suite. This chapter gives no experiment result. Chapter 6 gives them.
+This chapter checks that the platform does what Chapters 4 and 5 say. It gives the test results, eight test cases that guard a claim of the thesis, the problems that are still open, and a demonstration. The results of the experiments are in Chapter 6.
 
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{Test strategy and summary}
+\section{Test strategy}
 \label{sec:test-strategy}
 
-The strategy has four parts.
-\begin{itemize}
-  \item The ranking code is pure, so it is tested without a database: the same input must give the same output.
-  \item The app is tested as a whole on a real PostgreSQL and a real Redis. The integration tests start the real app, and the Socket.IO tests connect real clients.
-  \item One test ties the two parts together. The parity test checks that the live feed gives the same order as the evaluation harness (test case TC-07).
-  \item The frontend has no automatic test. It is checked by hand in Chrome, and at the end by the rehearsal of the demo.
+All 1,074 automatic tests pass. Table~\ref{tab:test-levels} counts them by level and adds three checks that a person runs. Section~\ref{sec:impl-tests} gives the reason for each level, and Appendix~A lists the test files.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The test levels. All automatic tests pass; the walk-through shows one problem that is still open.}
+  \label{tab:test-levels}
+  \small
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{3.1cm}@{}}
+    \toprule
+    Level & What it checks & Tests & Result \\
+    \midrule
+    Ranking package & Pool, features, scores and order of the 13 methods & 85 & all pass \\
+    Backend, unit & Services, guards, limits, and the options, settings and cursor of the feed & 239 & all pass \\
+    Backend, integration & The real backend with PostgreSQL and Redis: visibility, errors, counts, paging, sockets & 182 & all pass \\
+    Parity & The live order equals the order of the evaluation & 102 & all pass \\
+    Evaluation code & Generator, Digg adapter, metrics, statistics, report & 444 & all pass \\
+    Demo script & Start time, choice of the two demo users & 22 & all pass \\
+    \midrule
+    Request replay & HTTP and Socket.IO calls to a running backend & 95 & all pass \\
+    Walk-through in Chrome & Every page, and the main user flows & 28 pages, 15 flows & all flows pass; 4 pages logged an error, 2 of them are fixed \\
+    Demo rehearsal & The steps of Section~\ref{sec:test-demo} & 9 & all pass \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The automatic tests ran on the final code. The three manual checks did not: they are from the last manual run, before the last security fixes.
+
+Four things are not tested:
+\begin{itemize}[nosep]
+  \item \textbf{The frontend has no browser test suite.} If a change breaks a page, only a person who opens that page will notice.
+  \item \textbf{There is no load test with many users.} Experiment E7 measures the cost of a feed page for one user at a time (Section~\ref{sec:results-e7}).
+  \item \textbf{The delay of a socket message is not measured.} The tests check that an event reaches the right user, not how fast.
+  \item \textbf{Only one backend process was tested.} NFR4 also asks for push across several processes. This is built (Section~\ref{sec:impl-realtime}), but we have not shown that it works.
 \end{itemize}
-Table~\ref{tab:test-levels} gives one row for each level.
-
-{\footnotesize\singlespacing
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.1}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}p{1.8cm}@{}}
-  \caption{The test levels, with the counts of 2026-11-22.}
-  \label{tab:test-levels}\\
-  \toprule
-  Level & What it checks & Tool and command & Tests & Result \\
-  \midrule
-  \endfirsthead
-  \toprule
-  Level & What it checks & Tool and command & Tests & Result \\
-  \midrule
-  \endhead
-  \bottomrule
-  \endlastfoot
-  Ranking unit tests & The pure ranking code: the as-of rule, the pool, the features, the 13 scorers, the final sort, the Explore score, and the ban on clock and randomness & Jest, \path{packages/ranking}; \texttt{npm run test -w @breadit/ranking} & 85 in 7 suites & 85 pass \\
-  \midrule
-  Backend unit tests & Services, guards, the feed module (options, cursor, constants, mapping), the gateway and the input rules; Prisma and Redis are test doubles & Jest project \texttt{unit}; \texttt{npm run test -w @breadit/backend} & 239 in 22 suites & 239 pass \\
-  \midrule
-  Backend integration tests & The real app on a real Postgres schema (\texttt{it\_test}) and Redis database 1: feeds, visibility, input errors, counts, socket authentication & Jest project \texttt{it}, \path{apps/backend/test/it/}; \texttt{npm run test:it -w @breadit/backend} & 182 in 15 files & 182 pass \\
-  \midrule
-  Parity test & The live order equals the harness order: \texttt{syn-W2M-M}, 100 pairs of a user and a time, 3 \texttt{algo} values & Jest project \texttt{parity}; \texttt{npm run test:parity -w @breadit/backend} & 102 & 102 pass \\
-  \midrule
-  Evaluation checks & The type check, then the tests of the evaluation code: generator, Digg adapter, harness (golden, leakage, double run), loader, report, manifests & \texttt{npm run verify -w @breadit/eval} (\texttt{tsc}, then \texttt{node --test}) & 434 in 43 files & type check clean, 434 pass \\
-  \midrule
-  Demo helper tests & The helpers of the demo script: the start time, the choice of the two users, the comparison of feeds & \texttt{node --test} \path{scripts/demo/lib.test.mjs} & 22 & 22 pass \\
-  \midrule
-  HTTP and Socket.IO replay & The curl checks of the bug sweep against a running backend, and the Socket.IO checks & \texttt{bash} \path{scripts/verify-bug-sweep.sh}, which runs \path{scripts/verify-socket.cjs} & 95 checks (11 on sockets) & 95 pass \\
-  \midrule
-  Manual UI sweep & Every page and every user flow, driven in Chrome (record \texttt{.docs/works/\allowbreak 2026-11-20-\allowbreak p10-\allowbreak demo-\allowbreak sweep/\allowbreak sweep.md}) & Chrome & 28 pages, 15 flows & 15 flows pass; 24 pages pass, 4 fail (2 are V1, fixed since; 2 are T6, open) \\
-  \midrule
-  Demo rehearsal & The steps of the demo checklist on the demo data (record \texttt{.docs/works/\allowbreak 2026-11-22-\allowbreak p10-\allowbreak demo-\allowbreak script/\allowbreak rehearsal.md}) & Chrome and a script & 9 steps & 9 pass \\
-\end{longtable}}
-
-The first six rows are automatic tests: 1,064 tests in all, and all of them pass. The replay, the sweep and the rehearsal are checks that a person starts, so we count them apart. The parity test and the integration tests need \texttt{docker compose up db redis -d}, and the parity test also needs \texttt{syn-W2M-M} loaded into the schema \texttt{eval\_load}.
-
-Two things are not tested. No test measures the speed of the feed or the delay of a socket message. The cost of one feed page is measured in experiment E7 (Section~\ref{sec:results-e7}), and the thesis sets no delivery time target (NFR4 in Table~\ref{tab:design-nfr}). And there is no browser test suite, so the frontend is covered only by what a person sees in Chrome.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Selected test cases}
 \label{sec:test-cases}
 
-Table~\ref{tab:test-cases} lists twelve test cases. Each one guards a claim of the thesis: the evaluation is correct and repeatable, the live feed is the evaluated feed, and the real-time and admin parts of the platform work. The IDs TC-01 to TC-12 are used only in this chapter. The column ``File and test'' gives the file and the name of the test, so that the test can be found. Every case passed on 2026-11-22.
+Each case in Table~\ref{tab:test-cases} guards one claim of the thesis. TC1 to TC4 are about the numbers of Chapter 6. TC5 to TC7 tie these numbers to the live feed (NFR5). TC8 is about the real-time layer (NFR2). All eight pass.
 
-{\footnotesize\singlespacing
-\setlength{\tabcolsep}{3pt}
+{\small\singlespacing
+\setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.1}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.0cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{1.0cm}@{}}
-  \caption{Twelve selected test cases.}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.9cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{\dimexpr\textwidth-11cm-6\tabcolsep\relax}@{}}
+  \caption{Eight test cases, each with the claim that it guards.}
   \label{tab:test-cases}\\
   \toprule
-  ID & Purpose & Steps & Expected result & File and test & Result \\
+  ID & Claim & What the test does & Expected result \\
   \midrule
   \endfirsthead
   \toprule
-  ID & Purpose & Steps & Expected result & File and test & Result \\
+  ID & Claim & What the test does & Expected result \\
   \midrule
   \endhead
   \bottomrule
   \endlastfoot
-  TC-01 & The ranking code uses no clock and no random source & Search every source file of \path{packages/ranking} for nine patterns (\texttt{Date.now}, \texttt{new Date()}, \texttt{Math.random}, \texttt{localeCompare}, \texttt{.sort()} without a compare function and others) and for any import that is not a \texttt{node:} module or a file of the package & No match & \path{packages/ranking/src/determinism.spec.ts}, ``has no forbidden pattern and no import outside node: modules and ./ files'' & Pass \\
+  TC1 & The ranking code uses no clock and no randomness. & Searches each source file of the package for nine patterns, such as \texttt{Date.now} and \texttt{Math.random}, and for imports from outside. & Nothing is found. \\
+  \addlinespace
+  TC2 & Ranks and metrics are computed correctly. & Runs the 13 methods on a tiny dataset (9 users, 12 posts, 33 interactions). For three users, the ranks were worked out by hand. & The ranks equal the hand work, and the result files equal the stored ones. \\
+  \addlinespace
+  TC3 & No ranking uses data from the future. & Takes the users of the tiny dataset and 30 synthetic users. Deletes, changes or adds data after the test item of a user, and ranks again. & The results of this user do not change. \\
+  \addlinespace
+  TC4 & A run can be repeated. & Runs one configuration twice, into two empty folders. & All files are equal, byte for byte. \\
   \midrule
-  TC-02 & The harness computes the right ranks and metrics & Run all 13 methods on the golden dataset (9 users, 12 posts, 33 likes, comments and reposts); compare the ranks of users 4, 1 and 7 with a table worked out by hand, and the result files with committed files & Ranks and metrics equal the hand work; files equal byte for byte & \path{eval/src/harness/run.test.ts}, ``golden: ranks of users 4, 1 and 7 equal the hand work'' and ``golden: the validation CSV files equal the committed expected files byte for byte'' & Pass \\
+  TC5 & The live feed uses the frozen and tuned values. & Compares the window, the pool cap, $m$, $\alpha$ and $\beta$ of the backend with the configuration files of the evaluation. & The five values are equal. \\
+  \addlinespace
+  TC6 & The evaluated order is the live order (parity). & Asks the real backend for the feed of 100 pairs of a synthetic user and a time, for each value of \texttt{algo}. & The whole order and the first two pages equal those of the evaluation. \\
+  \addlinespace
+  TC7 & All pages of one reading are ranked at the same time $t$. & Reads 27 posts page by page at a fixed time. In a second feed, asks for page 2 two seconds after page 1. & No post is repeated or missing, and the order is the ranking at $t$. \\
   \midrule
-  TC-03 & No leakage: the future never changes a ranking & For each user, delete, change or stuff with new events everything after the user's test item, and rank again & The rows of that user do not change (all golden users, and 30 users of \texttt{syn-W2M-S}) & \path{eval/src/harness/run.test.ts}, ``leakage, golden'' and ``leakage, syn-W2M-S: 30 users'' & Pass \\
-  \midrule
-  TC-04 & The fast harness equals the slow reference & Compute the features with the fast index and with the reference code that visits every event, on the golden dataset and on \texttt{syn-W2M-S} & The \texttt{per\_user} rows are byte-identical & \path{eval/src/harness/run.test.ts}, ``fast and reference modes give byte-identical per\_user rows'' & Pass \\
-  \midrule
-  TC-05 & A run can be repeated (the double run) & Run one config into two empty folders & Every file, the manifest included, is byte-identical & \path{eval/src/harness/commands.test.ts}, ``harness runs a config into --out \ldots{} and runs twice to the same bytes'' & Pass \\
-  \midrule
-  TC-06 & The live feed uses the frozen and tuned values & Compare \texttt{POOL\_PARAMS}, \texttt{PRIOR\_M} and \texttt{SOCIAL\_PARAMS} of the backend with \path{frozen-v1.json} and with the approved run config \path{p7-main.json} & Equal & \path{apps/backend/src/feed/feed.constants.spec.ts}, ``TC1: alpha and beta equal the approved H params of syn-W2M-M in p7-main.json'' & Pass \\
-  \midrule
-  TC-07 & The live feed gives the order of the evaluation (parity) & For each of 100 pairs and each of the 3 \texttt{algo} values: compare the whole order of \texttt{FeedService.rank} (size and SHA-256) and the first two pages of \texttt{GET /api/posts} with the harness & Equal; the first 20 posts are equal & \path{apps/backend/test/parity/parity.parity-spec.ts}, one test for each pair & 102 of 102 pass \\
-  \midrule
-  TC-08 & The test-only \texttt{asOf} cannot reach production & Start the app with \texttt{FEED\_\allowbreak ASOF\_\allowbreak ENABLED=true} and \texttt{NODE\_\allowbreak ENV=production}; call the feed with \texttt{asOf} while the flag is off & The app does not start; the call gives 400 & \path{apps/backend/test/it/feed-options.it-spec.ts}, ``F12: the backend does not start with the flag on and NODE\_\allowbreak ENV=production'' and ``with the flag off, asOf is 400'' & Pass \\
-  \midrule
-  TC-09 & Paging stays at one time $t$ & Walk all pages of 27 posts at a fixed \texttt{asOf}, for each \texttt{algo}; ask page 2 two seconds after page 1, without \texttt{asOf} & No repeat and no gap; the order equals \texttt{FeedService.\allowbreak rank} & \path{apps/backend/test/it/feed-algo.it-spec.ts}, ``DW7: paging'' (2 tests) & Pass \\
-  \midrule
-  TC-10 & The feed leaves out what it must, blocked users included & Build a fixture with blocked, own, deleted, pending, repost-row, reply, old and future posts; read the feed for each \texttt{algo} & Only the three allowed posts, in the order of \texttt{FeedService.\allowbreak rank} & \path{apps/backend/test/it/feed-algo.it-spec.ts}, ``DW5: the fixture rules'' & Pass \\
-  \midrule
-  TC-11 & A socket is the user of the cookie, not the name it claims & Alice sends \texttt{newUser} with Bob's name; Carol sends Bob a direct message & Alice gets no message; Bob gets it & \path{apps/backend/test/it/socket.it-spec.ts}, ``S1: alice claims to be bob with newUser and still does NOT get bob's DM'' & Pass \\
-  \midrule
-  TC-12 & A ban logs the user out at once & A user is connected; an admin bans the user; the banned user writes with a valid cookie & The socket gets \texttt{account\allowbreak Banned}; the write gives 403 & \path{socket.it-spec.ts}, ``accountBanned still reaches the banned user''; \path{visibility.it-spec.ts}, ``the guard reads the database, so a ban takes effect at once for a valid cookie''; the browser part is Figure~\ref{fig:demo-banned} & Pass \\
+  TC8 & A socket gets its user from the cookie. & Alice connects and claims to be Bob. Carol sends Bob a direct message. & Bob gets the message, Alice does not. \\
 \end{longtable}}
 
+Two of these cases have a limit. TC1 finds only the calls that it knows, so TC4 also checks the effect: two runs give the same files. TC3 covers all users of the tiny dataset, but only a sample of the synthetic ones.
+
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{The bugs the tests found}
+\section{Defects found and still open}
 \label{sec:test-bugs}
 
-The tests and the checks found 48 problems in the app. First a code review listed 26 suspected problems. Then we ran the app (curl scripts, Socket.IO scripts and Chrome). The run confirmed 25, half confirmed 1, and found 10 new ones: 36 findings. The fixes found 7 more small items (R1 to R7), and the demo sweep found 5 (V1 to V5). Of the 48 problems, 40 are fixed and 8 are open. The numbers come from the Bugs Report of the project (\texttt{.docs/Bugs Report.md}, section 1).
+We found 48 problems in the app, by reading the code, running it, and working on the fixes. Of these, 40 are fixed and 8 are open. The request replay shows the effect of the first fixes: of the same 95 checks, 42 passed before them and all 95 after.
 
-Each fix started with a test that failed. The same curl script gave 42 passed and 53 failed on the code before the fixes, and 95 passed and 0 failed after them. The bugs of the thesis path are covered by test cases of this chapter: the clock in Explore (T4) by the \texttt{asOf} tests, the stale feed cache (T3) and the duplicate follow (T6, in the feed) by \path{feed-algo.it-spec.ts}, and the socket rooms (S1) by TC-11.
+\textbf{The open problem that matters most is a missing unique key} on likes, saves and follows. The backend first looks for the row and then writes it. Two fast requests can both find nothing, and then both write. In our check, six likes sent at the same moment made six rows. The count is then too high, and a list of followers can show one user twice, which is the open error of the walk-through.
 
-The 8 open items are future work (Chapter 9): the missing unique keys of likes, saves and follows (T6) with the three items that need the same migration (N3, N10 and the schema part of R4), and four small items (R5, N7, N9 and B8). The six items that were needed before the app is put on a shared server (B1, S4, S6, B5, R3 and R6) are fixed, for example the fallback token secret (S6) and the missing check of moderation actions (B1). For R3, the packages, only the updates that need no major version were made. The others need NestJS 12 and Fastify 5, and they are future work (Chapter 9). T6 is the only open item on the thesis path. It can make duplicate rows, but the social feed counts each followee once, and a test checks this (``T6: a follow stored twice counts once (social)'').
+The results of Chapter 6 are not affected, because no dataset has a duplicate row. In the live \texttt{social} feed, a follow that is stored twice counts once, and a test checks this. A duplicate like still raises the engagement score of a post. The fix is a database migration that deletes the duplicates and adds the keys.
+
+Two more open problems need the same kind of key: two fast requests can open two conversations between the same users, and one user can report a post many times. The other five are small, such as a like on a comment that is announced as a like on the post. In addition, some packages have known security problems, and their fix needs a new major version of the backend framework. This should be done before the app is open to the public.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Demonstration}
 \label{sec:test-demo}
 
-The demo runs on generated data, not on the development data. The command \texttt{npm run demo:start} loads the dataset \texttt{syn-W2M-M} (1,000 users) into its own Postgres schema \texttt{eval\_demo}. The loader moves all times by one constant (\texttt{--rebase-to}), so that the newest event has the time of the start. Without this, Explore, which looks at the last 7 days, would be empty. The demo uses Redis database 3, so the development data (schema \texttt{public}) and the parity data (schema \texttt{eval\_load}, Redis database 2) are not touched. The command also adds one admin account (\texttt{demo\_admin}), starts the backend and the frontend, and prints the logins. It took 17 seconds in the rehearsal.
+The demonstration runs the whole app on the synthetic data W2M, with 1,000 users, in a database schema of its own. One command loads the data, moves all times so that the newest event is a few minutes old, and starts the servers. The posts are generated, so their text is only a number. Each screenshot is cropped to the part that matters.
 
-Two users play the demo. The long-history user \texttt{u0000000064} has 28 positive actions before the start time and follows 426 users. The little-history user \texttt{u0000000787} has 2 positive actions and follows 273 users. The password of both is \texttt{password}. The checklist \path{scripts/demo/CHECKLIST.md} has the steps with their expected results, for two browser windows: a normal one and a private one, each with its own cookies. The rehearsal of 2026-11-22 played every step, and all nine passed (Table~\ref{tab:test-levels}). The screenshots below come from the same demo. Only one browser session was available, so a script (\path{peer.mjs}) played the second user; in the real demo, the second user has a second window.
-
-Figures~\ref{fig:demo-chrono} to~\ref{fig:demo-social} show the For You page of the long-history user, with the three values of \texttt{algo} (requirement FR21 in Table~\ref{tab:design-fr}). Figure~\ref{fig:demo-chrono} is Chronological, the baseline BL0 (Table~\ref{tab:method-methods}). The first posts are the newest ones, Post 19994, 19992 and 19991.
+\textbf{The feeds.} Figures~\ref{fig:demo-chrono} to~\ref{fig:demo-explore} belong to one user, who follows 426 accounts, has 28 earlier interactions and has joined no community. The three values of \texttt{algo} give this user three different orders (FR21).
 
 \begin{figure}[htbp]
-  \centering
-  \thesisdiagram{fig8-1-foryou-chrono}{\textwidth}
-  \caption{For You with Chronological (\texttt{algo=chrono}, BL0).}
-  \label{fig:demo-chrono}
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \demoshot{fig8-1-foryou-chrono}{375 116 466 0}
+    \caption[For You with \texttt{algo=chrono} (BL0).]{\texttt{algo=chrono} (BL0): the newest posts of followees come first.}
+    \label{fig:demo-chrono}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \demoshot{fig8-2-foryou-engagement}{375 116 466 0}
+    \caption[For You with \texttt{algo=engagement} (BL2).]{\texttt{algo=engagement} (BL2): older posts with a reaction come first.}
+    \label{fig:demo-engagement}
+  \end{minipage}
+
+  \bigskip
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \demoshot{fig8-3-foryou-social}{375 32 466 0}
+    \caption[For You with \texttt{algo=social} (the hybrid).]{\texttt{algo=social} (the hybrid): posts of two communities come first, one or two days old.}
+    \label{fig:demo-social}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \demoshot{fig8-4-explore}{375 26 466 0}
+    \caption[The Explore feed.]{Explore: the first posts are those of Figure~\ref{fig:demo-engagement}, because both use the Explore score.}
+    \label{fig:demo-explore}
+  \end{minipage}
 \end{figure}
 
-Figure~\ref{fig:demo-engagement} is Engagement, the method BL2. The posts are ranked by the engagement score (likes, comments, reposts and age), so the first posts, Post 19981, 19957 and 19821, are not the newest.
+Both social signals are visible in Figure~\ref{fig:demo-social}. The user has reacted to four posts in the community c6, and to three posts of User 4, the author of the first post. None of the first ten posts of this feed is among the first ten of the other two orders. This shows that the option works. It does not show that one order is better, which is the question of Chapter 6.
+
+\textbf{The real-time layer.} In Figures~\ref{fig:demo-dm} to~\ref{fig:demo-banned} another user acts, and the page changes by itself (NFR4). A picture cannot show that nobody reloaded the page. We checked this in the rehearsal: the browser loaded no new page when the message and the notification arrived. A script played the second user, because one browser holds only one session.
 
 \begin{figure}[htbp]
-  \centering
-  \thesisdiagram{fig8-2-foryou-engagement}{\textwidth}
-  \caption{For You with Engagement (\texttt{algo=engagement}, BL2).}
-  \label{fig:demo-engagement}
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \demoshot{fig8-5-direct-message}{375 527 340 0}
+    \caption[A direct message in an open conversation.]{A direct message appears in the open conversation (FR15).}
+    \label{fig:demo-dm}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \demoshot{fig8-6-notification}{375 561 466 0}
+    \caption[A notification of a like.]{A like becomes a notification for the author of the post (FR16).}
+    \label{fig:demo-notification}
+  \end{minipage}
 \end{figure}
 
-Figure~\ref{fig:demo-social} is Social, the hybrid score $H$ of this thesis (contribution C2). Many posts are marked with a community (c/c5, c/c6) and are one or two days old: the score brings forward older posts from followees and joined communities. None of its first 10 posts is in the first 10 of Chronological (the output of \texttt{npm run demo:users}).
+Figure~\ref{fig:demo-dm} also shows a small flaw: the list counts the new message as unread, although the conversation is open. Figures~\ref{fig:demo-admin} and~\ref{fig:demo-banned} are the two sides of a ban (FR18).
 
 \begin{figure}[htbp]
-  \centering
-  \thesisdiagram{fig8-3-foryou-social}{\textwidth}
-  \caption{For You with Social (\texttt{algo=social}, the hybrid $H$).}
-  \label{fig:demo-social}
-\end{figure}
-
-The three orders differ for the same user. This shows that the option works. It does not show that Social is better: Chapter 6 measures that, and Chapter 7 discusses the result.
-
-Figure~\ref{fig:demo-explore} shows Explore (requirement FR22). Explore ranks the newest posts of the last 7 days with the same engagement score as BL2. So its first posts are the same as those of Figure~\ref{fig:demo-engagement}, and the first four are only 1 to 11 hours old, because the data was rebased to the start time.
-
-\begin{figure}[htbp]
-  \centering
-  \thesisdiagram{fig8-4-explore}{\textwidth}
-  \caption{The Explore feed.}
-  \label{fig:demo-explore}
-\end{figure}
-
-Figures~\ref{fig:demo-dm} to~\ref{fig:demo-banned} show the real-time parts (NFR4). In Figure~\ref{fig:demo-dm}, the little-history user writes to the long-history user, who has the conversation open. The second message, ``This one arrives live, without a reload.'', came over Socket.IO while the page was open, and the badge of Messages shows 1 (requirement FR15).
-
-\begin{figure}[htbp]
-  \centering
-  \thesisdiagram{fig8-5-direct-message}{\textwidth}
-  \caption{A direct message that arrives live in an open conversation.}
-  \label{fig:demo-dm}
-\end{figure}
-
-Figure~\ref{fig:demo-notification} shows a like. The little-history user likes a post of the long-history user, and the notification ``User 787 liked your post'' is pushed to the open page (requirement FR16). It is saved first, so a user who is offline sees it later.
-
-\begin{figure}[htbp]
-  \centering
-  \thesisdiagram{fig8-6-notification}{\textwidth}
-  \caption{A live notification.}
-  \label{fig:demo-notification}
-\end{figure}
-
-Figure~\ref{fig:demo-admin} shows the admin console (requirement FR18). The admin searches for the little-history user and bans the account. The row shows BANNED, and the button changes to Unban.
-
-\begin{figure}[htbp]
-  \centering
-  \thesisdiagram{fig8-7-admin-ban}{\textwidth}
-  \caption{The admin console after a ban.}
-  \label{fig:demo-admin}
-\end{figure}
-
-Figure~\ref{fig:demo-banned} shows the other side of the ban (requirements FR18 and NFR4). The page of the banned user was open. It went to \texttt{/sign-in?banned=true} at once, with the text ``Your account has been suspended. Please contact support.'' This is the event \texttt{accountBanned} of Section~\ref{sec:impl-realtime}, handled by the browser. The command \texttt{npm run demo:stop} lifts the ban at the end.
-
-\begin{figure}[htbp]
-  \centering
-  \thesisdiagram{fig8-8-banned-signin}{\textwidth}
-  \caption{The banned user is signed out at once.}
-  \label{fig:demo-banned}
+  \begin{minipage}[t]{0.65\textwidth}
+    \centering
+    \demoshot{fig8-7-admin-ban}{320 417 66 20}
+    \caption[The admin console after a ban.]{The admin bans User 787: the account is marked, and the ban can be undone.}
+    \label{fig:demo-admin}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.33\textwidth}
+    \centering
+    \demoshot{fig8-8-banned-signin}{700 240 230 100}
+    \caption[The page of the banned user.]{The open page of the banned user goes to sign-in.}
+    \label{fig:demo-banned}
+  \end{minipage}
 \end{figure}
 \setlength{\emergencystretch}{0pt}
 \renewcommand{\topfraction}{0.7}

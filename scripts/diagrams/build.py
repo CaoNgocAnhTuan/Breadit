@@ -106,6 +106,7 @@ def layout(value, style, max_width):
     bits = int(num(style, "fontStyle", 0))
     parser = Label(num(style, "fontSize", 12), bool(bits & 1), bool(bits & 2), style.get("fontColor", "#000000"))
     parser.feed(value if style.get("html") == "1" else html.escape(value).replace("\n", "<br>"))
+    parser.close()  # without it, the text after a bare "&" near the end is lost
     out = []
     for runs in parser.lines:
         words = [(w, *r[1:]) for r in runs for w in re.findall(r"\S+\s*|\s+", r[0])]
