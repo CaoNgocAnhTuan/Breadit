@@ -11,7 +11,9 @@
 
 Table~\ref{tab:app-tests} has one row for each file of the six automatic test suites. All 1,074 tests pass, and the sum of each group is the number in Table~\ref{tab:test-levels}. Where a file makes one test for each entry of a list, each entry counts. The endings of the file names, such as \texttt{.spec.ts} and \texttt{.test.ts}, are left out.
 
-Three checks are started by a person and are not in the table: a replay of 95 HTTP and Socket.IO checks against a running backend, a walk through the pages in Chrome, and a rehearsal of the demonstration. Chapter 8 gives their results.
+Most tests of the evaluation code use small made-up data, not the data and results of Chapter 6. Those are checked by the commands of Section~\ref{sec:impl-repro}.
+
+Three checks are started by hand and are not in the table: a replay of 95 HTTP and Socket.IO checks against a running backend, a walk through the pages in Chrome, and a rehearsal of the demonstration. Chapter 8 gives their results.
 
 %% \testgroup{text}: one line over all columns, the head of a suite. No page break after it.
 \newcommand{\testgroup}[1]{\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\textwidth}@{}}{#1}\\*}
@@ -34,7 +36,7 @@ Three checks are started by a person and are not in the table: a replay of 95 HT
   \endlastfoot
   \testgroup{\textbf{Ranking package}: 85 tests in 7 files of \texttt{packages/ranking/src} (\texttt{npm run test -w @breadit/ranking})}
   \path{asof} & 5 & Which events count at a time $t$, and the age of a post \\
-  \path{determinism} & 3 & No clock, no randomness and no outside import in the package \\
+  \path{determinism} & 3 & No known call of a clock or a random source; no outside import \\
   \path{explore} & 4 & The Explore score equals the old backend code and hand values \\
   \path{features} & 14 & Follows, memberships, earlier positives and engagement at a time $t$ \\
   \path{pool} & 13 & Time window, excluded posts, size limit and order of the pool \\
@@ -48,7 +50,7 @@ Three checks are started by a person and are not in the table: a replay of 95 HT
   \path{auth/banned-guard-coverage} & 6 & The ban check on four write routes and all message routes \\
   \path{auth/email-verified.guard} & 6 & Only a user with a confirmed email passes \\
   \path{auth/session} & 15 & Valid, expired and logged-out tokens, and password resets \\
-  \path{common/limits} & 4 & Text limits equal the database; an emoji is one character \\
+  \path{common/limits} & 4 & Text limits of 255 and 1,000 characters; an emoji is one character \\
   \path{common/parse-cursor} & 15 & Valid, missing and malformed page cursors \\
   \path{common/validators/image-ref} & 25 & File names and URLs allowed as an avatar or a cover \\
   \path{communities/communities.service} & 6 & The cache after a ban or a deletion; unknown moderation actions \\
@@ -68,7 +70,7 @@ Three checks are started by a person and are not in the table: a replay of 95 HT
   \testgroup{\textbf{Backend, integration}: 182 tests in 15 files of \texttt{apps/backend/test/it} (\texttt{npm run test:it -w @breadit/backend})}
   \path{avatar} & 8 & Avatars and covers: uploaded files and allowed hosts only \\
   \path{community-post} & 5 & Who can post in a community, and which posts must wait \\
-  \path{counts} & 8 & Counts on every list after a repost or a comment is deleted \\
+  \path{counts} & 8 & Counts in several lists after a repost or a comment is deleted \\
   \path{demo-fixes} & 3 & An approved community post shows at once, not as edited \\
   \path{explore-asof} & 3 & Explore at a fixed time: the same pages on each call \\
   \path{feed-algo} & 11 & The \texttt{algo} feeds: excluded posts, order, pages, empty pool \\
@@ -86,50 +88,50 @@ Three checks are started by a person and are not in the table: a replay of 95 HT
   \path{parity} & 102 & Two checks of the stored sample, then one test for each of 100 pairs of user and time: the live order equals the order of the evaluation \\
   \midrule
   \testgroup{\textbf{Evaluation code}: 444 tests in 44 files of \texttt{eval/src} (\texttt{npm run verify -w @breadit/eval})}
-  \path{adapters/digg-parse} & 25 & Good and malformed lines of the Digg files \\
-  \path{adapters/digg} & 24 & Archive hashes, the mapping rules, and repeatable output \\
-  \path{adapters/zip} & 11 & The reader of the encrypted Digg archives \\
-  \path{bench/e7} & 17 & Medians and intervals of the cost benchmark (E7) \\
-  \path{bench/write} & 10 & The result files of E7; incomplete input is refused \\
+  \path{adapters/digg-parse} & 25 & Good and malformed lines in the format of the Digg files \\
+  \path{adapters/digg} & 24 & The Digg adapter on tiny archives: hashes, mapping rules, same output twice \\
+  \path{adapters/zip} & 11 & The reader of encrypted archives; a damaged archive is refused \\
+  \path{bench/e7} & 17 & The functions for the medians and intervals of E7 \\
+  \path{bench/write} & 10 & The program that writes the result files of E7; bad input is refused \\
   \path{canonical/canonical} & 8 & Writing and reading the six data tables \\
-  \path{checks/buckets} & 15 & Cut time, test items, history groups and pool \\
-  \path{checks/calibration} & 9 & Generated data against the calibration targets \\
+  \path{checks/buckets} & 15 & The rules for the cut time, test items, history groups and pool \\
+  \path{checks/calibration} & 9 & The program that compares a dataset with the calibration targets \\
   \path{checks/format} & 19 & The format rules of a dataset, with valid and broken examples \\
-  \path{checks/lift} & 5 & How much more users act on posts that a followee showed them \\
-  \path{checks/pool-crosscheck} & 1 & The pool of the package equals the pool of the data checks \\
-  \path{checks/run} & 10 & The commands that generate and check the datasets \\
-  \path{forbidden} & 2 & No clock and no unseeded randomness in the evaluation code \\
+  \path{checks/lift} & 5 & The calculation of the social lift: actions on posts that a followee showed \\
+  \path{checks/pool-crosscheck} & 1 & On random data, the package and the data checks build the same pool \\
+  \path{checks/run} & 10 & The commands that generate and check a dataset; a changed file fails \\
+  \path{forbidden} & 2 & No known call of a clock or an unseeded random source in the code \\
   \path{frozen} & 10 & The frozen settings equal the written protocol \\
-  \path{generator/config} & 4 & The parameters of the generator \\
-  \path{generator/generate} & 7 & The eight synthetic datasets: two runs give the same files \\
-  \path{generator/stages} & 22 & Users, follows, communities, posts and actions of a world \\
+  \path{generator/config} & 4 & The settings of the worlds; W2L, W2M and W2H differ only in influence \\
+  \path{generator/generate} & 7 & The generator: two runs of a small world give the same files; two worlds share all but the actions \\
+  \path{generator/stages} & 22 & Each step of the generator, from users to actions, on small worlds \\
   \path{harness/commands} & 11 & The commands; a test run needs approval; the H0 gate \\
-  \path{harness/compare} & 11 & The families F1 and F2, and the groups by followees \\
+  \path{harness/compare} & 11 & The rows of F1 and F2 and the groups by followees, from made-up ranks \\
   \path{harness/config} & 13 & Valid and refused run settings \\
-  \path{harness/freeze} & 9 & The test settings equal the values chosen in tuning \\
+  \path{harness/freeze} & 9 & The program that writes the test settings takes the chosen values, and stops on a wrong input \\
   \path{harness/index-data} & 5 & History counts, time window, and followees who acted \\
-  \path{harness/post-features} & 2 & The fast engagement counts equal those of the package \\
-  \path{harness/run} & 21 & Ranks worked out by hand, no future data, ties, larger pool \\
+  \path{harness/post-features} & 2 & The fast engagement counts equal those of the package, on small data \\
+  \path{harness/run} & 21 & Ranks of a tiny dataset worked out by hand; later data changes nothing; ties \\
   \path{harness/shuffle} & 8 & The shuffle of E5 keeps the times and the users of each post \\
   \path{harness/split} & 6 & The validation item and the test item of a user \\
-  \path{harness/tuning} & 9 & The grids and the best value; only validation items are used \\
-  \path{harness/write} & 4 & Result files and hashes; two runs give the same bytes \\
+  \path{harness/tuning} & 9 & The choice of the best grid value; data after the cut time changes nothing \\
+  \path{harness/write} & 4 & The program that writes result files and hashes; two runs give the same bytes \\
   \path{imports} & 3 & Only one file uses the database client \\
   \path{loader/ids} & 5 & Ids of users and reposts in the database \\
   \path{loader/map} & 16 & From data tables to database rows, and back \\
   \path{loader/target} & 7 & The loader writes only to its own database schemas \\
   \path{loader/time} & 9 & Moving the times of a dataset for the demonstration \\
   \path{metrics} & 10 & Recall, NDCG and coverage against hand values \\
-  \path{orient} & 6 & The exploratory groups of Section~\ref{sec:results-orient} \\
-  \path{parity/expected} & 5 & The expected orders of the parity sample \\
-  \path{parity/sample} & 9 & The random draw of the 100 pairs \\
-  \path{parity/write} & 5 & The files of the parity sample \\
-  \path{report/macros} & 12 & The numbers in the text of this report equal the result files \\
-  \path{report/report} & 14 & The tables and chart data; a changed input is refused \\
+  \path{orient} & 6 & The program for the exploratory groups of Section~\ref{sec:results-orient} \\
+  \path{parity/expected} & 5 & The program that computes the expected orders of a parity sample \\
+  \path{parity/sample} & 9 & The rules for the draw of parity pairs, on a draw of 8 pairs \\
+  \path{parity/write} & 5 & The program that writes the files of a parity sample \\
+  \path{report/macros} & 12 & The program that writes the numbers of this report copies the right cell; a wrong or missing cell is an error \\
+  \path{report/report} & 14 & The program that writes the tables and chart data; a changed input is refused \\
   \path{report/round} & 6 & Rounding of decimals and $p$-values \\
-  \path{repro/merged} & 16 & The comparison of rebuilt files with the stored hashes \\
-  \path{rng} & 7 & The seeded random streams \\
-  \path{stats} & 16 & Bootstrap, randomization test, Holm, and the rules for H0 and H1 \\
+  \path{repro/merged} & 16 & The program that compares files with stored hashes; changed and missing files are found \\
+  \path{rng} & 7 & The random streams: the same seed gives the same numbers \\
+  \path{stats} & 16 & Bootstrap and randomization test against SciPy; Holm; the rules for H0 and H1 \\
   \midrule
   \testgroup{\textbf{Demo helpers}: 22 tests in 1 file of \texttt{scripts/demo} (\texttt{node -{}-test})}
   \path{lib} & 22 & The start time, the choice of the two demo users, and the comparison of feed pages \\
@@ -247,7 +249,7 @@ Tables~\ref{tab:app-f2-syn} and~\ref{tab:app-f2-digg} compare $H$ with the seven
 \end{longtable}
 
 \begin{longtable}{@{}l r l r r r r r r@{}}
-  \caption[Family F2 on Digg 2009, every $K$]{Family F2 on Digg 2009: $H$ against each other baseline, NDCG@$K$. BL2t, BL4, BL5 and BL6 have a higher mean than $H$ in every group. Against BL0 and BL1, $H$ is better in the group 0--4 and worse in the group 20+.}
+  \caption[Family F2 on Digg 2009, every $K$]{Family F2 on Digg 2009: $H$ against each other baseline, NDCG@$K$. BL2t, BL4, BL5 and BL6 are better than $H$ in every group, and all but one of these differences are significant. BL0 and BL1 are better in the group 20+ and worse in the group 0--4. BL0 is also better over all users.}
   \label{tab:app-f2-digg}\\
   \toprule
   Baseline & $K$ & Group & Users & Gain & CI low & CI high & $p$ & $p$ (Holm) \\
@@ -268,7 +270,7 @@ Table~\ref{tab:results-e1} in Chapter 6 gives Recall@10 and Coverage@10. Table~\
 
 \begin{table}[htbp]
   \centering
-  \caption[Recall@$K$ and Coverage@$K$ of all methods]{Recall@$K$ and Coverage@$K$ of all methods on the test items, over all users. The hybrid has the highest recall on W2M and BL5 on Digg; BL0 has the highest coverage on both.}
+  \caption[Recall@$K$ and Coverage@$K$ of $H$ and the eight baselines]{Recall@$K$ and Coverage@$K$ of $H$ and the eight baselines on the test items, over all users. The hybrid has the highest recall on W2M and BL5 on Digg; BL0 has the highest coverage on both.}
   \label{tab:app-recall-coverage}
   \small
   \resizebox{\textwidth}{!}{\input{\resultsdir/tables/recall-coverage.tex}}
