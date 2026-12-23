@@ -12,9 +12,12 @@ An edge goes straight from box to box, or through the points written in the file
 
 **One style for all figures** (sample: Figure 4.9).
 
-- 586 px wide is the text width (15.5 cm), so a figure is drawn at its real size. Arial 11 px (8.25 pt in print).
-- Light green box: a part of the platform. **Light blue box with a thick border: a new part of the thesis.** Amber: stored data. White dashed box: outside the platform (the browser, SMTP, Cloudinary). The colours can be told apart by colour-blind readers, and the shape says the same as the colour.
-- Icons only in the architecture figures. They are inside the `.drawio` file: Lucide (ISC licence) and Simple Icons (CC0). A logo names the product it stands for.
+- 586 px wide is the text width (15.5 cm), so a figure is drawn at its real size. Arial: 11 px for names (8.25 pt in print), never under 10 px.
+- An architecture figure goes from left to right: the user, the frontend, the backend, the data (the author's choice, 2026-12-23).
+- A group has a light fill, a title and the logo of its product: blue for the frontend, green for the backend, violet for the data stores, grey for what is outside. The boxes inside are white, with a bold name and one short line.
+- **Orange box and orange line: a new part of the thesis.** Orange is used for nothing else.
+- Lines are thin, dark and straight or with right angles. A label stands next to its line, in the free space.
+- Icons only in the architecture figures, in the colour of the product. They are inside the `.drawio` file: Lucide (ISC licence) and Simple Icons (CC0). A logo names the product it stands for.
 - Use case, activity, sequence and ERD figures follow UML or crow's foot notation and have no icons.
 
 ## Figure 4.1. Use case overview

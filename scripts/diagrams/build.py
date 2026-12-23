@@ -510,7 +510,7 @@ def render(path, print_cm=15.5):
 
     # the checks
     parents = {c.parent for c in cells.values() if c.vertex}
-    solid = [c for c, _ in vertices if c.id not in parents and c.kind() not in ("text", "umlFrame", "line", "image") and c.style.get("fillColor") != "none"]
+    solid = [c for c, _ in vertices if c.id not in parents and c.style.get("container") != "1" and c.kind() not in ("text", "umlFrame", "line", "image") and c.style.get("fillColor") != "none"]
     for cell, label in texts:
         room, box = label["room"], label["box"]
         if room and cell.kind() != "text" and (box[2] > room[2] + 0.5 or box[3] > room[3] + 0.5):
