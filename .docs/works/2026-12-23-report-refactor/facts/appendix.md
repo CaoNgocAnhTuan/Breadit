@@ -49,7 +49,20 @@ Files where the calls are not the number of tests:
 | Shuffle of E5: same engagers and same times in each post | `eval/src/harness/shuffle.ts:4-8` |
 | Only one file uses the database client | `eval/src/imports.test.ts`: only `src/loader/db.ts` imports `@prisma/client` |
 | The loader writes only to its own schemas | `eval/src/loader/target.ts:9-16` (names `eval_...`) |
-| Three checks started by a person; the replay has 95 checks | `facts/test-counts.md`; `scripts/verify-bug-sweep.sh`; `2026-11-20-p10-demo-sweep/sweep.md:65` (95 passed, 0 failed) |
+| Most evaluation tests use small made-up data | the fixtures of the test files: tables made in the test, `harness/fixtures/golden` (9 users) and the small dataset `syn-W2M-S`. Tests that read the real thing: `frozen` (the frozen settings against the protocol), `generator/config` (the real settings), `adapters/digg` (3 tests on the recorded hashes), `forbidden` and `imports` (the source code), `checks/run` and `harness/run` (one test each on `syn-W2M-M`) |
+| `report/macros`, `report/report`: small made-up results | `report/macros.test.ts:58-62` and `:419` (`writeResultsFixture`; a wrong cell or a missing row throws) |
+| `harness/freeze`: made-up tuning | `harness/freeze.test.ts:21-29` (`H: "2/8"`) and `:96` |
+| `checks/calibration`: 7 made-up users | `checks/calibration.test.ts:9-30` |
+| `generator/generate`: two runs of `syn-W2M-S`; W1-S and W2M-S share all but `interactions.csv` | `generator/generate.test.ts:19-30`, `:56-71` |
+| `generator/config`: the W2 worlds differ only in influence | `generator/config.test.ts:42` |
+| `parity/*` in `eval`: a draw of 8 pairs on `syn-W2M-S`, not the 100 pairs | `parity/sample.test.ts:9-14`, `parity/expected.test.ts:15`, `parity/write.test.ts:20` |
+| `harness/compare`: made-up ranks | `harness/compare.test.ts:15`, `:29` (`fake`) |
+| `repro/merged`: a small made-up folder tree | `repro/merged.test.ts:10-11` |
+| `stats`: compared with SciPy | `stats.test.ts:25`, `:56-71` |
+| `determinism`, `forbidden`: a search for nine known patterns | `determinism.spec.ts:7-17`; `forbidden.test.ts:8-18` |
+| Text limits 255 and 1,000 | `common/limits.spec.ts:4-7` (typed values; the test does not read the database) |
+| Counts in several lists | `test/it/counts.it-spec.ts`: profile feed, profile tab, search, hashtag page, Explore |
+| Three checks started by hand; the replay has 95 checks | `facts/test-counts.md`; `scripts/verify-bug-sweep.sh`; `2026-11-20-p10-demo-sweep/sweep.md:65` (95 passed, 0 failed) |
 | Commands | root `CLAUDE.md` "Commands"; `package.json` of each package |
 
 Not in the table, because they are not tests of the platform or of the evaluation: `apps/backend/test/bench/prepare.bench-spec.ts` (a step of the E7 benchmark) and `scripts/thesis-check/lib.test.mjs` (the checks of this report).
@@ -67,8 +80,10 @@ Not in the table, because they are not tests of the platform or of the evaluatio
 | F1 on W2M: only 20+ is significant, at every K | `compare.csv`: Holm p 0.001500 at K = 5, 10, 20; every other row is 0.265173 or more |
 | F1 on Digg: only groups 0 and 0-4 at K = 20 | `compare.csv`: Holm p 0.005599 and 0.001500, gains 0.000323 and 0.000221. Group 1-4 at K = 20: 0.050695 |
 | F2 on W2M: every gain above 0; 20+ and all significant, 0-4 never | `compare.csv`: the 84 rows; the smallest Holm p in 0-4 is 0.094991 |
-| F2 on Digg: BL2t, BL4, BL5 and BL6 above H in every group | `compare.csv`: all 48 gains are negative (BL6, 0-4, K = 5 is not significant) |
-| F2 on Digg: H above BL0 and BL1 in 0-4, below in 20+ | `compare.csv`: all 12 rows, Holm p 0.009099 or less |
+| F2 on Digg: BL2t, BL4, BL5 and BL6 better than H in every group | `compare.csv`: all 48 gains are negative, 47 are significant (not BL6, 0-4, K = 5: Holm p 0.472953) |
+| F2 on Digg: BL0 and BL1 worse than H in 0-4, better in 20+ | `compare.csv`: all 12 rows, Holm p 0.009099 or less |
+| F2 on Digg: BL0 also better over all users | `compare.csv`: -0.003896, -0.002754, -0.005058 at K = 5, 10, 20, each with Holm p 0.008399. BL1 over all users is significant only at K = 20 |
+| The recall and coverage table has H and eight baselines, not the four ablations | `p7-report/tables/recall-coverage.tex`: 9 rows for each dataset |
 | BL0 stands for today's For You feed | `report-map.md` section 2 |
 | Highest recall: H on W2M, BL5 on Digg; highest coverage: BL0 on both; at every K | `p7-report/tables/recall-coverage.tex` |
 

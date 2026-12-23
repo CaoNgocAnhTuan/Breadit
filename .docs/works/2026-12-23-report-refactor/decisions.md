@@ -21,6 +21,11 @@ What needs your decision, and where the text took the more careful wording. Fill
 - **The shuffle test of E5 is not our own idea.** The old report cited Anagnostopoulos et al. (2008) and said in the same place that the check is our own. Their paper proposes the shuffle test (section 3.2). The report now says that ours follows it. Read that section (`refs-manual/txt/anagnostopoulos2008.txt`), because a committee member may know the paper.
 - **The second half of H2 was never measured:** "about zero when the user follows nobody and has no community". The report now says so. A reviewer counted it on the test ranks and found a gain of about +0.045 for 76 such users on W2M, because the community term also counts communities the user has not joined. This number is not in the report: it is a new analysis, made after the test. Decide if you want it as an exploratory result.
 
+## New counts made by a reviewer (not in the report, not in the repository)
+
+- **Reach on Digg.** The follow terms can lift a story only if a followee posted it or voted for it. The reviewer of Chapter 7 counted this on the test ranks: of the 9,400 Digg users in group 0-4 who follow someone, a followee was behind the test story of only 1,275 (14%). Where this was so, BL6 (full weight) had an NDCG@10 of 0.074 against 0.059 for BL2. The report gives this reading in words, with no number. It is the best answer to the question "why did follow trust do nothing on Digg?", so decide if you want it as an exploratory result (it needs a small code task).
+- **BL6 beats the hybrid on Digg, with the same weight.** So the trust formula, our own addition, cost something there. The report says this now. Prepare an answer to "what does trust add over a plain count of followees?".
+
 ## Possible defects in the app (found by reading the code, not run, not fixed)
 
 - The saved list shows posts that were deleted: `getSavedPosts` in `users.service.ts` has no `deletedAt` filter.
@@ -32,6 +37,16 @@ What needs your decision, and where the text took the more careful wording. Fill
 - The hashtag page and the saved list do not filter blocked users.
 
 These are not in the Bugs Report. Use `/bugfix` if you want them fixed; the report does not hide them (Chapter 4 says what the filters test).
+
+- A message that arrives in an open conversation stays unread until the reader opens the conversation again, so the sender gets no read mark (`ConversationList.tsx:71`, `MessageThread.tsx:97-108`). Chapter 8 names it.
+
+## Questions of the reviewer of Chapter 8
+
+- **Real mouse.** The walk-through and the demo were driven by a browser tool, in part with JavaScript clicks. The records leave a pass with a real mouse to you. Chapter 8 now says how it was done. If you made that pass, tell me the result and the text can say so. The school's rule on AI use decides if the tool must be named.
+- **Paging.** No test adds a like between two pages. It is a small code task, if you want it.
+- **Full rebuild.** `thesis:repro` ran to the end three times with equal hashes, but before the group comparison and the last report files were added. One more run (about 3 hours) before the freeze would close this.
+- **The missing unique key.** The committee will ask why it is still open. The records only say that the migration was cut from the plan.
+- **Screenshot 8.6** does not show the count in the menu, the part that really changes in real time. The text is right now; a new picture would be better.
 
 ## Sentences to confirm
 

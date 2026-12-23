@@ -10,11 +10,14 @@ Each row was read in its source on 2026-12-23. Paths: `B/` = `apps/backend/src/`
 | 1,074 automatic tests | 85 + 239 + 182 + 102 + 444 + 22 |
 | 13 methods | `METHOD_ORDER` in `E/metrics.ts`; `E/harness/run.test.ts` (tables `USER4`, `USER1`, `USER7` have 13 entries) |
 | Request replay: 95 checks, all pass (11 on sockets) | `sweep.md` section 2 (`95 passed, 0 failed`); `scripts/verify-bug-sweep.sh`, `scripts/verify-socket.cjs` |
-| Walk-through: 28 pages, 15 flows; all flows pass; 4 pages logged an error, 2 of them fixed | `sweep.md` sections 3 and 4: P10, P11 (T6, open), P20, P21 (V1, fixed); `BR` §5.5 (V1) |
+| Walk-through: 28 pages, 15 flows; all flows pass; 5 new problems, all fixed; 2 pages still log an error | `sweep.md` sections 3, 4 and 7: V1 to V5; P10, P11 (T6, open); `BR` §5.5 |
+| A browser tool drove Chrome, in part with clicks sent from JavaScript | `sweep.md` section 8 (every click from JavaScript); `rehearsal.md`, "How clicked" (mouse events in steps 1 to 5, JavaScript from 6a). No record of a pass with a real mouse |
 | Rehearsal: 9 steps, all pass | `rehearsal.md`: 0, 1, 2, 3, 4, 5, 6a, 6b, 7 |
 | Automatic tests on the final code | `facts/test-counts.md` (commit 78707f8) |
 | The manual checks were made before the last security fixes | `sweep.md` 2026-11-20, `rehearsal.md` 2026-11-22; the fixes: `BR` §5.6, 2026-11-25 |
-| After the fixes only the demo was played again, without the typing signal and the clicks in the admin console | `.docs/works/2026-11-25-p10-security-fixes/plan.md:100` (A6) |
+| After the fixes only the demo was played again, without the typing signal and the clicks in the admin console; a script stood in for the browser of the banned user | `.docs/works/2026-11-25-p10-security-fixes/plan.md:100` (A6) |
+| No test transfers a community, edits its rules, dismisses a report or deletes a reported post | routes: `B/communities/communities.controller.ts:95, 105, 165`, `B/admin/admin.controller.ts:54, 60`; no call in `IT/`, the unit tests or `scripts/verify-bug-sweep.sh`; `sweep.md` W14 ("No open reports"). `IT/input-errors.it-spec.ts:96, 121` only reads the list of reports |
+| Sign-up only in the request replay; no real email | `scripts/verify-bug-sweep.sh:87`; `IT/env.ts:26-27` (mail server 127.0.0.1, port 1) |
 | No browser test suite | no `*.test.*` or `*.spec.*` file in `apps/frontend/src` |
 | E7: one user at a time | `scripts/e7/feed.k6.js:39` (`vus: 1`) |
 | Socket tests check that an event arrives, not how fast | `IT/socket.it-spec.ts` (fixed waits of 200 to 500 ms, then a count of events) |
@@ -38,7 +41,13 @@ All eight are in the logs of 2026-12-23 as passed.
 | Limit in the text | Source |
 |---|---|
 | Synthetic data has no blocked users, deleted posts or waiting posts | Chapter 5, `sec:impl-ranking`; the six CSV files have no such table or column |
-| Integration tests check these rules on small examples | `IT/feed-algo.it-spec.ts`, "DW5: the fixture rules" |
+| Integration tests check these rules for the `algo` feeds on small examples | `IT/feed-algo.it-spec.ts:143-147`, "DW5: the fixture rules" (`it.each(ALGOS)`) |
+| TC3: a small version of W2M with 200 users, never Digg 2009 | `E/harness/run.test.ts` (`syn-W2M-S`, `split: "validation"`); `eval/data/syn-W2M-S/users.csv` (200 rows) |
+| TC4: three baselines, small dataset | `E/harness/commands.test.ts`, `writeConfig` (BL1, BL2, BL3 on `syn-W2M-S`) |
+| The rebuild command ran to the end three times on one computer, once from a fresh copy, all hashes equal | `.docs/works/2026-11-18-p8-repro/plan.md:62-63` (two runs, one in a clean clone); `.docs/works/2026-11-19-p9-report-macros/plan.md:64` (third run) |
+| The group comparison was added later; only its own step was run again | `.docs/works/2026-11-25-p9-orientation-metrics/design.md:136`. Some report files (figure data, the table against BL0) are newer than the three runs too; the text does not name them |
+| TC6: 100 pairs, three of the 13 methods | `apps/backend/test/parity/parity.parity-spec.ts:18, 113`; Chapter 5, `sec:impl-ranking` |
+| TC7: nothing new arrives between two pages; a unit test for $t$ in the cursor | `IT/feed-algo.it-spec.ts:166-223`; `B/feed/feed.cursor.spec.ts:15-24` |
 
 ## Defects (`sec:test-bugs`)
 
@@ -56,7 +65,11 @@ All eight are in the logs of 2026-12-23 as passed.
 | The fix: delete the duplicates, add the keys | `BR` §3.1, T6 |
 | Two conversations between the same users; many reports of one post | `BR` N3, N10 |
 | A like on a comment is announced as a like on the post | `BR` B8 |
-| Packages with known security problems that need new major versions | `BR` §5.6, "What is left of R3" (30 issues of `npm audit` on 2026-11-25; not measured again) |
+| 40 fixed, one only in part; 30 known security issues, one critical; new major versions | `BR` §5.6, R3 and "What is left of R3"; `.docs/works/2026-11-25-p10-security-fixes/audit-after.txt:214` (check of 2026-11-25, not measured again) |
+| The app does not use the part with the critical issue, by reading | `BR` §5.6 (the backend registers no middleware; read in the code, not tested) |
+| The replay checks were written for known problems | `scripts/verify-bug-sweep.sh` (each check has a finding ID) |
+| Four gaps, read in the code and not run | Chapter 4, `sec:design-architecture`; `B/users/users.service.ts:404-420` (saved list: no deleted, no block filter), `B/hashtags/hashtags.service.ts:58-72` (no block filter), `B/interactions/interactions.service.ts:18-29` (no block check); reposts: `decisions.md` |
+| A message in an open conversation stays unread, and the sender gets no read mark until it is opened again | `apps/frontend/src/components/ConversationList.tsx:71`; `MessageThread.tsx:97-108`; `B/messages/messages.service.ts:329-350` (the event `messageRead` is sent only by `markRead`). Not in `BR` |
 
 ## Demonstration (`sec:test-demo`)
 
@@ -65,13 +78,14 @@ All eight are in the logs of 2026-12-23 as passed.
 | W2M, 1,000 users, own schema, one command, times moved to the start | `scripts/demo/demo.mjs` (`DATASET`, `SCHEMA`, `rebaseIso`); `tryout.md` step 4 |
 | The user (`u0000000064`): follows 426, 28 earlier interactions | `rehearsal.md`, header; counted in `eval/data/syn-W2M-M` |
 | The user joined no community | no row with `user_id` 64 in `eval/data/syn-W2M-M/memberships.csv` |
+| The user follows User 4 | `follows.csv`: 64 follows 4; the author term counts only for a followee (`R/scorers.ts:83-86`) |
+| Second demo user (`u0000000787`): 2 earlier interactions, follows 273; `social` shares 0 of 10 with `chrono`, 1 of 10 with `engagement` | `tryout.md` step 4; counted in `eval/data/syn-W2M-M` |
 | Four interactions in community c6, three with posts of User 4 | `interactions.csv` joined with `posts.csv`: posts 2142, 15105, 15761, 17039 in c6; User 4: 3 |
 | None of the first ten posts of `social` is in the first ten of the other two | `tryout.md` step 4 (the ids and "shares 0 of 10") |
 | The order of Figure 3 comes from both signals | recomputed from the CSV files with the formula of Chapter 3 (α = β = 1,024, m = 5): the same first ten ids; first post: author 93.5 + community 31.0, second post: community 124.1 |
 | `chrono`: the first posts are by followees, not the newest of all | authors 811, 4, 563 and 690 are in `follows.csv` of user 64; post 20000 is newer, by User 835, who is not a followee |
-| The browser loaded no new page when the message and the notification arrived | `rehearsal.md` steps 4 and 5 ("1 navigation entry") |
-| A script played the second user | `rehearsal.md` ("How it was played"); `.docs/works/2026-11-22-p9-ch8-tests-demo/design.md:86` |
-| The list counts the message as unread although the conversation is open | visible in `fig8-5`; `apps/frontend/src/components/ConversationList.tsx:72` adds 1, `MessageThread.tsx:97-100` marks as read only when the conversation is opened. Not in `BR` |
+| The browser loaded no new page when the message and the count arrived; the list of notifications was opened after that | `rehearsal.md` steps 4 and 5 ("1 navigation entry"); `NotificationsFeed.tsx` does not listen to the socket |
+| A script played the second user, because the browser tool had one session | `rehearsal.md` ("How it was played"); `.docs/works/2026-11-22-p9-ch8-tests-demo/design.md:86` |
 
 ## Screenshots
 

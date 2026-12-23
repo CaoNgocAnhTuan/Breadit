@@ -172,3 +172,5 @@ A script compared all 248 macros of `p7-report/macros.csv` with their source cel
 | `\eSixWTwoMNdcgBLFourTenAllValueFull` | 0.007869 | e6 | `p7-e6-ties/summary.csv`, `syn-W2M-M/test/BL4/10/all`, `ndcg` = 0.007869 |
 | `\eEightWTwoMNdcgHTenAllValue` | 0.048 | e8 | `p7-e8-pool/summary.csv`, `syn-W2M-M/test/H/10/all`, `ndcg` = 0.048385 |
 | `\eEightWTwoMNdcgBLTwoTenAllValue` | 0.008 | e8 | `p7-e8-pool/summary.csv`, `syn-W2M-M/test/BL2/10/all`, `ndcg` = 0.008322 |
+
+Added on 2026-12-24 after the review of Chapter 7: in group 0--4, the interval of H against BL2 contains 0 in W0 (-0.0086, -0.0211 to 0.0010) and in W1 (0.0062, -0.0092 to 0.0244). Source: `p7-e5-worlds/compare.csv`, bucket `0-4`, k 10. In the text in words, no macro.
