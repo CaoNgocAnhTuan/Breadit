@@ -33,8 +33,6 @@ Breadit also stores who follows whom and who joined which community. Before this
 
 \textbf{The gap.} This thesis studies two social signals. \textbf{Follow trust} says how much of a user's earlier activity went to each followee, and \textbf{community affinity} says the same for each community. We searched for related papers from 2022 or later, stopped at 12, and read their abstracts. None describes a score that adds both signals to engagement (likes, comments and reposts). This does not prove that no such work exists. Chapter 2 discusses the two nearest papers.
 
-Can follows and communities give For You a better order, and can a repeatable test show it?
-
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{What the title means}
 \label{sec:intro-title}
@@ -61,7 +59,7 @@ The ``current heuristic'' in RQ1 is the Explore score, because the hybrid is thi
 
 The hypotheses use names that Chapter 3 defines in full. An interaction is a like, a comment or a repost, and users with little history have 0 to 4 earlier ones. \textbf{BL2} is the baseline with the Explore score. The hybrid adds the follow terms, with weight $\alpha$, and the community term, with weight $\beta$.
 
-NDCG@10 goes from 0 to 1. It is higher when the post that the user really acted on stands nearer to the top, and 0 below place 10. The \textbf{gain} is the NDCG@10 of the hybrid minus that of BL2, as a mean over users. A \textbf{world} is a synthetic dataset with its own rules. W0 has no social influence: whom a user follows does not change what the user does. W2 has this influence in three strengths, called cells: low, middle and high.
+NDCG@10 goes from 0 to 1. It is higher when the post that the user really acted on stands nearer to the top, and 0 below place 10. The \textbf{gain} is the NDCG@10 of the hybrid minus that of BL2, as a mean over users. A \textbf{world} is a synthetic dataset with its own rules. W0 has no social influence: whom a user follows does not change what the user does. W2 has this influence in three strengths, called cells: low, middle and high. In H2, a friend is a followee, and the pool is the set of recent posts that every method ranks.
 \begin{itemize}
   \item \textbf{H1 (RQ1).} For users with 0--4 earlier interactions, the hybrid has higher NDCG@10 than BL2.
   \item \textbf{H2 (RQ2).} The gain over BL2 grows with social density (number of followees, amount of friend engagement in the pool). It is about zero when the user follows nobody and has no community.
@@ -76,7 +74,7 @@ H1 is judged on two datasets, each alone: the middle W2 cell, called W2M, and re
   \item \textbf{H1 fails on both datasets.} We could not show that the hybrid ranks better than the Explore score for users with little history. On W2M, with only \eTwoWTwoMNdcgTenZeroFourN{} such users, the gain is \eTwoWTwoMNdcgTenZeroFourGain{} (95\% interval from \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}, Holm $p$ \eTwoWTwoMNdcgTenZeroFourPHolm{}), which leaves the question open. On Digg it is \eTwoDiggNdcgTenZeroFourGainFull{} (Holm $p$ \eTwoDiggNdcgTenZeroFourPHolm{}), which is close to zero.
   \item \textbf{H2 is not supported.} The gain does not rise steadily with the number of followees, and we found no minimum level in the range that the data can test. Two parts of H2 were not measured (Section~\ref{sec:results-e3}).
   \item \textbf{Other baselines are stronger on Digg.} Over all users there, the hybrid is significantly worse than five of the seven other baselines. Of these, the formulas of Reddit and Hacker News reach an NDCG@10 of \eOneDiggNdcgBLFourTenAllValue{} and \eOneDiggNdcgBLFiveTenAllValue{}, and the hybrid \eOneDiggNdcgHTenAllValue{}. For users with little history, it is significantly worse than four of them.
-  \item \textbf{Against today's For You, the answer depends on the data.} The baseline BL0 only stands for this feed: it puts the posts of followees first and then adds other recent posts, which the live feed leaves out. Over all users, the hybrid is better than BL0 on W2M and worse on Digg. For users with little history, it significantly beats BL0 only on Digg, and no baseline on W2M.
+  \item \textbf{Against BL0, the answer depends on the data.} This baseline only stands for today's For You: it puts the posts of followees first and then adds other recent posts, which today's feed leaves out. Over all users, the hybrid is better than BL0 on W2M and worse on Digg. For users with little history, it significantly beats BL0 on Digg, but no baseline on W2M.
 \end{itemize}
 
 Over all users of W2M, the hybrid does gain \eFourWTwoMNdcgHTenAllGain{} over BL2, with an interval above 0. But the community term alone gives \eFourWTwoMNdcgHCommTenAllGain{}, and in our synthetic data a community is a topic. This gain therefore says more about interest in topics than about the accounts that a user follows.

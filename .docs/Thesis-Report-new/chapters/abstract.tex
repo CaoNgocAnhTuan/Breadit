@@ -10,7 +10,7 @@ For users with 0 to 4 earlier interactions, the gain in NDCG@10 (0 to 1, higher 
 
 Over all synthetic users, the hybrid is better (\eOneWTwoMNdcgHTenAllValue{} against \eOneWTwoMNdcgBLTwoTenAllValue{}), but almost all of this gain comes from the community term, which measures topic interest in our generator and has no test on real data. On Digg, it is level with the Explore score (\eOneDiggNdcgHTenAllValue{}) and far below the formulas of Reddit (\eOneDiggNdcgBLFourTenAllValue{}) and Hacker News (\eOneDiggNdcgBLFiveTenAllValue{}). Against a stand-in for today's For You feed, it is better over all synthetic users and worse over all Digg users. We found no minimum number of followees for a gain, but the synthetic data cannot test low numbers.
 
-The default feed stays unchanged. The live feed and the evaluation share one ranking package, and one command rebuilds every offline result.
+The default feed stays unchanged. The app and the evaluation share one ranking package, and one command rebuilds every offline result.
 
 \medskip
 \noindent\textbf{Keywords:} social recommendation, feed ranking, cold start, offline evaluation, reproducibility.

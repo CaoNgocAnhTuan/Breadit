@@ -87,7 +87,7 @@ methodology.tex	0.0015	smallest possible adjusted	15/10,001: follows from the nu
 methodology.tex	0.0084	smallest possible adjusted	84/10,001: follows from the number of flips and the size of family F2, not a result
 appendix.tex	0.0015	smallest possible value	15/10,001: follows from the number of flips and the size of family F1, not a result
 appendix.tex	0.0084	smallest possible value	84/10,001: follows from the number of flips and the size of family F2, not a result
-experiments-and-results.tex	0.05	Holm level	the significance level, a frozen setting of the protocol (super-plan section 7)
+experiments-and-results.tex	0.05	Holm	the significance level, a frozen setting of the protocol (super-plan section 7)
 test-cases-and-demonstration.tex	0.49	minipage	width of a figure in a pair: layout setting, not a result
 test-cases-and-demonstration.tex	0.65	minipage	width of a figure in a pair: layout setting, not a result
 test-cases-and-demonstration.tex	0.33	minipage	width of a figure in a pair: layout setting, not a result

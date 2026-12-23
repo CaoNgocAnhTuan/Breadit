@@ -160,11 +160,11 @@ Each significant difference named here has a Holm $p$ of \eOneDiggNdcgHVsBLZeroT
 \section{E2: users with little history (H1)}
 \label{sec:results-e2}
 
-\textbf{H1 fails on both co-primary tests.} For NDCG@10 in group 0--4, H1 needs both a Holm-adjusted $p$ below the Holm level (0.05) and a 95\% confidence interval above 0 (Section~\ref{sec:method-stats}). Table~\ref{tab:results-e2} gives both for each history group, and Figure~\ref{fig:results-e2} draws the gains.
+\textbf{H1 fails on both co-primary tests.} For NDCG@10 in group 0--4, H1 needs both a Holm-adjusted $p$ below 0.05 and a 95\% confidence interval above 0 (Section~\ref{sec:method-stats}). Table~\ref{tab:results-e2} gives both for each history group, and Figure~\ref{fig:results-e2} draws the gains.
 
 \begin{table}[htbp]
   \centering
-  \caption[E2: gain of $H$ over BL2 by history group]{E2: gain of $H$ over BL2 by history group (NDCG@10, family F1). In group 0--4, the group of H1, the Holm-adjusted $p$ is not below the Holm level on either dataset. CI: 95\% paired bootstrap interval, not corrected. The gains on Digg are too small for three decimals; Figure~\ref{fig:results-e2} shows them.}
+  \caption[E2: gain of $H$ over BL2 by history group]{E2: gain of $H$ over BL2 by history group (NDCG@10, family F1). In group 0--4, the group of H1, the Holm-adjusted $p$ is not below 0.05 on either dataset. CI: 95\% paired bootstrap interval, not corrected. The gains on Digg are too small for three decimals; Figure~\ref{fig:results-e2} shows them.}
   \label{tab:results-e2}
   \small
   \resizebox{\textwidth}{!}{\input{\resultsdir/tables/e2.tex}}
@@ -218,7 +218,7 @@ Each significant difference named here has a Holm $p$ of \eOneDiggNdcgHVsBLZeroT
 
 \textbf{The other two W2 worlds.} They were planned as a sweep, with no $p$-value, and do not decide H1. In group 0--4, the gain in W2L is close to 0 and its interval contains 0. In W2H, the interval lies above 0. In W0 and W1, the worlds without influence, the interval of this group contains 0 too.
 
-\textbf{Digg: one condition holds, the other does not.} In group 0--4, the gain is only \eTwoDiggNdcgTenZeroFourGainFull{}. The interval, from \eTwoDiggNdcgTenZeroFourCiLowFull{} to \eTwoDiggNdcgTenZeroFourCiHighFull{}, is just above 0. The Holm $p$ is \eTwoDiggNdcgTenZeroFourPHolm{}, which is not below the Holm level. The two differ because the interval looks at one comparison alone, while the Holm $p$ is corrected for all comparisons of family F1. H1 needs both, so it fails.
+\textbf{Digg: one condition holds, the other does not.} In group 0--4, the gain is only \eTwoDiggNdcgTenZeroFourGainFull{}. The interval, from \eTwoDiggNdcgTenZeroFourCiLowFull{} to \eTwoDiggNdcgTenZeroFourCiHighFull{}, is just above 0. The Holm $p$ is \eTwoDiggNdcgTenZeroFourPHolm{}, which is not below 0.05. The two differ because the interval looks at one comparison alone, while the Holm $p$ is corrected for all comparisons of family F1. H1 needs both, so it fails.
 
 \textbf{Digg at $K = 20$.} Here, groups 0 and 0--4 do meet both conditions (Table~\ref{tab:app-f1-digg} in Appendix~B). This does not change the result: H1 was fixed at $K = 10$ before the test, and the gains at $K = 20$ still round to zero at three decimals.
 
@@ -247,7 +247,7 @@ Users with more than 20 interactions gain more: \orientWTwoMRecallTenTwentyOnePl
 
 Whether the hybrid ranks better than BL0, the baseline that stands for today's For You feed, depends on the data (Table~\ref{tab:results-foryou}).
 
-BL0 is not the same feed. The live feed shows only posts of the user and of followees, and no community posts. BL0 puts the posts of followees first and then adds the rest of the pool, each part newest first, so that it ranks the same posts as every other method. For a user who follows nobody, the live feed shows only the user's own posts, and BL0 is plain newest first. This is the case for more than half of the ranked users on W2M and more than two in five on Digg (Table~\ref{tab:results-e3}).
+BL0 is not the same feed: it also ranks the rest of the pool, which today's feed leaves out (Section~\ref{sec:method-baselines}). For a user who follows nobody, today's feed shows only the user's own posts, and BL0 is plain newest first. This is the case for more than half of the ranked users on W2M and more than two in five on Digg (Table~\ref{tab:results-e3}).
 
 The comparison was planned before the test as part of family F2, which corrects its $p$-values, and it is not part of H1. We gave it its own table only after the test run.
 
@@ -269,7 +269,7 @@ Section~\ref{sec:disc-foryou} discusses what causes the difference.
 \section{E3: social density (H2)}
 \label{sec:results-e3}
 
-\textbf{H2 is not supported: the gain does not rise steadily with the number of followees.} H2 has no formal test (Section~\ref{sec:method-stats}). We read it from the gains by the number of followees that a user has at the test time (Table~\ref{tab:results-e3} and Figure~\ref{fig:results-e3}).
+\textbf{H2 is not supported: the gain does not rise steadily with the number of followees.} H2 has no formal test (Section~\ref{sec:method-stats}). We read it from the gains in four bins, by the number of followees that a user has at the test time (Table~\ref{tab:results-e3} and Figure~\ref{fig:results-e3}).
 
 \begin{table}[htbp]
   \centering
@@ -284,7 +284,7 @@ Section~\ref{sec:disc-foryou} discusses what causes the difference.
   \begin{tikzpicture}
     \begin{axis}[
       name=left, gainplot,
-      title={W2 cells (synthetic)},
+      title={W2 worlds (synthetic)},
       xlabel={Followees},
       symbolic x coords={0,1-4,5-19,20+},
       xtick={0,1-4,5-19,20+},
@@ -349,7 +349,7 @@ For RQ2, we found no minimum level where the social signal starts to help, becau
 
 \textbf{Terms.} On W2M, the full hybrid gains \eFourWTwoMNdcgHTenAllGain{}. The community term alone (H-comm) gains \eFourWTwoMNdcgHCommTenAllGain{}. The follow terms alone (H-follow) gain \eFourWTwoMNdcgHFollowTenAllGain{}, with an interval that contains 0. Without the author term the gain is \eFourWTwoMNdcgHNoauthorTenAllGain{}, not lower than with it, and without the engager term it is \eFourWTwoMNdcgHNoengagerTenAllGain{}. In group 0--4 the picture is less clear: neither H-comm nor H-follow reaches the value of the full hybrid, and the intervals of all three contain 0.
 
-\textbf{Prior strength.} On W2M, the gain is \eFourWTwoMNdcgHMZeroTenAllGain{} at $m = 0$, \eFourWTwoMNdcgHMTwoTenAllGain{} at $m = 2$, \eFourWTwoMNdcgHTenAllGain{} at $m = 5$ and \eFourWTwoMNdcgHMTenTenAllGain{} at $m = 10$. The gain is highest at $m = 2$, but the four intervals overlap. We kept $m = 5$, because it was fixed before the test. On Digg, the gain prints as zero for every variant.
+\textbf{Prior strength.} On W2M, the gain is \eFourWTwoMNdcgHMZeroTenAllGain{} at $m = 0$, \eFourWTwoMNdcgHMTwoTenAllGain{} at $m = 2$, \eFourWTwoMNdcgHTenAllGain{} at $m = 5$ and \eFourWTwoMNdcgHMTenTenAllGain{} at $m = 10$. The gain is highest at $m = 2$, but the four intervals overlap. In group 0--4, the interval is above 0 at $m = 0$ and $m = 2$, with no $p$-value. We kept $m = 5$, because it was fixed before the test.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{E5: is the result built into the data?}
@@ -402,7 +402,7 @@ For RQ2, we found no minimum level where the social signal starts to help, becau
 
 \textbf{W0 with the weights of W2M.} This run shows what the full hybrid of W2M does in a world with no influence. The gain is \eFiveWZeroTopicNdcgTenAllGain{}, and the interval contains 0 (from \eFiveWZeroTopicNdcgTenAllCiLow{} to \eFiveWZeroTopicNdcgTenAllCiHigh{}).
 
-\textbf{Shuffled times.} This run is our version of the shuffle test of Anagnostopoulos et al.~\refcite{anagnostopoulos2008}, described in Section~\ref{sec:method-protocol}. The gain is \eFiveWTwoMShuffledNdcgTenAllGain{}, with an interval above 0, against \eFiveWTwoMNdcgTenAllGain{} without the shuffle. The test items differ, so this is not a paired comparison.
+\textbf{Shuffled times.} This run is our version of the shuffle test of Anagnostopoulos et al.~\refcite{anagnostopoulos2008}, described in Section~\ref{sec:method-protocol}. The gain is \eFiveWTwoMShuffledNdcgTenAllGain{}, with an interval above 0, against \eFiveWTwoMNdcgTenAllGain{} without the shuffle. In group 0--4, the interval is above 0 too. The test items differ, so this is not a paired comparison.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{E6: ties}
@@ -422,7 +422,7 @@ Reversing the tie-break does not change the comparison of the hybrid with BL2 (T
 \section{E8: a larger pool}
 \label{sec:results-e8}
 
-A larger pool (14 days, 4,000 posts) keeps the order of the three methods that were run on W2M: the hybrid, BL6 and BL2 (Table~\ref{tab:results-e8}). The hybrid goes from \eOneWTwoMNdcgHTenAllValue{} to \eEightWTwoMNdcgHTenAllValue{} and BL2 from \eOneWTwoMNdcgBLTwoTenAllValue{} to \eEightWTwoMNdcgBLTwoTenAllValue{}. In group 0--4, the interval of the gain over BL2 still contains 0. The two pools do not have the same users: with the larger pool no test user is left out. BL6 is included because it is the baseline with the highest validation NDCG@10 on W2M.
+A larger pool (14 days, 4,000 posts) keeps the order of the three methods that were run on W2M: the hybrid, BL6 and BL2 (Table~\ref{tab:results-e8}). The hybrid goes from \eOneWTwoMNdcgHTenAllValue{} to \eEightWTwoMNdcgHTenAllValue{} and BL2 from \eOneWTwoMNdcgBLTwoTenAllValue{} to \eEightWTwoMNdcgBLTwoTenAllValue{}. In group 0--4, the interval of the gain over BL2 still contains 0. The two pools do not have the same users: with the larger pool no test user is left out. BL6 is the baseline with the best validation score (Table~\ref{tab:results-tuning}).
 
 \begin{table}[htbp]
   \centering
@@ -473,10 +473,11 @@ Table~\ref{tab:results-summary} gives the result of each hypothesis and of the c
     \midrule
     H0 (gate) & Passes: H-follow does not beat BL2 over all users of W0. \\
     H1 (RQ1) & Fails on both co-primary tests, W2M and Digg. \\
-    H2 (RQ2) & Not supported (read from the gains, no formal test): the gain does not rise steadily with followees. The case of no followee and no community was not measured. \\
+    H2 (RQ2) & Not supported (read from the gains, no formal test): the gain does not rise steadily with followees. Two parts of H2 were not measured. \\
     Minimum level (RQ2) & Not found: in the W2 worlds, users with 0 followees already gain. \\
+    Source of the gain (E4) & Over all users of W2M, the hybrid gains \eFourWTwoMNdcgHTenAllGain{} over BL2, and the community term alone \eFourWTwoMNdcgHCommTenAllGain{}. In group 0--4, it is not clear which term matters. \\
     BL0 (stands for today's For You) & Over all users, the hybrid is better on W2M and worse on Digg. In group 0--4, it is better on Digg and not significantly better on W2M. \\
-    Other baselines (F2) & On Digg, the hybrid is significantly worse than BL2t, BL4, BL5 and BL6, over all users and in group 0--4. On W2M, it is significantly better than all of F2 over all users, and than none of them in group 0--4. \\
+    Other baselines (F2) & On Digg, the hybrid is significantly worse than BL2t, BL4, BL5 and BL6, over all users and in group 0--4. On W2M, its lead over all seven is significant over all users, and over none of them in group 0--4. \\
     \bottomrule
   \end{tabular}
 \end{table}

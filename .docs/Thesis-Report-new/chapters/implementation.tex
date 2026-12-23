@@ -107,7 +107,7 @@ One gateway, \texttt{NotificationsGateway}, holds the real-time code of the serv
 
 \textbf{Notifications.} Every notification goes through the method \texttt{emit} of the notifications service, which saves the row and then pushes it (Figure~\ref{fig:design-like}).
 
-\textbf{More than one process.} If the backend runs as several processes, the receiver of an event may be connected to another process than the sender. The gateway therefore uses the Redis adapter of Socket.IO, which passes each event through Redis to all processes. Our Docker setup starts one backend process, so this path is in place but not tested with several. The thesis checks that events arrive (Chapter 8) and does not measure how fast.
+\textbf{More than one process.} If the backend runs as several processes, the receiver of an event may be connected to another process than the sender. The gateway therefore uses the Redis adapter of Socket.IO, which passes each event through Redis to all processes. Our Docker setup starts one backend process, so this path is in place but not tested with several. The tests check that every event except the read mark arrives (Chapter 8). We did not measure how fast.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{The feed in the app}
@@ -151,7 +151,7 @@ The first query shows how the work is divided. It has no limit on the number of 
 
 \textbf{The settings of the method.} The window, the cap, the prior strength $m$ and the weights $\alpha$ and $\beta$ of the live feed are in one file, \texttt{feed.constants.ts}. The weights are the values tuned on W2M (\tuneWTwoMHChosen, written as $\alpha/\beta$). Unit tests compare all five with the configuration files of the evaluation, so the two sides cannot use different values without a failing test.
 
-\textbf{Paging at one time.} The cursor holds the time $t$ of the ranking, and the score and the id of the last post shown (Section~\ref{sec:design-activity}). The backend ranks the pool again at $t$ and continues after that post. New likes and new posts cannot move a post between two pages. Taking something back can (a like, a follow, a membership), and so can a block, a deletion or an approval, because these are read as they are now.
+\textbf{Paging at one time.} Section~\ref{sec:design-activity} explains the cursor. It holds the time $t$, and the score and the id of the last post shown. A post can still move between two pages when something is taken back (a like, a follow, a membership), or after a block, a deletion or an approval, because these are read as they are now.
 
 \textbf{A time for tests.} The parameter \texttt{asOf} asks for the feed of a past moment, which the parity test needs. The backend refuses to start in production when this parameter is switched on.
 
@@ -232,7 +232,7 @@ One command, \texttt{npm run thesis:repro}, rebuilds every result that must be i
 \end{enumerate}
 The first step that fails stops the command. It succeeds only if every hash is equal.
 
-The command needs the pinned version of Node.js, PostgreSQL and Redis in Docker, and the two Digg archives, which are not in the repository and must be downloaded by hand. It checks all this before it deletes anything, and it also stops if a result or a configuration has changes that are not committed. A full run takes about three hours.
+The command needs the pinned version of Node.js, PostgreSQL and Redis in Docker, and the two Digg archives, which are not in the repository and must be downloaded by hand. It checks all this before it deletes anything, and it also stops if a result or a configuration has changes that are not committed. A full run takes about three hours. It ended with equal hashes three times, but before the group comparison of step 5 was added. Since then, only that step was run again (Section~\ref{sec:test-cases}).
 
 It leaves out the cost experiment E7. Times differ on each run, so they belong to Class R and have their own command, \texttt{npm run bench:e7}. The recorded E7 numbers are an input of the report and are not compared.
 

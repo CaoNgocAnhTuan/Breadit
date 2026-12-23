@@ -10,7 +10,7 @@ Nguồn: `.docs/literature.md` (ghi chú và các quyết định D1 đến D7),
 
 ## 1. Đọc phần này trước
 
-**Có hai hệ đánh số.** `T[n]` là số **trong thesis**: hội đồng nhìn thấy số này. `S[n]` là số trong super-plan §10: `.docs/literature.md` và các tài liệu 01, 10 dùng số này. Ví dụ, "references [5], [7]" trong tài liệu 01 và 10 chính là `T[21]` và `T[3]`. Số của thesis là số trong bản report đã refactor (build ngày 2026-12-24), xếp theo thứ tự xuất hiện lần đầu, và sẽ đổi nếu danh sách thay đổi. Ngày 2026-12-23 danh sách giảm từ 44 xuống 28; 16 nguồn còn lại vẫn nằm trong super-plan §10.
+**Có hai hệ đánh số.** `T[n]` là số **trong thesis**: hội đồng nhìn thấy số này. `S[n]` là số trong super-plan §10: `.docs/literature.md` và các tài liệu 01, 10 dùng số này. Ví dụ, "references [5], [7]" trong tài liệu 01 và 10 chính là `T[22]` và `T[3]`. Số của thesis là số trong bản report đã refactor (build ngày 2026-12-24), xếp theo thứ tự xuất hiện lần đầu, và sẽ đổi nếu danh sách thay đổi. Ngày 2026-12-23 danh sách giảm từ 44 xuống 28; 16 nguồn còn lại vẫn nằm trong super-plan §10.
 
 **Cột độ sâu** cho biết một nguồn đã được đọc tới đâu **vào lúc lập ghi chú**:
 
@@ -22,23 +22,23 @@ Nguồn: `.docs/literature.md` (ghi chú và các quyết định D1 đến D7),
 
 **Cột này không cho biết bạn đã tự đọc gì.** `.docs/literature.md` §3 ghi rằng agent AI đã đọc phần lớn các nguồn và chạy các lần tìm kiếm, còn Claude kiểm tra từng câu trích. Trước buổi bảo vệ, hãy tự đọc ít nhất các phần được nêu trong các thẻ ở §2. Nếu chưa đọc điều gì, hãy nói là chưa đọc.
 
-**Đếm trên 28 tài liệu:** 16 toàn văn, 4 chỉ đọc các phần đã nêu, 5 abstract, 3 bản ghi. Tức là **8 trên 28** chỉ được xem abstract hoặc bản ghi. Chương 2 nói điều này ngay phần mở đầu.
+**Đếm trên 28 tài liệu:** 15 toàn văn, 5 chỉ đọc các phần đã nêu, 5 abstract, 3 bản ghi. Tức là **8 trên 28** chỉ được xem abstract hoặc bản ghi. Chương 2 nói điều này ngay phần mở đầu.
 
 ## 2. Các thẻ chính
 
 ### Trust term
 
-**RealGraph** · Kamath và cộng sự 2014 · `T[21]` `S[5]` · toàn văn (§1, §2, §3)
+**RealGraph** · Kamath và cộng sự 2014 · `T[22]` `S[5]` · toàn văn (§1, §2, §3)
 - **Nói gì:** mỗi quan hệ một chiều giữa hai user có một trọng số: xác suất người thứ nhất sẽ tương tác với người thứ hai **trong tương lai**. Nó được học bằng logistic regression, và các tương tác cũ bị giảm dần trọng số.
 - **Ta dùng:** trust của ta cũng đánh trọng số một tài khoản đã follow theo hành vi của chính user; author term theo cùng ý đó.
 - **Đừng nói:** "trust của em là RealGraph". Hãy nói "**theo tinh thần của** RealGraph": của ta là một phép đếm có làm trơn, không học và không giảm dần.
 
-**Blog Twitter 2023** `T[3]` `S[7]` · **Code Twitter 2023** `T[17]` `S[6]` · **Code X 2026** `T[18]` `S[30]` · toàn văn (các phần đã nêu)
+**Blog Twitter 2023** `T[3]` `S[7]` · **Code Twitter 2023** `T[18]` `S[6]` · **Code X 2026** `T[19]` `S[30]` · toàn văn (các phần đã nêu)
 - **Nên nói:** blog khẳng định Real Graph là thành phần quan trọng nhất khi xếp hạng bài của các tài khoản đã follow, và không đưa công thức. Code 2023 cho thấy điểm RealGraph là **đầu vào**, không cho thấy chúng được đánh trọng số ra sao. README 2026 nói một transformer xếp hạng mọi bài, và cây file của nó không có file RealGraph.
 - **Ta dùng:** để cho thấy trọng số tương tác giữa hai user từng quan trọng trong một feed production thời đó.
 - **Đừng nói:** "ngày nay X dùng RealGraph".
 
-**m-estimate** · Castellano và cộng sự 2020 `T[20]` `S[29]` toàn văn · Cestnik 1990 (không còn trong danh sách) `S[28]` bản ghi
+**m-estimate** · Castellano và cộng sự 2020 `T[21]` `S[29]` toàn văn · Cestnik 1990 (không còn trong danh sách) `S[28]` bản ghi
 - **Nói gì (Castellano, công thức 19):** `(count + m × prior) / (total + m)`, dùng cho phân loại. Bài toán càng nhiễu thì cần m càng lớn. Họ cho biết Cestnik không khuyến nghị giá trị m nào.
 - **Ta dùng:** **dạng** công thức cho trust và community. Việc dùng nó ở đó, và `m = 5`, là **thiết kế của chính ta**.
 - **Đừng nói:** là bạn đã đọc Cestnik 1990, hay có bài báo nào khuyến nghị `m = 5`. Prior của ta còn là chia đều, không phải được ước lượng.
@@ -50,12 +50,12 @@ Nguồn: `.docs/literature.md` (ghi chú và các quyết định D1 đến D7),
 
 ### Community term và đồ thị
 
-**Community trên Orkut** · Chen và cộng sự 2009 `T[22]` `S[10]` · toàn văn
+**Community trên Orkut** · Chen và cộng sự 2009 `T[23]` `S[10]` · toàn văn
 - **Nói gì:** gợi ý **community** cho user dựa trên các community họ đã vào (1 hoặc 0); 492,104 user, 118,002 community. Phép test xếp một community bị giấu giữa 1,000 cái được lấy mẫu.
 - **Ta dùng:** bằng chứng yếu rằng việc là thành viên là một tín hiệu có ích.
 - **Đừng nói:** bài này xếp hạng bài viết. Cơ sở cho community term của ta là yếu, và Chương 2 có nói như vậy.
 
-**DiffNet** · Wu và cộng sự 2019 `T[19]` `S[3]` · toàn văn
+**DiffNet** · Wu và cộng sự 2019 `T[20]` `S[3]` · toàn văn
 - **Nói gì:** một mô hình embedding được học, lan truyền ảnh hưởng qua K lớp. K = 2 tốt nhất; trên HR@10, K = 1 thấp hơn K = 2 là 2.50% (Yelp) và 2.96% (Flickr).
 - **Ta dùng:** một lập luận trung thực **chống lại** việc chỉ dùng 1 hop. Ta giữ 1 hop vì phạm vi đề tài.
 - **Đừng nói:** 2 hop sẽ đem lại cho phép đếm của ta mức tăng tương tự.
@@ -77,7 +77,7 @@ Nguồn: `.docs/literature.md` (ghi chú và các quyết định D1 đến D7),
 
 ### Giao thức đánh giá
 
-**Meng và cộng sự 2020** `T[23]` `S[13]` · toàn văn
+**Meng và cộng sự 2020** `T[24]` `S[13]` · toàn văn
 - **Nói gì:** thứ hạng của các mô hình thay đổi theo cách chia dữ liệu. Nên mặc định dùng cách chia theo thời gian **chung cho mọi người**. Giấu item cuối của từng user có thể làm rò tương lai.
 - **Ta dùng:** một mốc cắt T chung tách phần tune khỏi phần test. Mỗi user có thời điểm test riêng, và mọi feature được tính tại thời điểm đó.
 
@@ -90,7 +90,7 @@ Nguồn: `.docs/literature.md` (ghi chú và các quyết định D1 đến D7),
 - **Nói gì:** metric tính trên một mẫu nhỏ item ngẫu nhiên có thể trái ngược với metric chính xác; chỉ AUC giữ được nhất quán. Nên tránh lấy mẫu.
 - **Ta dùng:** ta xếp hạng cả pool.
 
-**McSherry và Najork 2008** `T[24]` `S[18]` · toàn văn
+**McSherry và Najork 2008** `T[25]` `S[18]` · toàn văn
 - **Nói gì:** khi điểm bằng nhau, thứ tự giữa các mục hoà làm đổi giá trị metric. Họ đưa ra phiên bản có tính đến hoà cho sáu metric.
 - **Ta dùng:** đây là rủi ro đằng sau quy tắc phá hoà cố định và E6 của ta.
 - **Đừng nói:** ta dùng các metric tính đến hoà của họ. Ta không dùng.
@@ -106,7 +106,7 @@ Nguồn: `.docs/literature.md` (ghi chú và các quyết định D1 đến D7),
 - **Ta dùng:** E5 làm theo phép test này. Trong bản của ta, các user đã tương tác với cùng một bài đổi thời điểm cho nhau. Việc này làm đổi cả test item, nên hai mức gain không được so theo từng user.
 - **Đừng nói:** shuffle test là ý tưởng của ta (report tháng 11 đã viết nhầm như vậy), hay gain còn lại sau khi trộn chứng minh rằng không có ảnh hưởng.
 
-**Chaney và cộng sự 2018** `T[26]` `S[24]` · toàn văn
+**Chaney và cộng sự 2018** `T[27]` `S[24]` · toàn văn
 - **Nói gì:** trong một mô phỏng (100 user, 1,000 bước thời gian, sáu phương pháp), việc train đi train lại trên dữ liệu do chính recommender góp phần tạo ra làm các user giống nhau hơn mà không tăng lợi ích.
 - **Ta dùng:** một giới hạn: các thế giới của ta không mô phỏng vòng phản hồi.
 
@@ -142,17 +142,17 @@ Nguồn: `.docs/literature.md` (ghi chú và các quyết định D1 đến D7),
 | 14 | 31 | Jaspal et al. 2025 (SocRipple) | abstract | cold start nhờ social |
 | 15 | 21 | Smucker et al. 2007 | bản ghi | chủ đề: kiểm định ý nghĩa |
 | 16 | 50 | Hogg and Lerman 2012 | bản ghi | trích dẫn mà trang dữ liệu yêu cầu |
-| 17 | 6 | Twitter code 2023 | các phần đã nêu (file) | điểm RealGraph là đầu vào |
-| 18 | 30 | xai-org 2026 | các phần đã nêu | cách xếp hạng mới của X |
-| 19 | 3 | Wu et al. 2019 (DiffNet) | toàn văn | số hop |
-| 20 | 29 | Castellano et al. 2020 | toàn văn | dạng của phép làm trơn |
-| 21 | 5 | Kamath et al. 2014 (RealGraph) | toàn văn | trust, theo tinh thần của nó |
-| 22 | 10 | Chen et al. 2009 (Orkut) | toàn văn | thành viên community |
-| 23 | 13 | Meng et al. 2020 | toàn văn | cách chia dữ liệu |
-| 24 | 18 | McSherry and Najork 2008 | toàn văn | điểm bằng nhau |
-| 25 | 17 | Ge et al. 2010 | toàn văn | định nghĩa coverage |
-| 26 | 24 | Chaney et al. 2018 | toàn văn | giới hạn của mô phỏng và log |
-| 27 | 27 | Sandve et al. 2013 | toàn văn | nghiên cứu tái lập được |
+| 17 | 27 | Sandve et al. 2013 | các phần đã nêu (quy tắc 1 và 6) | nghiên cứu tái lập được |
+| 18 | 6 | Twitter code 2023 | các phần đã nêu (file) | điểm RealGraph là đầu vào |
+| 19 | 30 | xai-org 2026 | các phần đã nêu | cách xếp hạng mới của X |
+| 20 | 3 | Wu et al. 2019 (DiffNet) | toàn văn | số hop |
+| 21 | 29 | Castellano et al. 2020 | toàn văn | dạng của phép làm trơn |
+| 22 | 5 | Kamath et al. 2014 (RealGraph) | toàn văn | trust, theo tinh thần của nó |
+| 23 | 10 | Chen et al. 2009 (Orkut) | toàn văn | thành viên community |
+| 24 | 13 | Meng et al. 2020 | toàn văn | cách chia dữ liệu |
+| 25 | 18 | McSherry and Najork 2008 | toàn văn | điểm bằng nhau |
+| 26 | 17 | Ge et al. 2010 | toàn văn | định nghĩa coverage |
+| 27 | 24 | Chaney et al. 2018 | toàn văn | giới hạn của mô phỏng và log |
 | 28 | 49 | Digg data page (archive copy) | toàn văn | điều khoản và file |
 
 ## 4. Câu hỏi về related work
@@ -176,7 +176,7 @@ App live không có dữ liệu train, và thời gian ít. Đây là một gi�
 DiffNet học embedding; trust của chúng em là phép đếm, nên so sánh chỉ mang tính tương tự. Đếm 2 hop cần một quy tắc cho trust với bạn của bạn, và không nguồn nào chúng em tìm được đưa ra quy tắc đó. Đây là một giới hạn.
 
 **Em có đọc hết các bài này không?**
-Trả lời đúng sự thật về việc đọc của chính bạn. Chương 2 nêu rõ các nguồn chỉ đọc abstract (5), chỉ xem bản ghi thư mục (3) và chỉ đọc một phần (4). Với hai loại đầu, thesis chỉ nói công trình đó làm về gì và không báo kết quả nào.
+Trả lời đúng sự thật về việc đọc của chính bạn. Chương 2 nêu rõ các nguồn chỉ đọc abstract (5), chỉ xem bản ghi thư mục (3) và chỉ đọc một phần (5). Với hai loại đầu, thesis chỉ nói công trình đó làm về gì và không báo kết quả nào.
 
 ## 5. Tự kiểm tra
 

@@ -25,7 +25,7 @@ All 1,074 automatic tests pass. Table~\ref{tab:test-levels} counts them by level
 
 \begin{table}[htbp]
   \centering
-  \caption{The test levels. All automatic tests pass; the walk-through shows one problem that is still open, the missing unique key of Section~\ref{sec:test-bugs}.}
+  \caption[The test levels]{The test levels. All automatic tests pass; the walk-through shows one problem that is still open, the missing unique key of Section~\ref{sec:test-bugs}.}
   \label{tab:test-levels}
   \small
   \renewcommand{\arraystretch}{1.1}
@@ -120,7 +120,7 @@ The results of Chapter 6 are not affected, because no dataset has a duplicate ro
 
 Two more open problems need the same kind of key: two fast requests can open two conversations between the same users, and one user can report a post many times. The other five are small, such as a like on a comment that is announced as a like on the post.
 
-\textbf{Five more problems are known, and are not in the count of 48.} Four are the gaps of Section~\ref{sec:design-architecture}, which we found by reading the code and did not run. A repost still shows an original that is deleted or whose author is blocked. The saved list keeps deleted posts. The hashtag page and the saved list do not filter blocked users. A like or a comment from a blocked user is accepted. Because of the first gap, FR23 does not yet hold for reposts. The fifth was seen in the demonstration: a message that arrives in an open conversation stays unread until the reader opens it again, so the sender gets no read mark until then.
+\textbf{Five more problems are known, and are not in the count of 48.} Four are the gaps listed in Section~\ref{sec:design-architecture}, which we found by reading the code and did not run. Because of the first one, a repost of a deleted post or of a blocked author, FR23 does not yet hold for reposts. The fifth was seen in the demonstration: a message that arrives in an open conversation stays unread until the reader opens it again, so the sender gets no read mark until then.
 
 \textbf{The problem that is fixed only in part} is in the installed packages. The last check still gave 30 known security issues, one of them critical, and their fix needs new major versions, for example of NestJS. By our reading, the app does not use the part of the package with the critical issue. The update must be done before the app is open to the public.
 

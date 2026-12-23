@@ -10,7 +10,7 @@ Sources: `.docs/literature.md` (notes and decisions D1 to D7), `.docs/super-plan
 
 ## 1. Read this first
 
-**Two numbering systems.** `T[n]` is the number **in the thesis**: the committee sees it. `S[n]` is the number in super-plan §10: `.docs/literature.md` and documents 01 and 10 use it. For example, "references [5], [7]" in documents 01 and 10 are `T[21]` and `T[3]`. Thesis numbers are those of the refactored report (build of 2026-12-24), where the list follows the order of first appearance. They change if the list changes. The list went from 44 to 28 on 2026-12-23; the other 16 sources stay in super-plan §10.
+**Two numbering systems.** `T[n]` is the number **in the thesis**: the committee sees it. `S[n]` is the number in super-plan §10: `.docs/literature.md` and documents 01 and 10 use it. For example, "references [5], [7]" in documents 01 and 10 are `T[22]` and `T[3]`. Thesis numbers are those of the refactored report (build of 2026-12-24), where the list follows the order of first appearance. They change if the list changes. The list went from 44 to 28 on 2026-12-23; the other 16 sources stay in super-plan §10.
 
 **The depth column** says how far a source was read **when the notes were made**:
 
@@ -22,23 +22,23 @@ Sources: `.docs/literature.md` (notes and decisions D1 to D7), `.docs/super-plan
 
 **It does not say what you have read yourself.** `.docs/literature.md` §3 says that AI agents read most sources and ran the searches, and that Claude checked every quote. Before the defense, read yourself at least the parts named in the cards of §2. If you did not read something, say so.
 
-**Count over the 28:** 16 full, 4 named parts, 5 abstract, 3 record. So **8 of the 28** are abstract or record only. Chapter 2 says this in its introduction.
+**Count over the 28:** 15 full, 5 named parts, 5 abstract, 3 record. So **8 of the 28** are abstract or record only. Chapter 2 says this in its introduction.
 
 ## 2. The core cards
 
 ### The trust term
 
-**RealGraph** · Kamath et al. 2014 · `T[21]` `S[5]` · full (§1, §2, §3)
+**RealGraph** · Kamath et al. 2014 · `T[22]` `S[5]` · full (§1, §2, §3)
 - **Says:** each one-way tie between two users gets a weight: the probability of an interaction from the first to the second **in the future**. It is learned with a logistic regression, and old interactions are decayed.
 - **We use it:** our trust also weights a followed account by the user's own behavior; the author term follows the same idea.
 - **Do not say:** "our trust is RealGraph". Say "**in the spirit of** RealGraph": ours is a smoothed count, with no learning and no decay.
 
-**Twitter blog 2023** `T[3]` `S[7]` · **Twitter code 2023** `T[17]` `S[6]` · **X code 2026** `T[18]` `S[30]` · full (the named parts)
+**Twitter blog 2023** `T[3]` `S[7]` · **Twitter code 2023** `T[18]` `S[6]` · **X code 2026** `T[19]` `S[30]` · full (the named parts)
 - **Say:** the blog states that Real Graph is the most important component in ranking the posts of followed accounts, with no formula. The 2023 code shows RealGraph scores as **inputs**, not how they are weighted. The 2026 README says one transformer ranks all posts, and its tree has no RealGraph file.
 - **We use it:** to show that a user-to-user engagement weight matters in a production feed of that time.
 - **Do not say:** "X uses RealGraph today".
 
-**m-estimate** · Castellano et al. 2020 `T[20]` `S[29]` full · Cestnik 1990 (not in the list any more) `S[28]` record
+**m-estimate** · Castellano et al. 2020 `T[21]` `S[29]` full · Cestnik 1990 (not in the list any more) `S[28]` record
 - **Says (Castellano, eq. 19):** `(count + m × prior) / (total + m)`, for classification. A noisier problem needs a larger m. They report that Cestnik gave no recommended value of m.
 - **We use it:** the **form** of trust and community. Using it there, and `m = 5`, are **our own design**.
 - **Do not say:** that you read Cestnik 1990, or that a paper recommends `m = 5`. Our prior is also an even split, not an estimated one.
@@ -50,12 +50,12 @@ Sources: `.docs/literature.md` (notes and decisions D1 to D7), `.docs/super-plan
 
 ### The community term and the graph
 
-**Orkut communities** · Chen et al. 2009 `T[22]` `S[10]` · full
+**Orkut communities** · Chen et al. 2009 `T[23]` `S[10]` · full
 - **Says:** recommends **communities** to a user from the communities they joined (1 or 0); 492,104 users, 118,002 communities. Its test ranks one withheld community among 1,000 sampled ones.
 - **We use it:** weak support that membership is a useful signal.
 - **Do not say:** that it ranks posts. The support for our community term is weak, and Chapter 2 says so.
 
-**DiffNet** · Wu et al. 2019 `T[19]` `S[3]` · full
+**DiffNet** · Wu et al. 2019 `T[20]` `S[3]` · full
 - **Says:** a learned embedding model that spreads influence over K layers. K = 2 is best; on HR@10, K = 1 is 2.50% (Yelp) and 2.96% (Flickr) below K = 2.
 - **We use it:** an honest argument **against** our 1 hop. We keep 1 hop for scope.
 - **Do not say:** that 2 hops would give our count the same gain.
@@ -77,7 +77,7 @@ Sources: `.docs/literature.md` (notes and decisions D1 to D7), `.docs/super-plan
 
 ### The protocol
 
-**Meng et al. 2020** `T[23]` `S[13]` · full
+**Meng et al. 2020** `T[24]` `S[13]` · full
 - **Says:** the ranking of the models changes with the split. A **global** temporal split should be the default. Leaving out each user's last item can leak the future.
 - **We use it:** one global cut time T separates tuning from testing. Each user's test time is their own, and every feature is as of that time.
 
@@ -90,7 +90,7 @@ Sources: `.docs/literature.md` (notes and decisions D1 to D7), `.docs/super-plan
 - **Says:** metrics on a small random sample of items can disagree with the exact ones; only AUC stays consistent. Avoid sampling.
 - **We use it:** we rank the whole pool.
 
-**McSherry and Najork 2008** `T[24]` `S[18]` · full
+**McSherry and Najork 2008** `T[25]` `S[18]` · full
 - **Says:** with tied scores, the order of ties changes a measure. They give tie-aware versions of six measures.
 - **We use it:** the risk behind our fixed tie rule and E6.
 - **Do not say:** that we use their tie-aware measures. We do not.
@@ -106,7 +106,7 @@ Sources: `.docs/literature.md` (notes and decisions D1 to D7), `.docs/super-plan
 - **We use it:** E5 follows this test. In our version, the users who engaged with the same post exchange their times. This changes the test items too, so the two gains are not compared user by user.
 - **Do not say:** that the shuffle test is our own idea (the report of November said so by mistake), or that a gain after the shuffle proves that there is no influence.
 
-**Chaney et al. 2018** `T[26]` `S[24]` · full
+**Chaney et al. 2018** `T[27]` `S[24]` · full
 - **Says:** in a simulation (100 users, 1,000 time steps, six methods), training again and again on data that the recommender helped create makes users more alike, with no gain in utility.
 - **We use it:** a limit: our worlds model no feedback loop.
 
@@ -142,17 +142,17 @@ Sources: `.docs/literature.md` (notes and decisions D1 to D7), `.docs/super-plan
 | 14 | 31 | Jaspal et al. 2025 (SocRipple) | abstract | social cold start |
 | 15 | 21 | Smucker et al. 2007 | record | topic: significance tests |
 | 16 | 50 | Hogg and Lerman 2012 | record | citation that the data page asks for |
-| 17 | 6 | Twitter code 2023 | named parts (files) | RealGraph scores as inputs |
-| 18 | 30 | xai-org 2026 | named parts | newer X ranking |
-| 19 | 3 | Wu et al. 2019 (DiffNet) | full | hops |
-| 20 | 29 | Castellano et al. 2020 | full | form of the smoothing |
-| 21 | 5 | Kamath et al. 2014 (RealGraph) | full | trust, in its spirit |
-| 22 | 10 | Chen et al. 2009 (Orkut) | full | community membership |
-| 23 | 13 | Meng et al. 2020 | full | data splits |
-| 24 | 18 | McSherry and Najork 2008 | full | tied scores |
-| 25 | 17 | Ge et al. 2010 | full | definition of coverage |
-| 26 | 24 | Chaney et al. 2018 | full | limits of simulation and logs |
-| 27 | 27 | Sandve et al. 2013 | full | reproducible research |
+| 17 | 27 | Sandve et al. 2013 | named parts (rules 1 and 6) | reproducible research |
+| 18 | 6 | Twitter code 2023 | named parts (files) | RealGraph scores as inputs |
+| 19 | 30 | xai-org 2026 | named parts | newer X ranking |
+| 20 | 3 | Wu et al. 2019 (DiffNet) | full | hops |
+| 21 | 29 | Castellano et al. 2020 | full | form of the smoothing |
+| 22 | 5 | Kamath et al. 2014 (RealGraph) | full | trust, in its spirit |
+| 23 | 10 | Chen et al. 2009 (Orkut) | full | community membership |
+| 24 | 13 | Meng et al. 2020 | full | data splits |
+| 25 | 18 | McSherry and Najork 2008 | full | tied scores |
+| 26 | 17 | Ge et al. 2010 | full | definition of coverage |
+| 27 | 24 | Chaney et al. 2018 | full | limits of simulation and logs |
 | 28 | 49 | Digg data page (archive copy) | full | terms and files |
 
 ## 4. Questions on related work
@@ -176,7 +176,7 @@ The live app has no training data, and there was little time. It is a limit, and
 DiffNet learns embeddings; our trust is a count, so the comparison is only by analogy. A 2-hop count needs a rule for the trust of a friend of a friend, and no source we found gives one. It is a limit.
 
 **Did you read all these papers?**
-Answer with the truth about your own reading. Chapter 2 names the sources that were read only as an abstract (5), only as a catalogue record (3) and only in part (4). For the first two kinds, the thesis says what the work is about and reports no finding.
+Answer with the truth about your own reading. Chapter 2 names the sources that were read only as an abstract (5), only as a catalogue record (3) and only in part (5). For the first two kinds, the thesis says what the work is about and reports no finding.
 
 ## 5. Check yourself
 

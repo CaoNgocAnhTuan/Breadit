@@ -13,7 +13,7 @@ The main hypothesis of this thesis, H1, failed on both datasets.
 
 \textbf{RQ1: we could not show that the two social signals help users with little history.} For users with 0 to 4 earlier interactions, the gain in NDCG@10 over the Explore score (BL2) is \eTwoWTwoMNdcgTenZeroFourGain{} on the synthetic world W2M, with a 95\% interval from \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{} and a Holm $p$ of \eTwoWTwoMNdcgTenZeroFourPHolm{}. On Digg 2009 it is \eTwoDiggNdcgTenZeroFourGainFull{}, with a Holm $p$ of \eTwoDiggNdcgTenZeroFourPHolm{} (Section~\ref{sec:results-e2}). This does not prove that the signals have no effect. The W2M group has only \eTwoWTwoMNdcgTenZeroFourN{} users, and its interval contains 0 but also a gain as large as the one over all users. On Digg, the gain is close to zero.
 
-\textbf{Over all users, the result depends on the data.} On W2M, the hybrid reaches an NDCG@10 of \eOneWTwoMNdcgHTenAllValue{}, against \eOneWTwoMNdcgBLTwoTenAllValue{} for BL2 (with no $p$-value), and is significantly better than the seven other baselines. Almost all of the gain over BL2 comes from the community term: alone it gains \eFourWTwoMNdcgHCommTenAllGain{}, and the follow terms alone gain \eFourWTwoMNdcgHFollowTenAllGain{} (Section~\ref{sec:results-e4}). In our generator a community is a topic, so the term measures topic interest. For users with little history, the hybrid is significantly better than none of the seven, and which term matters is not shown.
+\textbf{Over all users, the result depends on the data.} On W2M, the hybrid reaches an NDCG@10 of \eOneWTwoMNdcgHTenAllValue{}, against \eOneWTwoMNdcgBLTwoTenAllValue{} for BL2 (with no $p$-value), and is significantly better than the seven other baselines. Almost all of the gain over BL2 comes from the community term: alone it gains \eFourWTwoMNdcgHCommTenAllGain{}, and the follow terms alone gain \eFourWTwoMNdcgHFollowTenAllGain{} (Section~\ref{sec:results-e4}). In our generator a community is a topic, so the term measures topic interest. For users with little history, no lead over these seven is significant, and we cannot say which term matters.
 
 On Digg, the hybrid and BL2 have the same NDCG@10 at three decimals, and the hybrid is significantly worse than five of the seven other baselines (Table~\ref{tab:method-methods}): BL0, BL2t, BL4, BL5 and BL6. For users with little history it is worse than four of them, all but BL0. The formulas of Reddit (BL4) and Hacker News (BL5) reach \eOneDiggNdcgBLFourTenAllValue{} and \eOneDiggNdcgBLFiveTenAllValue{}, and the hybrid \eOneDiggNdcgHTenAllValue{} (Section~\ref{sec:results-e1}).
 
@@ -33,7 +33,7 @@ On Digg, the hybrid and BL2 have the same NDCG@10 at three decimals, and the hyb
 \begin{itemize}[nosep]
   \item a hybrid score, which adds follow trust and community affinity to the Explore score and has a prior for users with no history;
   \item an offline evaluation on synthetic and real data, with the rule for H1 fixed before the test;
-  \item one ranking package for the live feed and the evaluation, and a parity test that found the same order on both sides for 100 pairs of a synthetic user and a time;
+  \item one ranking package for the app and the evaluation, and a parity test that found the same order on both sides for 100 pairs of a synthetic user and a time;
   \item one command that rebuilds every result except the time measurements and compares the files with recorded hashes.
 \end{itemize}
 

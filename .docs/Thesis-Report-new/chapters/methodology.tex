@@ -22,11 +22,11 @@ Three hypotheses make them testable. BL2 is the score of today's Explore feed, W
   \item \textbf{H0 (sanity).} In the null world W0 (no social influence), H-follow (the hybrid with $\beta = 0$, at the $\alpha$ chosen on the middle W2 cell) must not beat BL2.
 \end{itemize}
 
-H1 has two tests, one on synthetic and one on real data, and each is judged alone. H0 is a gate that comes first: follows are random in W0, so a win of the follow terms there would point to a bug or a leak.
+H1 has two \textbf{co-primary} tests, one on synthetic and one on real data, each judged alone. H0 is a gate that comes first: follows are random in W0, so a win of the follow terms there would point to a bug or a leak.
 
 The evaluation is offline. For each user we return to one past moment, rank the posts that existed then, and look at the place of the post that the user really acted on. This measures one action, not satisfaction (Section~\ref{sec:disc-limits}).
 
-The live feed and the evaluation build the pool, score it and sort it with the same code (Chapter 5), so on the same data both give the same order.
+The three orders that a user can choose in For You, below called the \textbf{live feed}, and the evaluation use the same code to build, score and sort the pool. A parity test compares the two (Section~\ref{sec:impl-ranking}).
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{The hybrid score}
@@ -45,7 +45,7 @@ The hybrid keeps the Explore score and adds two social signals. For a post $p$, 
   \label{eq:method-engagement}
 \end{equation}
 
-Both signals are built from the \textbf{positives} of a user: likes, comments and reposts. \textbf{Follow trust} is the share of the earlier positives of $u$ that went to posts of followee $f$, smoothed by a prior of strength $m$:
+Both signals are built from the \textbf{positives} of a user: the likes, comments and reposts that H1 calls interactions. \textbf{Follow trust} is the share of the earlier positives of $u$ that went to posts of followee $f$, smoothed by a prior of strength $m$:
 \begin{equation}
   \text{trust}(u,f,t) = \frac{n_{uf} + m/|F_u|}{N_u + m}.
   \label{eq:method-trust}
@@ -101,7 +101,7 @@ The methods of Table~\ref{tab:method-methods} differ only in the score; the pool
 
 \begin{table}[htbp]
   \centering
-  \caption{The methods compared. BL2 is the reference, because $H$ is BL2 plus the two social signals.}
+  \caption[The methods compared]{The methods compared. BL2 is the reference, because $H$ is BL2 plus the two social signals.}
   \label{tab:method-methods}
   \small
   \renewcommand{\arraystretch}{1.15}
@@ -122,7 +122,7 @@ The methods of Table~\ref{tab:method-methods} differ only in the score; the pool
   \end{tabularx}
 \end{table}
 
-The live For You feed shows only posts of the user and of the followees, and none from communities; BL0 extends its order to the whole pool. The limit on posts per author in Explore is not applied. BL5 is computed as a logarithm, with the same order up to the rounding.
+Today's For You feed shows only posts of the user and of the followees, and none from communities; BL0 extends its order to the whole pool. The limit on posts per author in Explore is not applied. BL5 is computed as a logarithm, with the same order up to the rounding.
 
 The \textbf{ablations} (E4) switch off one part of $H$ and keep its other values, with no new tuning. \textbf{H-follow} has no community term ($\beta = 0$), and \textbf{H-comm} has no follow terms ($\alpha = 0$). \textbf{H-noauthor} and \textbf{H-noengager} each lose one of the two follow terms. $H$ is also run with $m = 0$, 2 and 10.
 
@@ -130,7 +130,7 @@ The \textbf{ablations} (E4) switch off one part of $H$ and keep its other values
 \section{Data}
 \label{sec:method-data}
 
-Each of the two sources can test what the other cannot. In the synthetic data we set how much users influence each other, and there are communities. In Digg 2009 nobody set the influence, but there are no communities.
+In the synthetic data we set how much users influence each other, and there are communities. In Digg 2009 nobody set the influence, but there are no communities.
 
 \textbf{Synthetic data.} A seeded program creates users, follows, communities, posts and interactions. Each user has one hidden main topic out of 20. Each topic has one community, and a post in a community has its topic. For every action, the user draws one post of the last 7 days, with a chance in proportion to
 \begin{equation}
@@ -145,7 +145,7 @@ The five worlds of Table~\ref{tab:method-worlds} use the same random streams and
 
 \begin{table}[htbp]
   \centering
-  \caption{The synthetic worlds separate shared interest from influence. W2M is the world of H1.}
+  \caption[The synthetic worlds]{The synthetic worlds separate shared interest from influence. W2M is the world of H1.}
   \label{tab:method-worlds}
   \small
   \renewcommand{\arraystretch}{1.15}
@@ -162,7 +162,7 @@ The five worlds of Table~\ref{tab:method-worlds} use the same random streams and
 
 Each world has 1,000 users and 20,000 posts over 80 days. The generator is calibrated to Digg 2009 on the number of actions per user (shares, mean and tail), the share of users who follow anyone, and the mean number of their followees. The other settings, influence included, are our own choices. The shape of the follow lists is not copied: a full synthetic list is empty or has at least ten accounts, while most Digg lists are shorter. We saw this after the test run (Section~\ref{sec:disc-limits}).
 
-\textbf{Digg 2009.} Digg was a news site where users voted for stories. The dataset holds the votes on front-page stories from 31 May to 5 July 2009, and the dated follow links of the voters~\refcite{lerman-digg-archive}\refcite{hogg2012}. We chose it by rules written before its files were opened: a directed follow graph with dates on the same clock as the actions, and dated positive actions on items whose author is a user of the graph. Of the datasets we checked, only Digg met both, if its two files use one clock, as we assume.
+\textbf{Digg 2009.} Digg was a news site where users voted for stories~\refcite{hogg2012}. The dataset holds the votes on front-page stories from 31 May to 5 July 2009, and the dated follow links of the voters~\refcite{lerman-digg-archive}. We chose it by rules written before its files were opened: a directed follow graph with dates on the same clock as the actions, and dated positive actions on items whose author is a user of the graph. Of the datasets we checked, only Digg met both, if its two files use one clock, as we assume.
 
 The first vote gives a story its creation time and its author, who is the submitter according to the dataset page. Every other vote is a like. Repeated votes, undated links and self-links are dropped. This leaves 336,047 users, of whom 139,409 voted, 3,553 stories, 3,007,345 likes and 1,729,983 follows. The community term is always 0 here, so only the synthetic data test it, and a user who follows nobody gets the same order from $H$ and BL2.
 
@@ -175,7 +175,7 @@ Figure~\ref{fig:method-protocol} shows the test of one user. Section~\ref{sec:li
 \begin{figure}[htbp]
   \centering
   \thesisdiagram{fig3-1-protocol}{\textwidth}
-  \caption{One user $u$ in the test: only events before the test time $t_u$ count, and the pool holds the posts of the last 7 days (the time axis is not to scale).}
+  \caption[The test of one user]{One user $u$ in the test: only events before the test time $t_u$ count, and the pool holds the posts of the last 7 days (the time axis is not to scale).}
   \label{fig:method-protocol}
 \end{figure}
 

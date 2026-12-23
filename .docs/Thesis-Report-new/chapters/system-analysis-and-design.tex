@@ -92,7 +92,7 @@ Four kinds of people use Breadit, as Figure~\ref{fig:design-usecase} shows. A \t
 \begin{figure}[htbp]
   \centering
   \thesisdiagram{fig4-1-usecase}{\textwidth}
-  \caption{The main use cases of Breadit. A use case always runs the one that it includes, and an extending use case runs only in some cases. Orange marks what the thesis adds.}
+  \caption[The main use cases of Breadit]{The main use cases of Breadit. A use case always runs the one that it includes, and an extending use case runs only in some cases. Orange marks what the thesis adds.}
   \label{fig:design-usecase}
 \end{figure}
 
@@ -100,10 +100,11 @@ A Guest can do little, because the web app sends every visitor without a session
 
 Table~\ref{tab:design-uc-feed} gives one use case in detail: reading For You with a chosen order. We picked it because it is the one that the thesis changes.
 
-{\small\singlespacing\setlength{\LTcapwidth}{\textwidth}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.1cm} r >{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}@{}}
-  \caption{Use case: read For You with the option \texttt{algo}. Every page of one reading is ranked at the same time $t$.}
-  \label{tab:design-uc-feed}\\
+\begin{table}[!t]
+  \small\singlespacing
+  \caption[Use case: read For You with the option \texttt{algo}]{Use case: read For You with the option \texttt{algo}. Every page of one reading is ranked at the same time $t$.}
+  \label{tab:design-uc-feed}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm} r >{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}@{}}
   \toprule
   Actor     &    & A signed-in user. \\
   Covers    &    & FR20, FR21, FR23 and NFR5. \\
@@ -118,9 +119,10 @@ Table~\ref{tab:design-uc-feed} gives one use case in detail: reading For You wit
             & c. & The cursor is older than 24 hours, a limit that we chose: 400, and the user reloads to start again at page 1. \\
             & d. & No \texttt{algo} is sent: the configured default applies. No default is set now, so the user gets own posts and those of the followees, newest first, without community posts. \\
   \bottomrule
-\end{longtable}}
+  \end{tabular}
+\end{table}
 
-Flow d is today's For You feed. The baseline BL0 (\texttt{chrono}) stands for it but is not the same feed (Section~\ref{sec:method-baselines}).
+Flow d of the table is today's For You feed. The baseline BL0 (\texttt{chrono}) stands for it but is not the same feed (Section~\ref{sec:method-baselines}).
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Main flows}
@@ -175,7 +177,7 @@ The cursor of an \texttt{algo} feed carries $t$, so page 2 is ranked at the same
     \State \textbf{if} the options are not valid \textbf{then return} 400, or 401 for a guest with \texttt{algo}
     \State \textbf{if} $u$ reads For You without \texttt{algo} \textbf{then} \texttt{algo} $\gets$ the configured default, or none
     \State $\mathit{now} \gets$ the clock, read once
-    \State $\mathit{key} \gets$ ($u$, mode, cursor, cache version of $u$, \texttt{asOf})
+    \State $\mathit{key} \gets$ ($u$, mode, \texttt{algo}, cursor, cache version of $u$, \texttt{asOf})
     \State \textbf{if} the cache has a page for $\mathit{key}$ \textbf{then return} that page
     \If{\texttt{algo} is set}
       \State $t \gets$ \texttt{asOf} if given, else the time in the cursor, else $\mathit{now}$
@@ -198,7 +200,7 @@ Four sequence diagrams show who calls whom. The last one is the new feed.
 
 \textbf{The session.} A signed token carries the identity in the request, so the backend needs no table of sessions. Its weak side is that it stays valid until it expires. So the backend also reads two small values from Redis at each request (Figure~\ref{fig:design-session}): a blacklist of signed-out tokens, and the password version of the user. A password reset raises the version, and every token made before it is refused.
 
-This check has a cost: a signed-in request needs Redis, as it would with sessions stored there. The gain that is left is small: Redis keeps the ended tokens and a short-lived copy of the version, and not every session. A refused token gets 401, or counts as a guest on the routes that are open to guests. The copy of the ban flag in the token can be 30 days old, so a write reads the flag from the database and answers 403 to a banned user.
+This check has a cost: a signed-in request needs Redis, as it would with sessions stored there. The advantage is small: Redis keeps the ended tokens and a short-lived copy of the version, and not every session. A refused token gets 401, or counts as a guest on the routes that are open to guests. The copy of the ban flag in the token can be 30 days old, so a write reads the flag from the database and answers 403 to a banned user.
 
 \begin{figure}[htbp]
   \centering
@@ -277,7 +279,7 @@ Table~\ref{tab:design-events} lists the events. New posts are not pushed into an
 
 \textbf{The listings share three rules.} The feeds, the search, the comments, the notifications and the conversations leave out blocked users, whichever of the two made the block. The feeds and the search also leave out deleted posts and posts that wait for approval. Four gaps are open. A repost still shows an original that is deleted or whose author is blocked. The saved list keeps deleted posts, and neither it nor the hashtag page filters blocked users. A like or a comment from a blocked user is still accepted.
 
-\textbf{One ranking package serves both sides} (Figure~\ref{fig:design-boundary}). If the backend and the evaluation each had their own score, the two could drift apart, and an offline result would no longer describe the live feed. The package has no database, no clock and no randomness, so the same input always gives the same order. The pool, the user features, the scores and the order come from the same functions on both sides; Section~\ref{sec:impl-eval} explains the one exception, how the reactions to a post are counted. Explore takes only its score from the package, and this score is BL2. Its candidates and its limit per author are settings of the app.
+\textbf{One ranking package serves both sides} (Figure~\ref{fig:design-boundary}). If the backend and the evaluation each had their own score, the two could drift apart, and an offline result would no longer describe the live feed. The package has no database, no clock and no randomness, so the same input always gives the same order. The pool, the user features, the scores and the order come from the same functions on both sides; Section~\ref{sec:impl-eval} explains the one exception, how the positives of a post are counted. Explore takes only its score from the package, and this score is BL2. Its candidates and its limit per author are settings of the app.
 
 \begin{figure}[htbp]
   \centering

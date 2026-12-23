@@ -14,7 +14,7 @@ This chapter explains the results of Chapter 6. It keeps apart what was measured
 
 \textbf{Answer: we could not show it on these data.} H1 fails on both tests (Section~\ref{sec:results-e2}), but in two different ways. On W2M the size of the gain is uncertain. On Digg the gain is close to zero. Over all users, the hybrid is better than BL2 on W2M and level with it on Digg.
 
-\textbf{Against the other baselines, the hybrid loses on Digg.} Over all Digg users, it is significantly worse than five of the seven (BL0, BL2t, BL4, BL5 and BL6). For users with little history, it is significantly worse than four of these (all but BL0). On W2M, it beats all seven over all users, but none of them significantly for users with little history (Section~\ref{sec:results-e1}).
+\textbf{Against the other baselines, the hybrid loses on Digg.} It is significantly worse than five of the seven over all users, and than four for users with little history. On W2M, it beats all seven over all users, but none significantly for users with little history. There it also shows fewer different posts than BL2 (Section~\ref{sec:results-e1}).
 
 \textbf{W2M: the interval is too wide to decide.} Group 0--4 holds \eTwoWTwoMNdcgTenZeroFourN{} users, and the interval of the gain runs from \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}. These data fit no gain at all, and they also fit a gain as large as the one over all users (\eFiveWTwoMNdcgTenAllGain{}). The group of 5 or fewer interactions, added after the test, has an interval above 0 but no $p$-value (Section~\ref{sec:results-orient}). It does not rescue H1, which was fixed for 0--4.
 
@@ -38,7 +38,7 @@ For the users who do follow someone, the follow terms still change little. We ha
 \section{The hybrid against BL0, which stands for today's For You}
 \label{sec:disc-foryou}
 
-Whether the hybrid beats BL0 depends on the data. For users who follow nobody, BL0 is stronger than the live feed, and harder to beat (Section~\ref{sec:results-foryou}).
+Whether the hybrid beats BL0 depends on the data. For users who follow nobody, BL0 shows posts that today's feed leaves out, so it is harder to beat (Section~\ref{sec:results-foryou}).
 
 \textbf{W2M.} Over all users, the lead of the hybrid over BL0 (\eOneWTwoMNdcgHVsBLZeroTenAllGain{}) is mostly its lead over BL2 (\eFiveWTwoMNdcgTenAllGain{}). It therefore comes mostly from what the hybrid adds to engagement (Section~\ref{sec:disc-hybrid}). For users with little history, the lead over BL0 is not significant.
 
@@ -54,7 +54,7 @@ Whether the hybrid beats BL0 depends on the data. For users who follow nobody, B
 
 \textbf{Number of followees.} In the three W2 worlds, users who follow nobody already gain. By the formula, their gain can only come from the community term, because their follow terms are 0. The gain also does not rise steadily with the number of followees. Our reading is that each followee counts less when there are more, because by the formula the trust in all of them adds up to at most 1.
 
-\textbf{The follow terms alone.} On Digg only the follow terms can work, and the gain is close to 0 in every group by followees, also for 20 or more. So we found no number of followees at which the follow terms of this score help there. On W2M the question stays open, because almost no test user has 1 to 9 followees, the range where a minimum could lie.
+\textbf{The follow terms alone.} On Digg only the follow terms can work, and the gain is close to 0 in every group by followees, also for 20 or more. So at no number of followees do the follow terms of this score help much there. On W2M the question stays open, because almost no test user has 1 to 9 followees, the range where a minimum could lie.
 
 \textbf{Strength of influence.} In E5, the gain does grow with the influence, from W2L to W2H (Section~\ref{sec:results-e5}). But these worlds raise the influence of followees and of communities together, each has its own tuned weights, and we removed single terms only in W2M. The growth may come from the community term alone, so it is no evidence for the follow signal.
 
@@ -68,9 +68,9 @@ Whether the hybrid beats BL0 depends on the data. For users who follow nobody, B
 
 This is real personalization, but it is not the effect of other people. A plain count of liked topics could do much of the same work here without any social feature, but we did not build one. In W2M the term can also pick up the community influence that we built in, so interest is not its only source.
 
-\textbf{Over all users, a gain does not need influence.} In W1, a world without influence, the gain is \eFiveWOneNdcgTenAllGain{}, with an interval above 0. On W2M, which has influence, the gain is still \eFiveWTwoMShuffledNdcgTenAllGain{} after the users of each post have exchanged their times at random. This check follows the shuffle test of Anagnostopoulos et al.~\refcite{anagnostopoulos2008}: without influence, it should not matter who acted first.
+\textbf{Over all users, a gain does not need influence.} In W1, a world without influence, the gain is \eFiveWOneNdcgTenAllGain{}, with an interval above 0; in W0, the other one, the interval just contains 0. On W2M, which has influence, the gain is still \eFiveWTwoMShuffledNdcgTenAllGain{} after the users of each post have exchanged their times at random, a check that follows the shuffle test of Anagnostopoulos et al.~\refcite{anagnostopoulos2008}.
 
-This check only says that the gain depends little on who acted first, which fits a term that counts the user's own earlier choices. It does not show that the result is free of what we built in.
+The check is weak here: a post in W2M collects about one action, so many actions keep their time. It says only that who acted first matters little, not that the result is free of what we built in.
 
 \textbf{For users with little history, this does not hold.} Of the five worlds, only W2H, with the highest influence, has an interval above 0 for this group (Section~\ref{sec:results-e2}). Our reading is that the gain of these users may depend on the strength of influence, which we chose ourselves. One result does not fit: in W2M with shuffled times, the interval of this group is above 0.
 
@@ -90,7 +90,7 @@ This check only says that the gain depends little on who acted first, which fits
 
 \textbf{We wrote the synthetic data.} The strength of influence is our own choice, and the generator favours the hybrid in two ways. Its influence factor counts the followees who acted on a post, which is what the follow terms weigh, and a community is a topic. The synthetic results show what the score can use if such signals exist, not that real users behave this way. Each world was drawn only once, so the intervals do not cover a new draw.
 
-\textbf{The community term has no test on real data.} It carries most of the synthetic gain, and Digg has no communities. We found no public dataset that has follows, dated actions and dated memberships together and that we could use. Hive was the one candidate, but the public copy refused access, and the paid service lists memberships without their dates. On a real platform a community can mix topics, so the term could be weaker there.
+\textbf{The community term has no test on real data.} It carries most of the gain over all synthetic users, and Digg has no communities. We found no public dataset that has follows, dated actions and dated memberships together and that we could use. Hive was the one candidate, but the public copy refused access, and the paid service lists memberships without their dates. Real communities can mix topics, so the term could be weaker there.
 
 \textbf{The synthetic test of H1 is small.} Group 0--4 has few users, and we made no power analysis. The failed test does not show that the gain is zero.
 
@@ -104,7 +104,7 @@ This check only says that the gain depends little on who acted first, which fits
 
 \textbf{The H0 gate is a weak check.} On W2M, which has influence, H-follow has an interval that contains 0 too. The gate could therefore miss a small leak.
 
-\textbf{One test item is one action, in a log shaped by the site.} The test asks if a method puts the last post that a user acted on near the top. Users whose test item is not in the pool of 7 days are not ranked at all (Section~\ref{sec:results-leftout}). The test does not measure satisfaction, and it cannot credit a post that the user would have liked but never saw. Chaney et al.\ warn that a test on such logs favours methods close to the one that chose what users saw~\refcite{chaney2018}. If Digg showed new stories first, its data favour the formulas with time decay. We did not check this.
+\textbf{One test item is one action, in a log shaped by the site.} The test asks if a method puts the last post that a user acted on near the top. Users whose test item is not in the pool of 7 days are not ranked at all (Section~\ref{sec:results-leftout}). The test does not measure satisfaction, and it cannot credit a post that the user would have liked but never saw. Chaney et al.\ warn about such logs: a method that resembles the site's own can look better than it is~\refcite{chaney2018}. If Digg showed new stories first, its data favour the formulas with time decay. We did not check this.
 
 \textbf{H2 was tested only in part.} We measured the number of followees, but not how much the followees engage with the posts in the pool. The part of H2 about users with no followee and no community was not measured either.
 

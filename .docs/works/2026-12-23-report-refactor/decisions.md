@@ -1,56 +1,46 @@
 # For the author
 
-What needs your decision, and where the text took the more careful wording. Filled during the run.
+The report is refactored and waits for your review. The PDF to read: `.docs/Thesis-Report-new/main.pdf`. No result, question, hypothesis, frozen value or claim of `thesis-plan.md` changed.
 
-## Read before the defence
+## 1. Only you can do
 
-- **The 12 recent papers of the search (Chapter 2).** The text says "we read their abstracts". The notes say that agents ran the search and read the pages. Read the 12 abstracts yourself (list: `.docs/related-work.md`, section 3), at least `zhou2024` and `jaspal2025`, so that the sentence is true.
-- **SocRipple (`jaspal2025`).** Its full text is open now (`refs-manual/txt/jaspal2025.txt`) and has a finding close to ours: spreading a new item through the social graph did worse than through learned user vectors. The report does not use it, because super-plan §10 says "abstract only". If you read the paper, it is a good support for Chapter 7.
+- **Type `/approve report`** when you want the new chapters to replace the old ones in `.docs/Thesis-Report/`.
+- **Acknowledgements:** five red placeholders. One sentence thanks friends for trying the app and giving feedback. Keep it only if it is true, because Chapter 1 says that Breadit has no real users.
+- **Signature page:** "Committee name here", four times.
+- **The school:** its similarity tool, and its rule on AI use. Agents read most sources for the notes, and a browser tool drove the walk-through and the demo (Chapter 8 says so).
+- **Read before the defence:** the 12 abstracts of the search (`.docs/related-work.md`, section 3), because Chapter 2 says "we read their abstracts"; section 3.2 of Anagnostopoulos et al. (`refs-manual/txt/anagnostopoulos2008.txt`).
 
-## More careful wording than thesis-plan.md
+## 2. Errors of the old report, now corrected
 
-- **BL0 is not exactly today's For You.** Key message 3 of the plan calls BL0 "today's For You". The live feed shows only posts of the user and the followees and no community post; BL0 adds the rest of the pool after them. The report says "BL0, the baseline that stands for today's For You feed" and names the difference. A user who follows nobody gets an almost empty live feed, but BL0 gives them the newest posts, so for these users BL0 is stronger than the live feed. If you agree, change message 3.
+- **The shuffle test of E5 is not our idea.** It follows Anagnostopoulos et al. (2008).
+- **BL0 is not today's For You feed.** It stands for it: today's feed shows only you and your followees, BL0 adds the rest of the pool. Message 3 of `thesis-plan.md` still says "today's For You".
+- **The hybrid loses to more baselines on Digg than the old text said:** significantly worse than five of the seven over all users, and than four for users with little history.
+- **Two parts of H2 were never measured.** The report says so.
 
-## Choices you may want to change
+## 3. Your decision
 
-- **References: 28, as you approved.** The reviewer of Chapter 2 proposes to put back Cinus et al. 2023 (it re-weights the followed accounts in a feed, close to our idea). That would be the 29th, still under 30. Not added, because you approved the list of 28.
-- **The 12 recent papers are not listed in the report.** Chapter 2 says how they were chosen and discusses two. A committee member may ask for the other ten: they are in `.docs/related-work.md`, section 3.
+- **One more `npm run thesis:repro`** (about 3 hours). It ran to the end three times with equal hashes, but before the group comparison was added. After a new run, sections 5.8 and 8.2 can drop that sentence.
+- **Reach, a new count of a reviewer (not in the report).** For how many test users was a followee behind the test post? Digg, group 0-4, users who follow someone: 1,275 of 9,400 (14%). W2M: 40 of 541 (18 of 174 in group 0-4). It is the best answer to "why did follow trust do almost nothing?". Use it as an exploratory result? It needs a small code task.
+- **Cinus et al. (2023)** as reference 29? A reviewer proposed it for Chapter 2 (it re-weights followed accounts). Not added.
+- **Real mouse.** If you made the pass with a real mouse that the records leave open, Chapter 8 can say it.
 
-## Corrected errors you should know
+## 4. Defects of the app found on the way (read in the code, not fixed, not in the Bugs Report)
 
-- **The shuffle test of E5 is not our own idea.** The old report cited Anagnostopoulos et al. (2008) and said in the same place that the check is our own. Their paper proposes the shuffle test (section 3.2). The report now says that ours follows it. Read that section (`refs-manual/txt/anagnostopoulos2008.txt`), because a committee member may know the paper.
-- **The second half of H2 was never measured:** "about zero when the user follows nobody and has no community". The report now says so. A reviewer counted it on the test ranks and found a gain of about +0.045 for 76 such users on W2M, because the community term also counts communities the user has not joined. This number is not in the report: it is a new analysis, made after the test. Decide if you want it as an exploratory result.
+- A repost still shows an original that is deleted or by a blocked user.
+- The saved list keeps deleted posts. The saved list and the hashtag page do not filter blocked users.
+- Likes and comments have no block check, so a blocked user can still like through the API.
+- A message that arrives in an open conversation stays unread, so the sender gets no read mark.
+- `create` with `rePostId` does not check that the original is approved. A quote reads no hashtags and no mentions.
 
-## New counts made by a reviewer (not in the report, not in the repository)
+Chapters 4 and 8 name the first four. Use `/bugfix` for the ones you want fixed, then the chapters must change.
 
-- **Reach on Digg.** The follow terms can lift a story only if a followee posted it or voted for it. The reviewer of Chapter 7 counted this on the test ranks: of the 9,400 Digg users in group 0-4 who follow someone, a followee was behind the test story of only 1,275 (14%). Where this was so, BL6 (full weight) had an NDCG@10 of 0.074 against 0.059 for BL2. The report gives this reading in words, with no number. It is the best answer to the question "why did follow trust do nothing on Digg?", so decide if you want it as an exploratory result (it needs a small code task).
-- **BL6 beats the hybrid on Digg, with the same weight.** So the trust formula, our own addition, cost something there. The report says this now. Prepare an answer to "what does trust add over a plain count of followees?".
+## 5. Questions the committee may ask, with no answer in the text
 
-## Possible defects in the app (found by reading the code, not run, not fixed)
+1. BL4 and BL5 were already far ahead on Digg in the validation (0.244 and 0.249, the hybrid 0.093). Why was the base score not changed then?
+2. How large must a gain be before 174 users can show it?
+3. BL6, a plain count of followees, beats the hybrid on Digg. What does the trust formula add?
+4. With m = 0 or m = 2 the interval of group 0-4 on W2M is above 0. Why keep m = 5? (It was frozen before the test, and an interval alone is not a pass.)
+5. Why were the groups of the Orientation (5 or fewer, more than 20) not in the protocol?
+6. Why is the missing unique key on likes, saves and follows still open?
 
-- The saved list shows posts that were deleted: `getSavedPosts` in `users.service.ts` has no `deletedAt` filter.
-- A repost still shows its original after the original is deleted, or when its author is blocked: `rePost` is loaded with no filter in `posts.service.ts`. The `algo` feeds leave repost rows out, so the results of the thesis are not affected.
-- `PostsService.create` with `rePostId` checks that the original is not deleted, but not that it is approved.
-
-- Likes and comments have no block check: when Bob has blocked Alice, she can still like his post through the API, and Bob gets the notification (`interactions.service.ts`, `comments.service.ts`, `notifications.service.ts`).
-- A quote reads no hashtags and no mentions from its text, and a repost or an edit does not raise the feed cache version, so the author's own feed can be up to 10 seconds old.
-- The hashtag page and the saved list do not filter blocked users.
-
-These are not in the Bugs Report. Use `/bugfix` if you want them fixed; the report does not hide them (Chapter 4 says what the filters test).
-
-- A message that arrives in an open conversation stays unread until the reader opens the conversation again, so the sender gets no read mark (`ConversationList.tsx:71`, `MessageThread.tsx:97-108`). Chapter 8 names it.
-
-## Questions of the reviewer of Chapter 8
-
-- **Real mouse.** The walk-through and the demo were driven by a browser tool, in part with JavaScript clicks. The records leave a pass with a real mouse to you. Chapter 8 now says how it was done. If you made that pass, tell me the result and the text can say so. The school's rule on AI use decides if the tool must be named.
-- **Paging.** No test adds a like between two pages. It is a small code task, if you want it.
-- **Full rebuild.** `thesis:repro` ran to the end three times with equal hashes, but before the group comparison and the last report files were added. One more run (about 3 hours) before the freeze would close this.
-- **The missing unique key.** The committee will ask why it is still open. The records only say that the migration was cut from the plan.
-- **Screenshot 8.6** does not show the count in the menu, the part that really changes in real time. The text is right now; a new picture would be better.
-
-## Sentences to confirm
-
-- Chapter 6 says that the table against BL0 was made after the results were known, although the comparison itself was planned (family F2). This is true and careful. Keep it?
-- Chapters 3 and 6 say that E7 was run twice (placeholder weights first, then the tuned ones). Keep it?
-- Table E4 shows m = 2 as better than the frozen m = 5. A committee member may ask: with m = 2 or 0 the interval of group 0-4 on W2M is above 0 (no p-value). m was frozen before the test, so the report keeps m = 5.
-
+The full list, with the sections that answer the others, is at the end of `reviews/whole-A.md`.
