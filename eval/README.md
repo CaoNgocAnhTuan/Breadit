@@ -586,7 +586,7 @@ The other files:
 | `p7-report/fig-e2-history.csv`, `fig-e3-density.csv` | `dataset`, `bin`, `n`, `mean_diff`, `ci_low`, `ci_high` | the H1 figure (F1 row, NDCG@10, per group); the E3 figure (density bins) |
 | `p7-report/fig-e5-worlds.csv` | `dataset`, `variant`, `n`, `mean_diff`, `ci_low`, `ci_high` | the E5 figure (gain by world, the H0 gate, the topic signal, the shuffle) |
 
-`p7-report/` also holds `results-macros.tex` (one `\newcommand` for each macro), `results.md` (the tables in Markdown), `tables/*.tex` (twelve tables: `tuning`, `leftout`, `e1` to `e8`, `orient`, `recall-coverage`) and its own `manifest.json`.
+`p7-report/` also holds `results-macros.tex` (one `\newcommand` for each macro), `results.md` (the tables in Markdown), `tables/*.tex` (thirteen tables: `tuning`, `leftout`, `e1` to `e8`, `orient`, `recall-coverage`, and `for-you`, H against BL0) and its own `manifest.json`.
 
 The run manifest (`harness/write.ts`, type `RunManifest`) has: `schemaVersion`, `runId`, `masterSeed`, `node`, `source` (`configSha256`, the SHA-256 of the run config text, and `datasets`, the SHA-256 of each dataset manifest), `files` (each file with `rows` and `sha256`) and, when a file is not in the folder, `external`.
 

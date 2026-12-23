@@ -189,6 +189,19 @@ Written by `npm run report -w @breadit/eval` from the results of the thirteen P7
 | digg2009 | BL6 | 0.028 | 0.053 | 0.113 | 0.369 | 0.526 | 0.703 |
 | digg2009 | H | 0.026 | 0.050 | 0.111 | 0.088 | 0.144 | 0.216 |
 
+## for-you: H against the production For You feed (BL0) by history group, NDCG@10 (family F2, Holm-adjusted p)
+
+| Dataset | Group | Users | BL0 | H | Gain | CI low | CI high | p (Holm) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| syn-W2M-M | 0-4 | 174 | 0.007 | 0.035 | 0.028 | 0.008 | 0.052 | 0.315 |
+| syn-W2M-M | 5-19 | 177 | 0.000 | 0.043 | 0.043 | 0.020 | 0.069 | 0.012 |
+| syn-W2M-M | 20+ | 190 | 0.008 | 0.082 | 0.074 | 0.041 | 0.108 | 0.008 |
+| syn-W2M-M | all | 541 | 0.005 | 0.054 | 0.049 | 0.034 | 0.066 | 0.008 |
+| digg2009 | 0-4 | 20644 | 0.022 | 0.029 | 0.007 | 0.005 | 0.009 | 0.008 |
+| digg2009 | 5-19 | 20787 | 0.019 | 0.021 | 0.002 | 0.000 | 0.004 | 0.231 |
+| digg2009 | 20+ | 23142 | 0.036 | 0.021 | -0.016 | -0.018 | -0.013 | 0.008 |
+| digg2009 | all | 64573 | 0.026 | 0.024 | -0.003 | -0.004 | -0.001 | 0.008 |
+
 ## Macros
 
 | Macro | Value | Cell |
@@ -237,6 +250,22 @@ Written by `npm run report -w @breadit/eval` from the results of the thirteen P7
 | \eOneDiggNdcgBLTwoTenAllValue | 0.024 | p7-main/summary.csv digg2009|test|BL2|10|all ndcg |
 | \eOneDiggNdcgBLZeroTenAllValue | 0.026 | p7-main/summary.csv digg2009|test|BL0|10|all ndcg |
 | \eOneDiggNdcgHTenAllValue | 0.024 | p7-main/summary.csv digg2009|test|H|10|all ndcg |
+| \eOneDiggNdcgHVsBLZeroTenAllCiHigh | -0.001 | p7-main/compare.csv digg2009|F2|H|BL0|10|all ci_high |
+| \eOneDiggNdcgHVsBLZeroTenAllCiLow | -0.004 | p7-main/compare.csv digg2009|F2|H|BL0|10|all ci_low |
+| \eOneDiggNdcgHVsBLZeroTenAllGain | -0.003 | p7-main/compare.csv digg2009|F2|H|BL0|10|all mean_diff |
+| \eOneDiggNdcgHVsBLZeroTenAllPHolm | 0.008 | p7-main/compare.csv digg2009|F2|H|BL0|10|all p_holm |
+| \eOneDiggNdcgHVsBLZeroTenFiveNineteenCiHigh | 0.004 | p7-main/compare.csv digg2009|F2|H|BL0|10|5-19 ci_high |
+| \eOneDiggNdcgHVsBLZeroTenFiveNineteenCiLow | 0.000 | p7-main/compare.csv digg2009|F2|H|BL0|10|5-19 ci_low |
+| \eOneDiggNdcgHVsBLZeroTenFiveNineteenGain | 0.002 | p7-main/compare.csv digg2009|F2|H|BL0|10|5-19 mean_diff |
+| \eOneDiggNdcgHVsBLZeroTenFiveNineteenPHolm | 0.231 | p7-main/compare.csv digg2009|F2|H|BL0|10|5-19 p_holm |
+| \eOneDiggNdcgHVsBLZeroTenTwentyPlusCiHigh | -0.013 | p7-main/compare.csv digg2009|F2|H|BL0|10|20+ ci_high |
+| \eOneDiggNdcgHVsBLZeroTenTwentyPlusCiLow | -0.018 | p7-main/compare.csv digg2009|F2|H|BL0|10|20+ ci_low |
+| \eOneDiggNdcgHVsBLZeroTenTwentyPlusGain | -0.016 | p7-main/compare.csv digg2009|F2|H|BL0|10|20+ mean_diff |
+| \eOneDiggNdcgHVsBLZeroTenTwentyPlusPHolm | 0.008 | p7-main/compare.csv digg2009|F2|H|BL0|10|20+ p_holm |
+| \eOneDiggNdcgHVsBLZeroTenZeroFourCiHigh | 0.009 | p7-main/compare.csv digg2009|F2|H|BL0|10|0-4 ci_high |
+| \eOneDiggNdcgHVsBLZeroTenZeroFourCiLow | 0.005 | p7-main/compare.csv digg2009|F2|H|BL0|10|0-4 ci_low |
+| \eOneDiggNdcgHVsBLZeroTenZeroFourGain | 0.007 | p7-main/compare.csv digg2009|F2|H|BL0|10|0-4 mean_diff |
+| \eOneDiggNdcgHVsBLZeroTenZeroFourPHolm | 0.008 | p7-main/compare.csv digg2009|F2|H|BL0|10|0-4 p_holm |
 | \eOneDiggTestUsersAllN | 68120 | p7-main/leftout.csv digg2009|test|all n_test_users |
 | \eOneWTwoMCovBLTwoTenAllValue | 0.250 | p7-main/coverage.csv syn-W2M-M|test|BL2|10 coverage |
 | \eOneWTwoMCovHTenAllValue | 0.210 | p7-main/coverage.csv syn-W2M-M|test|H|10 coverage |
@@ -251,6 +280,22 @@ Written by `npm run report -w @breadit/eval` from the results of the thirteen P7
 | \eOneWTwoMNdcgBLTwoTenAllValue | 0.009 | p7-main/summary.csv syn-W2M-M|test|BL2|10|all ndcg |
 | \eOneWTwoMNdcgBLZeroTenAllValue | 0.005 | p7-main/summary.csv syn-W2M-M|test|BL0|10|all ndcg |
 | \eOneWTwoMNdcgHTenAllValue | 0.054 | p7-main/summary.csv syn-W2M-M|test|H|10|all ndcg |
+| \eOneWTwoMNdcgHVsBLZeroTenAllCiHigh | 0.066 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|all ci_high |
+| \eOneWTwoMNdcgHVsBLZeroTenAllCiLow | 0.034 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|all ci_low |
+| \eOneWTwoMNdcgHVsBLZeroTenAllGain | 0.049 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|all mean_diff |
+| \eOneWTwoMNdcgHVsBLZeroTenAllPHolm | 0.008 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|all p_holm |
+| \eOneWTwoMNdcgHVsBLZeroTenFiveNineteenCiHigh | 0.069 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|5-19 ci_high |
+| \eOneWTwoMNdcgHVsBLZeroTenFiveNineteenCiLow | 0.020 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|5-19 ci_low |
+| \eOneWTwoMNdcgHVsBLZeroTenFiveNineteenGain | 0.043 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|5-19 mean_diff |
+| \eOneWTwoMNdcgHVsBLZeroTenFiveNineteenPHolm | 0.012 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|5-19 p_holm |
+| \eOneWTwoMNdcgHVsBLZeroTenTwentyPlusCiHigh | 0.108 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|20+ ci_high |
+| \eOneWTwoMNdcgHVsBLZeroTenTwentyPlusCiLow | 0.041 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|20+ ci_low |
+| \eOneWTwoMNdcgHVsBLZeroTenTwentyPlusGain | 0.074 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|20+ mean_diff |
+| \eOneWTwoMNdcgHVsBLZeroTenTwentyPlusPHolm | 0.008 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|20+ p_holm |
+| \eOneWTwoMNdcgHVsBLZeroTenZeroFourCiHigh | 0.052 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|0-4 ci_high |
+| \eOneWTwoMNdcgHVsBLZeroTenZeroFourCiLow | 0.008 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|0-4 ci_low |
+| \eOneWTwoMNdcgHVsBLZeroTenZeroFourGain | 0.028 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|0-4 mean_diff |
+| \eOneWTwoMNdcgHVsBLZeroTenZeroFourPHolm | 0.315 | p7-main/compare.csv syn-W2M-M|F2|H|BL0|10|0-4 p_holm |
 | \eOneWTwoMTestUsersAllN | 590 | p7-main/leftout.csv syn-W2M-M|test|all n_test_users |
 | \eSevenChronoCiHigh | 36.005 | p7-e7/latency.csv chrono ci_high_ms |
 | \eSevenChronoCiLow | 35.615 | p7-e7/latency.csv chrono ci_low_ms |

@@ -195,6 +195,15 @@ function build(): MacroSpec[] {
       });
     }
   }
+  // H against BL0, the production For You (family F2 of p7-main): K 10, each history group and all users: gain, interval and p_holm.
+  for (const d of MAIN_DATASETS) {
+    for (const g of ["0-4", "5-19", "20+", "all"]) {
+      for (const column of ["mean_diff", "ci_low", "ci_high", "p_holm"]) {
+        const s = cmp("eOne", "p7-main", d, "F2", "H", g, column, "NdcgHVsBLZero");
+        out.push({ ...s, key: { ...s.key, ref: "BL0" } });
+      }
+    }
+  }
   // Left out: test users and left out, group all.
   for (const d of MAIN_DATASETS) {
     for (const [column, metric] of [["n_test_users", "TestUsers"], ["n_left_out", "LeftOut"]] as const) {
@@ -273,7 +282,7 @@ function build(): MacroSpec[] {
   return out;
 }
 
-/** The macros of the report (216): the numbers the text is likely to cite. */
+/** The macros of the report (248): the numbers the text is likely to cite. */
 export const MACRO_SPECS: readonly MacroSpec[] = build();
 
 function rowKeyOf(file: string, row: Readonly<Record<string, string>>): string {

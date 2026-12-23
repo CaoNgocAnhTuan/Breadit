@@ -13,7 +13,7 @@ import { sha256Hex } from "../canonical/csv.ts";
 import { tempDir } from "../checks/fixture.ts";
 
 // TC11 (design DW6, DW9, DW10) and TC5 of task p7-cost-benchmark (DW6): the report on a hand-made results folder for the fourteen run ids.
-const TABLE_IDS = ["tuning", "leftout", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "orient", "recall-coverage"];
+const TABLE_IDS = ["tuning", "leftout", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "orient", "recall-coverage", "for-you"];
 const FILES = ["fig-e2-history.csv", "fig-e3-density.csv", "fig-e5-worlds.csv", "macros.csv", "manifest.json", "results-macros.tex", "results.md", ...TABLE_IDS.map((t) => `tables/${t}.tex`)];
 
 function report(dir: string, out: string): string[] {
@@ -254,6 +254,13 @@ test("each table has the same rounded numbers in its .tex and in results.md, and
   assert.equal(e2[7], macros.get("eTwoWTwoMNdcgTenZeroFourCiHigh"));
   assert.equal(e2[8], macros.get("eTwoWTwoMNdcgTenZeroFourPHolm"));
   assert.equal(e2[2], macros.get("eTwoWTwoMNdcgTenZeroFourN"));
+  // the table of H against the production For You (BL0): two datasets x four groups, with the F2 numbers of the macros
+  const forYou = mdCells(sections.find((s) => s.startsWith("for-you: ")) as string);
+  assert.deepEqual(forYou.map((r) => `${r[0]} ${r[1]}`), ["syn-W2M-M", "digg2009"].flatMap((d) => ["0-4", "5-19", "20+", "all"].map((g) => `${d} ${g}`)));
+  const diggAll = forYou[7] as string[];
+  assert.equal(diggAll[3], macros.get("eOneDiggNdcgBLZeroTenAllValue"));
+  assert.equal(diggAll[4], macros.get("eOneDiggNdcgHTenAllValue"));
+  assert.deepEqual(diggAll.slice(5), ["Gain", "CiLow", "CiHigh", "PHolm"].map((w) => macros.get(`eOneDiggNdcgHVsBLZeroTenAll${w}`)));
 });
 
 test("table e5: the H0 gate row has the numbers of the H-follow row of p7-h0 (as the macros), and the H row of p7-h0 is shown as the topic signal", () => {
@@ -336,7 +343,7 @@ test("TC5: the E7 table has one row per algo, and its cells are the cells of lat
   }
 });
 
-test("buildTables gives the twelve tables of the design in order", () => {
+test("buildTables gives the thirteen tables of the design in order", () => {
   const dir = tempDir();
   writeResultsFixture(dir);
   const runs = new Map(REPORT_RUNS.map((r) => [r, readRun(dir, r)]));

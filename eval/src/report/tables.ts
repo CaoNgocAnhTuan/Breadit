@@ -378,6 +378,34 @@ function recallCoverageTable(runs: RunFilesMap): Table {
   };
 }
 
+/** H against BL0, the production For You feed, by history group: the F2 rows of p7-main at K = 10. Not part of H1. */
+function forYouTable(runs: RunFilesMap): Table {
+  const compare = rowsOf(runs, "p7-main", "compare.csv");
+  const rows: Cell[][] = [];
+  for (const dataset of MAIN) {
+    for (const group of ["0-4", "5-19", "20+", "all"]) {
+      const f2 = pick(compare, { dataset, family: "F2", method: "H", ref: "BL0", k: "10", bucket: group }, "p7-main/compare.csv");
+      rows.push([
+        text(dataset),
+        text(group),
+        int(cellOf(f2, "n", "compare")),
+        dec(summaryCell(runs, "p7-main", dataset, "BL0", "ndcg", group)),
+        dec(summaryCell(runs, "p7-main", dataset, "H", "ndcg", group)),
+        dec(cellOf(f2, "mean_diff", "compare")),
+        dec(cellOf(f2, "ci_low", "compare")),
+        dec(cellOf(f2, "ci_high", "compare")),
+        pval(cellOf(f2, "p_holm", "compare")),
+      ]);
+    }
+  }
+  return {
+    id: "for-you",
+    caption: "H against the production For You feed (BL0) by history group, NDCG@10 (family F2, Holm-adjusted p)",
+    columns: ["Dataset", "Group", "Users", "BL0", "H", "Gain", "CI low", "CI high", "p (Holm)"],
+    rows,
+  };
+}
+
 export function buildTables(runs: RunFilesMap): Table[] {
   return [
     tuningTable(runs),
@@ -392,5 +420,6 @@ export function buildTables(runs: RunFilesMap): Table[] {
     e8Table(runs),
     orientTable(runs),
     recallCoverageTable(runs),
+    forYouTable(runs),
   ];
 }

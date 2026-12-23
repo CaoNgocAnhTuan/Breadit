@@ -37,14 +37,16 @@ test("macroName: letters only, and it throws on a digit, on an empty name and on
   assert.throws(() => macroName(["e", "One"], used), /twice|already|repeat/);
 });
 
-test("MACRO_SPECS: 157 specs of the P7 runs, 15 of E7 and 44 of the Orientation groups, every name is letters only and none repeats", () => {
+test("MACRO_SPECS: 189 specs of the P7 runs, 15 of E7 and 44 of the Orientation groups, every name is letters only and none repeats", () => {
   const e7 = MACRO_SPECS.filter((s) => s.run === "p7-e7");
   const orient = MACRO_SPECS.filter((s) => s.run === "p9-orient-groups");
+  const forYou = MACRO_SPECS.filter((s) => s.key.ref === "BL0");
   assert.equal(e7.length, 15);
   // 2 datasets x 2 groups: per metric (recall, ndcg) the gain, its interval and the two means (10), and the user count once (1)
   assert.equal(orient.length, 44);
-  assert.equal(MACRO_SPECS.length - e7.length - orient.length, 157, "138 after task p9-report-macros, 19 new ones (task p9-missing-macros)");
-  assert.equal(MACRO_SPECS.length, 216);
+  assert.equal(forYou.length, 32, "2 datasets x 4 groups x (gain, interval, p)");
+  assert.equal(MACRO_SPECS.length - e7.length - orient.length - forYou.length, 157, "138 after task p9-report-macros, 19 new ones (task p9-missing-macros)");
+  assert.equal(MACRO_SPECS.length, 248);
   const used = new Set<string>();
   for (const s of MACRO_SPECS) {
     const name = macroName(s.parts, used);
@@ -194,6 +196,18 @@ test("new macros (task p9-report-macros): tuning, E1 for nine methods, E2 for fi
     }
   }
   assert.equal(pick("eTwoWTwoMNdcgTenTwentyPlusPHolm").column, "p_holm");
+
+  // H against BL0, the production For You (family F2): four groups, four columns, both datasets
+  for (const [dWord, d] of datasets) {
+    for (const [gWord, g] of [["ZeroFour", "0-4"], ["FiveNineteen", "5-19"], ["TwentyPlus", "20+"], ["All", "all"]] as const) {
+      for (const [cWord, c] of [["Gain", "mean_diff"], ["CiLow", "ci_low"], ["CiHigh", "ci_high"], ["PHolm", "p_holm"]] as const) {
+        const macro = pick(`eOne${dWord}NdcgHVsBLZeroTen${gWord}${cWord}`);
+        assert.equal(macro.file, "p7-main/compare.csv");
+        assert.equal(macro.rowKey, `${d}|F2|H|BL0|10|${g}`);
+        assert.equal(macro.column, c);
+      }
+    }
+  }
 
   // E5 topic row: the H row of p7-h0 (not H-follow)
   for (const [cWord, c] of [["Gain", "mean_diff"], ["CiLow", "ci_low"], ["CiHigh", "ci_high"]] as const) {

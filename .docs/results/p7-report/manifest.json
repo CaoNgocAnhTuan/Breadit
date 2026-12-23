@@ -13,16 +13,16 @@
       "sha256": "fa5baaa695b82164a4e6a779859d80b1f2898129eb28a5819776848421c0942c"
     },
     "macros.csv": {
-      "rows": 217,
-      "sha256": "a5ac47a05748139a56b9575c5ef668064dafcb05a7a02511d48e9bf9d82686a1"
+      "rows": 249,
+      "sha256": "39996afd7a5694400df3451487c4d41764f5cb15f7aecfc565fdbefc784d867b"
     },
     "results-macros.tex": {
-      "rows": 217,
-      "sha256": "ebe03dc719594a2de0b7eb3bb3d57dc7181fe6efdd48308a71fd0b268c7212a2"
+      "rows": 249,
+      "sha256": "42a635d9aac6f665ee3e84512b5c6612919b74bfc6f3eec8bb1d1ba655ce8854"
     },
     "results.md": {
-      "rows": 411,
-      "sha256": "8a5519799718fd7ac7284c96252bf93f6acd5e263eaa41b1414a531a73b4c7cb"
+      "rows": 456,
+      "sha256": "9baa1e8b156a3f196bebd768733e5335e6d1398cc175d24473bd8c2259e42054"
     },
     "tables/e1.tex": {
       "rows": 16,
@@ -55,6 +55,10 @@
     "tables/e8.tex": {
       "rows": 10,
       "sha256": "ce7c3d9f65aeab57c4f13d7d7e9db4b7b99e976d43e4458b1068e09ab18776b8"
+    },
+    "tables/for-you.tex": {
+      "rows": 15,
+      "sha256": "802fde7a29aba863d941c1f46ab4fef9620ed9a338ca1d993d633c925bf133d0"
     },
     "tables/leftout.tex": {
       "rows": 19,
