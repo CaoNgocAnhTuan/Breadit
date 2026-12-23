@@ -10,7 +10,7 @@ This chapter says what Breadit must do and how its parts fit together. It covers
 \section{Requirements}
 \label{sec:design-requirements}
 
-Table~\ref{tab:design-fr} lists the functional requirements by module. The thesis depends most on the feeds (FR20 to FR23), because their order is what Chapter 3 studies. It also depends on follows (FR10) and communities (FR12 and FR13), because the two social signals are computed from them.
+Table~\ref{tab:design-fr} lists the functional requirements by module. The thesis adds three requirements, marked \emph{New}: FR21, NFR5 and NFR6. The others belong to the platform of the pre-thesis, in which we also corrected defects (Section~\ref{sec:test-bugs}). The two social signals of Chapter 3 are computed from follows (FR10) and communities (FR12 and FR13).
 
 {\small\singlespacing\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.95cm} >{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{\dimexpr\textwidth-3.2cm-4\tabcolsep\relax}@{}}
@@ -27,18 +27,18 @@ Table~\ref{tab:design-fr} lists the functional requirements by module. The thesi
   \bottomrule
   \endlastfoot
   FR1  & Accounts & A guest signs up with a unique username and email, and a password. \\
-  FR2  &          & A code sent by email confirms the address. Before that, the user cannot post, comment, like or send messages. \\
+  FR2  &          & A code sent by email confirms the address. Before that, the user cannot post, comment, react, upload files, send messages or create a community. \\
   FR3  &          & A user signs in, signs out, and resets a forgotten password by email. \\
   \midrule
   FR4  & Posts    & A user publishes a post with text (up to 255 characters), up to 10 images or videos, or both. \\
   FR5  &          & The author edits or deletes it. A deleted post is hidden, not erased. \\
-  FR6  &          & Hashtags and mentions are read from the text. A mention counts only for a followee of the author, and notifies that user. \\
+  FR6  &          & Hashtags and mentions are read from the text of a post, but not of a quote. By a rule of the app, a mention counts only for a followee of the author, and notifies that user. \\
   FR7  &          & A user reports a post to the admins, with a reason. \\
   \midrule
   FR8  & Reactions & A user likes, saves or reposts a post, takes each of these back, or quotes the post with own text. \\
   FR9  &          & A user comments, replies, likes comments, and edits or deletes own comments. \\
   \midrule
-  FR10 & Social graph & A user follows or blocks another user, and can undo both. A block ends the follows both ways and hides the two from each other. \\
+  FR10 & Social graph & A user follows or blocks another user, and can undo both. A block ends the follows both ways and hides each from the other in the feeds, search, comments, messages and notifications. \\
   FR11 &          & A user has a profile, lists of followers and followees, a list of saved posts, and suggestions of accounts to follow. \\
   \midrule
   FR12 & Communities & A user creates and owns a community. Others join and leave it. \\
@@ -49,16 +49,16 @@ Table~\ref{tab:design-fr} lists the functional requirements by module. The thesi
   FR16 & Notifications & A user is notified of likes, replies, reposts, follows, mentions and community posts. An admin is notified of reports. \\
   FR17 & Search   & One search finds users, posts, hashtags and communities. The app also lists the five most used hashtags. \\
   \midrule
-  FR18 & Admin    & An admin finds, bans and unbans users. A banned user cannot write, and is signed out at once if online. \\
+  FR18 & Admin    & An admin finds, bans and unbans users. A banned user cannot write, and an open browser signs out at once. Reading through the API stays possible. \\
   FR19 &          & An admin reads the open reports, and dismisses a report or deletes the reported post. \\
   \midrule
   FR20 & Feeds    & The feeds are For You, Following, Communities, Explore, and one for each community, in pages of 10 posts. \\
-  FR21 &          & A signed-in user chooses the order of For You with the option \texttt{algo}: \texttt{chrono}, \texttt{engagement} or \texttt{social} (methods BL0, BL2 and $H$ of Chapter 3). One configuration value sets the default. \\
+  FR21 &          & \emph{New.} A signed-in user chooses the order of For You with the option \texttt{algo}: \texttt{chrono}, \texttt{engagement} or \texttt{social} (methods BL0, BL2 and $H$ of Chapter 3). One configuration value sets the default. \\
   FR22 &          & Explore orders the newest 400 posts of the last 7 days by the Explore score, with no community post and at most 3 posts from one author. \\
   FR23 &          & No feed lists a deleted post, a post that waits for approval, or a post by a blocked user. \\
 \end{longtable}}
 
-Table~\ref{tab:design-nfr} says how well the platform must do this. Three rows carry the thesis. NFR4 is the ``real-time'' of the title. NFR5 ties the evaluation to the live feed. NFR6 sets no speed target, because we only measure and compare the cost of the feeds.
+Table~\ref{tab:design-nfr} says how well the platform must do this. NFR4 is the ``real-time'' of the title, and NFR5 ties the evaluation to the live feed.
 
 {\small\singlespacing\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm} >{\raggedright\arraybackslash}p{2.45cm} >{\raggedright\arraybackslash}p{\dimexpr\textwidth-3.6cm-4\tabcolsep\relax}@{}}
@@ -75,12 +75,12 @@ Table~\ref{tab:design-nfr} says how well the platform must do this. Three rows c
   \bottomrule
   \endlastfoot
   NFR1 & Sessions & A session is a signed token in an httpOnly cookie and lasts 30 days. Signing out or a password reset ends it earlier. Passwords are stored only as bcrypt hashes. \\
-  NFR2 & Access & Each route names its guards. A ban counts from the next write, even with an older token. A socket gets its user from the cookie, never from a name that the client sends. \\
+  NFR2 & Access & A route that needs a user refuses a request without a valid session. A ban counts from the next write, even with an older token. A socket gets its user from the cookie, never from a name that the client sends. \\
   NFR3 & Input and abuse & A field that a route does not expect is dropped, and a text that is too long is refused. The default limit is 1,000 requests per minute for each route and IP address, and 5 to 10 for sign-up, sign-in, email codes and password reset. \\
-  NFR4 & Real-time push & Notifications, messages, read marks, typing signals and bans reach an online user with no page reload, also when several backend processes run. \\
-  NFR5 & Reproducible ranking & The order given by \texttt{algo} depends only on the stored data and one time $t$. The app and the evaluation use one ranking package, and a parity test compares their orders (Section~\ref{sec:impl-tests}). \\
-  NFR6 & Cost & No speed target is set. Experiment E7 measures the cost of one feed page (Section~\ref{sec:method-cost}). \\
-  NFR7 & Data integrity & Deleted posts and comments keep their rows. Writes that belong together, such as a block and the follows it ends, share one transaction. \\
+  NFR4 & Real-time push & Notifications, messages, read marks, typing signals and bans reach an online user with no page reload, also when several backend processes run. No delivery time is set or measured. The path for several processes is built but not tested (Section~\ref{sec:impl-realtime}). \\
+  NFR5 & Reproducible ranking & \emph{New.} The order given by \texttt{algo} depends only on the stored data and one time $t$. The app and the evaluation use one ranking package, and a parity test compares their orders (Section~\ref{sec:impl-tests}). \\
+  NFR6 & Cost & \emph{New.} The cost of a \texttt{social} page is measured and compared with the other two orders (Section~\ref{sec:method-cost}). No time limit is set, so this gives a comparison and not a pass or a fail. \\
+  NFR7 & Data integrity & Deleted posts and comments keep their rows. A block and the follows it ends, and a message and the time of its conversation, each share one transaction. \\
 \end{longtable}}
 
 %% ─────────────────────────────────────────────────────────────────────────────
@@ -92,13 +92,13 @@ Four kinds of people use Breadit, as Figure~\ref{fig:design-usecase} shows. A \t
 \begin{figure}[htbp]
   \centering
   \thesisdiagram{fig4-1-usecase}{\textwidth}
-  \caption{What each actor can do in Breadit; orange marks what the thesis adds.}
+  \caption{The main use cases of Breadit. A use case always runs the one that it includes, and an extending use case runs only in some cases. Orange marks what the thesis adds.}
   \label{fig:design-usecase}
 \end{figure}
 
 A Guest can do little, because the web app sends every visitor without a session cookie to the sign-in page. Some API routes, such as the list of posts, also answer a request without a session.
 
-Table~\ref{tab:design-uc-feed} gives one use case in detail: reading For You with a chosen order. We picked it because it is the one that the thesis changes. The others follow one pattern: the guards of the route, one service call, and often a notification.
+Table~\ref{tab:design-uc-feed} gives one use case in detail: reading For You with a chosen order. We picked it because it is the one that the thesis changes.
 
 {\small\singlespacing\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.1cm} r >{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}@{}}
@@ -115,12 +115,12 @@ Table~\ref{tab:design-uc-feed} gives one use case in detail: reading For You wit
   \midrule
   Other flows & a. & The page is in the cache: it is returned without ranking. \\
             & b. & \texttt{algo} has another value, or comes with another feed: 400. A guest sends \texttt{algo}: 401. \\
-            & c. & The cursor is older than 24 hours: 400, and the user reloads to start again at page 1. \\
+            & c. & The cursor is older than 24 hours, a limit that we chose: 400, and the user reloads to start again at page 1. \\
             & d. & No \texttt{algo} is sent: the configured default applies. No default is set now, so the user gets own posts and those of the followees, newest first, without community posts. \\
   \bottomrule
 \end{longtable}}
 
-Flow d is today's For You feed. The method BL0 (\texttt{chrono}) is the baseline that stands for it, but it is not the same feed. BL0 puts posts of followees first and then adds the rest of the pool, each part newest first, so that it ranks the same posts as every other method (Section~\ref{sec:method-baselines}).
+Flow d is today's For You feed. The baseline BL0 (\texttt{chrono}) stands for it but is not the same feed (Section~\ref{sec:method-baselines}).
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Main flows}
@@ -128,7 +128,7 @@ Flow d is today's For You feed. The method BL0 (\texttt{chrono}) is the baseline
 
 Three flows have decisions that matter for the design: sign-up, publishing a post, and reading one page of a feed.
 
-\textbf{Sign-up} (Figure~\ref{fig:design-signup}) creates the account first and sends the code second. If the email fails, the account still exists, and the user asks for a new code, which replaces the old one. Until the code is entered, the user can sign in and read. A six-digit code could be guessed, so each email address has 5 tries in 15 minutes; after that the answer is 429, even for the right code. A username or email that is already taken gives 409.
+\textbf{Sign-up} (Figure~\ref{fig:design-signup}) creates the account first and sends the code second. If the email fails, the account still exists, and the user asks for a new code, which replaces the old one. The user can already sign in and read before the code is entered. A wrong code and an old code get the same answer, 400. A six-digit code could be guessed, so each email address has 5 tries in 15 minutes; after that the answer is 429, even for the right code. A username or email that is already taken gives 409.
 
 \begin{figure}[htbp]
   \centering
@@ -137,16 +137,15 @@ Three flows have decisions that matter for the design: sign-up, publishing a pos
   \label{fig:design-signup}
 \end{figure}
 
-\textbf{Publishing a post} is Algorithm~\ref{alg:design-publish}. The text and the membership are checked before the upload, so a post that fails these checks leaves no file behind. The post is saved before anyone is notified, so a notification never points to a post that does not exist. Hashtags and mentions become rows at this moment, so a hashtag page is a lookup and not a text search. Line~\ref{line:publish-version} makes the new post show at once in the author's own feeds (Section~\ref{sec:design-architecture}).
+\textbf{Publishing a post} is Algorithm~\ref{alg:design-publish}. The text and the membership are checked before the upload, so a post that fails these checks leaves no file behind. The post is saved before anyone is notified, so a notification never points to a post that does not exist. Hashtags and mentions then become rows, so a hashtag page is a lookup and not a text search. They are separate writes, so a failure between them leaves the post without them. Line~\ref{line:publish-version} makes the new post show at once in the author's own feeds (Section~\ref{sec:design-architecture}).
 
 \begin{algorithm}[htbp]
-  \caption{Publish a post. A post in a community needs membership, and the post of a plain member waits for approval.}
+  \caption{Publish a post. A post in a community needs membership, and the post of a plain member waits for approval. Reposts and quotes use another route.}
   \label{alg:design-publish}
   \begin{algorithmic}[1]
-    \Require user $u$ (signed in, not banned, email confirmed), text $d$, files $F$, optional reposted post $r$, optional community $c$
+    \Require user $u$ (signed in, not banned, email confirmed), text $d$, files $F$, optional community $c$
     \Ensure the saved post, or an error
-    \State \textbf{if} $d$ is too long, or $d$, $F$ and $r$ are all empty \textbf{then return} 400
-    \State \textbf{if} $r$ is given but missing or deleted \textbf{then return} 404
+    \State \textbf{if} $d$ is too long, or $d$ and $F$ are both empty \textbf{then return} 400
     \If{$c$ is given}
       \State \textbf{if} $c$ does not exist \textbf{then return} 400
       \State \textbf{if} $u$ is banned from $c$ or is not a member of $c$ \textbf{then return} 403
@@ -163,15 +162,15 @@ Three flows have decisions that matter for the design: sign-up, publishing a pos
   \end{algorithmic}
 \end{algorithm}
 
-\textbf{One page of a feed} is Algorithm~\ref{alg:design-feedpage}, the place where the ranking plugs in. The clock is read once and passed on as a value. The ranking itself never reads it, so the same request can be repeated for a past time. The test option \texttt{asOf} uses this, and the backend refuses to start in production when it is switched on.
+\textbf{One page of a feed} is Algorithm~\ref{alg:design-feedpage}, the place where the ranking plugs in. The clock is read once and passed on as a value. The ranking itself never reads it, so a test can ask for the feed of a past time.
 
-The cursor carries $t$, so page 2 is ranked at the same time as page 1. Likes and posts that arrive while the user scrolls do not move a post to another page, and the server needs no stored state between two pages.
+The cursor of an \texttt{algo} feed carries $t$, so page 2 is ranked at the same time as page 1. Likes and posts that arrive while the user scrolls do not move a post to another page, and the server needs no stored state between two pages. The price is that each page ranks the whole pool again. The cursor of Explore has no time: each page is scored at a new time, so a post can repeat or be skipped between two pages.
 
 \begin{algorithm}[htbp]
   \caption{Get one page of a feed. Only the branch with \texttt{algo} ranks the pool of Chapter 3.}
   \label{alg:design-feedpage}
   \begin{algorithmic}[1]
-    \Require viewer $u$ or a guest, mode (For You, Explore, one community, \ldots), optional \texttt{algo} and \texttt{asOf}, cursor
+    \Require viewer $u$ or a guest, mode (For You, Explore, one community, \ldots), optional \texttt{algo}, optional test time \texttt{asOf}, cursor
     \Ensure at most 10 posts and the next cursor, or an error
     \State \textbf{if} the options are not valid \textbf{then return} 400, or 401 for a guest with \texttt{algo}
     \State \textbf{if} $u$ reads For You without \texttt{algo} \textbf{then} \texttt{algo} $\gets$ the configured default, or none
@@ -184,7 +183,7 @@ The cursor carries $t$, so page 2 is ranked at the same time as page 1. Likes an
       \State $R \gets$ the pool of $u$ ranked at $t$ by the method of \texttt{algo} (Algorithm~\ref{alg:method-rank})
       \State $P \gets$ the first 10 posts of $R$ after the cursor
     \Else
-      \State $P \gets$ the next 10 posts of the mode: Explore by its score, the others newest first
+      \State $P \gets$ the next 10 posts of the mode: Explore by its score at \texttt{asOf} or $\mathit{now}$, the others newest first
     \EndIf
     \State store $P$ under $\mathit{key}$ for 10 seconds
     \State \Return $P$ and a cursor to its last post
@@ -195,9 +194,11 @@ The cursor carries $t$, so page 2 is ranked at the same time as page 1. Likes an
 \section{Interactions between components}
 \label{sec:design-sequence}
 
-Four sequence diagrams show who calls whom. The first three are the base of the real-time platform, and the last one is the new feed.
+Four sequence diagrams show who calls whom. The last one is the new feed.
 
-\textbf{The session.} A signed token tells a guard who the user is, usually without a database query. Its weak side is that it stays valid until it expires. So each request also checks two values in Redis (Figure~\ref{fig:design-session}): a blacklist of signed-out tokens, and the password version of the user. A password reset raises the version, and every token made before it is refused. A refused token gets 401, or counts as a guest on the routes that are open to guests. An entry of the blacklist lives only as long as its token, so it does not grow without end. The copy of the ban flag in the token can be 30 days old, so a write reads the flag from the database and answers 403 to a banned user.
+\textbf{The session.} A signed token carries the identity in the request, so the backend needs no table of sessions. Its weak side is that it stays valid until it expires. So the backend also reads two small values from Redis at each request (Figure~\ref{fig:design-session}): a blacklist of signed-out tokens, and the password version of the user. A password reset raises the version, and every token made before it is refused.
+
+This check has a cost: a signed-in request needs Redis, as it would with sessions stored there. The gain that is left is small: Redis keeps the ended tokens and a short-lived copy of the version, and not every session. A refused token gets 401, or counts as a guest on the routes that are open to guests. The copy of the ban flag in the token can be 30 days old, so a write reads the flag from the database and answers 403 to a banned user.
 
 \begin{figure}[htbp]
   \centering
@@ -206,7 +207,7 @@ Four sequence diagrams show who calls whom. The first three are the base of the 
   \label{fig:design-session}
 \end{figure}
 
-\textbf{A notification.} In Figure~\ref{fig:design-like} Alice likes a post of Bob, and every other notification works the same way. The row is saved first and pushed second, because a push reaches only the browsers that are open at that moment. The saved row is there for a user who comes back later. The answer to Alice does not wait for the push. Liking an own post creates no notification, and a post that Alice may not see gives 404.
+\textbf{A notification.} In Figure~\ref{fig:design-like} Alice likes a post of Bob, and every other notification works the same way. The row is saved first and pushed second, because a push reaches only the browsers that are open at that moment. The saved row is there for a user who comes back later. The answer to Alice does not wait for the push. Liking an own post creates no notification. A post that is deleted, or that waits for approval and is hidden from Alice, gives 404.
 
 \begin{figure}[htbp]
   \centering
@@ -217,7 +218,7 @@ Four sequence diagrams show who calls whom. The first three are the base of the 
 
 Each user has one \textbf{room}, named after the username. A user can have several tabs open, on several devices. With a room, a service needs only the name of the receiver, and not the list of open sockets. Redis passes the event on to the other backend processes. The server picks the room from the cookie. If the client could name it, anyone could listen to the messages of another user.
 
-\textbf{A direct message} uses the same rooms (Figure~\ref{fig:design-dm}). The message and the new time of the conversation are written in one transaction, so the order of the conversation list always agrees with the messages. A sender who is not a member, or who is in a block with the other member, gets 403. If Bob is offline, nothing is lost: the message waits in the database, and the unread count is computed from the time of the last read. Typing signals go to a separate room for each conversation, which only its members can join, and they are not stored.
+\textbf{A direct message} uses the same rooms (Figure~\ref{fig:design-dm}). The message and the new time of the conversation are written in one transaction, so the order of the conversation list always agrees with the messages. A sender who is not a member, or who is in a block with the other member, gets 403. If Bob is offline, nothing is lost: the message waits in the database, and the unread count is computed from the time of the last read.
 
 \begin{figure}[htbp]
   \centering
@@ -241,7 +242,7 @@ We push over a WebSocket and do not poll, because with polling a message waits f
 \section{Architecture}
 \label{sec:design-architecture}
 
-Breadit has a web frontend, one backend, and two data stores (Figure~\ref{fig:design-components}). The frontend has no database access, so every rule about who may see or change something is checked in one place, the backend. Its middleware only looks for a session cookie, to send visitors to the sign-in page early.
+Breadit has a web frontend, one backend, and two data stores (Figure~\ref{fig:design-components}). The frontend has no database access, so every rule about who may see or change something is checked in one place, the backend.
 
 \begin{figure}[htbp]
   \centering
@@ -250,7 +251,7 @@ Breadit has a web frontend, one backend, and two data stores (Figure~\ref{fig:de
   \label{fig:design-components}
 \end{figure}
 
-The backend serves 72 REST routes and the Socket.IO gateway in the same process. That is why a service that changes data can push the event itself, with no message queue between them. PostgreSQL holds the lasting data. Redis holds the short-lived state that all backend processes must share: cached pages, signed-out tokens, request counters, and the channel between the gateways. Uploaded files go to Cloudinary or to the local disk.
+The backend serves 72 REST routes and the Socket.IO gateway in the same process. That is why a service that changes data can push the event itself, with no message queue between them. PostgreSQL holds the lasting data, because follows, memberships and replies are relations, and the queries join them. Redis holds the short-lived state that all backend processes must share: cached pages, request counters, ended sessions, and the socket events that pass between processes.
 
 Table~\ref{tab:design-events} lists the events. New posts are not pushed into an open feed. A feed is ranked when the user opens or reloads it.
 
@@ -272,16 +273,16 @@ Table~\ref{tab:design-events} lists the events. New posts are not pushed into an
   \end{tabularx}
 \end{table}
 
-\textbf{The cache uses versions.} One write, such as a new follow, can change many cached pages, and their keys are not known in advance. So we do not search for keys to delete. Each user has a version number, and the key of a cached page contains it. A write that changes the feeds of this user, such as an own post, a follow or a block, raises the number. The next read then builds a new key and misses the cache, and the old pages expire. A like, or a new post of another user, does not raise it, so a feed page can be up to 10 seconds old. We accept this for a simpler cache. Where one write changes one known key, such as an unread count, the key is deleted.
+\textbf{The cache uses versions.} One write, such as a new follow, can change many cached pages, and their keys are not known in advance. So we do not delete these keys. Each user has a version number, and the key of a cached page contains it. An own post or its deletion, a follow, a block or a change of membership raises the number. The next read then builds a new key and misses the cache, and the old pages expire. A like, a repost, an edit or a new post of another user does not raise it, so a feed page can be up to 10 seconds old. We accept this for a simpler cache.
 
-\textbf{The listings share three rules.} The feeds, the search, the comments, the notifications and the conversations leave out blocked users, whichever of the two made the block. The feeds and the search also leave out deleted posts and posts that wait for approval. The filters test the listed post itself, not the original inside a repost.
+\textbf{The listings share three rules.} The feeds, the search, the comments, the notifications and the conversations leave out blocked users, whichever of the two made the block. The feeds and the search also leave out deleted posts and posts that wait for approval. Four gaps are open. A repost still shows an original that is deleted or whose author is blocked. The saved list keeps deleted posts. The hashtag page and the saved list do not filter blocked users. A like or a comment from a blocked user is still accepted.
 
-\textbf{One ranking package serves both sides} (Figure~\ref{fig:design-boundary}). If the backend and the evaluation each had their own score, the two could drift apart, and an offline result would no longer describe the live feed. The package has no database, no clock and no randomness, so the same input always gives the same order. The pool, the user features, the scores and the order come from the same functions on both sides. Only the likes, comments and reposts of a post are counted by a faster index in the evaluation, and a test checks that the scores are the same (Section~\ref{sec:impl-ranking}). Explore takes only its score from the package, and this score is BL2. Its candidates and its limit per author are its own.
+\textbf{One ranking package serves both sides} (Figure~\ref{fig:design-boundary}). If the backend and the evaluation each had their own score, the two could drift apart, and an offline result would no longer describe the live feed. The package has no database, no clock and no randomness, so the same input always gives the same order. The pool, the user features, the scores and the order come from the same functions on both sides; Section~\ref{sec:impl-eval} explains the one exception, how the reactions to a post are counted. Explore takes only its score from the package, and this score is BL2. Its candidates and its limit per author are settings of the app.
 
 \begin{figure}[htbp]
   \centering
   \thesisdiagram{fig4-10-ranking-boundary}{\textwidth}
-  \caption[One ranking package serves the live feed and the evaluation.]{One ranking package serves the live feed and the evaluation: both give it plain arrays and a time, both get back ordered post ids, and a parity test checks that the two orders are equal; orange marks the code that the thesis adds.}
+  \caption{One ranking package serves the live feed and the evaluation; orange marks the code that the thesis adds.}
   \label{fig:design-boundary}
 \end{figure}
 
@@ -289,9 +290,7 @@ Table~\ref{tab:design-events} lists the events. New posts are not pushed into an
 \section{Database}
 \label{sec:design-database}
 
-The database is PostgreSQL, and its schema has 25 tables. Figures~\ref{fig:design-erd} and~\ref{fig:design-erd-community} show 23 of them. \texttt{Account} and \texttt{Session} are left out, because no code reads them. The end of a line says how many rows can be on that side: two bars mean exactly one, a circle and a bar mean zero or one, and a circle and a crow's foot mean zero or more.
-
-The follow graph needs care with names. In \texttt{Follow}, \texttt{followerId} is the user who follows, and \texttt{followingId} is the followee. In Prisma, \texttt{User.followers} therefore means the accounts that this user follows.
+The database is PostgreSQL, and its schema has 25 tables. Figures~\ref{fig:design-erd} and~\ref{fig:design-erd-community} show 23 of them, with their keys and only some of the other fields. \texttt{Account} and \texttt{Session} are left out, because no code reads them. At the end of a line, two bars mean one row, a circle with a bar means none or one, and a circle with a crow's foot means none or many. In \texttt{Follow}, \texttt{followerId} is the user who follows, and \texttt{followingId} is the followee.
 
 \begin{figure}[htbp]
   \centering
@@ -310,10 +309,10 @@ The follow graph needs care with names. In \texttt{Follow}, \texttt{followerId} 
 The feed depends on four rules of this schema.
 
 \begin{itemize}[nosep]
-  \item \textbf{Every signal has a time.} Posts, likes, comments, follows and memberships store \texttt{createdAt}, so the ranking at time $t$ can read only what existed before $t$. Taking back a like deletes its row, so a ranking for a past time cannot see that like.
+  \item \textbf{Every signal has a time.} Posts, likes, comments, follows and memberships store \texttt{createdAt}, so the ranking at time $t$ can leave out what came later. A ranking for a past time is still not exact. Taking back a like, a follow or a membership deletes its row, and blocks, deletions and approvals are read as they are now.
   \item \textbf{A repost is a post.} It is a row of \texttt{Post} whose \texttt{rePostId} points to the original. The pool leaves these rows out and counts them as reposts of the original. The app never fills \texttt{parentPostId}, because a reply is a row of \texttt{Comment}.
   \item \textbf{A deleted post keeps its row.} \texttt{deletedAt} is set, and comments and reports can still point to it.
   \item \textbf{A community post has a state.} For the post of a plain member, \texttt{isApproved} is false until the owner or a moderator approves it.
 \end{itemize}
 
-Unique keys stop double memberships, blocks and community bans. \texttt{Like}, \texttt{SavedPosts} and \texttt{Follow} have no unique key on their pair of fields, so two fast requests can store the same row twice; this limit is still open (Section~\ref{sec:test-bugs}).
+Unique keys stop double memberships, blocks and community bans. \texttt{Like}, \texttt{SavedPosts} and \texttt{Follow} have no unique key on their pair of fields, so two fast requests can store the same row twice. In the ranking, a double follow counts once, but a double like counts twice. This limit is still open (Section~\ref{sec:test-bugs}).

@@ -11,9 +11,7 @@ A script compared all 248 macros of `p7-report/macros.csv` with their source cel
 | Two co-primary tests: `syn-W2M-M` and `digg2009` | setup, e2 | SP §1 H1; SP §7 "Primary W2 cell for H1" |
 | Tuning on validation items only, then frozen, then the test run | setup | SP §5 "Tuning"; SP §4 P7 status; `eval/config/runs/p7-*.json` (`split`, `testApprovedBy`) |
 | The gate moved to H-follow after validation results, before the test | setup | SP change log 0.25; SP §1 H0 |
-| On W0 validation, H is above BL2 almost only through the community term | setup | `p7-tune-worlds/tuning.csv`, `syn-W0-M`: 0/0 (= BL2) 0.014765; 16/0 0.015128; 0/16 0.020061; 16/16 0.020249 |
-| In the generator a community is a topic; follows are random in W0 | setup, h0 | SP §1 H0 |
-| Grids widened; the first choice of α was the top of the first grid on every dataset | setup | SP change log 0.25 (16 on the five synthetic worlds and on Digg) |
+| Grids widened after validation results, before the test | setup | SP change log 0.25; reasons in Section 3.6 |
 | The Orientation groups were computed after the test run, from the same rankings | setup, orient | SP change log 0.38; `p9-orient-groups/manifest.json` |
 | The table against BL0 was singled out after the test run; its rows are F2 rows of the test run | setup, foryou | IP change log 1.31 and §3.3 (F2, 84 comparisons, planned before the test) |
 | H takes the largest α on both main datasets; largest β on W2M | tuning | `p7-tune-main/tuning.csv`, column `chosen`; grid in SP §7 |
@@ -23,12 +21,11 @@ A script compared all 248 macros of `p7-report/macros.csv` with their source cel
 | Left out = the test item is not in the user's pool | leftout | IP §3.2 |
 | H0 gate uses the α chosen on W2M | h0 | `eval/config/runs/p7-h0.json` (H-follow, alpha 1024) |
 | H against BL2 over all users is not in F1, so no p-value | e1 | IP §3.3 (F1 groups); `p7-e4-terms/compare.csv` W2M all: 0.044944, 0.028036 to 0.062322, no p |
-| Digg: BL0, BL1, BL2t, BL6 above H, only BL3 below (BL2 equal at three decimals) | e1 | `p7-main/summary.csv`, Digg, K = 10, all, ndcg: BL0 0.026349, BL1 0.024622, BL2 0.023558, BL2t 0.027148, BL3 0.023409, BL6 0.025220, H 0.023595. H against BL1 is not significant (F2, Holm p 0.473) |
-| The rule of H1 (both conditions) | e2 | SP §1 H1; IP §3.4 |
+| Digg: H and BL2 equal at three decimals | e1 | `p7-main/summary.csv`, Digg, K = 10, all, ndcg: BL0 0.026349, BL1 0.024622, BL2 0.023558, BL2t 0.027148, BL3 0.023409, BL6 0.025220, H 0.023595. H against BL1 is not significant (F2, Holm p 0.473) |
+| The rule of H1 (both conditions), Holm level 0.05 | e2 | SP §1 H1; IP §3.4 |
 | Digg, K = 20: groups 0 and 0-4 meet both conditions, and the gains round to 0.000 | e2 | `p7-main/compare.csv` F1: group 0 0.000323 (0.000138 to 0.000530, Holm p 0.005599); 0-4 0.000221 (0.000123 to 0.000328, 0.001500). Group 1-4 does not: Holm p 0.050695 |
 | 20+ on W2M is the only F1 row at K = 10 that meets both conditions | e2 | `p7-main/compare.csv`, all 10 F1 rows at K = 10 |
 | The Orientation asks for Recall@10, 5 or fewer against more than 20 | orient | `.docs/Thesis_Orientation.md:112`; "agreed with the supervisor": glossary, "Direction A" |
-| The groups 0-4 and 0-5 differ by the users with exactly 5 interactions | orient | the definition of the groups; 194 and 174 users |
 | The live For You shows only posts of the user and the followees, no community post | foryou | `apps/backend/src/posts/posts.service.ts:275-285` |
 | BL0: posts of followees first, then the rest of the pool, each newest first | foryou | `packages/ranking/src/scorers.ts:9`, `:123`; `scorers.spec.ts:89` |
 | W2M: groups 5-19 and 20+ also significant against BL0 | foryou | `p7-main/compare.csv` F2: Holm p 0.012299 and 0.008399 |
@@ -37,20 +34,35 @@ A script compared all 248 macros of `p7-report/macros.csv` with their source cel
 | Largest gain at 5-19 followees, smallest at 20+, intervals overlap | e3 | `p7-e5-worlds/density.csv`: W2L 0.032 / 0.051 / 0.020, W2M 0.044 / 0.056 / 0.030, W2H 0.076 / 0.079 / 0.071 (bins 0, 5-19, 20+) |
 | One user in the bin 1-4 of each W2 world | e3 | `p7-e5-worlds/density.csv`, column `n` |
 | Digg: thousands of users in every bin; the interval of the bin 1-4 is just above 0, the others are not | e3 | `p7-main/density.csv`: n = 27824, 20292, 10563, 5894; bin 1-4 0.000012 to 0.000275 |
-| Two parts of H2 are not tested | e3 | SP §1 H2 (it also names "amount of friend engagement in the pool"); E3 bins by followees only |
+| H2 has no formal test, and two parts of it are not measured | e3, summary | Section 3.7; SP §1 H2 (it also names "amount of friend engagement in the pool"); E3 bins by followees only |
 | The ablations keep the α and β of H | e4 | `eval/config/runs/p7-e4-terms.json` |
 | H-follow over all users: the interval contains 0 | e4 | `p7-e4-terms/compare.csv` W2M all: 0.006540, -0.001261 to 0.014888 |
 | Group 0-4 on W2M: neither term alone reaches H; all three intervals contain 0 | e4 | `p7-e4-terms/compare.csv` W2M 0-4: H 0.023061 (-0.002358 to 0.051290), H-comm 0.012106 (-0.008449 to 0.032481), H-follow 0.007186 (-0.005916 to 0.021956) |
 | m = 5 fixed before the test; E4 tests 0, 2, 5, 10 | e4 | SP §7 "Prior strength m" |
 | W0, own tuning: the interval contains 0 | e5 | `p7-e5-worlds/compare.csv` W0 all: -0.000146 to 0.024458 |
-| W2L and W2M: the intervals overlap | e5 | `p7-e5-worlds/compare.csv`: 0.020691 to 0.050675 and 0.028036 to 0.062322 |
-| The shuffle moves the users of a post over the times of its engagements | e5 | `eval/src/harness/shuffle.ts:4-8` |
+| Neighbouring worlds overlap, W2L and W2H do not | e5 | `p7-e5-worlds/compare.csv`, all, K = 10: W0 -0.000146 to 0.024458, W1 0.016977 to 0.041302, W2L 0.020691 to 0.050675, W2M 0.028036 to 0.062322, W2H 0.057479 to 0.094563 |
 | Reversed ties: H and BL2 equal at three decimals, also in 0-4; the largest change is BL4 on W2M | e6 | `p7-main/summary.csv` against `p7-e6-ties/summary.csv`, K = 10: BL4 W2M -0.001206; next BL4 Digg -0.000866 |
 | Larger pool: 14 days, 4,000 posts; no test user left out | e8 | SP §7 "Larger pool"; `p7-e8-pool/leftout.csv` (`n_left_out` = 0) |
 | BL6 has the highest validation NDCG@10 of the baselines on W2M | e8 | `p7-tune-main/summary.csv`: 0.018159, next BL3 0.012013 |
 | One machine, one virtual user, page cache off, no failed request | e7 | `p7-e7/manifest.json`; `p7-e7/runs.csv` (`failed` = 0 in 15 runs) |
 | The machine was not idle | e7 | `p7-e7/manifest.json`, `loadAverageAtStart` 3.38 on 8 cores |
-| E7 was run a second time with the tuned weights | e7 | SP §4 P7, "E7 rerun" |
+| E7 was run twice; in the first run (α = β = 1) H had the highest median and the intervals overlapped | e7 | SP §4 P7, "E7 rerun"; `.docs/works/2026-11-12-p7-cost-benchmark/plan.md:61-65`: 36.9 [35.4, 38.4], 36.3 [36.0, 36.8], 38.1 [36.4, 38.4] ms |
+| The three medians differ by much less than the width of any interval | e7 | `p7-e7/latency.csv`: largest difference 0.042 ms, smallest width 0.390 ms (`chrono`) |
+| Digg, F2, all users: H significantly worse than BL0, BL2t, BL4, BL5, BL6; no significant difference with BL1; better than BL3 | intro, e1, summary | `p7-main/compare.csv`, `digg2009,F2,H,*,10,all`: BL0 -0.002754, BL2t -0.003553, BL4 -0.173048, BL5 -0.175250, BL6 -0.001625, BL3 0.000186 (Holm p 0.008399 each); BL1 -0.001028 (Holm p 0.472953) |
+| Digg, F2, group 0-4: H significantly worse than BL2t, BL4, BL5, BL6; better than BL0, BL1, BL3 | intro, e1, foryou, summary | same file, `0-4`: BL2t -0.002944, BL4 -0.178904, BL5 -0.176776, BL6 -0.000522, BL0 0.007006, BL1 0.008582, BL3 0.000203 (Holm p 0.008399 each) |
+| W2M, F2: H significantly better than all seven over all users, than none in group 0-4 | e1, summary | same file, `syn-W2M-M,F2,H,*,10`: all: Holm p 0.008399 for each; 0-4: Holm p 0.282072 to 0.615938 |
+| 0.008 is the smallest Holm p possible in F2, and 0.002 (0.0015) in F1 | e1, e2 | Section 3.7: 84 and 15 comparisons, 10,000 flips; 84/10001 = 0.008399, 15/10001 = 0.0015 |
+| The upper end of the interval of W2M 0-4 is above the gain over all users | e2 | `p7-main/compare.csv` 0.051290; `p7-e4-terms/compare.csv` all 0.044944 |
+| W2L and W2H, group 0-4: close to 0 with 0 in the interval; interval above 0 | e2 | `p7-e5-worlds/compare.csv`, K = 10, `0-4`: W2L 0.002203 (-0.018941 to 0.023881), W2H 0.048015 (0.022661 to 0.076528); "reported as a sweep": SP §1 H1 |
+| W2M: the gain does not grow at every step of history | e2 | `p7-main/compare.csv` F1: 0.027498 (0), 0.020784 (1-4), 0.030517 (5-19), 0.078425 (20+) |
+| Digg, 5 or fewer: only the NDCG@10 interval is above 0 | orient | `p9-orient-groups/groups.csv`: ndcg 0-5 0.000101 (0.000011 to 0.000198); recall 0-5 -0.000043 to 0.000518; 21+ recall -0.000223 to 0.000134, ndcg -0.000064 to 0.000056 |
+| Users who follow nobody: more than half on W2M, more than two in five on Digg | foryou | `p7-main/density.csv`, bin 0: 280 of 541 and 27824 of 64573; the live feed for them: `posts.service.ts:275-285` |
+| 20 or more followees: the interval contains 0 in W2L and W2M | e3 | `p7-e5-worlds/density.csv`: -0.013423 to 0.056803 and -0.001751 to 0.067027 |
+| Digg: H-comm equals BL2 | e4 | `p7-e4-terms/compare.csv`, Digg, H-comm: all differences 0.000000 |
+| W2M: the intervals of m = 0, 2, 5, 10 overlap | e4 | `p7-e4-m{0,2,10}/compare.csv` and `p7-e4-terms/compare.csv`, all: 0.031626 to 0.063190, 0.033208 to 0.069465, 0.028036 to 0.062322, 0.024963 to 0.058496 |
+| The full hybrid on W0: the interval contains 0, only just | h0, e5 | `p7-e5-worlds/compare.csv` lower end -0.000146; `p7-h0/compare.csv` lower end -0.000822 |
+| The shuffle test is the idea of Anagnostopoulos et al.; the test items differ after the shuffle | e5 | Section 3.5 (`sec:method-protocol`); report-map §7; `eval/src/harness/shuffle.ts:4-8` |
+| Larger pool, group 0-4: the interval of H against BL2 contains 0 | e8 | `p7-e8-pool/compare.csv`: 0.021179 (-0.001928 to 0.046161) |
 | The default feed rule | summary | SP §4 P7, "Default feed rule" |
 
 ## 2. Where the old text and the sources differ
@@ -77,7 +89,7 @@ A script compared all 248 macros of `p7-report/macros.csv` with their source cel
 | `\eOneWTwoMLeftOutAllN` | 49 | leftout | `p7-main/leftout.csv`, `syn-W2M-M/test/all`, `n_left_out` = 49 |
 | `\eOneDiggTestUsersAllN` | 68120 | leftout | `p7-main/leftout.csv`, `digg2009/test/all`, `n_test_users` = 68120 |
 | `\eOneDiggLeftOutAllN` | 3547 | leftout | `p7-main/leftout.csv`, `digg2009/test/all`, `n_left_out` = 3547 |
-| `\eTwoWTwoMNdcgTenZeroFourN` | 174 | leftout, orient | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/0-4`, `n` = 174 |
+| `\eTwoWTwoMNdcgTenZeroFourN` | 174 | leftout | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/0-4`, `n` = 174 |
 | `\eTwoDiggNdcgTenZeroFourN` | 20644 | leftout | `p7-main/compare.csv`, `digg2009/F1/H/BL2/10/0-4`, `n` = 20644 |
 | `\hZeroWZeroNdcgHFollowTenAllGain` | 0.001 | h0 | `p7-h0/compare.csv`, `syn-W0-M/none/H-follow/BL2/10/all`, `mean_diff` = 0.000770 |
 | `\hZeroWZeroNdcgHFollowTenAllCiLow` | -0.004 | h0 | `p7-h0/compare.csv`, `syn-W0-M/none/H-follow/BL2/10/all`, `ci_low` = -0.004285 |
@@ -90,10 +102,11 @@ A script compared all 248 macros of `p7-report/macros.csv` with their source cel
 | `\eOneWTwoMNdcgBLSixTenAllValue` | 0.011 | e1 | `p7-main/summary.csv`, `syn-W2M-M/test/BL6/10/all`, `ndcg` = 0.011376 |
 | `\eOneWTwoMCovHTenAllValue` | 0.210 | e1 | `p7-main/coverage.csv`, `syn-W2M-M/test/H/10`, `coverage` = 0.210107 |
 | `\eOneWTwoMCovBLTwoTenAllValue` | 0.250 | e1 | `p7-main/coverage.csv`, `syn-W2M-M/test/BL2/10`, `coverage` = 0.249756 |
-| `\eOneDiggNdcgHTenAllValue` | 0.024 | e1, foryou | `p7-main/summary.csv`, `digg2009/test/H/10/all`, `ndcg` = 0.023595 |
+| `\eOneDiggNdcgHTenAllValue` | 0.024 | e1 | `p7-main/summary.csv`, `digg2009/test/H/10/all`, `ndcg` = 0.023595 |
 | `\eOneDiggCovHTenAllValue` | 0.144 | e1 | `p7-main/coverage.csv`, `digg2009/test/H/10`, `coverage` = 0.143763 |
 | `\eOneDiggNdcgBLFourTenAllValue` | 0.197 | e1 | `p7-main/summary.csv`, `digg2009/test/BL4/10/all`, `ndcg` = 0.196643 |
 | `\eOneDiggNdcgBLFiveTenAllValue` | 0.199 | e1 | `p7-main/summary.csv`, `digg2009/test/BL5/10/all`, `ndcg` = 0.198845 |
+| `\eOneDiggNdcgHVsBLZeroTenAllPHolm` | 0.008 | e1, foryou | `p7-main/compare.csv`, `digg2009/F2/H/BL0/10/all`, `p_holm` = 0.008399 |
 | `\eTwoWTwoMNdcgTenZeroFourGain` | 0.023 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/0-4`, `mean_diff` = 0.023061 |
 | `\eTwoWTwoMNdcgTenZeroFourCiLow` | -0.002 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/0-4`, `ci_low` = -0.002358 |
 | `\eTwoWTwoMNdcgTenZeroFourCiHigh` | 0.051 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/0-4`, `ci_high` = 0.051290 |
@@ -104,19 +117,18 @@ A script compared all 248 macros of `p7-report/macros.csv` with their source cel
 | `\eTwoDiggNdcgTenZeroFourCiLowFull` | 0.000015 | e2 | `p7-main/compare.csv`, `digg2009/F1/H/BL2/10/0-4`, `ci_low` = 0.000015 |
 | `\eTwoDiggNdcgTenZeroFourCiHighFull` | 0.000225 | e2 | `p7-main/compare.csv`, `digg2009/F1/H/BL2/10/0-4`, `ci_high` = 0.000225 |
 | `\eTwoDiggNdcgTenZeroFourPHolm` | 0.335 | e2 | `p7-main/compare.csv`, `digg2009/F1/H/BL2/10/0-4`, `p_holm` = 0.335466 |
-| `\eTwoWTwoMNdcgTenFiveNineteenGain` | 0.031 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/5-19`, `mean_diff` = 0.030517 |
-| `\eTwoWTwoMNdcgTenFiveNineteenPHolm` | 0.378 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/5-19`, `p_holm` = 0.378362 |
 | `\eTwoWTwoMNdcgTenTwentyPlusGain` | 0.078 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/20+`, `mean_diff` = 0.078425 |
 | `\eTwoWTwoMNdcgTenTwentyPlusCiLow` | 0.048 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/20+`, `ci_low` = 0.047784 |
 | `\eTwoWTwoMNdcgTenTwentyPlusCiHigh` | 0.112 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/20+`, `ci_high` = 0.112212 |
 | `\eTwoWTwoMNdcgTenTwentyPlusPHolm` | 0.002 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/20+`, `p_holm` = 0.001500 |
+| `\eTwoWTwoMNdcgTenFiveNineteenGain` | 0.031 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/5-19`, `mean_diff` = 0.030517 |
+| `\eTwoWTwoMNdcgTenFiveNineteenPHolm` | 0.378 | e2 | `p7-main/compare.csv`, `syn-W2M-M/F1/H/BL2/10/5-19`, `p_holm` = 0.378362 |
 | `\orientWTwoMRecallTenZeroFiveGain` | 0.062 | orient | `p9-orient-groups/groups.csv`, `syn-W2M-M/0-5/recall/10`, `mean_diff` = 0.061856 |
 | `\orientWTwoMRecallTenZeroFiveCiLow` | 0.015 | orient | `p9-orient-groups/groups.csv`, `syn-W2M-M/0-5/recall/10`, `ci_low` = 0.015464 |
 | `\orientWTwoMRecallTenZeroFiveCiHigh` | 0.108 | orient | `p9-orient-groups/groups.csv`, `syn-W2M-M/0-5/recall/10`, `ci_high` = 0.108247 |
 | `\orientWTwoMNdcgTenZeroFiveGain` | 0.038 | orient | `p9-orient-groups/groups.csv`, `syn-W2M-M/0-5/ndcg/10`, `mean_diff` = 0.038312 |
 | `\orientWTwoMNdcgTenZeroFiveCiLow` | 0.011 | orient | `p9-orient-groups/groups.csv`, `syn-W2M-M/0-5/ndcg/10`, `ci_low` = 0.010798 |
 | `\orientWTwoMNdcgTenZeroFiveCiHigh` | 0.068 | orient | `p9-orient-groups/groups.csv`, `syn-W2M-M/0-5/ndcg/10`, `ci_high` = 0.068386 |
-| `\orientWTwoMZeroFiveN` | 194 | orient | `p9-orient-groups/groups.csv`, `syn-W2M-M/0-5/recall/10`, `n` = 194 |
 | `\orientWTwoMRecallTenTwentyOnePlusGain` | 0.141 | orient | `p9-orient-groups/groups.csv`, `syn-W2M-M/21+/recall/10`, `mean_diff` = 0.141304 |
 | `\orientWTwoMNdcgTenTwentyOnePlusGain` | 0.081 | orient | `p9-orient-groups/groups.csv`, `syn-W2M-M/21+/ndcg/10`, `mean_diff` = 0.080982 |
 | `\eOneWTwoMNdcgHVsBLZeroTenAllGain` | 0.049 | foryou | `p7-main/compare.csv`, `syn-W2M-M/F2/H/BL0/10/all`, `mean_diff` = 0.049153 |
@@ -132,8 +144,6 @@ A script compared all 248 macros of `p7-report/macros.csv` with their source cel
 | `\eOneDiggNdcgHVsBLZeroTenFiveNineteenPHolm` | 0.231 | foryou | `p7-main/compare.csv`, `digg2009/F2/H/BL0/10/5-19`, `p_holm` = 0.230977 |
 | `\eOneDiggNdcgHVsBLZeroTenTwentyPlusGain` | -0.016 | foryou | `p7-main/compare.csv`, `digg2009/F2/H/BL0/10/20+`, `mean_diff` = -0.015893 |
 | `\eOneDiggNdcgHVsBLZeroTenAllGain` | -0.003 | foryou | `p7-main/compare.csv`, `digg2009/F2/H/BL0/10/all`, `mean_diff` = -0.002754 |
-| `\eOneDiggNdcgHVsBLZeroTenAllPHolm` | 0.008 | foryou | `p7-main/compare.csv`, `digg2009/F2/H/BL0/10/all`, `p_holm` = 0.008399 |
-| `\eOneDiggNdcgBLZeroTenAllValue` | 0.026 | foryou | `p7-main/summary.csv`, `digg2009/test/BL0/10/all`, `ndcg` = 0.026349 |
 | `\eThreeWTwoLNdcgTenZeroGain` | 0.032 | e3 | `p7-e5-worlds/density.csv`, `syn-W2L-M/0/H/BL2`, `mean_diff` = 0.032305 |
 | `\eThreeWTwoMNdcgTenZeroGain` | 0.044 | e3 | `p7-e5-worlds/density.csv`, `syn-W2M-M/0/H/BL2`, `mean_diff` = 0.044167 |
 | `\eThreeWTwoHNdcgTenZeroGain` | 0.076 | e3 | `p7-e5-worlds/density.csv`, `syn-W2H-M/0/H/BL2`, `mean_diff` = 0.075542 |
@@ -162,9 +172,3 @@ A script compared all 248 macros of `p7-report/macros.csv` with their source cel
 | `\eSixWTwoMNdcgBLFourTenAllValueFull` | 0.007869 | e6 | `p7-e6-ties/summary.csv`, `syn-W2M-M/test/BL4/10/all`, `ndcg` = 0.007869 |
 | `\eEightWTwoMNdcgHTenAllValue` | 0.048 | e8 | `p7-e8-pool/summary.csv`, `syn-W2M-M/test/H/10/all`, `ndcg` = 0.048385 |
 | `\eEightWTwoMNdcgBLTwoTenAllValue` | 0.008 | e8 | `p7-e8-pool/summary.csv`, `syn-W2M-M/test/BL2/10/all`, `ndcg` = 0.008322 |
-| `\eSevenChronoMedian` | 35.851 | e7 | `p7-e7/latency.csv`, `chrono`, `median_ms` = 35.850500 |
-| `\eSevenEngagementMedian` | 35.879 | e7 | `p7-e7/latency.csv`, `engagement`, `median_ms` = 35.878500 |
-| `\eSevenSocialMedian` | 35.836 | e7 | `p7-e7/latency.csv`, `social`, `median_ms` = 35.836250 |
-| `\eSevenChronoQueriesMean` | 19.650 | e7 | `p7-e7/queries.csv`, `chrono`, `mean` = 19.650000 |
-| `\eSevenEngagementQueriesMean` | 19.630 | e7 | `p7-e7/queries.csv`, `engagement`, `mean` = 19.630000 |
-| `\eSevenSocialQueriesMean` | 19.700 | e7 | `p7-e7/queries.csv`, `social`, `mean` = 19.700000 |

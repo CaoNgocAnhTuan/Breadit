@@ -29,7 +29,7 @@ What needs your decision, and where the text took the more careful wording. Fill
 
 - Likes and comments have no block check: when Bob has blocked Alice, she can still like his post through the API, and Bob gets the notification (`interactions.service.ts`, `comments.service.ts`, `notifications.service.ts`).
 - A quote reads no hashtags and no mentions from its text, and a repost or an edit does not raise the feed cache version, so the author's own feed can be up to 10 seconds old.
-- The hashtag page does not filter blocked users.
+- The hashtag page and the saved list do not filter blocked users.
 
 These are not in the Bugs Report. Use `/bugfix` if you want them fixed; the report does not hide them (Chapter 4 says what the filters test).
 

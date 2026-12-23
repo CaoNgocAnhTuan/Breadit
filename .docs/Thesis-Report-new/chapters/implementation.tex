@@ -11,7 +11,7 @@
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.8}
 
-This chapter describes how Breadit is built, and why the offline numbers of Chapter 6 describe the live feed. The first four sections cover the platform. The next three follow the ranking, from the request of a user (Section~\ref{sec:impl-feed}) to the shared ranking package (Section~\ref{sec:impl-ranking}) and the evaluation code (Section~\ref{sec:impl-eval}). The last two explain how the results are rebuilt and how the code is tested.
+This chapter describes how Breadit is built. It also shows why the numbers of Chapter 6 for BL0, BL2 and $H$ hold for the three \texttt{algo} feeds of the app. A user must choose these feeds, and $H$ runs there with the weights tuned on the synthetic world W2M. The first four sections cover the platform. The next three follow the ranking, from the request of a user (Section~\ref{sec:impl-feed}) to the shared ranking package (Section~\ref{sec:impl-ranking}) and the evaluation code (Section~\ref{sec:impl-eval}). The last two explain how the results are rebuilt and how the code is tested.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Technology}
@@ -43,7 +43,7 @@ The platform and the evaluation code are written in TypeScript, and outside the 
   \end{tabularx}
 \end{table}
 
-Versions are fixed, so that another machine installs the same software. The lockfile holds the exact version of each package, npm refuses another major version of Node.js, and the Docker images are pinned by digest. One mismatch remains: the WebSocket packages of NestJS are at version 11 while its core is at version 10. They work together, but npm needs the option \texttt{-{}-legacy-peer-deps} when a backend dependency is added.
+Versions are fixed, so that another machine installs the same software. The lockfile holds the exact version of each package, npm refuses another major version of Node.js, and the Docker images are pinned by digest.
 
 Docker Compose starts the whole system as four services: PostgreSQL, Redis, the backend and the frontend. The backend container first applies the 19 Prisma migrations of the repository, so the database schema never depends on a manual change.
 
@@ -72,44 +72,40 @@ The code is one repository with five npm packages (Table~\ref{tab:impl-workspace
   \end{tabularx}
 \end{table}
 
-The direction of these imports is a rule. No package imports \texttt{eval}, so evaluation code cannot reach users. The ranking package imports nothing from outside its own folder, except modules of Node.js itself, and a test fails if that changes. A second test allows the Prisma client in only one file of \texttt{eval}, the loader of Section~\ref{sec:impl-eval}.
-
-Only the frontend uses the types in \texttt{@breadit/shared}. The compiler therefore does not check that the backend answers in the same form.
+No package imports \texttt{eval}, so evaluation code cannot reach users; only tests of the backend read its configuration files. The ranking package imports nothing from outside its own folder, except modules of Node.js itself, and a test fails if that changes.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{The backend}
 \label{sec:impl-backend}
 
-\textbf{Structure.} The backend has 18 NestJS modules under one root module: 15 for features, such as posts, communities and the feed, and three for infrastructure (Prisma, Redis and the cache). Its 13 controllers offer 72 REST routes, all under \texttt{/api}. Controllers read the request, and services hold the logic and the database queries.
+\textbf{Structure.} The backend has 18 NestJS modules under one root module. A module groups the code of one feature. Of the 18, 15 are for features, such as posts, communities and the feed, and three are for infrastructure (Prisma, Redis and the cache). The 13 controllers of the backend offer 72 REST routes, all under \texttt{/api}. Controllers read the request, and services hold the logic and the database queries.
 
-One function, \texttt{setupApp}, applies the global settings: cookies, uploads, allowed origin, validation of request bodies and one JSON shape for errors. The integration tests call the same function, so they test the app with its real settings. A global rate limit counts requests in Redis, by default 1,000 per minute for each route and IP address.
+One function, \texttt{setupApp}, applies the global settings: cookies, uploads, allowed origin, validation of request bodies and one JSON shape for errors. The integration tests call the same function, so they test the app with its real settings. The global rate limit (NFR3) counts requests in Redis. Important settings are read once, at the start, and a wrong value, such as an unknown default ranking, stops the backend.
 
-Important settings are read once, at the start. A wrong value, such as an unknown default ranking, stops the backend.
+\textbf{Authentication.} A login compares the password with its bcrypt hash and puts a signed JSON Web Token in the cookie \texttt{breadit\_session}, which scripts in the page cannot read. The function \texttt{readSession} checks this token, the blacklist and the password version (Section~\ref{sec:design-sequence}), for the routes and for every new socket.
 
-\textbf{Authentication.} A login compares the password with its bcrypt hash and puts a signed JSON Web Token in the cookie \texttt{breadit\_session}, which scripts in the page cannot read. The token is valid for 30 days. A signature alone cannot be taken back, so the server also checks two facts that can change:
+Access to a route is decided by guards. A guard is code that runs before the route and can refuse the request. The guards of a route answer up to three questions, in this order:
 \begin{itemize}[nosep]
-  \item \textit{Logout.} The id of a logged-out token stays on a list in Redis until the token would have expired.
-  \item \textit{Password reset.} Each user has a password version, and each token carries the version it was made with. A reset raises the version, which ends every older session.
+  \item \textit{Who is the user?} \texttt{JwtAuthGuard} refuses a request without a valid session. On public routes, \texttt{OptionalJwtAuthGuard} lets it continue as a guest.
+  \item \textit{Is the user banned?} \texttt{BannedUserGuard} reads the answer from the database and not from the token.
+  \item \textit{Is the action allowed?} \texttt{EmailVerifiedGuard} asks for a confirmed email address (FR2), and \texttt{RolesGuard} for the admin role.
 \end{itemize}
-The function \texttt{readSession} makes these checks for the routes and for every new socket.
 
-Each route names its guards, in order. \texttt{JwtAuthGuard} calls \texttt{readSession} and sets the user of the request; \texttt{OptionalJwtAuthGuard} does the same on public routes, and lets a request without a valid session continue as a guest. The other guards build on that user. \texttt{BannedUserGuard} reads the ban from the database, because the token may be weeks old. \texttt{EmailVerifiedGuard} blocks posting, reacting and messaging until the email address is confirmed, and \texttt{RolesGuard} keeps the admin routes for administrators.
+\textbf{Cache.} Section~\ref{sec:design-architecture} explains why cached pages have a version number. In the code this takes two calls of \texttt{CacheService}. A read puts the number \texttt{v:user} of the viewer into its key, and a write raises that number for the users it concerns. Lists whose key is known, such as the followees of one user, are deleted directly. The cache can be switched off, and it is off in the parity test and in the cost benchmark, so that both measure the ranking.
 
-\textbf{Cache.} Section~\ref{sec:design-architecture} explains why cached pages have a version number. In the code this takes two calls of \texttt{CacheService}. A read puts the number \texttt{v:user} of the viewer into its key, and a write raises that number for the users it concerns. It rises, for example, when a user publishes a post, follows or blocks somebody, joins a community or reads a notification. Lists whose key is known, such as the followees of one user, are deleted directly. When an entry has to be rebuilt, a short lock in Redis lets one request do the work while the others wait for a moment. The cache can be switched off, and it is off in the parity test and in the cost benchmark, so that both measure the ranking.
-
-\textbf{Rules for every listing.} A rule that holds in many queries is written once and called everywhere. \texttt{getAllBlockedPeerIds} returns the users who are blocked in either direction, and seven services use it. \texttt{engagementSelect} defines how likes, comments and reposts are counted, so a post shows the same numbers in a feed, in search and on a profile. \texttt{canSeePost} decides who may open a community post that still waits for approval.
+\textbf{Rules shared by the listings.} A rule that many queries need is written once. \texttt{getAllBlockedPeerIds} returns the users who are blocked in either direction. Seven services use it, but the hashtag page and the saved posts do not filter blocked users yet. \texttt{engagementSelect} defines how likes, comments and reposts are counted, so a post shows the same numbers in a feed, in search and on a profile. \texttt{canSeePost} decides who may open a community post that still waits for approval.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{The real-time layer}
 \label{sec:impl-realtime}
 
-One Socket.IO gateway, \texttt{NotificationsGateway}, holds the real-time code of the server. It runs in the same process as the REST routes, so a service can push an event as soon as it has changed the data. Table~\ref{tab:design-events} lists the events.
+One gateway, \texttt{NotificationsGateway}, holds the real-time code of the server. A gateway is the class that handles the socket events. It runs in the same process as the REST routes, and Table~\ref{tab:design-events} lists its events.
 
-\textbf{Who a socket is.} The server decides which user a socket belongs to, and never asks the client. The browser opens one socket and sends its cookies with the first request. Before the connection exists, the gateway checks the session cookie with \texttt{readSession} and refuses a missing, invalid or ended session. It then puts the socket into the room of that user, named after the username. The client still announces a username after it connects, but the gateway ignores the value. Without this rule, any client could name another user and read their events.
+\textbf{Who a socket is.} The browser opens one socket and sends its cookies with the first request. Before the connection exists, the gateway checks the session cookie with \texttt{readSession} and refuses a missing, invalid or ended session. It then puts the socket into the room of that user. Section~\ref{sec:design-sequence} explains why the client cannot choose the room.
 
 \textbf{Rooms.} The room of a user carries notifications, direct messages and the notice of a ban. A conversation has a second room for the typing signals. The gateway lets a socket join it only after the database confirms that the user is a member of the conversation. A socket can send typing signals only to a room that it has joined, and the signal carries the username of the session.
 
-\textbf{Save first, push second.} A notification or a message is written to PostgreSQL before it is pushed. The push is allowed to fail: a user who is offline misses the event, but finds the saved row when the list is opened. A user gets no notification for their own action.
+\textbf{Notifications.} Every notification goes through the method \texttt{emit} of the notifications service, which saves the row and then pushes it (Figure~\ref{fig:design-like}).
 
 \textbf{More than one process.} If the backend runs as several processes, the receiver of an event may be connected to another process than the sender. The gateway therefore uses the Redis adapter of Socket.IO, which passes each event through Redis to all processes. Our Docker setup starts one backend process, so this path is in place but not tested with several. The thesis checks that events arrive (Chapter 8) and does not measure how fast.
 
@@ -119,21 +115,21 @@ One Socket.IO gateway, \texttt{NotificationsGateway}, holds the real-time code o
 
 \textbf{The request path.} The four tabs of the home page and the community pages get their posts from one route, \texttt{GET /api/posts}, and one method, \texttt{PostsService.findAll}. It checks the options, reads the clock once, looks in the cache, and then chooses the query or the ranking that belongs to the request. Algorithm~\ref{alg:design-feedpage} gives the branches.
 
-\textbf{The option \texttt{algo}.} A logged-in user can choose how For You is ordered. The values \texttt{chrono}, \texttt{engagement} and \texttt{social} run the methods BL0, BL2 and $H$ of Chapter 3, and the home page offers them as three links under the tab. An unknown value, or \texttt{algo} on another feed, is refused with an error. The setting \texttt{FEED\_DEFAULT\_ALGO} chooses the order for a request without \texttt{algo}. When it is not set, For You keeps the query it had before this work: the posts of the user and of the followees, newest first, without community posts. BL0 stands for this feed in the evaluation but is not the same feed. It adds the rest of the pool after the followees' posts, so that it ranks the same posts as every other method.
+\textbf{The option \texttt{algo}.} The home page offers the three orders of For You as links under the tab. The values \texttt{chrono}, \texttt{engagement} and \texttt{social} run the methods BL0, BL2 and $H$ of Chapter 3. The setting \texttt{FEED\_DEFAULT\_ALGO} chooses the order for a request without \texttt{algo}. It is not set now, so For You keeps the query it had before this work: the posts of the user and of the followees, newest first, without community posts. BL0 stands for this feed but is not the same feed (Section~\ref{sec:method-baselines}).
 
-\textbf{The feed service.} \texttt{FeedService.rank} returns the whole ranked pool of a user at a time $t$, as pairs of post id and score. It never reads the clock, because $t$ is an argument, and it contains no ranking rule. Its own work is to load rows from PostgreSQL and turn them into plain arrays, with every time in whole seconds. Listing~\ref{lst:impl-rank-call} shows the method without the queries.
+\textbf{The feed service.} \texttt{FeedService.rank} returns the whole ranked pool of a user at a time $t$, as pairs of post id and score. It never reads the clock, because $t$ is an argument, and it contains no score and no sort order. Its own work is to load rows from PostgreSQL and turn them into plain arrays, with every time in whole seconds. Listing~\ref{lst:impl-rank-call} shows the method without the queries, the conversion of rows, the types and the case of an empty pool.
 
 \begin{lstlisting}[language=JavaScript, caption={\texttt{FeedService.rank}, shortened: the backend loads the data, and the five functions of the ranking package do the rest.}, label=lst:impl-rank-call]
 async rank(userId, algo, asOfSec) {
   const asOf = { t: asOfSec };
-  // queries: posts of the window; follows, memberships and
-  // positives of the user, with their times; blocked users
+  // queries, then rows to plain arrays: candidates (the root posts
+  // of the window), follows, memberships, positives, blocked users
   const uf = userFeaturesAsOf(userId, asOf,
     { follows, memberships, positives, postInfo });
   const pool = buildPool(
     { user: userId, asOf, candidates, blocked, earlierPositives },
     POOL_PARAMS);
-  // queries: positives before t on the posts of the pool
+  // queries, then byPost: the positives before t of each pool post
   const feats = new Map();
   for (const post of pool)
     feats.set(post.id,
@@ -151,15 +147,15 @@ async rank(userId, algo, asOfSec) {
 }
 \end{lstlisting}
 
-The first query shows how strict this separation is. It selects the root posts of the window with no limit on their number, and it also returns deleted posts and posts that wait for approval. Dropping them and applying the cap are rules of the pool, so \texttt{buildPool} does both. A copy of these rules in SQL could drift away from the rules of the evaluation. Only the window is checked in both places, to keep the query small.
+The first query shows how the work is divided. It has no limit on the number of posts, and it also returns deleted posts and posts that wait for approval. Dropping them and applying the cap are rules of the pool, so \texttt{buildPool} does both. A copy of these rules in SQL could drift away from the rules of the evaluation. Two rules stay in the queries: only root posts are candidates, and deleted comments and reposts do not count. The time limits on posts and positives are checked in both places, to keep the queries small.
 
-\textbf{The settings of the method.} The window, the cap, the prior strength $m$ and the weights $\alpha$ and $\beta$ of the live feed are in one file, \texttt{feed.constants.ts}. The weights are the values tuned on the synthetic data (\tuneWTwoMHChosen, written as $\alpha/\beta$). Unit tests compare all five with the configuration files of the evaluation, so the two sides cannot use different values without a failing test.
+\textbf{The settings of the method.} The window, the cap, the prior strength $m$ and the weights $\alpha$ and $\beta$ of the live feed are in one file, \texttt{feed.constants.ts}. The weights are the values tuned on W2M (\tuneWTwoMHChosen, written as $\alpha/\beta$). Unit tests compare all five with the configuration files of the evaluation, so the two sides cannot use different values without a failing test.
 
-\textbf{Paging at one time.} A page has 10 posts. The cursor of the next page holds the time $t$ of the ranking, and the score and the id of the last post shown. The backend ranks the pool again at the same $t$ and continues after that post. A post or a like that arrives after $t$ is not visible at $t$, so new activity cannot move posts between two pages. A removed like can, because its row is gone. The price of this design is that each page ranks the whole pool. A finished page stays in the cache for 10 seconds, and a cursor older than 24 hours is refused.
+\textbf{Paging at one time.} The cursor holds the time $t$ of the ranking, and the score and the id of the last post shown (Section~\ref{sec:design-activity}). The backend ranks the pool again at $t$ and continues after that post. New likes and new posts cannot move a post between two pages. Taking something back can (a like, a follow, a membership), and so can a block, a deletion or an approval, because these are read as they are now.
 
 \textbf{A time for tests.} The parameter \texttt{asOf} asks for the feed of a past moment, which the parity test needs. The backend refuses to start in production when this parameter is switched on.
 
-\textbf{Explore.} The Explore feed calls the score function of BL2 from the same package. Its choice of posts is its own: the 400 newest posts of the last 7 days, without community posts, and at most three posts of one author. The evaluation therefore compares the Explore \textit{score} on the shared pool, not the whole Explore page.
+\textbf{Explore.} The Explore feed takes only its score from the package, the score of BL2. Its choice of posts is its own (FR22). The evaluation therefore compares the Explore \textit{score} on the shared pool, not the whole Explore page.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{The ranking package}
@@ -189,10 +185,10 @@ The first query shows how strict this separation is. It selects the root posts o
     \toprule
     Step & Live feed & Evaluation \\
     \midrule
-    Load the data & rows from PostgreSQL & CSV files \\
+    Load the data & rows from PostgreSQL & CSV files, read through an index \\
     Time $t$ & clock of the request, or the cursor & $t_u$ and the id of the test event \\
     User features, pool & \multicolumn{2}{l@{}}{the same functions: \texttt{userFeaturesAsOf}, \texttt{buildPool}} \\
-    Post features & \texttt{postFeaturesAsOf} & a faster index, tested against \texttt{postFeaturesAsOf} \\
+    Post features & \texttt{postFeaturesAsOf} & the index, tested against \texttt{postFeaturesAsOf} \\
     Score and sort & \multicolumn{2}{l@{}}{the same functions: \texttt{scorer}, \texttt{rankPool}} \\
     \bottomrule
   \end{tabularx}
@@ -200,9 +196,9 @@ The first query shows how strict this separation is. It selects the root posts o
 
 Four of the five functions are the same code on both sides. The features of a post are the exception, which Section~\ref{sec:impl-eval} explains.
 
-\textbf{The parity test} covers what the package cannot: the queries, the conversion of rows, the settings and the paging. The evaluation draws 100 pairs of a user and a time from the synthetic data, 25 for each history group, and stores its order for each pair and each value of \texttt{algo}. The same dataset is loaded into PostgreSQL, and the real backend is asked for the same feeds. Two things must be equal: the complete order from \texttt{FeedService.rank}, compared by hash, and the first 20 posts from two pages of the REST route.
+\textbf{The parity test} covers what the package cannot: the queries, the conversion of rows, the settings and the paging. The evaluation draws 100 pairs of a user and a time from the synthetic data, 25 for each history group, and stores its order for each pair and each value of \texttt{algo}. The same dataset is loaded into PostgreSQL, and the real backend is asked for the same feeds. Two things must be equal: the complete order from \texttt{FeedService.rank}, compared by hash, and the first 20 posts from two pages of the REST route. The test passes for all 100 pairs (Table~\ref{tab:test-levels}). It is started by hand or by the command of Section~\ref{sec:impl-repro}.
 
-The parity test has a limit. The synthetic data has no blocked users, no deleted posts and no posts that wait for approval, so the test says nothing about these rules. Integration tests cover them with small examples made by hand.
+The parity test has limits. It is a sample: 100 pairs at random times, from one synthetic dataset, for the three methods behind \texttt{algo}. Digg 2009 is never loaded into the app, so for Digg the link is only the shared package and the tests of the index. The pairs have no event id, so the rule for events in the same second is not compared. The data also has no blocked users, nothing deleted and nothing that waits for approval; other tests cover these rules with small examples.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{The evaluation code}
@@ -214,9 +210,9 @@ The package \texttt{@breadit/eval} turns datasets into the numbers of Chapter 6.
 
 \textbf{Random numbers.} All randomness comes from one master seed, but each stage has its own stream: users, follows, communities, posts, interactions, bootstrap and so on. A stream is seeded from the hash of the master seed and the name of the stage. A new stage therefore does not change the numbers of the others. The streams are also the same for every synthetic world, so two worlds differ because of their settings and not because of other random draws.
 
-\textbf{Runs.} A run is described by one JSON file, which names the datasets, the split, the methods and the parameters. There are 13 such files. The file is checked before any data is loaded, and an unknown key or a missing parameter stops the run. Two guards protect the test split. A run on it needs the written approval of the author in its file, and no command-line option can change the split. The ten files for the test split were written by a program from the results of the tuning, so no tuned value was copied by hand.
+\textbf{Runs.} A run is described by one JSON file, which names the datasets, the split, the methods and the parameters. There are 13 such files. The file is checked before any data is loaded, and an unknown key or a missing parameter stops the run. Two guards protect the test split. A run on it needs the written approval of the author in its file, and no command-line option can change the split. They prevent a mistake, not a second run: the configurations are frozen, so a repeat gives the same result. The ten files for the test split were written by a program from the results of the tuning, so no tuned value was copied by hand.
 
-\textbf{Features of a post.} The evaluation ranks for tens of thousands of users, so its runs read the features of a post from a faster index of their own and do not call \texttt{postFeaturesAsOf}. Tests check that both ways give the same scores, and that complete runs on two small datasets write the same bytes. The parity test covers this step too, because its expected orders come from the index.
+\textbf{The index.} The evaluation ranks for tens of thousands of users, so its runs do not call \texttt{postFeaturesAsOf}, which reads every event it is given. They use an index that keeps the events of each post in time order, with running totals. The counts at a time $t$ are then found by a binary search, and the followees who engaged are read from their own histories. The index also selects the posts of the window and the history of the user. Tests compare each of these with the plain rules, and complete runs on two small datasets write the same bytes when \texttt{postFeaturesAsOf} is used instead. The parity test covers the index too, because its expected orders come from it.
 
 \textbf{Checks on the evaluation itself.} Three kinds of tests look for errors that would produce wrong but believable numbers. The first compares a run on a tiny dataset with ranks worked out by hand. The second changes the events after a user's test time and expects the same result for that user, which would fail if future data leaked in. The third repeats a run and expects the same bytes.
 
@@ -232,7 +228,7 @@ One command, \texttt{npm run thesis:repro}, rebuilds every result that must be i
   \item repeat the baseline run and the two tuning runs, and check that the test configurations still follow from the tuning;
   \item repeat the ten test runs, with the H0 gate first;
   \item draw the parity sample again, load the dataset into PostgreSQL and run the parity test;
-  \item write the macros, the tables and the data of the charts, and compare the SHA-256 of every file with the recorded one.
+  \item compute the group comparison that was added after the test, write the macros, the tables and the data of the charts, and compare the SHA-256 of every file with the recorded one.
 \end{enumerate}
 The first step that fails stops the command. It succeeds only if every hash is equal.
 
@@ -244,7 +240,9 @@ It leaves out the cost experiment E7. Times differ on each run, so they belong t
 \section{Tests}
 \label{sec:impl-tests}
 
-The tests follow the packages, and each level answers its own question. Unit tests check the rules of the ranking package and single parts of the backend, and need no database. Integration tests start the real backend with PostgreSQL and Redis, on a schema and a Redis database of their own, and connect real Socket.IO clients to the gateway. The evaluation code has its own tests (Section~\ref{sec:impl-eval}). The frontend has none; only the type check and the linter cover it. The parity test stands above these levels, because it is the only one that compares the two programs with each other. The backend and the evaluation could each pass their own tests and still order a feed differently, and then the numbers of Chapter 6 would not describe the live feed. Every change to the feed, the pool, the features or the package must therefore keep the parity test passing. Chapter 8 gives the number of tests at each level and their results.
+The parity test is the only one that compares the two programs with each other. The backend and the evaluation could each pass their own tests and still order a feed differently, and then the numbers of Chapter 6 would not hold for the \texttt{algo} feeds. Every change to the feed, the pool, the features or the package must therefore keep the parity test passing.
+
+The other levels each check one side. Unit tests check the rules of the ranking package and single parts of the backend, and need no database. Integration tests start the real backend with PostgreSQL and Redis, on a schema and a Redis database of their own, and connect real Socket.IO clients to the gateway. The evaluation code has its own tests (Section~\ref{sec:impl-eval}). The frontend has none; only the type check and the linter cover it. Chapter 8 gives the number of tests at each level and their results.
 \setlength{\emergencystretch}{0pt}
 \renewcommand{\topfraction}{0.7}
 \renewcommand{\bottomfraction}{0.3}

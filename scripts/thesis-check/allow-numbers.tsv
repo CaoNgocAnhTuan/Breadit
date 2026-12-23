@@ -1,6 +1,5 @@
 file	number	context	reason
 abstract.tex	95\%	interval	the level of the confidence interval, a setting of the method (Chapter 3)
-appendix.tex	0.25	minus 0.25 per hour	a weight of the BL2 formula, a setting frozen in super-plan section 7 (not a result)
 appendix.tex	1.0	arraystretch	row spacing of a table: layout setting, not a result
 appendix.tex	95\%	bootstrap	the level of the confidence interval, a setting of the method (Chapter 3)
 conclusion.tex	95\%	interval	the level of the confidence interval, a setting of the method (Chapter 3)
@@ -86,3 +85,9 @@ methodology.tex	0.3	on the main topic	interest share in the synthetic generator,
 methodology.tex	0.3	in steps of	step of the BL5 tuning grid, a frozen setting
 methodology.tex	0.0015	smallest possible adjusted	15/10,001: follows from the number of flips and the size of family F1, not a result
 methodology.tex	0.0084	smallest possible adjusted	84/10,001: follows from the number of flips and the size of family F2, not a result
+appendix.tex	0.0015	smallest possible value	15/10,001: follows from the number of flips and the size of family F1, not a result
+appendix.tex	0.0084	smallest possible value	84/10,001: follows from the number of flips and the size of family F2, not a result
+experiments-and-results.tex	0.05	Holm level	the significance level, a frozen setting of the protocol (super-plan section 7)
+test-cases-and-demonstration.tex	0.49	minipage	width of a figure in a pair: layout setting, not a result
+test-cases-and-demonstration.tex	0.65	minipage	width of a figure in a pair: layout setting, not a result
+test-cases-and-demonstration.tex	0.33	minipage	width of a figure in a pair: layout setting, not a result

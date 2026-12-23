@@ -15,7 +15,7 @@
 
 \label{ch:tests}
 
-This chapter checks that the platform does what Chapters 4 and 5 say. It gives the test results, eight test cases that guard a claim of the thesis, the problems that are still open, and a demonstration. The results of the experiments are in Chapter 6.
+This chapter checks that the platform does what Chapters 4 and 5 say. It gives the test results, eight test cases that guard a claim of the thesis, the problems that are still open, and a demonstration. FR and NFR are the requirements of Tables~\ref{tab:design-fr} and~\ref{tab:design-nfr}. The results of the experiments are in Chapter 6.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Test strategy}
@@ -47,7 +47,7 @@ All 1,074 automatic tests pass. Table~\ref{tab:test-levels} counts them by level
   \end{tabularx}
 \end{table}
 
-The automatic tests ran on the final code. The three manual checks did not: they are from the last manual run, before the last security fixes.
+The automatic tests ran on the final code. The three manual checks were made before the last security fixes. Of the three, only the demo was played again after these fixes, without the typing signal and the clicks in the admin console.
 
 Four things are not tested:
 \begin{itemize}[nosep]
@@ -83,7 +83,7 @@ Each case in Table~\ref{tab:test-cases} guards one claim of the thesis. TC1 to T
   \addlinespace
   TC2 & Ranks and metrics are computed correctly. & Runs the 13 methods on a tiny dataset (9 users, 12 posts, 33 interactions). For three users, the ranks were worked out by hand. & The ranks equal the hand work, and the result files equal the stored ones. \\
   \addlinespace
-  TC3 & No ranking uses data from the future. & Takes the users of the tiny dataset and 30 synthetic users. Deletes, changes or adds data after the test item of a user, and ranks again. & The results of this user do not change. \\
+  TC3 & No ranking uses data from the future. & Takes every test user of the tiny dataset and 30 synthetic users. Deletes, changes or adds data after the test item of the user, and ranks again. & The results of this user do not change. \\
   \addlinespace
   TC4 & A run can be repeated. & Runs one configuration twice, into two empty folders. & All files are equal, byte for byte. \\
   \midrule
@@ -96,7 +96,9 @@ Each case in Table~\ref{tab:test-cases} guards one claim of the thesis. TC1 to T
   TC8 & A socket gets its user from the cookie. & Alice connects and claims to be Bob. Carol sends Bob a direct message. & Bob gets the message, Alice does not. \\
 \end{longtable}}
 
-Two of these cases have a limit. TC1 finds only the calls that it knows, so TC4 also checks the effect: two runs give the same files. TC3 covers all users of the tiny dataset, but only a sample of the synthetic ones.
+The tests are in the files \path{determinism.spec.ts} (TC1), \path{run.test.ts} (TC2 and TC3), \path{commands.test.ts} (TC4), \path{feed.constants.spec.ts} (TC5), \path{parity.parity-spec.ts} (TC6), \path{feed-algo.it-spec.ts} (TC7) and \path{socket.it-spec.ts} (TC8).
+
+Three of these cases have a limit. TC1 finds only the calls that it knows. TC4 is a second check, because hidden randomness would make two runs differ. TC3 covers only a sample of the synthetic users. TC6 says nothing about blocked users, deleted posts and posts that wait for approval, because the synthetic data has none. Integration tests check these rules (FR23) on small examples.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Defects found and still open}
@@ -108,13 +110,13 @@ We found 48 problems in the app, by reading the code, running it, and working on
 
 The results of Chapter 6 are not affected, because no dataset has a duplicate row. In the live \texttt{social} feed, a follow that is stored twice counts once, and a test checks this. A duplicate like still raises the engagement score of a post. The fix is a database migration that deletes the duplicates and adds the keys.
 
-Two more open problems need the same kind of key: two fast requests can open two conversations between the same users, and one user can report a post many times. The other five are small, such as a like on a comment that is announced as a like on the post. In addition, some packages have known security problems, and their fix needs a new major version of the backend framework. This should be done before the app is open to the public.
+Two more open problems need the same kind of key: two fast requests can open two conversations between the same users, and one user can report a post many times. The other five are small, such as a like on a comment that is announced as a like on the post. In addition, some packages have known security problems, and their fix needs new major versions, for example of NestJS. This should be done before the app is open to the public.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Demonstration}
 \label{sec:test-demo}
 
-The demonstration runs the whole app on the synthetic data W2M, with 1,000 users, in a database schema of its own. One command loads the data, moves all times so that the newest event is a few minutes old, and starts the servers. The posts are generated, so their text is only a number. Each screenshot is cropped to the part that matters.
+The demonstration runs the whole app on the synthetic data W2M, with 1,000 users, in a database schema of its own. One command loads the data, moves all times so that the newest event falls on the start of the demonstration, and starts the servers. The posts are generated, so they have no real text, only a number. Each screenshot is cropped to the part that matters.
 
 \textbf{The feeds.} Figures~\ref{fig:demo-chrono} to~\ref{fig:demo-explore} belong to one user, who follows 426 accounts, has 28 earlier interactions and has joined no community. The three values of \texttt{algo} give this user three different orders (FR21).
 
@@ -131,8 +133,9 @@ The demonstration runs the whole app on the synthetic data W2M, with 1,000 users
     \caption[For You with \texttt{algo=engagement} (BL2).]{\texttt{algo=engagement} (BL2): older posts with a reaction come first.}
     \label{fig:demo-engagement}
   \end{minipage}
+\end{figure}
 
-  \bigskip
+\begin{figure}[htbp]
   \begin{minipage}[t]{0.49\textwidth}
     \centering
     \demoshot{fig8-3-foryou-social}{375 32 466 0}
@@ -141,7 +144,7 @@ The demonstration runs the whole app on the synthetic data W2M, with 1,000 users
   \end{minipage}\hfill
   \begin{minipage}[t]{0.49\textwidth}
     \centering
-    \demoshot{fig8-4-explore}{375 26 466 0}
+    \demoshot{fig8-4-explore}{375 32 466 0}
     \caption[The Explore feed.]{Explore: the first posts are those of Figure~\ref{fig:demo-engagement}, because both use the Explore score.}
     \label{fig:demo-explore}
   \end{minipage}
@@ -149,7 +152,7 @@ The demonstration runs the whole app on the synthetic data W2M, with 1,000 users
 
 Both social signals are visible in Figure~\ref{fig:demo-social}. The user has reacted to four posts in the community c6, and to three posts of User 4, the author of the first post. None of the first ten posts of this feed is among the first ten of the other two orders. This shows that the option works. It does not show that one order is better, which is the question of Chapter 6.
 
-\textbf{The real-time layer.} In Figures~\ref{fig:demo-dm} to~\ref{fig:demo-banned} another user acts, and the page changes by itself (NFR4). A picture cannot show that nobody reloaded the page. We checked this in the rehearsal: the browser loaded no new page when the message and the notification arrived. A script played the second user, because one browser holds only one session.
+\textbf{The real-time layer.} Figures~\ref{fig:demo-dm}, \ref{fig:demo-notification} and~\ref{fig:demo-banned} show pages that changed because another user acted (NFR4). A picture cannot show that nobody reloaded the page. We checked this in the rehearsal: the browser loaded no new page when the message and the notification arrived. A script played the second user, because one browser holds only one session.
 
 \begin{figure}[htbp]
   \begin{minipage}[t]{0.49\textwidth}
@@ -166,7 +169,7 @@ Both social signals are visible in Figure~\ref{fig:demo-social}. The user has re
   \end{minipage}
 \end{figure}
 
-Figure~\ref{fig:demo-dm} also shows a small flaw: the list counts the new message as unread, although the conversation is open. Figures~\ref{fig:demo-admin} and~\ref{fig:demo-banned} are the two sides of a ban (FR18).
+Figure~\ref{fig:demo-dm} also shows a small flaw that is not among the 48 problems: the list counts the new message as unread, although the conversation is open. Figures~\ref{fig:demo-admin} and~\ref{fig:demo-banned} are the two sides of a ban (FR18).
 
 \begin{figure}[htbp]
   \begin{minipage}[t]{0.65\textwidth}
@@ -178,7 +181,7 @@ Figure~\ref{fig:demo-dm} also shows a small flaw: the list counts the new messag
   \begin{minipage}[t]{0.33\textwidth}
     \centering
     \demoshot{fig8-8-banned-signin}{700 240 230 100}
-    \caption[The page of the banned user.]{The open page of the banned user goes to sign-in.}
+    \caption[The page of the banned user.]{The banned user is signed out, with a message.}
     \label{fig:demo-banned}
   \end{minipage}
 \end{figure}

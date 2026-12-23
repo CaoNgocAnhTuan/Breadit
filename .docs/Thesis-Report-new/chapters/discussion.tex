@@ -12,7 +12,7 @@ This chapter explains the results of Chapter 6. It keeps three things apart: wha
 \section{RQ1: do the social signals help users with little history?}
 \label{sec:disc-rq1}
 
-\textbf{Answer: we could not show it on these data.} H1 fails on both tests (Section~\ref{sec:results-e2}), but in two different ways. On W2M the size of the gain is uncertain. On Digg the gain is close to zero.
+\textbf{Answer: we could not show it on these data.} H1 fails on both tests (Section~\ref{sec:results-e2}), but in two different ways. On W2M the size of the gain is uncertain. On Digg the gain is close to zero. Over all users, the hybrid is better than BL2 on W2M and level with it on Digg.
 
 \textbf{W2M: the group is too small to decide.} Group 0--4 holds \eTwoWTwoMNdcgTenZeroFourN{} users, and the interval of the gain runs from \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}. These data fit no gain at all, and they also fit a gain as large as the one over all users (\eFiveWTwoMNdcgTenAllGain{}). We made no power analysis, so we cannot say how large a gain the test was able to find. The exploratory group of 5 or fewer interactions shows how fragile the result is: it only adds the users with exactly 5 interactions, and its interval lies above 0 (Section~\ref{sec:results-orient}). This does not rescue H1, which was fixed for 0--4.
 
@@ -29,17 +29,17 @@ For the users who do follow someone, the follow terms still change little. We ha
 \end{itemize}
 \noindent One result speaks for the second reading. BL6 gives every followee behind a post the full weight, with the same $\alpha$, and still reaches only \eOneDiggNdcgBLSixTenAllValue{} over all users, against \eOneDiggNdcgBLTwoTenAllValue{} for BL2. But $\alpha$ is at the edge of the grid for both methods, so the question stays open.
 
-\textbf{What matters on Digg is how a score joins votes and time.} Newest first (BL1) and most likes first (BL3) are both weak there. BL4 and BL5, in which votes lose value quickly with age, reach \eOneDiggNdcgBLFourTenAllValue{} and \eOneDiggNdcgBLFiveTenAllValue{} (Table~\ref{tab:results-e1}). BL2 also uses votes and time, but in a pool of 7 days its age part takes off at most 42 points. Next to hundreds of votes this is small, so BL2 is close to BL3 on Digg, and the hybrid is built on BL2.
+\textbf{On Digg, it matters more how a score joins votes and time.} Newest first (BL1) and most likes first (BL3) are both weak there. BL4 and BL5, in which votes lose value quickly with age, reach \eOneDiggNdcgBLFourTenAllValue{} and \eOneDiggNdcgBLFiveTenAllValue{} (Table~\ref{tab:results-e1}). BL2 also uses votes and time, but in a pool of 7 days its age part takes off at most 42 points. Next to hundreds of votes this is small, so BL2 is close to BL3 on Digg, and the hybrid is built on BL2. A larger age weight is not enough: BL2t, at the top of its grid, reaches only \eOneDiggNdcgBLTwoTTenAllValue{}.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{The hybrid against today's For You}
 \label{sec:disc-foryou}
 
-Whether the hybrid beats BL0 depends on the data (Section~\ref{sec:results-foryou}). BL0 only stands for today's For You feed. In the live feed, a user who follows nobody sees no post of anyone else, while BL0 ranks the whole pool for this user, newest first. For these users BL0 is stronger than the live feed.
+Whether the hybrid beats BL0 depends on the data (Section~\ref{sec:results-foryou}). BL0 only stands for today's For You feed. In the live feed, a user who follows nobody sees no post of anyone else, while BL0 ranks the whole pool for this user, newest first. For these users BL0 is stronger than the live feed, and harder to beat.
 
 \textbf{W2M.} BL0 uses neither engagement nor communities. The lead of the hybrid over BL0 (\eOneWTwoMNdcgHVsBLZeroTenAllGain{}) is mostly its lead over BL2 (\eFiveWTwoMNdcgTenAllGain{}). It therefore comes mostly from what the hybrid adds to engagement (Section~\ref{sec:disc-hybrid}).
 
-\textbf{Digg.} Here the comparison says little about the social signals. $H$ and BL2 score almost the same, so $H$ against BL0 is mostly engagement order against time order. Engagement order is better for users with little history (a gain of \eOneDiggNdcgHVsBLZeroTenZeroFourGain{} against BL0). Time order is better for users with 20 or more interactions (\eOneDiggNdcgHVsBLZeroTenTwentyPlusGain{}), and it does not need follows for this: newest first alone (BL1) already does better than the hybrid in this group (Appendix~B). Our reading is that active users act on stories while they are new, and that users who come rarely act on stories that already have many votes.
+\textbf{Digg.} Here the comparison says little about the social signals. $H$ and BL2 score almost the same, so $H$ against BL0 is mostly engagement order against time order. Engagement order is better for users with little history (a gain of \eOneDiggNdcgHVsBLZeroTenZeroFourGain{} against BL0). Time order is better for users with 20 or more interactions (\eOneDiggNdcgHVsBLZeroTenTwentyPlusGain{}), and it does not need follows for this: newest first alone (BL1) already does better than the hybrid in this group (Appendix~B). Our reading is that active users act on stories while they are new, and that less active users act on stories that already have many votes.
 
 \textbf{For a platform}, this gives two modest hints. One order may not suit new and active users equally well. And a choice between engagement and time may be the wrong one: on Digg, BL4 and BL5 join the two and are far above both orders in every history group. Both hints come from one site for news stories, and we did not test them on Breadit.
 
@@ -93,7 +93,7 @@ The limits that weigh most come first.
 
 \textbf{Digg is a special case.} It covers about one month, and only stories that reached the front page, so every story is already popular. The author of a story is its first voter, as the dataset page says; the files cannot confirm it. Many voters follow nobody, and a follow that was removed before the data were collected is missing.
 
-\textbf{The synthetic follow lists have the wrong shape.} The generator matches the share of Digg users who follow someone and the mean length of their lists, but not how the lengths vary. A full synthetic list is empty or has at least ten accounts, while most Digg lists are shorter. We found this after the test run and did not change the data. A low number of followees, which RQ2 asks about, is almost untested there.
+\textbf{The synthetic follow lists have the wrong shape.} The generator matches the share of Digg voters who follow someone and the mean length of their lists, but not how the lengths vary. Counted over the whole period, a synthetic user follows nobody or at least ten accounts, while most Digg lists are shorter. We found this after the test run and did not change the data. A low number of followees, which RQ2 asks about, is almost untested there.
 
 \textbf{Some weights are at the edge of their grid.} This holds for $H$ ($\alpha$ and $\beta$ on W2M, $\alpha$ on Digg), for BL4 and BL5 on W2M, and for BL2t and BL6 on Digg, although the grids had been widened. Better values may lie outside, for the hybrid and for its rivals. The prior strength $m = 5$ was set by us and not tuned, and $m = 2$ gives a higher gain in E4. The \texttt{social} feed uses the edge values.
 
