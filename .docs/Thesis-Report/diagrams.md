@@ -28,7 +28,7 @@ All are used at the full text width, with `\thesisdiagram{<name>}{\textwidth}`. 
 
 | File | Label | What it shows | Height | Checked against |
 |---|---|---|---|---|
-| `fig3-1-protocol` | `fig:method-protocol` | one user in the test: only events before the test time count | 7.7 cm | `eval/src/harness/`, `packages/ranking/src/pool.ts` |
+| `fig3-1-protocol` | `fig:method-protocol` | one user in the test: only events before the test time count | 7.9 cm | `eval/src/harness/`, `packages/ranking/src/pool.ts` |
 | `fig4-1-usecase` | `fig:design-usecase` | the main use cases, the four kinds of people and the email service | 16.1 cm | the controllers and their guards, `B/auth/auth.service.ts`, `B/posts/posts.service.ts`, `B/admin/admin.service.ts`, `B/interactions/interactions.service.ts` |
 | `fig4-2-signup` | `fig:design-signup` | sign-up: the account first, then the emailed code | 7.5 cm | `B/auth/auth.service.ts` |
 | `fig4-5-auth-session` | `fig:design-session` | sign in, a signed-in request, sign out, an old cookie | 11.5 cm | `B/auth/session.ts`, the two guards |
