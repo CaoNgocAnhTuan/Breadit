@@ -16,7 +16,9 @@ const h = require('./lib.cjs');
 
 const input = h.readInput();
 if (h.HARNESS_OFF) h.done();
-const firstLine = String(input.prompt || '').split('\n')[0];
+// The VS Code extension puts the open file or the selection (<ide_...>...</ide_...>) before the typed text.
+const typed = String(input.prompt || '').replace(/<(ide_\w+)>[\s\S]*?<\/\1>/g, '').trimStart();
+const firstLine = typed.split('\n')[0];
 const m = /^\s*\/approve(?:\s+(\S+))?\s*$/i.exec(firstLine);
 if (!m) h.done();
 
