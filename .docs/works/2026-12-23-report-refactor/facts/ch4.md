@@ -15,27 +15,27 @@ Each row was read in the code on 2026-12-23. Paths: `B/` = `apps/backend/src/`, 
 | FR7: report with a reason, to the admins | `B/posts/dto/report.dto.ts`; `B/posts/posts.service.ts` (`createReport`) |
 | FR8: like, save, plain repost are toggles; a quote is a new post | `B/interactions/interactions.service.ts` (`toggleLike`, `toggleSave`, `toggleRepost`) |
 | FR9: comment, reply, like, edit, delete own | `B/comments/comments.controller.ts`, `B/comments/comments.service.ts` |
-| FR10: follow, block; a block deletes the follows both ways | `B/users/users.service.ts:299-374` |
+| FR10: follow, block; a block deletes the follows both ways | `B/users/users.service.ts:305-374` |
 | FR11: profile, followers, followees, saved posts, suggestions | `B/users/users.controller.ts` (12 routes) |
-| FR12: the creator is OWNER; join and leave; an owner cannot leave | `B/communities/communities.service.ts:36, 136-172` |
+| FR12: the creator is OWNER; join and leave; an owner cannot leave | `B/communities/communities.service.ts:36, 139-172` |
 | FR13: membership needed; staff post approved at once | `B/posts/posts.service.ts:480-495, 512-514` |
-| FR14: approve or remove, rules, bans (owner and mods); promote, transfer, delete (owner) | `B/communities/communities.service.ts:111-428` |
+| FR14: approve or remove, rules, bans (owner and mods); promote, transfer, delete (owner) | `B/communities/communities.service.ts:109-428` |
 | FR15: 1,000 characters or media; unread counts; read marks | `B/messages/dto/create-message.dto.ts`; `B/messages/messages.service.ts` (`getUnreadCount`, `markRead`) |
 | FR16: types sent: LIKE, REPLY, REPOST, FOLLOW, MENTION, COMMUNITY_POST, COMMUNITY_NEW_POST, REPORT | `emit(` calls in `B/interactions`, `B/comments`, `B/users`, `B/posts`, `B/communities`. `COMMUNITY_MOD_ADDED` is in the enum and is never sent |
-| FR17: search in four kinds; five most used hashtags | `B/search/search.service.ts`; `B/hashtags/hashtags.service.ts:32-58` |
-| FR18: find, ban, unban; a banned user cannot write; the browser signs out | `B/admin/admin.service.ts:16-74`; `B/auth/banned-user.guard.ts`; `F/components/Socket.tsx:41-49` |
+| FR17: search in four kinds; five most used hashtags | `B/search/search.service.ts`; `B/hashtags/hashtags.service.ts:34-56` |
+| FR18: find, ban, unban; a banned user cannot write; the browser signs out | `B/admin/admin.service.ts:12-73`; `B/auth/banned-user.guard.ts`; `F/components/Socket.tsx:41-49` |
 | FR19: open reports; dismiss, or delete the post | `B/admin/admin.service.ts` (`getReports`, `dismissReport`, `deleteReportedPost`) |
 | FR20: the feeds, 10 posts a page | `B/posts/posts.service.ts:24, 206-293`; `F/app/(board)/page.tsx`, `F/app/(board)/c/[slug]/page.tsx:74`. The profile tabs are another route with 3 posts a page (`B/users/users.service.ts:9`), so the profile is in FR11 and not here |
 | FR21: `chrono` = BL0, `engagement` = BL2, `social` = H; one default setting | `B/feed/feed.constants.ts:7-11`; `B/feed/feed.config.ts:21-29`; `B/feed/feed.options.ts:48-53` |
 | FR22: 400 posts, 7 days, 3 per author, no community post | `B/posts/posts.service.ts:240-246, 328-357` |
-| FR23: deleted, waiting and blocked posts are not listed | `B/posts/posts.service.ts:227-293` (query modes); `R/pool.ts:29-40` (`algo` feeds) |
+| FR23: deleted, waiting and blocked posts are not listed | `B/posts/posts.service.ts:227-293` (query modes); `R/pool.ts:25-34` (`algo` feeds) |
 
 ## Non-functional requirements (`tab:design-nfr`)
 
 | What | Source |
 |---|---|
 | NFR1: HS256 token, httpOnly cookie, 30 days; bcrypt | `B/auth/auth.service.ts:33-38, 58-67, 191` |
-| NFR1: sign-out and password reset end a session | `B/auth/auth.service.ts:250-270, 349-377`; `B/auth/session.ts:52-92` |
+| NFR1: sign-out and password reset end a session | `B/auth/auth.service.ts:251-271, 349-374`; `B/auth/session.ts:51-92` |
 | NFR2: ban read from the database at a write | `B/auth/banned-user.guard.ts:12-20` |
 | NFR2: the socket user comes from the cookie | `B/notifications/notifications.gateway.ts:75-104` |
 | NFR3: unknown fields dropped | `B/app.setup.ts` (`ValidationPipe whitelist`); multipart routes pick only known fields (`B/posts/posts.controller.ts`) |
@@ -57,8 +57,8 @@ Each row was read in the code on 2026-12-23. Paths: `B/` = `apps/backend/src/`, 
 | No default set; For You is own posts and followees, newest first, no community post | same | `.env.example:20`; `docker-compose.yml:55`; `B/posts/posts.service.ts:275-285, 230` |
 | BL0: followees first, then the rest, newest first | after `tab:design-uc-feed` | `R/scorers.ts` (case `BL0`) |
 | Sign-up: account first, code second, a failed email is only logged | 4.3 | `B/auth/auth.service.ts:185-205` |
-| A new code replaces the old one; six digits | 4.3 | `B/auth/auth.service.ts:28-30, 104-115` |
-| 5 tries in 15 minutes for each email, then 429, also for the right code | 4.3 | `B/auth/auth.service.ts:55-56, 295-308` (the count is checked before the code) |
+| A new code replaces the old one; six digits | 4.3 | `B/auth/auth.service.ts:28-31, 104-114` |
+| 5 tries in 15 minutes for each email, then 429, also for the right code | 4.3 | `B/auth/auth.service.ts:55-56, 296-308` (the count is checked before the code) |
 | `alg:design-publish`: order of the steps and codes 400, 404, 400, 403 | 4.3 | `B/posts/posts.service.ts:458-621`; guards `B/posts/posts.controller.ts` (`create`); file type 400 `B/uploads/uploads.service.ts` (`saveFile`) |
 | `alg:design-feedpage`: options, default, clock once, key, hit, `t`, rank, 10 posts, store 10 s | 4.3 | `B/posts/posts.service.ts:156-225, 398-432`; `B/feed/feed.options.ts`; `B/feed/feed.cursor.ts` |
 | `asOf` is a test option; no start in production with it | 4.3 | `B/feed/feed.config.ts:31-41` |
@@ -67,13 +67,13 @@ Each row was read in the code on 2026-12-23. Paths: `B/` = `apps/backend/src/`, 
 
 | What | Where | Source |
 |---|---|---|
-| Two values in Redis at each request: signed-out list and password version; the database only when the copy is missing | 4.4 | `B/auth/session.ts:52-83` |
-| A list entry lives as long as its token | 4.4 | `B/auth/auth.service.ts:258-263` |
+| Two values in Redis at each request: blacklist and password version; the database only when the copy is missing | 4.4 | `B/auth/session.ts:51-83` |
+| A blacklist entry lives as long as its token | 4.4 | `B/auth/auth.service.ts:258-263` |
 | 401, or a guest on open routes; 403 for a banned user | 4.4 | `B/auth/jwt.guard.ts`; `B/auth/optional-jwt.guard.ts`; `B/auth/banned-user.guard.ts:18-20` |
 | Notification: saved, then pushed; own item skipped; not awaited; 404 | 4.4 | `B/notifications/notifications.service.ts:17-43`; `B/interactions/interactions.service.ts:20-49` |
 | One room for each user, named after the username, chosen by the server | 4.4 | `B/notifications/notifications.gateway.ts:87-104` |
-| Message and conversation time in one transaction; 403 | 4.4 | `B/messages/messages.service.ts:276-301, 389-404`; `B/block/block.service.ts` (`assertNotBlockedPair`) |
-| Unread count from the time of the last read | 4.4 | `B/messages/messages.service.ts:155-166, 355-387` |
+| Message and conversation time in one transaction; 403 | 4.4 | `B/messages/messages.service.ts:277-301, 390-404`; `B/block/block.service.ts` (`assertNotBlockedPair`) |
+| Unread count from the time of the last read | 4.4 | `B/messages/messages.service.ts:155-166, 353-387` |
 | Typing signals: a room for each conversation, members only, not stored | 4.4 | `B/notifications/notifications.gateway.ts:106-155` |
 | The feed service loads the reactions on the pool posts last, and the posts service loads the 10 full posts | 4.4 | `B/feed/feed.service.ts:52-158`; `B/posts/posts.service.ts:163-184` |
 | 72 REST routes (13 controllers), one gateway in the same process | 4.5 | count of `@Get/@Post/@Patch/@Delete` in `B/*/*.controller.ts`: 6+8+5+16+2+1+3+8+3+6+1+1+12 |
@@ -106,7 +106,7 @@ Each row was read in the code on 2026-12-23. Paths: `B/` = `apps/backend/src/`, 
 |---|---|
 | FR8: like, save, repost "plain or with a quote", "each action is a toggle" | A quote always makes a new post (`toggleRepost`) |
 | FR20: a profile feed in pages of 10 | The profile tabs give 3 a page (`B/users/users.service.ts:9`); the app does not use `GET /api/posts?user=` |
-| "Post, user, search, notification and message listings leave out blocked users" | The hashtag page, the likes tab, the saved list and the follower lists do not (`B/hashtags/hashtags.service.ts:61-93`, `B/users/users.service.ts`) |
-| "A soft-deleted post is never shown" | The saved list has no `deletedAt` filter (`getSavedPosts`), and a repost still carries a deleted original |
+| "Post, user, search, notification and message listings leave out blocked users" | The hashtag page, the likes tab, the saved list and the follower lists do not (`B/hashtags/hashtags.service.ts:58-88`, `B/users/users.service.ts`) |
+| "A soft-deleted post is never shown" | The saved list has no `deletedAt` filter (`getSavedPosts`, `B/users/users.service.ts:404-420`), and a repost still carries a deleted original |
 | "The likes and comments of other users do not raise your version" | Your own likes and comments do not raise it either |
 | Step order of a feed page: 400 for an old cursor before the cache | The cursor is parsed after a cache miss (`findAll`, then `algoPage`) |

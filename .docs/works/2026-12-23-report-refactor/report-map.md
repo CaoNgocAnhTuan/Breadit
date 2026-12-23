@@ -207,3 +207,4 @@ All are `images/<name>.drawio`, built to PDF. `\thesisdiagram{<name>}{<width>}`.
 - Several chosen values are at an edge of the widened grids, also for baselines: α and β of H on W2M, α of H and BL6 on Digg (1,024), BL2t on Digg (4), BL4 (720,000) and BL5 (0.6) on W2M.
 - The generator favours the hybrid by design in two ways: its influence factor counts the followees who acted (the count that BL6 uses), and a community is a topic.
 - On Digg, a user who follows nobody gets the same order from H and BL2, because the community term is always 0 there.
+- The evaluation counts the engagement of a post with a faster index (`fastPostFeatures`), not with `postFeaturesAsOf`; a test checks that the scores are the same. The other package functions are the same code in both.

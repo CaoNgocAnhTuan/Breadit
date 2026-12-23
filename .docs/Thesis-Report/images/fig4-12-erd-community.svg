@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="309" viewBox="-3 -3 592 309" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="65" width="92" height="47" rx="0" fill="#FFFFFF" stroke="#A495CB" stroke-width="1"/>
+<rect x="0" y="65" width="92" height="17" rx="0" fill="#EFEAF8" stroke="#A495CB" stroke-width="1"/><text x="15.75" y="77.41" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">Community</text>
+<text x="4" y="94.55" font-size="10" fill="#5B6775" xml:space="preserve">PK</text>
+<text x="22" y="94.55" font-size="10" fill="#1F2933" xml:space="preserve">id</text>
+<text x="4" y="106.55" font-size="10" fill="#5B6775" xml:space="preserve">UK</text>
+<text x="22" y="106.55" font-size="10" fill="#1F2933" xml:space="preserve">slug</text>
+<rect x="122" y="0" width="130" height="83" rx="0" fill="#FFFFFF" stroke="#A495CB" stroke-width="1"/>
+<rect x="122" y="0" width="130" height="17" rx="0" fill="#EFEAF8" stroke="#A495CB" stroke-width="1"/><text x="135.66" y="12.4" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">CommunityMember</text>
+<text x="126" y="29.55" font-size="10" fill="#5B6775" xml:space="preserve">PK</text>
+<text x="166" y="29.55" font-size="10" fill="#1F2933" xml:space="preserve">id</text>
+<text x="126" y="41.55" font-size="10" fill="#5B6775" xml:space="preserve">FK, </text><text x="144.34" y="41.55" font-size="10" fill="#5B6775" xml:space="preserve">UK*</text>
+<text x="166" y="41.55" font-size="10" fill="#1F2933" xml:space="preserve">userId</text>
+<text x="126" y="53.55" font-size="10" fill="#5B6775" xml:space="preserve">FK, </text><text x="144.34" y="53.55" font-size="10" fill="#5B6775" xml:space="preserve">UK*</text>
+<text x="166" y="53.55" font-size="10" fill="#1F2933" xml:space="preserve">communityId</text>
+<text x="166" y="65.55" font-size="10" fill="#1F2933" xml:space="preserve">role</text>
+<text x="166" y="77.55" font-size="10" fill="#1F2933" xml:space="preserve">createdAt</text>
+<rect x="122" y="95" width="130" height="59" rx="0" fill="#FFFFFF" stroke="#A495CB" stroke-width="1"/>
+<rect x="122" y="95" width="130" height="17" rx="0" fill="#EFEAF8" stroke="#A495CB" stroke-width="1"/><text x="124.35" y="107.41" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">CommunityBannedUser</text>
+<text x="126" y="124.55" font-size="10" fill="#5B6775" xml:space="preserve">PK</text>
+<text x="166" y="124.55" font-size="10" fill="#1F2933" xml:space="preserve">id</text>
+<text x="126" y="136.55" font-size="10" fill="#5B6775" xml:space="preserve">FK, </text><text x="144.34" y="136.55" font-size="10" fill="#5B6775" xml:space="preserve">UK*</text>
+<text x="166" y="136.55" font-size="10" fill="#1F2933" xml:space="preserve">userId</text>
+<text x="126" y="148.55" font-size="10" fill="#5B6775" xml:space="preserve">FK, </text><text x="144.34" y="148.55" font-size="10" fill="#5B6775" xml:space="preserve">UK*</text>
+<text x="166" y="148.55" font-size="10" fill="#1F2933" xml:space="preserve">communityId</text>
+<rect x="0" y="190" width="92" height="47" rx="0" fill="#FFFFFF" stroke="#A495CB" stroke-width="1"/>
+<rect x="0" y="190" width="92" height="17" rx="0" fill="#EFEAF8" stroke="#A495CB" stroke-width="1"/><text x="3.83" y="202.41" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">CommunityRule</text>
+<text x="4" y="219.55" font-size="10" fill="#5B6775" xml:space="preserve">PK</text>
+<text x="22" y="219.55" font-size="10" fill="#1F2933" xml:space="preserve">id</text>
+<text x="4" y="231.55" font-size="10" fill="#5B6775" xml:space="preserve">FK</text>
+<text x="22" y="231.55" font-size="10" fill="#1F2933" xml:space="preserve">communityId</text>
+<rect x="282" y="62" width="46" height="56" rx="0" fill="#E4EDFA" stroke="#7C97C2" stroke-width="1" stroke-dasharray="4 3"/><text x="292.77" y="93.91" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">User</text>
+<rect x="358" y="24" width="118" height="59" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+<rect x="358" y="24" width="118" height="17" rx="0" fill="#F1F3F6" stroke="#9AA5B1" stroke-width="1"/><text x="360.76" y="36.41" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">ConversationMember</text>
+<text x="362" y="53.55" font-size="10" fill="#5B6775" xml:space="preserve">PK, </text><text x="380.9" y="53.55" font-size="10" fill="#5B6775" xml:space="preserve">FK</text>
+<text x="399" y="53.55" font-size="10" fill="#1F2933" xml:space="preserve">conversationId</text>
+<text x="362" y="65.55" font-size="10" fill="#5B6775" xml:space="preserve">PK, </text><text x="380.9" y="65.55" font-size="10" fill="#5B6775" xml:space="preserve">FK</text>
+<text x="399" y="65.55" font-size="10" fill="#1F2933" xml:space="preserve">userId</text>
+<text x="399" y="77.55" font-size="10" fill="#1F2933" xml:space="preserve">lastReadAt</text>
+<rect x="358" y="95" width="118" height="71" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+<rect x="358" y="95" width="118" height="17" rx="0" fill="#F1F3F6" stroke="#9AA5B1" stroke-width="1"/><text x="393.76" y="107.41" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">Message</text>
+<text x="362" y="124.55" font-size="10" fill="#5B6775" xml:space="preserve">PK</text>
+<text x="380" y="124.55" font-size="10" fill="#1F2933" xml:space="preserve">id</text>
+<text x="362" y="136.55" font-size="10" fill="#5B6775" xml:space="preserve">FK</text>
+<text x="380" y="136.55" font-size="10" fill="#1F2933" xml:space="preserve">conversationId</text>
+<text x="362" y="148.55" font-size="10" fill="#5B6775" xml:space="preserve">FK</text>
+<text x="380" y="148.55" font-size="10" fill="#1F2933" xml:space="preserve">senderId</text>
+<text x="380" y="160.55" font-size="10" fill="#1F2933" xml:space="preserve">createdAt</text>
+<rect x="506" y="70" width="80" height="35" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+<rect x="506" y="70" width="80" height="17" rx="0" fill="#F1F3F6" stroke="#9AA5B1" stroke-width="1"/><text x="510.85" y="82.41" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">Conversation</text>
+<text x="510" y="99.55" font-size="10" fill="#5B6775" xml:space="preserve">PK</text>
+<text x="528" y="99.55" font-size="10" fill="#1F2933" xml:space="preserve">id</text>
+<rect x="253" y="196" width="104" height="107" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+<rect x="253" y="196" width="104" height="17" rx="0" fill="#F1F3F6" stroke="#9AA5B1" stroke-width="1"/><text x="274.75" y="208.41" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">Notification</text>
+<text x="257" y="225.55" font-size="10" fill="#5B6775" xml:space="preserve">PK</text>
+<text x="275" y="225.55" font-size="10" fill="#1F2933" xml:space="preserve">id</text>
+<text x="257" y="237.55" font-size="10" fill="#5B6775" xml:space="preserve">FK</text>
+<text x="275" y="237.55" font-size="10" fill="#1F2933" xml:space="preserve">recipientId</text>
+<text x="257" y="249.55" font-size="10" fill="#5B6775" xml:space="preserve">FK</text>
+<text x="275" y="249.55" font-size="10" fill="#1F2933" xml:space="preserve">actorId</text>
+<text x="257" y="261.55" font-size="10" fill="#5B6775" xml:space="preserve">FK</text>
+<text x="275" y="261.55" font-size="10" fill="#1F2933" xml:space="preserve">postId</text>
+<text x="257" y="273.55" font-size="10" fill="#5B6775" xml:space="preserve">FK</text>
+<text x="275" y="273.55" font-size="10" fill="#1F2933" xml:space="preserve">commentId</text>
+<text x="275" y="285.55" font-size="10" fill="#1F2933" xml:space="preserve">type</text>
+<text x="275" y="297.55" font-size="10" fill="#1F2933" xml:space="preserve">readAt</text>
+<rect x="148" y="236" width="50" height="28" rx="0" fill="#E3F2E8" stroke="#6FA587" stroke-width="1" stroke-dasharray="4 3"/><text x="161.08" y="253.91" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">Post</text>
+<rect x="414" y="236" width="62" height="28" rx="0" fill="#E3F2E8" stroke="#6FA587" stroke-width="1" stroke-dasharray="4 3"/><text x="419.64" y="253.91" font-size="11" font-weight="bold" fill="#1F2933" xml:space="preserve">Comment</text>
+<text x="0" y="299.05" font-size="10" fill="#1F2933" xml:space="preserve">UK*: </text><text x="23.34" y="299.05" font-size="10" fill="#1F2933" xml:space="preserve">the </text><text x="40.02" y="299.05" font-size="10" fill="#1F2933" xml:space="preserve">two </text><text x="58.36" y="299.05" font-size="10" fill="#1F2933" xml:space="preserve">fields </text><text x="84.48" y="299.05" font-size="10" fill="#1F2933" xml:space="preserve">are </text><text x="101.71" y="299.05" font-size="10" fill="#1F2933" xml:space="preserve">unique </text><text x="134.52" y="299.05" font-size="10" fill="#1F2933" xml:space="preserve">together</text>
+<path d="M 92 78 L 122 78" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="96.2,82.2 96.2,73.8" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="99.7,82.2 99.7,73.8" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 122 73.8 L 115 78 L 122 82.2" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="112.2" cy="78" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 92 101 L 122 101" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="96.2,105.2 96.2,96.8" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="99.7,105.2 99.7,96.8" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 122 96.8 L 115 101 L 122 105.2" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="112.2" cy="101" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 282 78 L 252 78" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="277.8,73.8 277.8,82.2" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="274.3,73.8 274.3,82.2" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 252 82.2 L 259 78 L 252 73.8" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="261.8" cy="78" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 282 101 L 252 101" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="277.8,96.8 277.8,105.2" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="274.3,96.8 274.3,105.2" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 252 105.2 L 259 101 L 252 96.8" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="261.8" cy="101" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 328 78 L 358 78" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="332.2,82.2 332.2,73.8" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="335.7,82.2 335.7,73.8" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 358 73.8 L 351 78 L 358 82.2" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="348.2" cy="78" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 328 101 L 358 101" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="332.2,105.2 332.2,96.8" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="335.7,105.2 335.7,96.8" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 358 96.8 L 351 101 L 358 105.2" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="348.2" cy="101" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 506 78 L 476 78" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="501.8,73.8 501.8,82.2" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="498.3,73.8 498.3,82.2" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 476 82.2 L 483 78 L 476 73.8" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="485.8" cy="78" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 506 101 L 476 101" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="501.8,96.8 501.8,105.2" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="498.3,96.8 498.3,105.2" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 476 105.2 L 483 101 L 476 96.8" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="485.8" cy="101" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 30 112 L 30 190" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="25.8,116.2 34.2,116.2" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="25.8,119.7 34.2,119.7" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 34.2 190 L 30 183 L 25.8 190" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="30" cy="180.2" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 68 112 L 68 169 Q 68 172 71 172 L 170 172 Q 173 172 173 175 L 173 236" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="63.8,116.2 72.2,116.2" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="68" cy="121.8" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/><path d="M 177.2 236 L 173 229 L 168.8 236" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="173" cy="226.2" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 297 118 L 297 196" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="292.8,122.2 301.2,122.2" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="292.8,125.7 301.2,125.7" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 301.2 196 L 297 189 L 292.8 196" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="297" cy="186.2" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 313 118 L 313 196" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="308.8,122.2 317.2,122.2" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="308.8,125.7 317.2,125.7" fill="none" stroke="#3E4C59" stroke-width="1"/><path d="M 317.2 196 L 313 189 L 308.8 196" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="313" cy="186.2" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 198 250 L 253 250" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="202.2,254.2 202.2,245.8" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="207.8" cy="250" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/><path d="M 253 245.8 L 246 250 L 253 254.2" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="243.2" cy="250" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<path d="M 414 250 L 357 250" fill="none" stroke="#3E4C59" stroke-width="1"/><polyline points="409.8,245.8 409.8,254.2" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="404.2" cy="250" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/><path d="M 357 254.2 L 364 250 L 357 245.8" fill="none" stroke="#3E4C59" stroke-width="1"/><circle cx="366.8" cy="250" r="2.8" fill="#ffffff" stroke="#3E4C59" stroke-width="1"/>
+<text x="244.93" y="178.55" font-size="10" fill="#1F2933" xml:space="preserve">recipientId</text>
+<text x="318.71" y="178.55" font-size="10" fill="#1F2933" xml:space="preserve">actorId</text>
+</svg>

@@ -7,8 +7,8 @@ Text: `.docs/Thesis-Report-new/chapters/literature-review.tex`. Not part of the 
 | What the text says | Section | Source |
 |---|---|---|
 | Five sources read only as an abstract: tang2013, ma2008, sedhain2014, zhou2024, jaspal2025 | intro | lit:9, 10, 17, 33, 35 |
-| Three read only as a record: anagnostopoulos2008, smucker2007, holm1979 | intro | lit:27, 49, 50 |
-| Only the used parts were read of sharma2024, twitter-code2023 and xai-x-algorithm | intro | lit:321, 328, 667 |
+| Two read only as a record: smucker2007, holm1979 | intro | lit:49, 50 |
+| Only the used parts were read of sharma2024, anagnostopoulos2008, twitter-code2023 and xai-x-algorithm | intro | lit:321, 328, 667; super-plan §10 [23] (§1, §3.2 and §5.3 read; lit:27 still says index record) |
 | Two reasons why links are useful: homophily and influence | lit-models | [4] txt/sharma2024:64-70 |
 | Early systems: matrix factorization; later: neural networks and graph neural networks | lit-models | [4] txt/sharma2024:80-95 |
 | SoRec builds a factor model from ratings and the social network | lit-models | [2] ext/02 (abstract) |
@@ -64,7 +64,8 @@ Text: `.docs/Thesis-Report-new/chapters/literature-review.tex`. Not part of the 
 | Chaney: repeated training on data the recommender shaped; users more alike, no gain | lit-stats | [24] txt/chaney2018:20-25, 444, 489 |
 | Our generator has no recommender in the loop | lit-stats | lit:303 (D7) |
 | Social recommenders criticised for not separating influence and homophily | lit-stats | [4] txt/sharma2024:1414-1416 (the point of Li et al., reported by the survey) |
-| Anagnostopoulos: influence and correlation | lit-stats | [23] ext/23 (record: title only) |
+| Shuffle test: permute the times of the actions; if the social correlation stays close, no sign of influence | lit-stats | [23] txt/anagnostopoulos2008:119-126 (§1), 315-339 (§3.2) |
+| E5 follows it, with the shuffle inside each post, and measures the gain of H over BL2 (the paper measures a correlation coefficient) | lit-stats | super-plan §4 (E5), `eval/src/harness/shuffle.ts`, `eval/config/runs/p7-e5-shuffle.json` |
 | Two synthetic worlds with no influence (W0, W1) | lit-stats | `docs/Guidance-Manual/en/04-data.md`:67-68 |
 | Sandve: ten rules; how each result was made; random seeds | lit-stats | [27] txt/sandve2013:153, 315-317 (Rules 1 and 6) |
 | One command rebuilds the offline ranking results and compares | lit-stats | `CLAUDE.md`, `thesis:repro` (Class D; the cost test E7 is not part) |
