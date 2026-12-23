@@ -281,6 +281,50 @@ check('cli use makes a task active again', r.status === 0 && read('.claude/state
 r = cli('use', '2026-01-01-old-task');
 check('cli use refuses an old task folder', r.status === 1, r.stdout + r.stderr);
 
+// ---------------------------------------------------------------- a chapter of the report
+
+const DRAFT = '.docs/Thesis-Report/drafts/03-methodology.md';
+const TEX = '.docs/Thesis-Report/chapters/methodology.tex';
+expect('Edit a chapter .tex while a code task is active asks', run('pre-edit.cjs', write(TEX, 'x')), 'ask', (x) => /text is approved/.test(reason(x)));
+r = cli('new', 'ch3-methodology', '--type', 'chapter', '--title', 'Chapter 3. Methodology');
+const chFolder = `${today()}-ch3-methodology`;
+const O = `.docs/works/${chFolder}/outline.md`;
+check('cli new --type chapter creates outline.md only', r.status === 0 && fs.existsSync(abs(O)) && !fs.existsSync(abs(`.docs/works/${chFolder}/design.md`)), r.stderr);
+check('the outline template is filled', /^# Chapter 3\. Methodology/m.test(read(O)) && /^Outline status: draft/m.test(read(O)) && /^Text status: pending/m.test(read(O)) && !/\{\{/.test(read(O)));
+expect('Write a chapter draft before the outline is approved asks', run('pre-edit.cjs', write(DRAFT, 'x')), 'ask', (x) => /approved outline/.test(reason(x)));
+expect('a shell write to a chapter draft asks too', run('pre-bash.cjs', bash(`echo x > ${DRAFT}`)), 'ask');
+expect('Write the one-page thesis plan passes', run('pre-edit.cjs', write('.docs/Thesis-Report/thesis-plan.md', 'x')), 'pass');
+expect('Write "Report Architecture.md" passes', run('pre-edit.cjs', write('.docs/Thesis-Report/drafts/Report Architecture.md', 'x')), 'pass');
+expect('Edit outline.md to "Outline status: approved" is denied', run('pre-edit.cjs', edit(O, 'Outline status: draft', 'Outline status: approved')), 'deny');
+expect('writing "Text status: approved" with sed is denied', run('pre-bash.cjs', bash(`sed -i '' 's/Text status: pending/Text status: approved/' ${O}`)), 'deny');
+expect('"Text status: draft" before the outline is approved is denied', run('pre-edit.cjs', edit(O, 'Text status: pending', 'Text status: draft')), 'deny', (x) => /approved outline/.test(reason(x)));
+expect('Edit the outline table passes', run('pre-edit.cjs', edit(O, '## 1. Outline', '## 1. Outline\n\ntext')), 'pass');
+r = run('on-prompt.cjs', prompt('/approve plan'));
+check('/approve plan is unknown for a chapter', /unknown step/.test(message(r)), message(r));
+r = run('on-prompt.cjs', prompt('/approve'));
+expect('the first /approve of a chapter approves the outline', r, 'context', (x) => /APPROVED: outline/.test(x.out.hookSpecificOutput.additionalContext));
+check('it leaves the text pending', /^Outline status: approved/m.test(read(O)) && /^Text status: pending/m.test(read(O)));
+expect('Write a chapter draft passes once the outline is approved', run('pre-edit.cjs', write(DRAFT, 'x')), 'pass');
+expect('Edit a chapter .tex before the text is approved asks', run('pre-edit.cjs', write(TEX, 'x')), 'ask');
+expect('code edits still ask while a chapter is active', run('pre-edit.cjs', edit('apps/backend/src/posts/x.ts', '1', '2')), 'ask');
+r = run('on-prompt.cjs', prompt('/approve'));
+check('/approve while the draft is not ready changes nothing', /not ready/.test(message(r)) && /^Text status: pending/m.test(read(O)), message(r));
+expect('"Text status: draft" passes once the outline is approved', run('pre-edit.cjs', edit(O, 'Text status: pending', 'Text status: draft')), 'pass');
+put(O, read(O).replace('Text status: pending', `Text status: draft · ${today()}`).replace('## 4. Result', '- [ ] R9 · BLOCKER · §3.2 · wrong number\n\n## 4. Result'));
+r = run('on-prompt.cjs', prompt('/approve'));
+check('/approve refuses the text while a finding is open', /1 review finding/.test(message(r)) && /^Text status: draft/m.test(read(O)), message(r));
+r = cli('done');
+check('cli done refuses a chapter whose text is not approved', r.status === 1 && /BLOCKED/.test(r.stderr), r.stderr);
+put(O, read(O).replace('- [ ] R9', '- [x] R9'));
+r = run('on-prompt.cjs', prompt('/approve'));
+expect('the second /approve of a chapter approves the text', r, 'context', (x) => /APPROVED: text/.test(x.out.hookSpecificOutput.additionalContext));
+expect('Edit a chapter .tex passes once the text is approved', run('pre-edit.cjs', write(TEX, 'x')), 'pass');
+r = cli('done');
+check('cli done closes the chapter', r.status === 0 && /^Text status: done/m.test(read(O)) && !fs.existsSync(abs('.claude/state/active-task')), r.stdout + r.stderr);
+expect('after done, a chapter .tex asks again', run('pre-edit.cjs', write(TEX, 'x')), 'ask');
+put(O, lines(301));
+expect('outline.md with 301 lines is blocked', run('post-edit.cjs', write(O, '')), 'block', (x) => /limit for outline.md is 300/.test(reason(x)));
+
 // ---------------------------------------------------------------- the off switch
 
 expect('BREADIT_HARNESS=off turns the hooks off', run('pre-edit.cjs', write('Latex/main.tex', 'x'), { BREADIT_HARNESS: 'off' }), 'pass');

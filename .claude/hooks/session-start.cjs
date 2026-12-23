@@ -14,7 +14,9 @@ const lines = [
   'Breadit harness (.claude/). Every feature, super-plan item or bug fix follows the author\'s workflow: ' +
     '/task or /bugfix writes Spec and Impact in design.md → the author types /approve → Claude writes the Design section → ' +
     '/approve → Claude writes plan.md → /approve → Sonnet implements, Claude verifies. ' +
-    'Code edits ask the author unless the active task has an approved plan.',
+    'Code edits ask the author unless the active task has an approved plan. ' +
+    'A chapter of the report: /chapter writes outline.md → /approve → Claude writes the draft and a fresh agent reviews it → ' +
+    '/approve → LaTeX. Rules: .claude/rules/thesis-report.md.',
 ];
 
 const branch = h.currentBranch();

@@ -76,6 +76,13 @@ for (const seg of cmd.segments) {
 
 const task = h.activeTask();
 const implementing = h.canImplement(task);
+for (const seg of cmd.segments) {
+  for (const target of seg.targets) {
+    const rel = h.relPath(target, cwd);
+    const notYet = rel && h.thesisReason(rel, task);
+    if (notYet) h.ask(`this command writes to ${rel}: ${notYet} (/chapter, then /approve twice). Allow it only for a small fix the author wants.`);
+  }
+}
 if (!implementing) {
   for (const seg of cmd.segments) {
     for (const target of seg.targets) {

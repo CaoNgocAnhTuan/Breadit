@@ -4,7 +4,7 @@
  * Task folder helper for the author's workflow. It never approves anything: only the author's
  * /approve does (on-prompt.cjs).
  *
- *   node .claude/hooks/task.cjs new <slug> [--type feature|bug] [--id T6] [--title "..."]
+ *   node .claude/hooks/task.cjs new <slug> [--type feature|bug|chapter] [--id T6] [--title "..."]
  *   node .claude/hooks/task.cjs use <folder>          make an existing task the active one
  *   node .claude/hooks/task.cjs status [--all]        where the active task (and the others) stand
  *   node .claude/hooks/task.cjs done [--force]        close the task after the work is verified
@@ -25,7 +25,7 @@ function cmdNew() {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  if (!slug) die('usage: task.cjs new <slug> [--type feature|bug] [--id T6] [--title "..."]');
+  if (!slug) die('usage: task.cjs new <slug> [--type feature|bug|chapter] [--id T6] [--title "..."]');
   const type = flags.type || 'feature';
   if (!h.TASK_TYPES.includes(type)) die(`unknown type "${type}". Use one of: ${h.TASK_TYPES.join(', ')}.`);
 
@@ -33,9 +33,10 @@ function cmdNew() {
   const dir = h.taskDir(folder);
   if (fs.existsSync(dir)) die(`${h.WORKS}/${folder} already exists. To work on it: task.cjs use ${folder}`);
   fs.mkdirSync(dir, { recursive: true });
-  const template = type === 'bug' ? 'bug.md' : 'task.md';
+  const template = { bug: 'bug.md', chapter: 'outline.md' }[type] || 'task.md';
+  const file = type === 'chapter' ? 'outline.md' : 'design.md';
   fs.writeFileSync(
-    path.join(dir, 'design.md'),
+    path.join(dir, file),
     h.fillTemplate(template, {
       TITLE: flags.title || slug.replace(/-/g, ' '),
       DATE: h.today(),
@@ -44,8 +45,8 @@ function cmdNew() {
     }),
   );
   h.writeState('active-task', folder);
-  console.log(`Created ${h.WORKS}/${folder}/design.md from .claude/templates/${template}.`);
-  console.log(`Active task: ${folder}. Fill in Spec and Impact, then stop for the author's review.`);
+  console.log(`Created ${h.WORKS}/${folder}/${file} from .claude/templates/${template}.`);
+  console.log(`Active task: ${folder}. Fill in ${type === 'chapter' ? 'the outline and the facts' : 'Spec and Impact'}, then stop for the author's review.`);
 }
 
 function cmdUse() {
@@ -79,14 +80,20 @@ function cmdStatus() {
 function cmdDone() {
   const task = h.activeTask();
   if (!task) die('no active task.');
-  if (!h.canImplement(task)) die(`BLOCKED: plan.md is ${task.status.plan}. Only a task with an approved plan can be closed.`);
-  const open = [...task.planText.matchAll(/^[ \t]*[-*][ \t]+\[ \][ \t]+(.+)$/gm)].map((m) => m[1].trim());
+  const chapter = task.type === 'chapter';
+  if (chapter && task.status.text !== 'approved') die(`BLOCKED: the text is ${task.status.text}. Only a chapter with an approved text can be closed.`);
+  if (!chapter && !h.canImplement(task)) die(`BLOCKED: plan.md is ${task.status.plan}. Only a task with an approved plan can be closed.`);
+  const stage = chapter ? 'text' : 'plan';
+  const file = chapter ? task.outlineFile : task.planFile;
+  const text = chapter ? task.outlineText : task.planText;
+  const open = h.openBoxes(text);
   if (open.length && !flags.force) die(`${open.length} item(s) are not ticked:\n${open.map((s) => `  - ${s}`).join('\n')}\nTick them, or run with --force and explain why in Result.`);
-  const result = task.planText.split(/^##[ \t]+Result\b.*$/m)[1] || '';
+  const result = text.split(/^##[ \t]+(?:\d+\.[ \t]+)?Result\b.*$/m)[1] || '';
   const resultBody = result.split(/^##[ \t]/m)[0].replace(/<!--[\s\S]*?-->/g, '').trim();
-  fs.writeFileSync(task.planFile, h.setStatus('plan', task.planText, 'done', h.today()));
+  const updated = h.setStatus(stage, text, 'done', h.today());
+  fs.writeFileSync(file, updated);
   h.clearState('active-task');
-  console.log(`${task.folder} is done (plan.md: Status: done · ${h.today()}). No active task now.`);
+  console.log(`${task.folder} is done (${path.basename(file)}: ${chapter ? 'Text status' : 'Status'}: done · ${h.today()}). No active task now.`);
   if (!resultBody) console.log('Warning: the Result section is empty. Fill it in: what was done, test counts, commits, changes from the plan.');
 }
 

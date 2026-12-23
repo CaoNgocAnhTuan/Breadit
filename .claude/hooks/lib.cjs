@@ -8,6 +8,8 @@
  * Design section of design.md → /approve → plan.md → /approve → Sonnet implements, Opus verifies.
  * Each task is one folder in .docs/works/ with two files: design.md and plan.md.
  * State lives in status lines: "Spec status:" and "Design status:" in design.md, "Status:" in plan.md.
+ * A chapter of the report (/chapter) has one file, outline.md, with "Outline status:" and "Text status:":
+ * outline → /approve → draft and review → /approve → LaTeX.
  * Only the author's /approve (hook on-prompt.cjs) writes "approved".
  */
 const fs = require('fs');
@@ -18,8 +20,9 @@ const HARNESS_OFF = process.env.BREADIT_HARNESS === 'off';
 const TEMPLATES = path.join(__dirname, '..', 'templates');
 const WORKS = '.docs/works';
 const STAGES = ['spec', 'design', 'plan'];
-const TASK_TYPES = ['feature', 'bug'];
-const LINE_LIMITS = { design: 800, plan: 600 };
+const CHAPTER_STAGES = ['outline', 'text'];
+const TASK_TYPES = ['feature', 'bug', 'chapter'];
+const LINE_LIMITS = { design: 800, plan: 600, outline: 300 };
 
 // ---------------------------------------------------------------- paths
 
@@ -82,8 +85,8 @@ function protectedReason(rel) {
 
 /**
  * Code and config: everything in the project except thesis docs (.docs/ and docs/, but not .docs/results/),
- * root Markdown files and the harness state folder. The thesis LaTeX in .docs/Thesis-Report/ is a thesis doc
- * (author's decision, 2026-11-19), so it is not gated.
+ * root Markdown files and the harness state folder. The report in .docs/Thesis-Report/ is not code; its chapters
+ * have their own gate (thesisReason).
  * Editing these needs an approved plan for the active task.
  */
 function isGated(rel) {
@@ -94,7 +97,22 @@ function isGated(rel) {
   return true;
 }
 
-const TASK_FILE_RE = /^\.docs\/works\/([^/]+)\/(design|plan)\.md$/;
+const THESIS_DRAFT_RE = /^\.docs\/Thesis-Report\/drafts\/\d\d-[^/]+\.md$/;
+const THESIS_TEX_RE = /^\.docs\/Thesis-Report\/chapters\/[^/]+\.tex$/;
+
+/**
+ * Why an edit of the report's text needs the author's OK, or null (author's decision, 2026-12-23).
+ * A draft needs an approved outline, the LaTeX an approved text. main.tex, diagrams.md, images/ and the
+ * plan files are free.
+ */
+function thesisReason(rel, task) {
+  const s = task && task.type === 'chapter' ? task.status : {};
+  if (THESIS_DRAFT_RE.test(rel) && s.outline !== 'approved') return 'a chapter draft needs an approved outline';
+  if (THESIS_TEX_RE.test(rel) && s.text !== 'approved') return 'a chapter in LaTeX changes only after its text is approved';
+  return null;
+}
+
+const TASK_FILE_RE = /^\.docs\/works\/([^/]+)\/(design|plan|outline)\.md$/;
 
 // ---------------------------------------------------------------- hook output
 
@@ -174,12 +192,12 @@ function today() {
 // ---------------------------------------------------------------- task files
 
 /** The label of each status line, and the file it lives in. */
-const STATUS_LABEL = { spec: 'Spec status', design: 'Design status', plan: 'Status' };
-const STATUS_FILE = { spec: 'design', design: 'design', plan: 'plan' };
-const ANY_STATUS_LINE_RE = /^(?:Spec status|Design status|Status):.*$/gm;
+const STATUS_LABEL = { spec: 'Spec status', design: 'Design status', plan: 'Status', outline: 'Outline status', text: 'Text status' };
+const STATUS_FILE = { spec: 'design', design: 'design', plan: 'plan', outline: 'outline', text: 'outline' };
+const ANY_STATUS_LINE_RE = /^(?:Spec status|Design status|Outline status|Text status|Status):.*$/gm;
 
 /** Matches a status line that says "approved". Only the author's /approve may write one. */
-const APPROVED_LINE_RE = /^(?:Spec status|Design status|Status):[ \t]*approved\b/im;
+const APPROVED_LINE_RE = /^(?:Spec status|Design status|Outline status|Text status|Status):[ \t]*approved\b/im;
 
 const statusRe = (stage) => new RegExp(`^${STATUS_LABEL[stage]}:[ \\t]*([A-Za-z]+)`, 'm');
 
@@ -204,12 +222,41 @@ function field(text, name) {
 
 const taskDir = (folder) => path.join(projectDir(), WORKS, folder);
 
+/** A chapter folder of /chapter (outline.md with an "Outline status:" line), or null. */
+function loadChapter(folder) {
+  const outlineFile = path.join(taskDir(folder), 'outline.md');
+  let outlineText;
+  try {
+    outlineText = fs.readFileSync(outlineFile, 'utf8');
+  } catch {
+    return null;
+  }
+  const outline = statusOf('outline', outlineText);
+  if (!outline) return null;
+  return {
+    folder,
+    dir: taskDir(folder),
+    outlineFile,
+    outlineText,
+    type: 'chapter',
+    status: { outline, text: statusOf('text', outlineText) || 'pending' },
+  };
+}
+
+/** The unticked boxes of a text. HTML comments (template help) do not count. */
+function openBoxes(text) {
+  const visible = (text || '').replace(/<!--[\s\S]*?-->/g, '');
+  return [...visible.matchAll(/^[ \t]*[-*][ \t]+\[ \][ \t]+(.+)$/gm)].map((m) => m[1].trim());
+}
+
 /**
  * One task folder, or null. Folders from before the two-file workflow (no "Spec status:" line
  * in design.md) are old records and are ignored.
  */
 function loadTask(folder) {
   if (!folder) return null;
+  const chapter = loadChapter(folder);
+  if (chapter) return chapter;
   const dir = taskDir(folder);
   let designText;
   try {
@@ -258,10 +305,26 @@ function nextStep(text) {
   return m ? m[1].trim().slice(0, 160) : null;
 }
 
-const statusLine = (task) => `spec ${task.status.spec} · design ${task.status.design} · plan ${task.status.plan}`;
+const statusLine = (task) =>
+  task.type === 'chapter'
+    ? `outline ${task.status.outline} · text ${task.status.text}`
+    : `spec ${task.status.spec} · design ${task.status.design} · plan ${task.status.plan}`;
+
+function describeChapter(task) {
+  const s = task.status;
+  if (s.outline !== 'approved') return { stage: 'outline draft', next: 'the author reviews outline.md and types /approve' };
+  if (s.text === 'pending') return { stage: 'writing', next: 'Claude writes the draft and its fact table, and gets the independent review' };
+  if (s.text === 'done') return { stage: 'done', next: null };
+  if (s.text !== 'approved') {
+    const open = openBoxes(task.outlineText).length;
+    return { stage: 'text draft', next: `the author reads the draft${open ? `, decides the ${open} open review finding(s)` : ''} and types /approve` };
+  }
+  return { stage: 'moving to LaTeX', next: 'Claude moves the text to LaTeX, runs `npm run thesis:check`, fills Result, then `node .claude/hooks/task.cjs done`' };
+}
 
 /** Where the task stands and what comes next. */
 function describe(task) {
+  if (task.type === 'chapter') return describeChapter(task);
   const s = task.status;
   if (s.spec !== 'approved') return { stage: 'spec draft', next: 'the author reviews Spec and Impact in design.md and types /approve' };
   if (s.design === 'pending') return { stage: 'spec approved', next: 'Claude writes the Design section of design.md' };
@@ -319,6 +382,7 @@ module.exports = {
   TEMPLATES,
   WORKS,
   STAGES,
+  CHAPTER_STAGES,
   TASK_TYPES,
   LINE_LIMITS,
   STATUS_FILE,
@@ -332,6 +396,8 @@ module.exports = {
   relPath,
   protectedReason,
   isGated,
+  thesisReason,
+  openBoxes,
   readInput,
   done,
   deny,

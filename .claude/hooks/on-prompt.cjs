@@ -5,7 +5,8 @@
  *
  * When the author types `/approve`, this hook sets the next status line of the active task to
  * "approved · <date>": Spec status (Spec + Impact in design.md), then Design status (the Design
- * section of design.md), then Status of plan.md. Claude Code passes a typed command to this hook as
+ * section of design.md), then Status of plan.md. For a chapter of the report it is Outline status, then
+ * Text status (both in outline.md); the text is refused while a review finding is open. Claude Code passes a typed command to this hook as
  * the author typed it, so Claude cannot trigger it: the Skill tool cannot run /approve
  * (disable-model-invocation), and the Edit and Bash hooks refuse any "approved" that Claude writes.
  * It then tells Claude what was approved, and commands/approve.md says what to do next.
@@ -28,6 +29,14 @@ h.done({
 /** The stage /approve would approve now, or { problem } if there is none. */
 function nextStage(task) {
   const s = task.status;
+  if (task.type === 'chapter') {
+    if (s.outline === 'draft') return { stage: 'outline' };
+    if (s.text === 'pending') return { problem: 'the draft of this chapter is not ready yet. Ask Claude to write it from the approved outline.' };
+    if (s.text !== 'draft') return { problem: `nothing left to approve (${h.statusLine(task)}).` };
+    const open = h.openBoxes(task.outlineText);
+    if (open.length) return { problem: `${open.length} review finding(s) are still open in outline.md: ${open.map((f) => f.slice(0, 80)).join('; ')}. Decide them first.` };
+    return { stage: 'text' };
+  }
   if (s.spec === 'draft') return { stage: 'spec' };
   if (s.design === 'pending') return { problem: 'the Design section is not written yet. Ask Claude to write it from the approved spec.' };
   if (s.design === 'draft') return { stage: 'design' };
@@ -39,22 +48,32 @@ function nextStage(task) {
 function approve(arg) {
   const task = h.activeTask();
   if (!task) return fail('no active task. Choose one with `node .claude/hooks/task.cjs use <folder>`, then type /approve again.');
-  if (arg && !h.STAGES.includes(arg)) return fail(`unknown step "${arg}". Use /approve, /approve spec, /approve design or /approve plan.`);
+  const stages = task.type === 'chapter' ? h.CHAPTER_STAGES : h.STAGES;
+  if (arg && !stages.includes(arg)) return fail(`unknown step "${arg}". Use /approve, or one of: ${stages.map((s) => `/approve ${s}`).join(', ')}.`);
 
   const next = nextStage(task);
   if (next.problem) return fail(next.problem);
   if (arg && arg !== next.stage) return fail(`the next step to approve is ${next.stage}, not ${arg}.`);
 
   const stage = next.stage;
-  const file = h.STATUS_FILE[stage] === 'plan' ? task.planFile : task.designFile;
-  const text = h.STATUS_FILE[stage] === 'plan' ? task.planText : task.designText;
+  const kind = h.STATUS_FILE[stage]; // design, plan or outline
+  const file = task[`${kind}File`];
+  const text = task[`${kind}Text`];
   const date = h.today();
   const updated = h.setStatus(stage, text, 'approved', date);
   if (!updated) return fail(`${file} has no status line for ${stage}.`);
   fs.writeFileSync(file, updated);
 
-  const what = { spec: 'Spec and Impact (design.md)', design: 'the Design section (design.md)', plan: 'plan.md' }[stage];
+  const what = {
+    spec: 'Spec and Impact (design.md)',
+    design: 'the Design section (design.md)',
+    plan: 'plan.md',
+    outline: 'the outline (outline.md)',
+    text: 'the text of the chapter',
+  }[stage];
   const nextStepText = {
+    outline: 'Claude writes the draft with its fact table and gets the independent review',
+    text: 'Claude moves the text to LaTeX and runs the thesis check',
     spec: 'Claude writes the Design section',
     design: 'Claude writes plan.md',
     plan: 'Claude has Sonnet implement the plan, then verifies',
