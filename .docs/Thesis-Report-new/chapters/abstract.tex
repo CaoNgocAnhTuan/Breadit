@@ -2,15 +2,15 @@
 % Numbers: macros only (\resultsdir/results-macros.tex), never typed by hand. Every macro here is also in Chapter 6, and every result
 % sentence agrees with a sentence or a table there. No citations. A macro before a space needs {}.
 
-Breadit is a real-time social platform with follows and communities, but its For You feed orders posts by time only. This thesis adds follow trust and community affinity to the engagement score of the Explore feed, and asks if this hybrid ranks better, especially for users with little history.
+Breadit is a real-time social platform with follows and communities, but its For You feed orders posts by time. This thesis adds follow trust and community affinity to the Explore feed's score, and asks if this hybrid ranks better, especially for users with little history.
 
-We tested it offline on synthetic data from our own generator and real votes from Digg 2009. The main hypothesis, fixed before the test, failed on both datasets.
+We tested it offline on synthetic data and real votes from Digg 2009. The main hypothesis, fixed before the test, failed on both datasets.
 
-For users with 0 to 4 earlier interactions, the gain in NDCG@10 over the Explore score is \eTwoWTwoMNdcgTenZeroFourGain{} on the synthetic data (95\% interval \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}, Holm-adjusted $p$ \eTwoWTwoMNdcgTenZeroFourPHolm{}) and \eTwoDiggNdcgTenZeroFourGainFull{} on Digg (Holm-adjusted $p$ \eTwoDiggNdcgTenZeroFourPHolm{}). We could not show that the hybrid helps these users, but the small synthetic group does not rule out a gain.
+For users with 0 to 4 earlier interactions, the gain in NDCG@10 (0 to 1, higher is better) over the Explore score is \eTwoWTwoMNdcgTenZeroFourGain{} on the synthetic data (95\% interval \eTwoWTwoMNdcgTenZeroFourCiLow{} to \eTwoWTwoMNdcgTenZeroFourCiHigh{}, Holm-adjusted $p$ \eTwoWTwoMNdcgTenZeroFourPHolm{}) and \eTwoDiggNdcgTenZeroFourGainFull{} on Digg (Holm-adjusted $p$ \eTwoDiggNdcgTenZeroFourPHolm{}). We could not show that the hybrid helps these users, but the small synthetic group does not rule out a gain.
 
-Over all synthetic users, the hybrid is better (\eOneWTwoMNdcgHTenAllValue{} against \eOneWTwoMNdcgBLTwoTenAllValue{}), but almost all of this gain comes from the community term, which measures topic interest. On Digg, it is level with the Explore score (\eOneDiggNdcgHTenAllValue{}) and far below the formulas of Reddit (\eOneDiggNdcgBLFourTenAllValue{}) and Hacker News (\eOneDiggNdcgBLFiveTenAllValue{}). Against a baseline that stands for today's For You feed, it is better over all synthetic users and worse over all Digg users. We found no minimum number of followees for a gain, but the synthetic data cannot test low numbers.
+Over all synthetic users, the hybrid is better (\eOneWTwoMNdcgHTenAllValue{} against \eOneWTwoMNdcgBLTwoTenAllValue{}), but almost all of this gain comes from the community term, which measures topic interest in our generator and has no test on real data. On Digg, it is level with the Explore score (\eOneDiggNdcgHTenAllValue{}) and far below the formulas of Reddit (\eOneDiggNdcgBLFourTenAllValue{}) and Hacker News (\eOneDiggNdcgBLFiveTenAllValue{}). Against a stand-in for today's For You feed, it is better over all synthetic users and worse over all Digg users. We found no minimum number of followees for a gain, but the synthetic data cannot test low numbers.
 
-The default feed therefore stays; the hybrid is an option. The live feed and the evaluation share one ranking package, and one command rebuilds every offline result.
+The default feed stays unchanged. The live feed and the evaluation share one ranking package, and one command rebuilds every offline result.
 
 \medskip
 \noindent\textbf{Keywords:} social recommendation, feed ranking, cold start, offline evaluation, reproducibility.

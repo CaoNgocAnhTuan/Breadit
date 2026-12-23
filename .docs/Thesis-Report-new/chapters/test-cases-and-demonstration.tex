@@ -54,7 +54,7 @@ Five things are not tested:
   \item \textbf{Some requirements have no test here.} Nothing in Table~\ref{tab:test-levels} transfers a community, edits its rules or closes a report (parts of FR14 and FR19). Sign-up is covered only by the request replay, and no test sends a real email.
   \item \textbf{The frontend has no browser test suite.} If a change breaks a page, only a person who opens it will notice.
   \item \textbf{There is no load test with many users.} Experiment E7 measures the cost of a feed page for one user at a time (Section~\ref{sec:results-e7}).
-  \item \textbf{The delay of a socket message is not measured.} The tests check that an event reaches the right user, not how fast.
+  \item \textbf{The delay of a socket message is not measured.} The tests check that an event reaches the right user, not how fast, and no test covers the read marks.
   \item \textbf{Only one backend process was tested.} Push across several processes (NFR4) is built, but we have not shown that it works.
 \end{itemize}
 

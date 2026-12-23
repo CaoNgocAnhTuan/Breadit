@@ -109,3 +109,5 @@ All eight are 1440 x 727 pixels. Shown whole at half the text width, normal text
 - "older posts from followees and joined communities" (`social`): the user joined no community. The community term is above 0 because of earlier interactions in c5 and c6. Of the three posts in the crop, the authors of the first two are followees, the third is not.
 - "The rehearsal of 2026-11-22 ... The screenshots below come from the same demo": the same script and data, but another start of the demo (rebase time 09:02:45Z, the rehearsal 07:16:50Z).
 - "None of its first 10 posts is in the first 10 of Chronological": true, and it also holds for Engagement.
+
+Added on 2026-12-24: no test covers the event `messageRead` (read marks). Source: a search of `apps/backend/test` and `scripts` finds it in no file; it is emitted in `messages.service.ts:349`.
