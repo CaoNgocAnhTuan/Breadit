@@ -10,6 +10,7 @@ import {
   applyAllowList,
   checkAbstract,
   checkCitations,
+  checkLimits,
   checkMacros,
   checkNumbers,
   checkOverlap,
@@ -17,6 +18,7 @@ import {
   formatFindings,
   formatReport,
   inQuote,
+  joinHyphens,
   macroUses,
   numberCandidates,
   overlaps,
@@ -522,6 +524,52 @@ test('quotes-only TC5 the summary says quotes only for the extracts and keeps th
   assert.match(r.summary, /against 2 extract md \(quotes only\), 1 pre-thesis md: /);
   const pre = checkOverlap([{ path: 'chapters/a.tex', text: `${RUN8} here` }], [sourceOf('p.md', 'pre-thesis', `Note ${RUN8}`)], 8);
   assert.equal(pre.findings[0].level, 'WARN');
+});
+
+// the full text of the cited papers (group 'paper', report refactor of 2026-12-23)
+const paperOf = (path, text) => ({ path, group: 'paper', kind: 'md', text: joinHyphens(text) });
+
+test('paper: 8 shared words are a WARN, and INFO inside a quotation with a refcite', () => {
+  const src = [paperOf('refs-manual/txt/k.txt', `=== page 1\n${RUN8}`)];
+  const bare = checkOverlap([{ path: 'chapters/a.tex', text: `We say ${RUN8} here.` }], src, 8);
+  assert.equal(bare.status, 'WARN');
+  assert.match(bare.findings[0].message, /refs-manual\/txt\/k\.txt:2 \[paper\]/);
+  assert.match(bare.summary, /1 paper md/);
+  const quoted = checkOverlap([{ path: 'chapters/a.tex', text: `They write \`\`${RUN8}'' \\refcite{k} and we agree.` }], src, 8);
+  assert.equal(quoted.status, 'PASS');
+  assert.equal(quoted.findings[0].level, 'INFO');
+});
+
+test('paper: joinHyphens joins a word cut at the end of a line and keeps the number of lines', () => {
+  const text = 'a recommen-\ndation list\nof well-known items';
+  const out = joinHyphens(text);
+  assert.equal(out, 'a recommendation\n list\nof well-known items');
+  assert.equal(out.split('\n').length, text.split('\n').length);
+});
+
+// the word limits and the number of references (report refactor of 2026-12-23)
+const WORD_LIMITS = { 'a.tex': 100, 'b.tex': 200 };
+const countOf = (file, count) => ({ file, path: `chapters/${file}`, count });
+
+test('limits: at the limit is PASS, above it WARN, more than 10% above it FAIL', () => {
+  const of = (count) => checkLimits({ counts: [countOf('a.tex', count), countOf('b.tex', 10)], limits: WORD_LIMITS, references: 28, referencesMax: 29 });
+  assert.equal(of(100).status, 'PASS');
+  assert.equal(of(101).status, 'WARN');
+  assert.equal(of(110).status, 'WARN');
+  assert.equal(of(111).status, 'FAIL');
+  assert.match(of(111).findings[0].message, /111 words, above the limit of 100/);
+});
+
+test('limits: a file with no count is FAIL, a file with no limit is ignored', () => {
+  assert.equal(checkLimits({ counts: [countOf('a.tex', null), countOf('b.tex', 1)], limits: WORD_LIMITS, references: 1, referencesMax: 29 }).status, 'FAIL');
+  assert.equal(checkLimits({ counts: [countOf('a.tex', 1)], limits: WORD_LIMITS, references: 1, referencesMax: 29 }).status, 'FAIL');
+  assert.equal(checkLimits({ counts: [countOf('a.tex', 1), countOf('b.tex', 1), countOf('c.tex', 9999)], limits: WORD_LIMITS, references: 1, referencesMax: 29 }).status, 'PASS');
+});
+
+test('limits: more references than the limit is FAIL', () => {
+  const of = (references) => checkLimits({ counts: [countOf('a.tex', 1), countOf('b.tex', 1)], limits: WORD_LIMITS, references, referencesMax: 29 });
+  assert.equal(of(29).status, 'PASS');
+  assert.equal(of(30).status, 'FAIL');
 });
 
 // TC9: parsePages + checkPages

@@ -577,8 +577,19 @@ export function inQuote(text, offset) {
 const plural = (n, one, many) => (n === 1 ? one : many);
 
 /**
+ * Joins a word that a PDF cuts at the end of a line ("recommen-\\ndation"). The line break moves after the word, so
+ * the line numbers stay right.
+ * @param {string} text
+ * @returns {string}
+ */
+export function joinHyphens(text) {
+  return text.replace(/([a-z])-\r?\n([a-z]+)/g, '$1$2\n');
+}
+
+/**
  * Check 4. `thesis`: `{ path, text }` (comment-free text); `sources`: `{ path, group, kind, text }` with group
- * 'pre-thesis' (matches are WARN) or 'extract' (FAIL, or INFO inside a quotation that has a \refcite).
+ * 'pre-thesis' (matches are WARN), 'extract' (FAIL) or 'paper', the full text of a cited paper (WARN). A match with an
+ * extract or a paper is INFO inside a quotation that has a \refcite.
  * kind 'tex' and 'md' compare the whole text; kind 'md-quotes' only the text inside "..." pairs, each quote on its own.
  * One finding per match and group; the file with the longest run is named, the other files are counted.
  * `table` has one line per thesis file: matches and matched words per group.
@@ -619,8 +630,8 @@ export function checkOverlap(thesis, sources, n = 8, name = 'overlap') {
       let matched = 0;
       for (const start of [...byStart.keys()].sort(cmp)) {
         const { m, s, others } = byStart.get(start);
-        const quoted = g === 'extract' && inQuote(text, m.startOffset) && inQuote(text, m.endOffset);
-        const level = g === 'extract' ? (quoted ? 'INFO' : 'FAIL') : 'WARN';
+        const quoted = g !== 'pre-thesis' && inQuote(text, m.startOffset) && inQuote(text, m.endOffset);
+        const level = quoted ? 'INFO' : g === 'extract' ? 'FAIL' : 'WARN';
         const tag = quoted ? `${g}, quotation with citation` : g;
         const more = others > 0 ? `, ${others} more ${plural(others, 'file', 'files')}` : '';
         findings.push(finding('overlap', level, t.path, m.thesisLine, `${m.length} words also in ${s.path}:${m.sourceLine} [${tag}${more}]: ${m.text}`));
@@ -689,6 +700,38 @@ export function checkPages(pages, limits, path = 'main.pdf', name = 'pages') {
   if (chapters > limits.chaptersWarn) findings.push(finding('pages', 'WARN', path, 0, `Chapters 1-9 take ${chapters} pages, above ${limits.chaptersWarn}`));
   const summary = `${pages.total} pages in total (FAIL above ${limits.totalMax}); Chapters 1-9 take ${chapters} pages (WARN above ${limits.chaptersWarn})`;
   return makeResult(name, summary, findings);
+}
+
+// ---------- check 6: limits ----------
+
+const WORDS_TOLERANCE = 0.1; // more than 10% above the word limit is a FAIL
+
+/**
+ * Check 6: the words of each chapter and the number of references. `counts`: `{ file, path, count }` (count null when it
+ * could not be read); `limits`: file name -> most words. Above the limit is WARN, more than 10% above it is FAIL.
+ * @param {{ counts: { file: string, path: string, count: number | null }[], limits: Record<string, number>, references: number, referencesMax: number, refsPath?: string, name?: string }} arg
+ */
+export function checkLimits({ counts, limits, references, referencesMax, refsPath = 'references.tex', name = 'limits' }) {
+  const findings = [];
+  const byFile = new Map(counts.map((c) => [c.file, c]));
+  const table = [];
+  let total = 0;
+  for (const file of Object.keys(limits)) {
+    const c = byFile.get(file);
+    const max = limits[file];
+    if (!c || c.count === null) {
+      findings.push(finding('limits', 'FAIL', c ? c.path : file, 0, 'could not count the words'));
+      continue;
+    }
+    total += c.count;
+    table.push(`${file}: ${c.count} of ${max} words`);
+    if (c.count > max) {
+      const level = c.count > max * (1 + WORDS_TOLERANCE) ? 'FAIL' : 'WARN';
+      findings.push(finding('limits', level, c.path, 0, `${c.count} words, above the limit of ${max}`));
+    }
+  }
+  if (references > referencesMax) findings.push(finding('limits', 'FAIL', refsPath, 0, `${references} references, above the limit of ${referencesMax}`));
+  return makeResult(name, `${total} words in ${table.length} files; ${references} references (FAIL above ${referencesMax})`, findings, { table });
 }
 
 // ---------- output ----------

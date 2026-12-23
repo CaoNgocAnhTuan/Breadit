@@ -1,6 +1,6 @@
 # Report architecture
 
-Decided by the author on 2026-11-19. The thesis is written in `.docs/Thesis-Report/` (the school's LaTeX format). Page limit: at most 120 pages; target 80–100.
+Decided by the author on 2026-11-19. The thesis is written in `.docs/Thesis-Report/` (the school's LaTeX format). Page limit (author, 2026-12-23): 80–95 pages for the whole PDF, with the front matter, the references and the appendix. The page budget of 2026-12-23 is in `../thesis-plan.md`; the column "Pages" below is the first budget. The `.tex` files are the source now, the Markdown drafts are old.
 
 ## Chapters and page budget
 
@@ -20,7 +20,7 @@ Decided by the author on 2026-11-19. The thesis is written in `.docs/Thesis-Repo
 | | **Total** | **~95** | | | |
 | — | Appendix (after the limit is checked) | ≤ 10 | Full test list, full tables | `10-appendix.md` | `chapters/appendix.tex` |
 
-Open: does the appendix count toward the 120 pages? Ask the school.
+The appendix counts toward the 95 pages.
 
 ## Rules
 
@@ -31,4 +31,4 @@ Open: does the appendix count toward the 120 pages? Ask the school.
 
 ## Workflow per chapter
 
-Changed by the author on 2026-12-23: `/chapter <n>` (outline) → `/approve` → draft, fact table and independent review → `/approve` → LaTeX and `npm run thesis:check`. The steps are in `.claude/README.md`, the rules in `.claude/rules/thesis-report.md`. The page budget above stays the limit of each chapter.
+Changed by the author on 2026-12-23: `/chapter <n>` (outline) → `/approve` → draft, fact table and independent review → `/approve` → LaTeX and `npm run thesis:check`. The steps are in `.claude/README.md`, the rules in `.claude/rules/thesis-report.md`. The page budget of `../thesis-plan.md` is the limit of each chapter.

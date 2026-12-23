@@ -1,6 +1,6 @@
 # Breadit Thesis Super Plan
 
-Version 0.38 · 2026-11-25 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
+Version 0.39 · 2026-12-23 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
 
 This is the blueprint for the whole thesis phase: code, datasets, benchmarks, statistics and writing. It is organized by phase, in the order the work depends on. The supervisor checks progress on **2026-11-30** (2026-11-20 was only the author's own target); the submission and defense dates are not known yet. If time runs short, §8 says what to drop first. The main rule is simple: **every number in the thesis must come from a command that gives the same result every time.**
 
@@ -477,7 +477,7 @@ The thesis results do not need the schema migration: generated data has no dupli
 ## 11. Open items
 
 1. **What happens on 2026-11-20.** The written submission or the defense? It decides when P10 must be done.
-2. **The university's thesis rules.** Format, length and required chapters. Check the chapter map in P9 against them. Format answered on 2026-11-19: the pre-thesis LaTeX is the school's standard format, and `.docs/Thesis-Report/` uses it. Length: at most 120 pages, target 80–100 (author, 2026-11-19). Whether the appendix counts, and the required chapters, are still open.
+2. **The university's thesis rules.** Format, length and required chapters. Check the chapter map in P9 against them. Format answered on 2026-11-19: the pre-thesis LaTeX is the school's standard format, and `.docs/Thesis-Report/` uses it. Length: 80–95 pages for the whole PDF, with the front matter, the references and the appendix, and fewer than 30 references (author, 2026-12-23; before: at most 120 pages, target 80–100). The required chapters are still open.
 3. ✅ **D1.** Can a non-member post into a community (Bugs Report §4)? Decided on 2026-10-28: no, a community post needs membership. The generator follows it (P3); the backend rule is in task `p6-social-feed`.
 4. **Git actions.** The tag `v2-thesis-experiments`, fast-forwarding `main`, and each push need the author's approval. The tag was proposed on 2026-11-19, when task `p8-repro` closed: on its closing commit `docs: p8-repro runs and status`. The clean-clone run passed on `701a1ab`, and the closing commit changes only docs (nothing in code, `.docs/results/` or `eval/config/`). Moved on 2026-11-19: the tag is now proposed on the closing commit of task `p9-report-macros` (`docs: p9-report-macros runs and status`), whose results the second full repro run rebuilt and compared; no code changed since the P8 run.
 5. **Pre-thesis corrections.** The proposal is to fix them only in the new thesis text. Editing `docs/Pre-thesis/` (with its LaTeX) needs the author's request.
@@ -527,3 +527,4 @@ The thesis results do not need the schema migration: generated data has no dupli
 - 0.36 · 2026-11-19 · §4 row P9: task `p9-diagrams` dropped by the author; the diagrams are drawn by hand (draw.io, and the Mermaid web editor for sequence diagrams). No frozen value changed; §5, §6 and §7 are byte-identical.
 - 0.37 · 2026-11-23 · §10 [50] Hogg and Lerman (2012): "search only" → verified from its Crossref record, so the thesis cites it as the source of the Digg data (Chapter 3), as the Digg page asks. No frozen value changed; §5, §6 and §7 are byte-identical.
 - 0.38 · 2026-11-25 · An exploratory analysis is added to P7/P9: the group comparison of the supervisor's Orientation (step 5: Recall@10 for 5 or fewer against more than 20 earlier interactions, with NDCG@10), H against BL2 with a paired bootstrap interval and no p-value (`npm run orient`, `.docs/results/p9-orient-groups/`; Chapter 6, Table "E2 with the groups of the Orientation"), and Recall@K and Coverage@K at every K in Appendix B. The bounds are not the frozen history buckets (§7), which stay as they are; H1 and its decision are unchanged.
+- 0.39 · 2026-12-23 · §11 item 2: the whole report has 80–95 pages and fewer than 30 references (author's decision); `npm run thesis:check` checks both, and a word limit for each chapter. §10 stays the full record of the sources. No frozen value changed; §5, §6 and §7 are byte-identical.

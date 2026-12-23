@@ -33,17 +33,17 @@ We added the follow graph and the community memberships to Breadit's feed rankin
 
 ## Chapters
 
-Pages: now (build of 2026-11-30) → target. Order of work: 3, 6, 7, 4, 5, 8, 2, 1, 9, abstract.
+The whole PDF has 80–95 pages (target 92) and 28 references. Word limits: `scripts/thesis-check/check.mjs`. Pages: now (build of 2026-11-30) → target. Order of work: 3, 6, 7, 4, 5, 8, 2, 1, 9, abstract.
 
 | # | Chapter | Its one message | Serves | Pages |
 |---|---|---|---|---|
 | 1 | Introduction | For You ignores what the platform already knows about a new user; we ask if using it helps | all | 5 → 5 |
-| 2 | Literature Review | Social signals and offline tests are well studied; our search found no recent paper whose abstract adds both signals to an engagement score | 2, 4 | 9 → 8 |
+| 2 | Literature Review | Social signals and offline tests are well studied; our search found no recent paper whose abstract adds both signals to an engagement score | 2, 4 | 9 → 7 |
 | 3 | Methodology | A simple score, and a test that was fixed before the results | 2–6 | 6 → 8 |
-| 4 | System Analysis and Design | What the platform must do, and how its parts fit together | 1, 7 | 19 → 14 |
+| 4 | System Analysis and Design | What the platform must do, and how its parts fit together | 1, 7 | 19 → 13 |
 | 5 | Implementation | How it is built, and why the evaluated feed is the live feed | 1, 7 | 12 → 9 |
 | 6 | Experiments and Results | What was measured, also against today's For You, with no explanation | 2–7 | 11 → 12 |
 | 7 | Discussion | Why the follow signal added little, and what this does not prove | 2–6 | 5 → 6 |
 | 8 | Test Cases and Demonstration | The system does what Chapters 4 and 5 say | 1 | 9 → 7 |
 | 9 | Conclusion and Future Works | The two answers, and the next test worth doing | all | 4 → 3 |
-| | **Total** | | | **80 → 72** |
+| | **Total** | | | **80 → 70** |

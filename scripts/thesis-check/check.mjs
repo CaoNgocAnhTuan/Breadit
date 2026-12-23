@@ -4,15 +4,17 @@
 //
 //   npm run thesis:check                 build the PDF with latexmk, then run the checks
 //   npm run thesis:check -- --no-build   skip the build and read the last main.log and main.toc
+//   npm run thesis:check -- --slides     check the slides too (numbers and citations)
 //
 // Checks on the thesis: numbers (typed decimals and percentages, undefined result macros), citations (every key defined,
 // every entry cited and "verified" in super-plan section 10), abstract (its macros are in Chapter 6), overlap (runs of
-// 8 words shared with the pre-thesis text and the paper extracts), pages. On the slides: numbers and citations.
+// 8 words shared with the pre-thesis text, the paper extracts and the full text of the cited papers in refs-manual/txt/),
+// pages, limits (words of each chapter, number of references). With --slides: numbers and citations of the slides.
 // One line per check, then the findings (`path:line: LEVEL [check] message`), then the PASS, WARN and FAIL counts.
 // Exit code 1 when a check FAILs. The output has no clock and no absolute path, so one tree gives one output.
 //
-// It reads files only (docs/Pre-thesis/ too) and prints to stdout. The only thing it runs is latexmk, whose build files
-// are git-ignored. Save the output with shell redirection. The pure parts are in lib.mjs, with tests.
+// It reads files only (docs/Pre-thesis/ too) and prints to stdout. It runs latexmk, whose build files are git-ignored,
+// and texcount, which only reads. Save the output with shell redirection. The pure parts are in lib.mjs, with tests.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -20,11 +22,13 @@ import { fileURLToPath } from 'node:url';
 import {
   checkAbstract,
   checkCitations,
+  checkLimits,
   checkNumbers,
   checkOverlap,
   checkPages,
   cmp,
   formatReport,
+  joinHyphens,
   macroUses,
   parseAllowList,
   parseMacros,
@@ -37,26 +41,42 @@ import {
   stripTex,
 } from './lib.mjs';
 
-// The limits of check 5. Super-plan section 11 item 2: at most 120 pages, target 80-100; implementation plan row 28 says
-// "at most 100". Whether the appendix counts is a question for the supervisor (2026-11-30): change these two numbers then.
-const TOTAL_PAGES_MAX = 120; // FAIL above this many pages in the whole PDF
-const CHAPTER_PAGES_WARN = 100; // WARN above this many pages for Chapters 1-9
+// The limits of checks 5 and 6 (author, 2026-12-23; super-plan section 11 item 2): the whole PDF, with the front matter,
+// the references and the appendix, has 80-95 pages, and there are fewer than 30 references.
+const TOTAL_PAGES_MAX = 95; // FAIL above this many pages in the whole PDF
+const CHAPTER_PAGES_WARN = 73; // WARN above this many pages for Chapters 1-9 (the budget is 70)
+const REFERENCES_MAX = 29;
+// The most words of each chapter, as texcount counts them (the words of long tables too).
+const WORD_LIMITS = {
+  'abstract.tex': 250,
+  'introduction.tex': 1900,
+  'literature-review.tex': 2400,
+  'methodology.tex': 2500,
+  'system-analysis-and-design.tex': 3100,
+  'implementation.tex': 3300,
+  'experiments-and-results.tex': 2600,
+  'discussion.tex': 2500,
+  'test-cases-and-demonstration.tex': 1600,
+  'conclusion.tex': 1100,
+  'appendix.tex': 2600,
+};
 const OVERLAP_WORDS = 8; // the length of a shared run of words
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const THESIS = '.docs/Thesis-Report';
 const CHAPTERS = `${THESIS}/chapters`;
-const SLIDES = `${THESIS}/slides/progress-2026-11-30.tex`;
+const SLIDES = 'docs/slides/Latex/progress-2026-11-30.tex';
 const MACROS = '.docs/results/p7-report/results-macros.tex';
 const SUPER_PLAN = '.docs/super-plan.md';
 const ALLOW = 'scripts/thesis-check/allow-numbers.tsv';
 const PRE_THESIS = 'docs/Pre-thesis';
 const PRE_THESIS_TEX = `${PRE_THESIS}/Latex/chapters`;
 const EXTRACTS = '.docs/works/2026-10-23-p1-literature/extracts';
+const PAPERS = 'refs-manual/txt'; // the full text of cited papers, git-ignored: the check says how many it read
 const REFERENCES = `${CHAPTERS}/references.tex`;
 const ABSTRACT = `${CHAPTERS}/abstract.tex`;
 const CHAPTER6 = `${CHAPTERS}/experiments-and-results.tex`;
-const SLIDES_KEY = 'slides/progress-2026-11-30.tex';
+const SLIDES_KEY = 'slides/progress-2026-11-30.tex'; // the name of the slides in the allow list
 
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 
@@ -83,10 +103,11 @@ function walk(relDir, skip) {
 }
 
 function parseArgs(argv) {
-  const opts = { build: true };
+  const opts = { build: true, slides: false };
   for (const a of argv) {
     if (a === '--no-build') opts.build = false;
-    else throw new Error(`unknown argument: ${a} (the only option is --no-build)`);
+    else if (a === '--slides') opts.slides = true;
+    else throw new Error(`unknown argument: ${a} (the options are --no-build and --slides)`);
   }
   return opts;
 }
@@ -101,6 +122,13 @@ function buildPdf() {
   if (r.error) return [{ check: 'pages', level: 'FAIL', path: `${THESIS}/main.tex`, line: 0, message: `latexmk did not run: ${r.error.message}` }];
   if (r.status !== 0) return [{ check: 'pages', level: 'FAIL', path: `${THESIS}/main.tex`, line: 0, message: `latexmk exited with ${r.status}; see ${THESIS}/main.log` }];
   return [];
+}
+
+/** The words of the text of a .tex file, counted by texcount, or null when it did not run. */
+function countWords(rel) {
+  const r = spawnSync('texcount', ['-1', '-sum=1,0,0,0,0,0,0', '-q', join(ROOT, rel)], { encoding: 'utf8' });
+  const m = r.status === 0 ? /^\s*(\d+)/.exec(r.stdout) : null;
+  return m ? Number(m[1]) : null;
 }
 
 function main() {
@@ -166,6 +194,7 @@ function main() {
       .filter((p) => p.endsWith('.md'))
       .map((p) => ({ path: p, group: 'pre-thesis', kind: 'md', text: read(p) })),
     ...list(EXTRACTS, '.md').map((f) => ({ path: `${EXTRACTS}/${f}`, group: 'extract', kind: 'md-quotes', text: read(`${EXTRACTS}/${f}`) })),
+    ...(existsSync(join(ROOT, PAPERS)) ? list(PAPERS, '.txt') : []).map((f) => ({ path: `${PAPERS}/${f}`, group: 'paper', kind: 'md', text: joinHyphens(read(`${PAPERS}/${f}`)) })),
   ];
   const overlap = checkOverlap(
     chapters.filter((c) => c.path !== REFERENCES).map((c) => ({ path: c.path, text: c.commentFree.join('\n') })),
@@ -186,7 +215,16 @@ function main() {
     summary: `${pagesBase.summary} (${opts.build ? 'built now' : 'from the last build'})`,
   };
 
-  const results = [numbersThesis, citationsThesis, abstract, overlap, pages, numbersSlides, citationsSlides];
+  // check 6: the words of each chapter and the number of references
+  const limits = checkLimits({
+    counts: chapters.filter((c) => c.file in WORD_LIMITS).map((c) => ({ file: c.file, path: c.path, count: countWords(c.path) })),
+    limits: WORD_LIMITS,
+    references: refs.length,
+    referencesMax: REFERENCES_MAX,
+    refsPath: REFERENCES,
+  });
+
+  const results = [numbersThesis, citationsThesis, abstract, overlap, pages, limits, ...(opts.slides ? [numbersSlides, citationsSlides] : [])];
   const header = `thesis:check (${opts.build ? 'builds the PDF' : '--no-build'}; overlap run of ${OVERLAP_WORDS} words)`;
   process.stdout.write(`${formatReport(results, { root: ROOT, header })}\n`);
   process.exitCode = results.some((r) => r.status === 'FAIL') ? 1 : 0;

@@ -68,18 +68,20 @@ apps/frontend/public/uploads/*
 /.docs/Thesis-Report/*.bbl
 /.docs/Thesis-Report/*.blg
 /.docs/Thesis-Report/main.pdf
-# the slides (.docs/Thesis-Report/slides/), rebuilt the same way
-/.docs/Thesis-Report/slides/*.aux
-/.docs/Thesis-Report/slides/*.log
-/.docs/Thesis-Report/slides/*.out
-/.docs/Thesis-Report/slides/*.toc
-/.docs/Thesis-Report/slides/*.nav
-/.docs/Thesis-Report/slides/*.snm
-/.docs/Thesis-Report/slides/*.fls
-/.docs/Thesis-Report/slides/*.fdb_latexmk
-/.docs/Thesis-Report/slides/*.synctex.gz
-/.docs/Thesis-Report/slides/*.synctex(busy)
-/.docs/Thesis-Report/slides/*.pdf
+# the slides (docs/slides/Latex/), rebuilt the same way
+/docs/slides/Latex/*.aux
+/docs/slides/Latex/*.log
+/docs/slides/Latex/*.out
+/docs/slides/Latex/*.toc
+/docs/slides/Latex/*.nav
+/docs/slides/Latex/*.snm
+/docs/slides/Latex/*.fls
+/docs/slides/Latex/*.fdb_latexmk
+/docs/slides/Latex/*.synctex.gz
+/docs/slides/Latex/*.synctex(busy)
+/docs/slides/Latex/*.pdf
+# the Python environment of scripts/diagrams/ (.drawio -> SVG -> PDF)
+scripts/diagrams/.venv/
 
 # raw public datasets (downloaded by hand, recorded by SHA-256 in .docs/datasets.md)
 datasets/raw/
