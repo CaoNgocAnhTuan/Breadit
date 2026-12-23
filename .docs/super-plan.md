@@ -1,6 +1,6 @@
 # Breadit Thesis Super Plan
 
-Version 0.39 · 2026-12-23 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
+Version 0.40 · 2026-12-23 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
 
 This is the blueprint for the whole thesis phase: code, datasets, benchmarks, statistics and writing. It is organized by phase, in the order the work depends on. The supervisor checks progress on **2026-11-30** (2026-11-20 was only the author's own target); the submission and defense dates are not known yet. If time runs short, §8 says what to drop first. The main rule is simple: **every number in the thesis must come from a command that gives the same result every time.**
 
@@ -231,7 +231,7 @@ Run each experiment once on the frozen config. Do not look at test results while
 | E2 | Does the hybrid help cold-start users? (RQ1) | Results by history bucket |
 | E3 | Where does the social signal start to help? (RQ2) | Gain against social density and against own history |
 | E4 | Which term matters? | Ablations: follow-only, community-only, author term, engager term, `m` |
-| E5 | Is the result built into the data? | W0 null world, the three W2 cells, timestamp shuffle (our own test; see [23] on influence and correlation) |
+| E5 | Is the result built into the data? | W0 null world, the three W2 cells, timestamp shuffle (it follows the shuffle test of [23], here inside each post) |
 | E6 | Do ties change the result? | Rerun with reversed tie-break |
 | E7 | What does the new feed cost? (Class R) | Latency and query count for `chrono`, `engagement`, `social` |
 | E8 | Does the pool size change the result? | Main comparison again with the larger pool (W_L, N_L): H, BL2 and the baseline with the highest validation NDCG@10; world M, K = 10 |
@@ -386,7 +386,7 @@ One source of truth. A change needs a new config version and a line in the chang
 
 ## 8. Risks and cut order
 
-- **The result is built into the data.** If interactions are made from follows, the social signal wins by construction. Defense: the W0 null world, W1, the timestamp shuffle in E5 (our own test; [23] is cited for the question of influence and correlation), three W2 cells instead of one setting, and the real Digg data (P4). Present synthetic results as a check that the mechanism works, and Digg as outside evidence, where nobody set the influence.
+- **The result is built into the data.** If interactions are made from follows, the social signal wins by construction. Defense: the W0 null world, W1, the timestamp shuffle in E5 (it follows the shuffle test of [23], here inside each post), three W2 cells instead of one setting, and the real Digg data (P4). Present synthetic results as a check that the mechanism works, and Digg as outside evidence, where nobody set the influence.
 - **No public dataset.** This is now a fallback risk. It applies only if the Digg conversion fails (the gate in P4). Then all results are synthetic. Say so plainly in chapters 3 and 7, and lean on W0 and W1 to show the result is not built in.
 - **Digg is small and special.** It has 3,553 stories in one month, and only stories that reached the front page, so every story is already popular and a popularity baseline may look strong. Only about 59% of the voters are in the friend table. The zips come from the Internet Archive copy of 2013-08-26 and have a password that the page gives. The terms say "research purposes only" and ask to cite Hogg and Lerman (2012) [50]. The license question goes to the supervisor note. State all of these as limits.
 - **Leakage.** Defense: as-of features and the mutation test in P5.
@@ -443,7 +443,7 @@ The thesis results do not need the schema migration: generated data has no dupli
 20. Lerman. Digg 2009 data. https://www.isi.edu/people-lerman/research/downloads/ · verified
 21. Smucker, Allan, Carterette (2007). A comparison of statistical significance tests for information retrieval evaluation. *CIKM*. https://doi.org/10.1145/1321440.1321528 · verified
 22. Holm (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics* 6(2). https://www.jstor.org/stable/4615733 · verified
-23. Anagnostopoulos, Kumar, Mahdian (2008). Influence and correlation in social networks. *KDD*. https://doi.org/10.1145/1401890.1401897 · verified (Crossref record; no full text found)
+23. Anagnostopoulos, Kumar, Mahdian (2008). Influence and correlation in social networks. *KDD*. https://doi.org/10.1145/1401890.1401897 · verified (Crossref record; an open copy was found on 2026-12-23: the introduction, §3.2 and §5.3 were read, for the shuffle test)
 24. Chaney, Stewart, Engelhardt (2018). How algorithmic confounding in recommendation systems increases homogeneity and decreases utility. *RecSys*. https://arxiv.org/abs/1710.11214 · verified
 25. Ferrari Dacrema, Cremonesi, Jannach (2019). Are we really making much progress? *RecSys*. https://arxiv.org/abs/1907.06902 · verified
 26. bryc. PRNGs (notes on mulberry32, sfc32). https://github.com/bryc/code/blob/master/jshash/PRNGs.md · verified
@@ -528,3 +528,4 @@ The thesis results do not need the schema migration: generated data has no dupli
 - 0.37 · 2026-11-23 · §10 [50] Hogg and Lerman (2012): "search only" → verified from its Crossref record, so the thesis cites it as the source of the Digg data (Chapter 3), as the Digg page asks. No frozen value changed; §5, §6 and §7 are byte-identical.
 - 0.38 · 2026-11-25 · An exploratory analysis is added to P7/P9: the group comparison of the supervisor's Orientation (step 5: Recall@10 for 5 or fewer against more than 20 earlier interactions, with NDCG@10), H against BL2 with a paired bootstrap interval and no p-value (`npm run orient`, `.docs/results/p9-orient-groups/`; Chapter 6, Table "E2 with the groups of the Orientation"), and Recall@K and Coverage@K at every K in Appendix B. The bounds are not the frozen history buckets (§7), which stay as they are; H1 and its decision are unchanged.
 - 0.39 · 2026-12-23 · §11 item 2: the whole report has 80–95 pages and fewer than 30 references (author's decision); `npm run thesis:check` checks both, and a word limit for each chapter. §10 stays the full record of the sources. No frozen value changed; §5, §6 and §7 are byte-identical.
+- 0.40 · 2026-12-23 · §10 [23], §4 (E5) and §8: the timestamp shuffle is no longer called "our own test". Anagnostopoulos, Kumar and Mahdian (2008) propose the shuffle test (their §3.2); ours shuffles inside each post. The experiment and its result do not change. No frozen value changed; §5, §6 and §7 are byte-identical.

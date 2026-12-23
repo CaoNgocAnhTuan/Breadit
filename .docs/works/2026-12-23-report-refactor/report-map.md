@@ -25,7 +25,7 @@ Use one name for each thing. The glossary is `docs/Guidance-Manual/en/09-glossar
 |---|---|---|
 | the hybrid score, the hybrid, $H$ | engagement + α·social + β·community | our model, the algorithm |
 | BL2, the Explore score | the score of today's Explore feed | the production score, the heuristic (except in the exact words of RQ1) |
-| BL0, today's For You feed | posts of followees first, then the rest, each newest first | the current feed |
+| BL0, the baseline that stands for today's For You feed | posts of followees first, then the rest of the pool, each newest first. **It is not the same feed:** the live For You shows only posts of the user and the followees, and no community post (`posts.service.ts`, the last branches of `findAll`). BL0 adds the rest of the pool so that it ranks the same posts as every other method | "BL0 is today's For You", the current feed |
 | follow trust, community affinity; the follow terms (author term, engager term), the community term | the parts of $H$ | social signal for both at once: say "the two social signals" |
 | positive | a like, comment or repost | interaction event |
 | earlier interactions, history | the number of positives before the test time | past activity |
@@ -121,7 +121,7 @@ Message: what was measured, also against today's For You, with no explanation. O
 | Tuning, `sec:results-tuning`; test users, `sec:results-leftout`; H0 gate, `sec:results-h0` | Chosen values at the edge of the grid; who is tested; the gate passes | 350 |
 | E1, all methods, `sec:results-e1` | H against BL2 over all users; on Digg equal, and BL4 and BL5 far above | 200 |
 | E2, users with little history (H1), `sec:results-e2`, `sec:results-orient` | H1 fails on both tests; then the exploratory groups of the Orientation | 550 |
-| The hybrid against today's For You, `sec:results-foryou` | Table `tab:results-foryou` (`for-you.tex`, family F2). Synthetic: better over all users, group 0-4 not significant after Holm. Digg: better for 0-4, worse for 20 or more and over all users. Not part of H1 | 250 |
+| The hybrid against today's For You, `sec:results-foryou` | Table `tab:results-foryou` (`for-you.tex`, family F2). Say in one sentence what BL0 adds to the live feed (section 2). Synthetic: better over all users, group 0-4 not significant after Holm. Digg: better for 0-4, worse for 20 or more and over all users. Not part of H1 | 250 |
 | E3, social density (H2), `sec:results-e3` | The gain does not rise with followees; the bin 1-4 is too small to read | 250 |
 | E4, terms, `sec:results-e4`; E5, worlds, `sec:results-e5` | Almost all of the gain is the community term; the gain exists with no influence and after the shuffle | 400 |
 | E6 ties, `sec:results-e6`; E8 pool, `sec:results-e8`; E7 cost, `sec:results-e7`; summary, `sec:results-summary` | Short: nothing changes the answer; same cost; summary table `tab:results-summary` | 300 |
@@ -194,3 +194,16 @@ All are `images/<name>.drawio`, built to PDF. `\thesisdiagram{<name>}{<width>}`.
 | `fig4-11-erd`, `fig:design-erd` | Users, the follow graph, posts and comments | B |
 | `fig4-12-erd-community`, `fig:design-erd-community` | Communities, messages and notifications | B |
 | `fig8-1` to `fig8-8` | the screenshots of the demo, unchanged | |
+
+## 7. Facts found while writing (all chapters)
+
+- BL6 and H-follow use different values of α on W2M (16 and 1,024), so their difference does not show what the trust weights add. No chapter makes that claim.
+- H against BL2 over all users is not in family F1: it has an interval and no p-value.
+- The ablations of E4 keep the α and β of H; they are not tuned again.
+- H2 names two measures of density. Only the number of followees was measured.
+- "A synthetic user follows nobody or at least ten accounts" holds in all five M worlds. On Digg, 75.6% of the follow lists have fewer than ten accounts (facts/ch3.md).
+- The timestamp shuffle of E5 follows the **shuffle test of Anagnostopoulos, Kumar and Mahdian (2008)**; only doing it inside each post is ours. Every chapter that explains it cites `anagnostopoulos2008`. The source is now open in `refs-manual/txt/anagnostopoulos2008.txt` (§1, §3.2, §5.3).
+- E7 was run twice: first with placeholder weights (α = β = 1), then once with the tuned weights. The second run is reported.
+- Several chosen values are at an edge of the widened grids, also for baselines: α and β of H on W2M, α of H and BL6 on Digg (1,024), BL2t on Digg (4), BL4 (720,000) and BL5 (0.6) on W2M.
+- The generator favours the hybrid by design in two ways: its influence factor counts the followees who acted (the count that BL6 uses), and a community is a topic.
+- On Digg, a user who follows nobody gets the same order from H and BL2, because the community term is always 0 there.
