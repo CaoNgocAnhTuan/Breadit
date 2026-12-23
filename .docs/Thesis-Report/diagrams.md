@@ -4,17 +4,18 @@ This file lists every diagram of the thesis: its figure number, where it is used
 
 ## How to make a diagram
 
-1. Open the Mermaid web editor, <https://mermaid.live>, and paste the script. Or open draw.io, then Arrange → Insert → Advanced → Mermaid, and paste the script there. Then tidy the result by hand.
-2. Export the image. From draw.io: File → Export as → PDF (a PDF stays sharp at every size). From mermaid.live: PNG or SVG. A PNG must be at least 1,850 px wide, which is 300 dpi at the 15.5 cm text width. Use a PDF whenever the tool can give one.
-3. Save it in `.docs/Thesis-Report/images/` with the name of the entry: `images/fig4-<n>-<name>.pdf`, or `.png`.
-4. Keep the source next to the image: the `.mmd` file is already there. If you redraw the figure in draw.io, also save `images/fig4-<n>-<name>.drawio`.
-5. Build: `latexmk -pdf main.tex` in `.docs/Thesis-Report/`. Do not edit the `.tex`. The macro `\thesisdiagram` (in `main.tex`) shows `images/<name>.pdf` if it exists, else `images/<name>.png`, else a box with the text "Figure to be drawn". The first time you add an image, plain `latexmk` says "up-to-date" and does not see it, so run `latexmk -g -pdf main.tex` once (`-g` forces a full build). Later changes of the same file are seen by themselves.
+1. **Edit the `.drawio` file** in `images/` (it opens in draw.io or <https://app.diagrams.net>). It is the only source of the figure.
+2. **Build it:** `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib scripts/diagrams/.venv/bin/python scripts/diagrams/build.py <name>`. It writes `images/<name>.svg` and `images/<name>.pdf` (vector), and prints what is wrong: text that does not fit, text under 7 pt in print, a line through a box, lines that cross. The first lines of the script say how to make the Python environment.
+3. **Build the PDF of the thesis:** `latexmk -pdf main.tex`. `\thesisdiagram{<name>}{<width>}` shows `images/<name>.pdf`, else `images/<name>.png`. After a new file, run `latexmk -g -pdf main.tex` once.
 
-The macro shows the figure at the text width, and never taller than 80% of the page text height. The ERD (Figure 4.11) is the one exception: it has a page of its own, up to 87% of the text height. Each figure keeps its caption and label in `chapters/system-analysis-and-design.tex`.
+An edge goes straight from box to box, or through the points written in the file. draw.io bends some lines by itself, and the script does not, so give an edge its points.
 
-**One style for all figures.** The ERD is the one exception to the colours: five light group colours, set in its script (the author's choice, 2026-11-25). Use one font in every diagram (a sans-serif font such as Arial or Helvetica, 10 pt in the final size) and few colours: black lines, white or light grey fill, and one accent colour (for example blue) for the new parts of the thesis, such as the ranking package. In mermaid.live, use the same theme for all sequence diagrams (the theme `neutral` is grey and prints well).
+**One style for all figures** (sample: Figure 4.9).
 
-**Checked scripts.** On 2026-11-20 all 11 scripts were parsed and drawn with Mermaid 11.16.0, with no error. If mermaid.live shows a syntax error, the text was probably changed when you copied it: copy the script again from this file.
+- 586 px wide is the text width (15.5 cm), so a figure is drawn at its real size. Arial 11 px (8.25 pt in print).
+- Grey box: a part of the platform. **Blue box: a new part of the thesis.** Amber: stored data. Dashed box: an outside service. The colours can be told apart by colour-blind readers, and the shape says the same as the colour.
+- Icons only in the architecture figures. They are inside the `.drawio` file: Lucide (ISC licence) and Simple Icons (CC0). A logo names the product it stands for.
+- Use case, activity, sequence and ERD figures follow UML or crow's foot notation and have no icons.
 
 ## Figure 4.1. Use case overview
 
