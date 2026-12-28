@@ -15,8 +15,9 @@ The data is **generated** (the synthetic dataset `syn-W2M-M`: 1,000 users and 20
 
 ## 1. What you need
 
-- **macOS or Linux.** The demo scripts use `bash`, `lsof`, `ps` and `curl`. This guide was checked on macOS only. Windows was not tested.
-- **git**, **nvm** (for Node.js `v22.23.4`, the version in `.nvmrc`), **Docker** with Docker Compose (Docker Desktop has both), and a browser (Chrome).
+- **Windows 11, or Windows 10 version 2004 or later**, with **WSL2** (it runs Ubuntu, a Linux system, inside Windows). The demo scripts need Linux tools, so they do not run in PowerShell or Git Bash. Section 2.1 sets this up. macOS and Linux also work: skip section 2.1.
+- **Docker Desktop** and a browser (Chrome), both installed on Windows as usual.
+- **git** and **nvm** (for Node.js `v22.23.4`, the version in `.nvmrc`). On Windows, section 2.1 installs them inside Ubuntu.
 - Internet for the first install (npm packages and two Docker images).
 - These ports must be free: **3000** (frontend), **4000** (backend), **5433** (Postgres), **6378** (Redis).
 
@@ -24,7 +25,42 @@ You do **not** need a `.env` file, an email server, a Cloudinary account or the 
 
 ## 2. Setup (once)
 
+### 2.1 Windows only: prepare Ubuntu
+
+**1. Install WSL2.** Open PowerShell with "Run as administrator" and run:
+
+```powershell
+wsl --install
+```
+
+Restart Windows. Then open **Ubuntu** from the Start menu and choose a username and a password for it. If WSL was already on the machine without Ubuntu, run `wsl --update` and `wsl --install -d Ubuntu` instead.
+
+To check, run `wsl -l -v` in PowerShell. The line of `Ubuntu` must show `2` under `VERSION`.
+
+**2. Connect Docker Desktop to Ubuntu.** Start Docker Desktop. Go to **Settings > Resources > WSL Integration**, turn on **Ubuntu**, and click **Apply**.
+
+**3. Install the tools.** In the Ubuntu window:
+
+```bash
+sudo apt update
+sudo apt install -y git curl lsof procps iproute2 openssl
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+```
+
+Close the Ubuntu window and open it again. Then check that both commands answer without an error:
+
+```bash
+nvm --version
+docker ps
+```
+
+**From here on, run every command in the Ubuntu window**, not in PowerShell. Only the browser runs on Windows. Keep the Ubuntu window open during the demo.
+
+### 2.2 Get the code and install
+
 All commands run from the root folder of the repository. The code of the thesis is on the branch **`test-app`**, not on `main`.
+
+On Windows, clone into the home folder of Ubuntu (`cd ~` goes there), not into `C:\` (`/mnt/c`), where everything is slower. If you already have a copy on `C:\`, clone again in Ubuntu.
 
 ```bash
 git clone --branch test-app https://github.com/CaoNgocAnhTuan/Breadit.git
@@ -35,6 +71,8 @@ npm ci
 npx prisma generate --schema=apps/backend/prisma/schema.prisma
 npm run build -w @breadit/ranking
 ```
+
+In every new terminal window, first go back to this folder (`cd ~/Breadit` if you cloned into the home folder) and run `nvm use`.
 
 The last command builds the ranking package. Step 7 and the checks of section 5 need it.
 
@@ -83,6 +121,8 @@ Open two windows, each wider than about 1,270 px. In a narrower window, the left
 
 - **Window A:** a normal window.
 - **Window B:** a private (incognito) window, so that it can hold a second user.
+
+On Windows, use Chrome on Windows as usual. `http://localhost:3000` reaches the app that runs in Ubuntu.
 
 All posts are named `Post <number>`, and all users have the same default picture, because the data is generated.
 
@@ -239,7 +279,10 @@ The demo writes only to the database schema `eval_demo` and Redis database 3. It
 
 | Problem | What to do |
 |---|---|
-| `port 3000 (or 4000) is in use` | `npm run demo:stop`. If another program uses the port, stop it (`lsof -nP -iTCP:3000 -sTCP:LISTEN` shows it) |
+| A command fails in PowerShell or Git Bash | Run it in the Ubuntu window (section 2.1) |
+| Ubuntu says that `docker` is not found | Start Docker Desktop, check **Settings > Resources > WSL Integration**, then open a new Ubuntu window |
+| `port 3000 (or 4000) is in use`, or the frontend does not start because of `EADDRINUSE` | `npm run demo:stop`. If another program uses the port, stop it. To find it: `ss -ltnp \| grep :3000` in Ubuntu (`lsof` does not show the Next.js server there), `netstat -ano \| findstr :3000` in PowerShell for a Windows program, `lsof -nP -iTCP:3000 -sTCP:LISTEN` on macOS |
+| The browser on Windows cannot open `http://localhost:3000` | In Ubuntu, run `curl -I http://localhost:3000/sign-in`. If it answers `200`, the app is fine and the link to Windows is not: run `wsl --shutdown` in PowerShell, start Docker Desktop again, then repeat section 3 |
 | `not Node 22`, or npm refuses to install | `nvm install`, then `nvm use` |
 | Docker does not answer, or `db or redis is not running` | Start Docker, then `docker compose up db redis -d` |
 | Port 5433 or 6378 is in use | Stop the other Postgres or Redis |
@@ -254,7 +297,13 @@ If the demo ran many hours ago, run `npm run demo:stop` and `npm run demo:start`
 
 ## 8. How this guide was checked
 
-On 2026-12-01, on macOS, in a new clone of the `test-app` branch (cloned from the author's local copy, not downloaded from GitHub) with an empty database:
+**On 2026-12-28, for Windows.** The part inside Ubuntu was checked, but not on a Windows machine:
+
+- In a new Ubuntu 24.04 container with its own Docker, on a virtual machine with 8 GB of memory, with a new clone from GitHub: the tools of section 2.1 (step 3), section 2.2, section 3, step 7, and the commands of sections 5 and 6. All the numbers in this guide were the same. For steps 1–6, only the sign-in, the three rankings and the loading of the pages were checked, by a script.
+- That container was ARM. On an x64 Ubuntu (the type of most Windows machines), the install, the data hash and one ranking of step 7 were checked too, but not the app.
+- **Not checked:** steps 1 and 2 of section 2.1, and Chrome on Windows opening the app in Ubuntu. These follow the official pages of [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) and [Docker Desktop](https://docs.docker.com/desktop/features/wsl/).
+
+**On 2026-12-01, on macOS**, in a new clone of the `test-app` branch (cloned from the author's local copy, not downloaded from GitHub) with an empty database:
 
 - The commands of sections 2, 3, 5 and 6 and of step 7 were run. The npm packages, Node and the Docker images were already on that machine. Section 2 and step 7 were also checked in a second new clone, without starting the demo.
 - Steps 1–6 were run in separate headless Chrome windows controlled by a script, not by hand.
@@ -280,8 +329,9 @@ Dữ liệu là dữ liệu **được sinh ra** (bộ dữ liệu synthetic `sy
 
 ## 1. Cần có gì
 
-- **macOS hoặc Linux.** Các script demo dùng `bash`, `lsof`, `ps` và `curl`. Hướng dẫn này mới chỉ được kiểm tra trên macOS. Chưa thử trên Windows.
-- **git**, **nvm** (để dùng Node.js `v22.23.4`, đúng phiên bản trong `.nvmrc`), **Docker** có Docker Compose (Docker Desktop có sẵn cả hai), và một trình duyệt (Chrome).
+- **Windows 11, hoặc Windows 10 từ version 2004 trở lên**, có **WSL2** (cho phép chạy Ubuntu, một hệ Linux, bên trong Windows). Các script demo cần công cụ của Linux, nên không chạy được trong PowerShell hay Git Bash. Mục 2.1 hướng dẫn cài. macOS và Linux cũng chạy được: bỏ qua mục 2.1.
+- **Docker Desktop** và một trình duyệt (Chrome), cả hai cài trên Windows như bình thường.
+- **git** và **nvm** (để dùng Node.js `v22.23.4`, đúng phiên bản trong `.nvmrc`). Trên Windows, mục 2.1 cài chúng bên trong Ubuntu.
 - Có Internet cho lần cài đầu tiên (các package npm và hai Docker image).
 - Các port sau phải đang trống: **3000** (frontend), **4000** (backend), **5433** (Postgres), **6378** (Redis).
 
@@ -289,7 +339,42 @@ Dữ liệu là dữ liệu **được sinh ra** (bộ dữ liệu synthetic `sy
 
 ## 2. Cài đặt (làm một lần)
 
+### 2.1 Chỉ dành cho Windows: chuẩn bị Ubuntu
+
+**1. Cài WSL2.** Mở PowerShell bằng "Run as administrator" và chạy:
+
+```powershell
+wsl --install
+```
+
+Khởi động lại Windows. Sau đó mở **Ubuntu** từ Start menu và đặt username, mật khẩu cho nó. Nếu máy đã có WSL nhưng chưa có Ubuntu, thay lệnh trên bằng `wsl --update` và `wsl --install -d Ubuntu`.
+
+Để kiểm tra, chạy `wsl -l -v` trong PowerShell. Dòng `Ubuntu` phải có số `2` ở cột `VERSION`.
+
+**2. Nối Docker Desktop với Ubuntu.** Mở Docker Desktop. Vào **Settings > Resources > WSL Integration**, bật **Ubuntu**, rồi bấm **Apply**.
+
+**3. Cài công cụ.** Trong cửa sổ Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y git curl lsof procps iproute2 openssl
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+```
+
+Đóng cửa sổ Ubuntu rồi mở lại. Sau đó kiểm tra để chắc rằng cả hai lệnh đều trả lời, không báo lỗi:
+
+```bash
+nvm --version
+docker ps
+```
+
+**Từ đây trở đi, chạy mọi lệnh trong cửa sổ Ubuntu**, không chạy trong PowerShell. Chỉ có trình duyệt chạy trên Windows. Giữ cửa sổ Ubuntu mở trong suốt buổi demo.
+
+### 2.2 Lấy code và cài đặt
+
 Mọi lệnh chạy từ thư mục gốc của repo. Code của luận văn nằm ở nhánh **`test-app`**, không phải `main`.
+
+Trên Windows, hãy clone vào thư mục home của Ubuntu (lệnh `cd ~` đưa tới đó), không clone vào ổ `C:\` (`/mnt/c`), vì ở đó mọi thứ chậm hơn. Nếu đã có một bản trên ổ `C:\`, hãy clone lại trong Ubuntu.
 
 ```bash
 git clone --branch test-app https://github.com/CaoNgocAnhTuan/Breadit.git
@@ -300,6 +385,8 @@ npm ci
 npx prisma generate --schema=apps/backend/prisma/schema.prisma
 npm run build -w @breadit/ranking
 ```
+
+Mỗi khi mở cửa sổ terminal mới, trước hết quay lại thư mục này (`cd ~/Breadit` nếu đã clone vào thư mục home) và chạy `nvm use`.
 
 Dòng `nvm install` chỉ cần khi máy chưa có phiên bản Node này. Lệnh cuối cùng build package ranking. Bước 7 và các kiểm tra ở mục 5 cần nó.
 
@@ -348,6 +435,8 @@ Mở hai cửa sổ, mỗi cửa sổ rộng hơn khoảng 1,270 px. Ở cửa s
 
 - **Cửa sổ A:** cửa sổ thường.
 - **Cửa sổ B:** cửa sổ ẩn danh (private/incognito), để đăng nhập được user thứ hai.
+
+Trên Windows, dùng Chrome của Windows như bình thường. Địa chỉ `http://localhost:3000` sẽ tới được app đang chạy trong Ubuntu.
 
 Mọi bài đều có tên dạng `Post <số>`, và mọi user dùng chung một ảnh mặc định, vì dữ liệu được sinh ra.
 
@@ -506,7 +595,10 @@ Demo chỉ ghi vào database schema `eval_demo` và Redis database 3. Nó không
 
 | Vấn đề | Cách xử lý |
 |---|---|
-| `port 3000 (or 4000) is in use` | `npm run demo:stop`. Nếu chương trình khác đang dùng port, hãy tắt nó (`lsof -nP -iTCP:3000 -sTCP:LISTEN` cho biết đó là chương trình nào) |
+| Lệnh báo lỗi trong PowerShell hoặc Git Bash | Chạy lệnh đó trong cửa sổ Ubuntu (mục 2.1) |
+| Ubuntu báo không tìm thấy `docker` | Mở Docker Desktop, kiểm tra **Settings > Resources > WSL Integration**, rồi mở cửa sổ Ubuntu mới |
+| `port 3000 (or 4000) is in use`, hoặc frontend không khởi động vì `EADDRINUSE` | `npm run demo:stop`. Nếu chương trình khác đang dùng port, hãy tắt nó. Để tìm nó: `ss -ltnp \| grep :3000` trong Ubuntu (ở đó `lsof` không hiện server Next.js), `netstat -ano \| findstr :3000` trong PowerShell nếu là chương trình của Windows, `lsof -nP -iTCP:3000 -sTCP:LISTEN` trên macOS |
+| Trình duyệt trên Windows không mở được `http://localhost:3000` | Trong Ubuntu, chạy `curl -I http://localhost:3000/sign-in`. Nếu trả về `200` thì app vẫn chạy, chỉ phần nối sang Windows bị lỗi: chạy `wsl --shutdown` trong PowerShell, mở lại Docker Desktop, rồi làm lại mục 3 |
 | `not Node 22`, hoặc npm từ chối cài | `nvm install`, rồi `nvm use` |
 | Docker không phản hồi, hoặc `db or redis is not running` | Mở Docker, rồi `docker compose up db redis -d` |
 | Port 5433 hoặc 6378 đang bị dùng | Tắt Postgres hoặc Redis khác đang chạy |
@@ -521,7 +613,13 @@ Nếu demo đã được khởi động từ nhiều giờ trước, chạy `npm
 
 ## 8. Hướng dẫn này đã được kiểm tra thế nào
 
-Ngày 2026-12-01, trên macOS, trong một bản clone mới của nhánh `test-app` (clone từ bản trên máy của tác giả, không tải từ GitHub), với database trống:
+**Ngày 2026-12-28, cho Windows.** Phần chạy bên trong Ubuntu đã được kiểm tra, nhưng không phải trên máy Windows:
+
+- Trong một container Ubuntu 24.04 mới có Docker riêng, trên máy ảo 8 GB bộ nhớ, với bản clone mới từ GitHub: các công cụ của mục 2.1 (bước 3), mục 2.2, mục 3, bước 7, và các lệnh của mục 5 và 6. Mọi con số trong hướng dẫn đều giống. Với bước 1–6, script chỉ kiểm tra việc đăng nhập, ba cách xếp hạng và việc tải các trang.
+- Container đó là ARM. Trên Ubuntu x64 (loại của phần lớn máy Windows) cũng đã kiểm tra phần cài đặt, mã hash của dữ liệu và một lần xếp hạng của bước 7, nhưng chưa chạy app.
+- **Chưa kiểm tra:** bước 1 và 2 của mục 2.1, và việc Chrome trên Windows mở app chạy trong Ubuntu. Các phần này viết theo trang chính thức của [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) và [Docker Desktop](https://docs.docker.com/desktop/features/wsl/).
+
+**Ngày 2026-12-01, trên macOS**, trong một bản clone mới của nhánh `test-app` (clone từ bản trên máy của tác giả, không tải từ GitHub), với database trống:
 
 - Đã chạy các lệnh của mục 2, 3, 5, 6 và bước 7. Các package npm, Node và Docker image đã có sẵn trên máy đó. Mục 2 và bước 7 còn được kiểm tra thêm trong một bản clone mới thứ hai, không khởi động demo.
 - Bước 1–6 được chạy trong các cửa sổ Chrome ẩn (headless) riêng biệt do script điều khiển, không bấm bằng tay.

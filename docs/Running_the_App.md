@@ -23,7 +23,7 @@ Tools:
 - **git**.
 - **Node.js 22**, the exact version in `.nvmrc` (`v22.23.4`), through **nvm**. `.npmrc` has `engine-strict=true`, so npm refuses another major version. npm comes with Node.
 - **Docker with Docker Compose** (Docker Desktop has both). It runs Postgres (`postgres:16-alpine`) and Redis (`redis:7-alpine`).
-- **macOS or Linux.** The demo scripts call `bash`, `lsof`, `ps` and `curl`.
+- **macOS or Linux, or Windows with WSL2.** The demo scripts call `bash`, `lsof`, `ps` and `curl`, so on Windows they run in Ubuntu (WSL2), not in PowerShell. Set it up with section 2.1 of [slides/demo-workflow.md](slides/demo-workflow.md), then run every command of this guide in the Ubuntu window.
 - **A browser.** The demo checklist uses Chrome, one normal window and one private window.
 - **openssl**, only for Way B and Way C (to make a `JWT_SECRET`).
 
