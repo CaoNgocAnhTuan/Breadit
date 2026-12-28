@@ -1,0 +1,2 @@
+# The demo data is loaded with psql inside a Linux container: keep LF line endings on Windows too.
+datasets/breadit-demo.sql -text

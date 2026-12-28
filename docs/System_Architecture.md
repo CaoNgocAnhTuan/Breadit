@@ -241,6 +241,7 @@ ESM. The `.ts` files run directly on the pinned Node 22 (type stripping), tests 
 | Redis 7, db 3 | the demo backend's cache, login counters and logout blacklist; emptied by `demo:start` and `demo:stop` (E7 also uses db 3, and the two never run together) | demo, E7 |
 | `eval/data/<datasetId>/` | canonical CSVs and `manifest.json` (git-ignored, rebuilt from the seed or the zips) | harness, checks, loader |
 | `.docs/results/<runId>/` | committed results CSVs and run manifest | thesis, report |
+| `datasets/breadit-demo.sql` | dump of the schema `eval_demo` (`syn-W2M-M` plus `demo_admin`, no real user data); loading it with `psql` replaces `eval_demo` and moves all times to now | demo on Windows |
 | `datasets/raw/digg2009/` | the Digg zips (git-ignored, downloaded by hand) | Digg adapter |
 
 **Canonical dataset.** Six CSV tables per dataset: `users`, `follows`, `communities`, `memberships`, `posts`, `interactions` (implementation-plan §2.2). UTF-8, LF, sorted rows, integer ids and integer seconds. A user id becomes `u` plus 10 digits (`u0000000042`) both in `@breadit/ranking` and in the loaded `User.id`, so the app and the harness sort users the same way.
@@ -528,6 +529,7 @@ Breadit/
 │
 ├── datasets/
 │   ├── humans_v1.sql                 # pre-thesis demo users human01–human50 (frozen)
+│   ├── breadit-demo.sql              # dump of `eval_demo` for the demo on Windows (docs/slides/demo-workflow.md); loading it moves all times to now
 │   └── raw/digg2009/                 # git-ignored · the two Digg 2009 zips, downloaded by hand
 │
 ├── .docs/                            # thesis-phase documents

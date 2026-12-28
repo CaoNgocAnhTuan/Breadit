@@ -126,7 +126,7 @@ packages/
   shared/          Shared TypeScript types (Post, User, …)
   ranking/         Thesis ranking code: candidate pool, as-of features, 13 scorers, sort
 eval/              Thesis evaluation: synthetic generator, Digg adapter, harness, statistics
-datasets/          humans_v1.sql; raw/ holds hand-downloaded datasets (git-ignored)
+datasets/          humans_v1.sql; breadit-demo.sql (demo data for docs/slides/demo-workflow.md); raw/ holds hand-downloaded datasets (git-ignored)
 docs/
   System_Architecture.md   the proposed system and the directory tree
   Guidance-Manual/         bilingual study guide for the thesis

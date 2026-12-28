@@ -15,9 +15,9 @@ Dữ liệu demo là dữ liệu **được sinh ra** (bộ synthetic `syn-W2M-M
 - **Docker Desktop**, đang mở.
 - **Node.js 22.** Kiểm tra bằng `node -v`, kết quả phải bắt đầu bằng `v22`. Phiên bản khác sẽ bị `npm` từ chối.
 - **git** và **Chrome**.
-- **Code** ở nhánh `test-app`, không phải `main`.
+- **Code** ở nhánh `test-app`, không phải `main`, đã cập nhật bản mới nhất (mục 2).
 - **File `.env`** đã được gửi. Giữ nguyên, không cần sửa.
-- **File `breadit-demo.sql`** (3,6 MB, gửi riêng, không có trên GitHub). Chép vào thư mục gốc của repo.
+- **Dữ liệu demo** đã có sẵn trong repo: `datasets/breadit-demo.sql` (3,6 MB).
 
 Các port sau phải đang trống: 3000, 4000, 5433 (Postgres) và 6378 (Redis).
 
@@ -30,6 +30,13 @@ Nếu chưa có code:
 ```powershell
 git clone --branch test-app https://github.com/CaoNgocAnhTuan/Breadit.git
 cd Breadit
+```
+
+Nếu đã có code, lấy bản mới nhất:
+
+```powershell
+git checkout test-app
+git pull
 ```
 
 Cài package và build hai package dùng chung:
@@ -55,7 +62,7 @@ docker compose ps
 Đợi đến khi `db` và `redis` đều ở trạng thái `healthy`, rồi nạp dữ liệu:
 
 ```powershell
-docker compose cp breadit-demo.sql db:/tmp/demo.sql
+docker compose cp datasets/breadit-demo.sql db:/tmp/demo.sql
 docker compose exec db psql -U breadit -d breadit -q -f /tmp/demo.sql
 ```
 
