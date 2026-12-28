@@ -13,7 +13,7 @@ Dữ liệu demo là dữ liệu **được sinh ra** (bộ synthetic `syn-W2M-M
 ## 1. Cần có gì
 
 - **Docker Desktop**, đang mở.
-- **Node.js 22.** Kiểm tra bằng `node -v`, kết quả phải bắt đầu bằng `v22`. Phiên bản khác sẽ bị `npm` từ chối.
+- **Node.js 22 hoặc 24.** Kiểm tra bằng `node -v`. Với Node 24, lệnh `npm ci` ở mục 2 phải thêm một tuỳ chọn.
 - **git** và **Chrome**.
 - **Code** ở nhánh `test-app`, không phải `main`, đã cập nhật bản mới nhất (mục 2).
 - **File `.env`** đã được gửi. Giữ nguyên, không cần sửa.
@@ -47,6 +47,14 @@ npx prisma generate --schema=apps/backend/prisma/schema.prisma
 npm run build -w "@breadit/shared"
 npm run build -w "@breadit/ranking"
 ```
+
+**Nếu dùng Node 24**, thay lệnh đầu tiên bằng lệnh dưới đây, vì repo được khoá ở Node 22. Ba lệnh sau giữ nguyên.
+
+```powershell
+npm ci --engine-strict=false
+```
+
+Khi đó npm vẫn hiện cảnh báo `EBADENGINE`, và lúc chạy app có thêm vài dòng `DeprecationWarning`. Có thể bỏ qua cả hai.
 
 Mỗi khi chạy lại `npm ci`, phải chạy lại cả ba lệnh sau nó.
 
@@ -211,7 +219,7 @@ Bài 18501 không có like nào. H đưa nó lên đầu chủ yếu vì hai tư
 | Vấn đề | Cách xử lý |
 |---|---|
 | `running scripts is disabled on this system` | Chạy `Set-ExecutionPolicy -Scope Process Bypass` trong cửa sổ đó, rồi chạy lại lệnh |
-| `npm ci` báo `Unsupported engine` | Node không phải bản 22. Cài Node 22, mở cửa sổ PowerShell mới |
+| `npm ci` dừng với lỗi `Unsupported engine` | Node không phải bản 22. Với Node 24, chạy `npm ci --engine-strict=false`. Với bản khác, cài Node 22 rồi mở cửa sổ PowerShell mới |
 | Lỗi `EPERM` khi chạy `npx prisma generate` | Tắt backend (Ctrl+C), rồi chạy lại |
 | Không tìm thấy `@breadit/ranking` hoặc `@breadit/shared` | Chạy lại hai lệnh `npm run build` ở mục 2 |
 | Docker không phản hồi | Mở Docker Desktop, đợi nó chạy xong, rồi thử lại |
@@ -229,6 +237,7 @@ Ngày 2026-12-28, trên **macOS**, với một bản clone mới từ GitHub và
 
 - Đã chạy các lệnh ở mục 2, 3 và 5 bằng terminal của macOS (ở đó biến môi trường được đặt theo cú pháp khác với `$env:`).
 - Một script đã gọi backend và tải các trang của frontend. Danh sách bài ở bước 2 và 3 đúng như trong hướng dẫn. Tín hiệu đang gõ, tin nhắn, thông báo và lệnh buộc đăng xuất đều tới nơi. Sau khi nạp lại file SQL, ban và tin nhắn cũ đã mất.
+- Đã thử như trên với cả Node 22.23.4 và Node 24.24.0, kết quả giống nhau. Riêng việc nạp lại dữ liệu sau khi ban chỉ thử với Node 22.
 - Các số ở mục 6 được chạy lại trên máy của tác giả và vẫn đúng.
 
 **Chưa kiểm tra:** chạy trên máy Windows thật, và bấm tay từng bước trên trình duyệt trong lần này. Vì vậy hãy chạy thử một lần trước buổi demo.
