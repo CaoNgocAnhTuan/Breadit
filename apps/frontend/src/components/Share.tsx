@@ -142,7 +142,7 @@ const Share = ({ communityId, onDone }: Props) => {
   };
 
   return (
-    <div className="p-4 flex gap-4">
+    <div className={`p-4 flex gap-4 ${onDone ? "" : "border-b border-borderGray"}`}>
       {/* AVATAR */}
       <div className="relative w-10 h-10 rounded-full overflow-hidden">
         <Image path={user?.img || "general/noAvatar.png"} alt="" fill className="object-cover object-center" tr={true} />

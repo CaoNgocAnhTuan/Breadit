@@ -108,10 +108,23 @@ const PostInfo = ({
     },
   });
 
+  // 24 px to press, in a header line of 20 px.
+  const dots = (
+    <button
+      type="button"
+      aria-label="Post menu"
+      aria-expanded={open}
+      className="-my-0.5 -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((v) => !v); }}
+    >
+      <Image path="icons/infoMore.svg" alt="" w={16} h={16} />
+    </button>
+  );
+
   if (!isOwner) {
     if (!isLoggedIn) {
       return (
-        <div className="cursor-pointer w-4 h-4 relative">
+        <div className="-mr-1 flex w-6 shrink-0 justify-center">
           <Image path="icons/infoMore.svg" alt="" w={16} h={16} />
         </div>
       );
@@ -119,23 +132,18 @@ const PostInfo = ({
 
     return (
       <div ref={menuRef} className="relative">
-        <div
-          className="cursor-pointer w-4 h-4"
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((v) => !v); }}
-        >
-          <Image path="icons/infoMore.svg" alt="" w={16} h={16} />
-        </div>
+        {dots}
         {open && (
-          <div className="absolute right-0 top-6 bg-black border border-borderGray rounded-xl shadow-lg z-20 min-w-[160px]">
+          <div className="absolute right-0 top-7 bg-black border border-borderGray rounded-xl shadow-lg z-20 min-w-[160px]">
             {reported ? (
-              <p className="px-4 py-3 text-sm text-green-400 font-semibold">Reported ✓</p>
+              <p className="px-4 py-3 text-body text-green-400 font-semibold">Reported ✓</p>
             ) : reportError ? (
-              <p className="px-4 py-3 text-sm text-red-400">Failed to report</p>
+              <p className="px-4 py-3 text-body text-red-400">Failed to report</p>
             ) : (
               <button
                 onClick={handleReportClick}
                 disabled={reportMutation.isPending}
-                className="w-full text-left px-4 py-3 text-textGray hover:bg-white/10 rounded-xl text-sm font-semibold disabled:opacity-50"
+                className="w-full text-left px-4 py-3 text-textGray hover:bg-white/10 rounded-xl text-body font-semibold disabled:opacity-50"
               >
                 {reportMutation.isPending ? "Reporting…" : "Report post"}
               </button>
@@ -182,7 +190,7 @@ const PostInfo = ({
           </Modal>
         )}
         {reportError && (
-          <p className="absolute right-0 top-10 text-xs text-red-400 bg-black border border-borderGray rounded px-2 py-1 z-20">
+          <p className="absolute right-0 top-10 text-meta text-red-400 bg-black border border-borderGray rounded px-2 py-1 z-20">
             Could not report post
           </p>
         )}
@@ -192,14 +200,9 @@ const PostInfo = ({
 
   return (
     <div ref={menuRef} className="relative">
-      <div
-        className="cursor-pointer w-4 h-4"
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((v) => !v); }}
-      >
-        <Image path="icons/infoMore.svg" alt="" w={16} h={16} />
-      </div>
+      {dots}
       {open && (
-        <div className="absolute right-0 top-6 bg-black border border-borderGray rounded-xl shadow-lg z-20 min-w-[160px]">
+        <div className="absolute right-0 top-7 bg-black border border-borderGray rounded-xl shadow-lg z-20 min-w-[160px]">
           <button
             onClick={(e) => {
               e.preventDefault();
@@ -207,7 +210,7 @@ const PostInfo = ({
               setOpen(false);
               setShowEditModal(true);
             }}
-            className="w-full text-left px-4 py-3 text-textGray hover:bg-white/10 rounded-xl text-sm font-semibold"
+            className="w-full text-left px-4 py-3 text-textGray hover:bg-white/10 rounded-xl text-body font-semibold"
           >
             Edit post
           </button>
@@ -219,7 +222,7 @@ const PostInfo = ({
               deleteMutation.mutate();
             }}
             disabled={deleteMutation.isPending}
-            className="w-full text-left px-4 py-3 text-red-400 hover:bg-white/10 rounded-xl text-sm font-semibold disabled:opacity-50"
+            className="w-full text-left px-4 py-3 text-red-400 hover:bg-white/10 rounded-xl text-body font-semibold disabled:opacity-50"
           >
             {deleteMutation.isPending ? "Deleting…" : "Delete post"}
           </button>
@@ -234,7 +237,7 @@ const PostInfo = ({
         />
       )}
       {deleteError && (
-        <p className="absolute right-0 top-10 text-xs text-red-400 bg-black border border-borderGray rounded px-2 py-1 z-20">
+        <p className="absolute right-0 top-10 text-meta text-red-400 bg-black border border-borderGray rounded px-2 py-1 z-20">
           Could not delete post
         </p>
       )}
