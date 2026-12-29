@@ -1,5 +1,8 @@
 import Image from "./Image";
 
+// The picture of a person who has none. Named here only.
+export const DEFAULT_AVATAR = "general/defaultAvatar.png";
+
 // The round picture of a person. object-cover: a picture of any shape fills the circle.
 const Avatar = ({
   img,
@@ -14,7 +17,7 @@ const Avatar = ({
 }) => (
   <div className={`shrink-0 rounded-full overflow-hidden ${className}`} style={{ width: size, height: size }}>
     <Image
-      path={img || "general/noAvatar.png"}
+      path={img || DEFAULT_AVATAR}
       alt={alt}
       w={size}
       h={size}

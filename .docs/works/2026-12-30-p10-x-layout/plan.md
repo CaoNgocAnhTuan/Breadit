@@ -19,7 +19,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 2. **The size of a picture (backend).** Write TC1 to TC4 in the new `post-media.it-spec.ts` and see TC1 and TC2 fail because the size is null. Then add `saveMedia` to `uploads.service.ts` and use it in `create` and `update` of `posts.service.ts` (Design: F; F4; Code files). Commit: `feat(backend): posts store the size of their pictures`.
 
-- [ ] 3. **The rules and the shared parts.** The six text sizes, the variant `wide:` and the font. `lib/ui.ts` and `lib/format.ts`. `PageHeader`, `BackButton` and `Tabs`. The new default picture, and `Avatar` as the one place that names it (Design: A, D; F13 to F15). Nothing uses the new parts yet, except `Avatar`. Commit: `feat(frontend): one set of text sizes and shared parts for every page`.
+- [x] 3. **The rules and the shared parts.** The six text sizes, the variant `wide:` and the font. `lib/ui.ts` and `lib/format.ts`. `PageHeader`, `BackButton` and `Tabs`. The new default picture, and `Avatar` as the one place that names it (Design: A, D; F13 to F15). Nothing uses the new parts yet, except `Avatar`. Commit: `feat(frontend): one set of text sizes and shared parts for every page`.
 
 - [ ] 4. **The three columns.** The widths of `BoardLayoutClient`, without the two hide buttons. `LeftMenu` with the open page marked, the badges and the account row, and the filled icons. The right column with the search box, "Who to follow", the popular hashtags and the chat button (Design: B, C; F1, F9, F11, F16). Commit: `feat(frontend): columns, menu and right column with the proportions of X`.
 
