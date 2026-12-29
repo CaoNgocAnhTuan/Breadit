@@ -1,10 +1,10 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import InfiniteScroll from "react-infinite-scroll-component";
 import { useRouter } from "next/navigation";
 import { format } from "timeago.js";
 import Image from "./Image";
+import InfiniteList from "./InfiniteList";
 import LoadError from "./LoadError";
 import { api, jsonOrThrow } from "@/lib/api";
 import type { NotificationItem } from "@breadit/shared";
@@ -42,7 +42,7 @@ const NotificationsFeed = ({ initialData }: { initialData?: NotifPage }) => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data, isError, refetch, hasNextPage, fetchNextPage } = useInfiniteQuery({
+  const { data, isError, refetch, hasNextPage, fetchNextPage, isFetching, isFetchNextPageError } = useInfiniteQuery({
     queryKey: ["notifications"],
     queryFn: ({ pageParam }) => fetchNotifications(pageParam as number),
     initialPageParam: 1,
@@ -91,12 +91,12 @@ const NotificationsFeed = ({ initialData }: { initialData?: NotifPage }) => {
       {allItems.length === 0 && (
         <p className="text-center text-textGray py-10">No notifications yet</p>
       )}
-      <InfiniteScroll
-        dataLength={allItems.length}
-        next={fetchNextPage}
+      <InfiniteList
         hasMore={!!hasNextPage}
-        loader={<p className="text-center text-textGray py-4">Loading…</p>}
-        endMessage={
+        isLoading={isFetching}
+        isError={isFetchNextPageError}
+        onLoadMore={() => fetchNextPage()}
+        end={
           allItems.length > 0 ? (
             <p className="text-center text-textGray py-4">All caught up</p>
           ) : null
@@ -131,7 +131,7 @@ const NotificationsFeed = ({ initialData }: { initialData?: NotifPage }) => {
             )}
           </div>
         ))}
-      </InfiniteScroll>
+      </InfiniteList>
     </div>
   );
 };

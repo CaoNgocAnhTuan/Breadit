@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import InfiniteScroll from "react-infinite-scroll-component";
+import InfiniteList from "./InfiniteList";
 import UserCard from "./UserCard";
 import { jsonOrThrow } from "@/lib/api";
 
@@ -26,42 +26,45 @@ const UserList = ({
   initialUsers: UserSummary[];
   initialHasMore: boolean;
 }) => {
-  const { data, hasNextPage, fetchNextPage } = useInfiniteQuery({
+  const { data, hasNextPage, fetchNextPage, isFetching, isFetchNextPageError } = useInfiniteQuery({
     queryKey: ["users", username, type],
-    queryFn: async ({ pageParam = 2 }) => {
+    queryFn: async ({ pageParam }) => {
       const res = await fetch(
         `${BACKEND_URL}/api/users/${username}/${type}?cursor=${pageParam}`,
         { credentials: "include" }
       );
       return jsonOrThrow<{ users: UserSummary[]; hasMore: boolean }>(res);
     },
-    initialPageParam: 2,
+    initialPageParam: 1,
     getNextPageParam: (lastPage, pages) =>
-      lastPage.hasMore ? pages.length + 2 : undefined,
+      lastPage.hasMore ? pages.length + 1 : undefined,
     initialData: {
       pages: [{ users: initialUsers, hasMore: initialHasMore }],
       pageParams: [1],
     },
   });
 
-  const allUsers = data?.pages?.flatMap((page) => page.users) ?? [];
+  // A user can come twice: a double follow in the database, or a row that moved to the next page.
+  const allUsers = [
+    ...new Map(data.pages.flatMap((page) => page.users).map((u) => [u.id, u])).values(),
+  ];
 
   if (allUsers.length === 0) {
     return <p className="p-8 text-center text-textGray">No users found.</p>;
   }
 
   return (
-    <InfiniteScroll
-      dataLength={allUsers.length}
-      next={fetchNextPage}
+    <InfiniteList
       hasMore={!!hasNextPage}
-      loader={<p className="p-4 text-center text-textGray">Loading...</p>}
-      endMessage={<p className="p-4 text-center text-textGray">All users loaded.</p>}
+      isLoading={isFetching}
+      isError={isFetchNextPageError}
+      onLoadMore={() => fetchNextPage()}
+      end={<p className="p-4 text-center text-textGray">All users loaded.</p>}
     >
       {allUsers.map((user) => (
         <UserCard key={user.id} user={user} />
       ))}
-    </InfiniteScroll>
+    </InfiniteList>
   );
 };
 

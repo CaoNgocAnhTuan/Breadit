@@ -1,7 +1,7 @@
 "use client";
 
 import { type InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
-import InfiniteScroll from "react-infinite-scroll-component";
+import InfiniteList from "./InfiniteList";
 import Post, { PostWithDetails } from "./Post";
 import { jsonOrThrow } from "@/lib/api";
 
@@ -41,7 +41,7 @@ const InfiniteFeed = ({
   algo?: string;
   initialData?: PostPage;
 }) => {
-  const { data, error, hasNextPage, fetchNextPage } = useInfiniteQuery<
+  const { data, error, hasNextPage, fetchNextPage, isFetching, isFetchNextPageError } = useInfiniteQuery<
     PostPage,
     Error,
     PostFeedData,
@@ -55,7 +55,6 @@ const InfiniteFeed = ({
     initialData: initialData
       ? { pages: [initialData], pageParams: [1] }
       : undefined,
-    refetchOnMount: true,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
@@ -65,17 +64,17 @@ const InfiniteFeed = ({
   const allPosts = data.pages.flatMap((page: PostPage) => page.posts);
 
   return (
-    <InfiniteScroll
-      dataLength={allPosts.length}
-      next={fetchNextPage}
+    <InfiniteList
       hasMore={!!hasNextPage}
-      loader={<h1>Posts are loading...</h1>}
-      endMessage={<h1>All posts loaded!</h1>}
+      isLoading={isFetching}
+      isError={isFetchNextPageError}
+      onLoadMore={() => fetchNextPage()}
+      end={<h1>All posts loaded!</h1>}
     >
       {allPosts.map((post: PostWithDetails) => (
         <Post key={post.id} post={post} />
       ))}
-    </InfiniteScroll>
+    </InfiniteList>
   );
 };
 

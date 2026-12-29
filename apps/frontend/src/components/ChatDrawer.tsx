@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import Image from "./Image";
+import InfiniteList from "./InfiniteList";
 import LoadError from "./LoadError";
 import NewConversationModal from "./NewConversationModal";
 import { api, jsonOrThrow } from "@/lib/api";
@@ -68,8 +69,9 @@ export default function ChatDrawer({ open, onClose }: Props) {
 
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
-  const { data, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
+  const { data, isError, refetch, hasNextPage, fetchNextPage, isFetching, isFetchNextPageError } =
     useInfiniteQuery({
       // V1: not the key of ConversationList (it has server initialData), so the two lists do not share one entry.
       queryKey: ["conversations", "drawer"],
@@ -237,7 +239,7 @@ export default function ChatDrawer({ open, onClose }: Props) {
         </div>
 
         {/* Body */}
-        <div className="max-h-[520px] overflow-y-auto">
+        <div ref={bodyRef} className="max-h-[520px] overflow-y-auto">
           {showSearch ? (
             <div className="py-2">
               <p className="px-4 pt-2 pb-1 text-xs text-textGray font-semibold uppercase tracking-wide">
@@ -333,80 +335,71 @@ export default function ChatDrawer({ open, onClose }: Props) {
                   No conversations yet
                 </p>
               ) : (
-                conversations.map((conv) => (
-                  <button
-                    key={conv.id}
-                    type="button"
-                    onClick={() =>
-                      openPopup(
-                        conv.id,
-                        conv.otherMember,
-                        conv.lastMessage ?? undefined,
-                      )
-                    }
-                    className="w-full flex items-start gap-3 px-4 py-3 hover:bg-[#181818] text-left border-b border-borderGray/30"
-                  >
-                    <div className="w-11 h-11 relative rounded-full overflow-hidden shrink-0">
-                      <Image
-                        path={conv.otherMember.img || "general/noAvatar.png"}
-                        alt=""
-                        fill
-                        className="object-cover object-center"
-                        tr={true}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-semibold text-sm truncate">
-                          {conv.otherMember.displayName ||
-                            conv.otherMember.username}
-                        </span>
-                        <span className="text-textGray text-xs shrink-0">
-                          {conv.lastMessage
-                            ? timeAgo(conv.lastMessage.createdAt)
-                            : ""}
-                        </span>
+                <InfiniteList
+                  hasMore={!!hasNextPage}
+                  isLoading={isFetching}
+                  isError={isFetchNextPageError}
+                  onLoadMore={() => fetchNextPage()}
+                  root={bodyRef}
+                >
+                  {conversations.map((conv) => (
+                    <button
+                      key={conv.id}
+                      type="button"
+                      onClick={() =>
+                        openPopup(
+                          conv.id,
+                          conv.otherMember,
+                          conv.lastMessage ?? undefined,
+                        )
+                      }
+                      className="w-full flex items-start gap-3 px-4 py-3 hover:bg-[#181818] text-left border-b border-borderGray/30"
+                    >
+                      <div className="w-11 h-11 relative rounded-full overflow-hidden shrink-0">
+                        <Image
+                          path={conv.otherMember.img || "general/noAvatar.png"}
+                          alt=""
+                          fill
+                          className="object-cover object-center"
+                          tr={true}
+                        />
                       </div>
-                      <p className="text-textGray text-xs truncate">
-                        @{conv.otherMember.username}
-                      </p>
-                      {conv.lastMessage && (
-                        <p
-                          className={`text-sm truncate mt-0.5 ${
-                            conv.unreadCount > 0
-                              ? "font-semibold text-white"
-                              : "text-textGray"
-                          }`}
-                        >
-                          {conv.lastMessage.body ||
-                            (conv.lastMessage.mediaUrl ? "📎 Media" : "")}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-semibold text-sm truncate">
+                            {conv.otherMember.displayName ||
+                              conv.otherMember.username}
+                          </span>
+                          <span className="text-textGray text-xs shrink-0">
+                            {conv.lastMessage
+                              ? timeAgo(conv.lastMessage.createdAt)
+                              : ""}
+                          </span>
+                        </div>
+                        <p className="text-textGray text-xs truncate">
+                          @{conv.otherMember.username}
                         </p>
-                      )}
-                    </div>
-                    {conv.unreadCount > 0 && (
-                      <div className="w-5 h-5 bg-iconBlue rounded-full flex items-center justify-center text-xs shrink-0 mt-1">
-                        {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
+                        {conv.lastMessage && (
+                          <p
+                            className={`text-sm truncate mt-0.5 ${
+                              conv.unreadCount > 0
+                                ? "font-semibold text-white"
+                                : "text-textGray"
+                            }`}
+                          >
+                            {conv.lastMessage.body ||
+                              (conv.lastMessage.mediaUrl ? "📎 Media" : "")}
+                          </p>
+                        )}
                       </div>
-                    )}
-                  </button>
-                ))
-              )}
-
-              {data && (
-                <div className="px-4 py-3">
-                  <button
-                    type="button"
-                    onClick={() => fetchNextPage()}
-                    disabled={!hasNextPage || isFetchingNextPage}
-                    className="w-full py-2 rounded-xl border border-borderGray text-sm text-textGray hover:text-white hover:bg-[#181818] disabled:opacity-40 transition-colors"
-                  >
-                    {hasNextPage
-                      ? isFetchingNextPage
-                        ? "Loading…"
-                        : "Load more"
-                      : "No more"}
-                  </button>
-                </div>
+                      {conv.unreadCount > 0 && (
+                        <div className="w-5 h-5 bg-iconBlue rounded-full flex items-center justify-center text-xs shrink-0 mt-1">
+                          {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </InfiniteList>
               )}
             </div>
           )}

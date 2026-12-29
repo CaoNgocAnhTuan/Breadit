@@ -1,7 +1,7 @@
 "use client";
 
 import { type InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
-import InfiniteScroll from "react-infinite-scroll-component";
+import InfiniteList from "./InfiniteList";
 import Post from "./Post";
 import RichText from "./RichText";
 import Link from "next/link";
@@ -112,7 +112,7 @@ const ProfileTabFeed = ({
   tab: string;
   query: string;
 }) => {
-  const { data, error, isPending, hasNextPage, fetchNextPage } = useInfiniteQuery<
+  const { data, error, hasNextPage, fetchNextPage, isFetching, isFetchNextPageError } = useInfiniteQuery<
     ProfileTabPage,
     Error,
     ProfileTabData,
@@ -141,11 +141,17 @@ const ProfileTabFeed = ({
       lastPage.nextCursor ?? undefined,
   });
 
-  if (error) return <p className="p-8 text-center text-textGray">Something went wrong.</p>;
-  if (isPending) return <p className="p-8 text-center text-textGray">Loading...</p>;
+  // A failed request keeps the posts that are on screen; only an empty tab shows the error.
+  if (!data) {
+    return (
+      <p className="p-8 text-center text-textGray">
+        {error ? "Something went wrong." : "Loading..."}
+      </p>
+    );
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const forbidden = data?.pages?.some((page: any) => page.forbidden);
+  const forbidden = data.pages.some((page: any) => page.forbidden);
   if (forbidden) {
     return (
       <p className="p-8 text-center text-textGray">
@@ -155,19 +161,19 @@ const ProfileTabFeed = ({
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const allPosts = data?.pages?.flatMap((page: any) => page.posts) ?? [];
+  const allPosts = data.pages.flatMap((page: any) => page.posts);
 
   if (allPosts.length === 0) {
     return <p className="p-8 text-center text-textGray">No posts yet.</p>;
   }
 
   return (
-    <InfiniteScroll
-      dataLength={allPosts.length}
-      next={fetchNextPage}
+    <InfiniteList
       hasMore={!!hasNextPage}
-      loader={<p className="p-4 text-center text-textGray">Loading...</p>}
-      endMessage={<p className="p-4 text-center text-textGray">All posts loaded.</p>}
+      isLoading={isFetching}
+      isError={isFetchNextPageError}
+      onLoadMore={() => fetchNextPage()}
+      end={<p className="p-4 text-center text-textGray">All posts loaded.</p>}
     >
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       {allPosts.map((item: any) =>
@@ -177,7 +183,7 @@ const ProfileTabFeed = ({
           <Post key={item.id} post={item} />
         )
       )}
-    </InfiniteScroll>
+    </InfiniteList>
   );
 };
 

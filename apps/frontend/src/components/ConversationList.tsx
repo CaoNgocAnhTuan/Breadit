@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import InfiniteScroll from "react-infinite-scroll-component";
 import Image from "./Image";
+import InfiniteList from "./InfiniteList";
 import LoadError from "./LoadError";
 import NewConversationModal from "./NewConversationModal";
 import { socket } from "@/socket";
@@ -44,8 +44,9 @@ const ConversationList = ({ initialData }: Props) => {
   const session = useSession();
   const queryClient = useQueryClient();
   const [showModal, setShowModal] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { data, isError, refetch, hasNextPage, fetchNextPage } = useInfiniteQuery({
+  const { data, isError, refetch, hasNextPage, fetchNextPage, isFetching, isFetchNextPageError } = useInfiniteQuery({
     queryKey: ["conversations"],
     queryFn: ({ pageParam }) => fetchConversations(pageParam as number | undefined),
     initialPageParam: undefined as number | undefined,
@@ -130,13 +131,13 @@ const ConversationList = ({ initialData }: Props) => {
         </button>
       </div>
 
-      <div id="conversation-scroll" className="flex-1 overflow-y-auto">
-        <InfiniteScroll
-          dataLength={allConversations.length}
-          next={fetchNextPage}
+      <div ref={scrollRef} id="conversation-scroll" className="flex-1 overflow-y-auto">
+        <InfiniteList
           hasMore={!!hasNextPage}
-          loader={<p className="text-center text-textGray text-sm py-2">Loading…</p>}
-          scrollableTarget="conversation-scroll"
+          isLoading={isFetching}
+          isError={isFetchNextPageError}
+          onLoadMore={() => fetchNextPage()}
+          root={scrollRef}
         >
           {!data ? (
             isError ? (
@@ -192,7 +193,7 @@ const ConversationList = ({ initialData }: Props) => {
               </button>
             ))
           )}
-        </InfiniteScroll>
+        </InfiniteList>
       </div>
 
       {showModal && <NewConversationModal onClose={() => setShowModal(false)} />}
