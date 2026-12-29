@@ -104,8 +104,8 @@ function ResetForm() {
 
 const ResetPage = () => {
   return (
-    <div className="h-screen flex items-center justify-between p-8">
-      <div className="w-full lg:w-1/2 flex flex-col gap-4 lg:mx-auto">
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-8">
+      <div className="w-full lg:w-1/2 flex flex-col items-center text-center gap-4">
         <h1 className="text-2xl font-bold">Reset your password</h1>
         <Suspense>
           <ResetForm />

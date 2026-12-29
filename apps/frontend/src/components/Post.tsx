@@ -6,6 +6,7 @@ import PostInteractions from "./PostInteractions";
 import RichText from "./RichText";
 import Video from "./Video";
 import MediaViewer from "./MediaViewer";
+import LocalTime from "./LocalTime";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -246,17 +247,7 @@ const Post = ({
           )}
           {type === "status" && (
             <span className="text-textGray">
-              {new Date(originalPost.createdAt).toLocaleString("en-US", {
-                hour: "numeric",
-                minute: "2-digit",
-                hour12: true,
-              })}{" "}
-              ·{" "}
-              {new Date(originalPost.createdAt).toLocaleString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
+              <LocalTime date={String(originalPost.createdAt)} full />
               {new Date(originalPost.updatedAt).getTime() -
                 new Date(originalPost.createdAt).getTime() >
                 1000

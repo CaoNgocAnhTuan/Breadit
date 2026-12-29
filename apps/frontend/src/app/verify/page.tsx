@@ -51,7 +51,7 @@ function VerifyForm() {
 
   if (!email) {
     return (
-      <div className="h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center p-4">
         <div className="flex flex-col gap-4 max-w-sm text-center">
           <h1 className="text-2xl font-bold">No email provided</h1>
           <p className="text-textGray text-sm">
@@ -66,8 +66,8 @@ function VerifyForm() {
   }
 
   return (
-    <div className="h-screen flex items-center justify-center">
-      <div className="flex flex-col gap-5 w-80 text-center border border-borderGray rounded-2xl p-8">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="flex flex-col gap-5 w-80 max-w-full text-center border border-borderGray rounded-2xl p-6 xsm:p-8">
         <h1 className="text-2xl font-bold">Check your inbox</h1>
         <p className="text-textGray text-sm leading-relaxed">
           We sent a 6-digit code to{" "}

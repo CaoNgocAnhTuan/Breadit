@@ -41,7 +41,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 12. **Navigation when narrow, and dead controls (FE-R8, FE-F14).** All four tabs at every width, and the search box on Explore and on `/search` below 988 px. Remove "More", the five icons, "Drafts" and the four footer links. Keep the copyright line (Design: G). Commit: `fix(frontend): search and all tabs on narrow windows, no dead controls (FE-R8, FE-F14)`.
 
-- [ ] 13. **The last small ones (FE-R15, FE-F7, FE-F17).** Centre the five sign-in pages, make the post buttons at least 24 px, add the two "not found" pages (FM16), and write the date of a post through `LocalTime`. Commit: `fix(frontend): centred sign-in pages, our own 404 page, and local post dates (FE-R15, FE-F7, FE-F17)`.
+- [x] 13. **The last small ones (FE-R15, FE-F7, FE-F17).** Centre the five sign-in pages, make the post buttons at least 24 px, add the two "not found" pages (FM16), and write the date of a post through `LocalTime`. Commit: `fix(frontend): centred sign-in pages, our own 404 page, and local post dates (FE-R15, FE-F7, FE-F17)`.
 
 - [ ] **Stop B.** Sonnet reports. Opus does A14 to A31.
 

@@ -199,10 +199,10 @@ const PostInteractions = ({
         />
       )}
       {interactionError && <p className="text-red-400 text-xs px-4 -mt-1 mb-1">{interactionError}</p>}
-      <div className="flex items-center justify-between gap-4 lg:gap-16 my-2 text-textGray">
+      <div className="flex items-center justify-between gap-2 xsm:gap-4 lg:gap-16 my-2 text-textGray">
         <div className="flex items-center justify-between flex-1">
           {/* COMMENTS */}
-          <Link href={`/${username}/status/${postId}`} className="flex items-center gap-2 cursor-pointer group">
+          <Link href={`/${username}/status/${postId}`} className="flex items-center gap-2 min-h-6 cursor-pointer group">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
               <path
                 className="fill-textGray group-hover:fill-iconBlue"
@@ -212,7 +212,7 @@ const PostInteractions = ({
             <span className="group-hover:text-iconBlue text-sm">{comments}</span>
           </Link>
           {/* REPOST */}
-          <button onClick={handleRepostOpen} className="flex items-center gap-2 cursor-pointer group">
+          <button onClick={handleRepostOpen} className="flex items-center gap-2 min-h-6 cursor-pointer group">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
               <path
                 className={`${reposted ? "fill-iconGreen" : "fill-textGray"} group-hover:fill-iconGreen`}
@@ -224,7 +224,7 @@ const PostInteractions = ({
             </span>
           </button>
           {/* LIKE */}
-          <button onClick={handleLike} disabled={likeMutation.isPending} className="flex items-center gap-2 cursor-pointer group disabled:opacity-70">
+          <button onClick={handleLike} disabled={likeMutation.isPending} className="flex items-center gap-2 min-h-6 cursor-pointer group disabled:opacity-70">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
               <path
                 className={`${liked ? "fill-iconPink" : "fill-textGray"} group-hover:fill-iconPink`}
@@ -236,9 +236,9 @@ const PostInteractions = ({
             </span>
           </button>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 xsm:gap-3">
           {/* SAVE */}
-          <button onClick={handleSave} disabled={saveMutation.isPending} className="cursor-pointer group disabled:opacity-70">
+          <button onClick={handleSave} disabled={saveMutation.isPending} className="flex items-center justify-center min-w-6 min-h-6 cursor-pointer group disabled:opacity-70">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
               <path
                 className={`${saved ? "fill-iconBlue" : "fill-textGray"} group-hover:fill-iconBlue`}
@@ -247,7 +247,7 @@ const PostInteractions = ({
             </svg>
           </button>
           {/* SHARE */}
-          <button onClick={handleShare} className="cursor-pointer group" title={shareCopied ? "Copied!" : "Share"}>
+          <button onClick={handleShare} className="flex items-center justify-center min-w-6 min-h-6 cursor-pointer group" title={shareCopied ? "Copied!" : "Share"}>
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
               <path
                 className={`${shareCopied ? "fill-iconBlue" : "fill-textGray"} group-hover:fill-iconBlue`}

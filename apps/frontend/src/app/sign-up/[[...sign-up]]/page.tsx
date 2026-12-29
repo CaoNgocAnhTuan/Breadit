@@ -56,11 +56,11 @@ const SignUpPage = () => {
   };
 
   return (
-    <div className="h-screen flex items-center justify-between p-8">
+    <div className="min-h-screen flex items-center justify-between p-4 sm:p-8">
       <div className="hidden lg:flex w-1/2 items-center justify-center">
         <Image path="icons/logo.svg" alt="" w={350} h={350} />
       </div>
-      <div className="w-full lg:w-1/2 flex flex-col gap-4">
+      <div className="w-full lg:w-1/2 flex flex-col items-center lg:items-start gap-4">
         <h1 className="text-2xl xsm:text-4xl md:text-6xl font-bold">
           Happening now
         </h1>
