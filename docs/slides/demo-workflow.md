@@ -149,11 +149,11 @@ Khi không chọn cách nào, "For you" giống như trước khi có luận vă
 
 **Làm, ở cửa sổ B (User 787):**
 
-1. Bấm **Social**. Mười bài đầu đều có nhãn `c/c4`.
+1. Bấm **Social**. Mười bài đầu đều có nhãn **Community 4**.
 2. Mở `http://localhost:3000/c/c1` và bấm **trái tim** của hai bài đầu tiên (19961 và 19947).
 3. Đợi 10 giây (trang đầu của feed được cache 10 giây), rồi mở lại "For you" và bấm **Social**.
 
-**Sẽ thấy:** mười bài đầu giờ đều có nhãn `c/c1`, bắt đầu bằng 19783, 19754, 19679.
+**Sẽ thấy:** mười bài đầu giờ đều có nhãn **Community 1**, bắt đầu bằng 19783, 19754, 19679.
 
 Bước này cho thấy feed Social dùng ngay hành vi mới của user. Nó cũng cho thấy một điểm yếu: với user có ít lịch sử, chỉ hai like là đủ để một community chiếm cả mười bài đầu. Với User 64 (28 tương tác), hai like như vậy không làm đổi mười bài đầu.
 
@@ -183,7 +183,7 @@ Bước này cho thấy feed Social dùng ngay hành vi mới của user. Nó c�
 
 **Làm:**
 
-1. Ở A, mở menu tài khoản (nút ba chấm ở cuối thanh bên trái) và bấm **Logout**.
+1. Ở A, bấm vào tên của mình ở cuối thanh bên trái, rồi bấm **Logout**.
 2. Ở A, đăng nhập bằng **Admin**. "For you" của admin trống, vì admin không follow ai.
 3. Bấm **Admin Console** ở thanh bên trái để mở trang **Manage Users**. Nếu không mở được, vào thẳng `http://localhost:3000/admin-console/users`.
 4. Gõ `u0000000787`, bấm **Search**, kiểm tra danh sách chỉ còn user này, rồi bấm **Ban**.

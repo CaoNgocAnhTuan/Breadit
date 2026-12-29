@@ -104,7 +104,7 @@ The first two fill `req.user`, so they must come first. A typical write has: `Jw
 button → POST /api/posts/:id/like → guards → InteractionsService.toggleLike
       → Like row created → NotificationsService.emit('LIKE') (not awaited)
       → Notification row saved → gateway.server.to(<recipient username>).emit('getNotification')
-      → components/Notification.tsx in the recipient's browser
+      → components/LiveUpdates.tsx in the recipient's browser
 ```
 
 - `interactions.service.ts:29`: the post must be live and visible to me. A second call removes the like.
@@ -120,7 +120,7 @@ Follow (`users.service.ts:305`) and report (`posts.service.ts:755`, notifies eve
 3. **Read** (`messages.service.ts:329`): saves `lastReadAt` and sends `messageRead` to the other user.
 4. **Typing:** no database. The socket joins `conversation:<id>` only if the database says it is a member (`notifications.gateway.ts:107`). `userTyping` carries the username from the login, not from the client. In the frontend: `hooks/useTypingIndicator.ts`.
 
-**Listeners of `newMessage`:** `MessageThread`, `ConversationList`, `ChatPopup` and its manager, `ChatToggleButton`, `MessagesBadge`.
+**Listeners of `newMessage`:** only `components/LiveUpdates.tsx`. It writes into the TanStack Query cache, and the thread, the lists, the popups and the badges read from there.
 
 ### 3.5 An admin bans a user
 

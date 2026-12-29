@@ -29,7 +29,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] **Stop A.** Sonnet reports. Opus does A1 to A10, and shows the author Home before and after. Part B starts when the checks pass and the author says go on.
   - *2026-12-30, the author:* no wait at this stop. Part B follows when the checks of part A are done, and the author looks at everything at the end.
-  - A7 has one open point: the profile is 1 px too wide at 320 px with the wider font. Step 8 changes this page.
+  - A7 had one open point here: the profile was 1 px too wide at 320 px with the wider font. Step 8 fixed it, and A7 passes on the final code.
 
 ### Part B: the other pages, the windows and Messages
 
@@ -51,7 +51,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 ### Close
 
-- [ ] 14. **Docs (Opus).** `docs/System_Architecture.md` §4.1, `scripts/demo/CHECKLIST.md` and `docs/slides/demo-workflow.md` where a name or a place changed, the note on two of the small things in the Frontend Bugs Report §4.7 if this task fixes them, and implementation plan §5 with a row and a change log line. Commit: `docs: p10-x-layout in the architecture and the demo guides`.
+- [x] 14. **Docs (Opus).** `docs/System_Architecture.md` §4.1, `scripts/demo/CHECKLIST.md` and `docs/slides/demo-workflow.md` where a name or a place changed, the note on two of the small things in the Frontend Bugs Report §4.7 if this task fixes them, and implementation plan §5 with a row and a change log line. Commit: `docs: p10-x-layout in the architecture and the demo guides`.
 
 - [ ] 15. **Close the task (Opus).** Fill in Result, with the lines of the thesis that this task makes wrong and the new number of tests, for the author to decide. Commit: `docs: close p10-x-layout`.
 
@@ -82,28 +82,65 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 - [x] A4 (DW4, F12). A post with one line → not higher than 100 px, 8 px from avatar to text, one line of 1 px between posts, no "0". A community post, a repost, a very long name and an edited post → nothing breaks. The buttons are at least 24 px and have a label with the number.
 - [x] A5 (DW13, F2, F3). A wide, a square and a tall picture (600 x 1600), a picture with no size, a video, and two pictures, on a slow network → each single picture keeps its shape, no box is higher than 510 px, and the text under it does not move.
 - [x] A6 (DW1, F16). The right column → "Who to follow" shows. The hashtag box is not there without hashtags, and is there after two posts with one. Two popups are open → the chat button can still be clicked.
-- [ ] A7 (DW8, F13). Home, a post page and a profile at 18 widths from 320 to 1920 px, and again with a wider font → no sideways overflow.
+- [x] A7 (DW8, F13). Home, a post page and a profile at 18 widths from 320 to 1920 px, and again with a wider font → no sideways overflow.
 - [x] A8 (F10). The React error: 600 loads with six tabs → not more than 8. 40 loads with one new browser → 0.
 - [x] A9 (DW9). The checks `shell`, `extra`, `account`, `a-live`, `a-lists`, `a-state` and `a-send` of the last task → all pass, or the check changed because of the Spec and Result names it (F17).
-- [ ] A10 (DW10). The steps of `verify.sh` and the parity test → all pass.
+- [x] A10 (DW10). The steps of `verify.sh` and the parity test → all pass.
 
 **After part B**
 
-- [ ] A11 (DW6, F15). The header on every page with a header → 53 px, title 20 px bold, on top after a scroll. The back arrow goes back inside the app, and to the given page after a direct load.
-- [ ] A12. Own and other profile, and the page of a post, at 375, 690, 988 and 1440 px → the sizes of the Spec at 1440, nothing covers the text, layout shift under 0.01.
-- [ ] A13 (DW14). The community page → cover 598 x 239, two equal tabs of 53 px. Join, Leave, Manage and the page About work. The list has one community per row.
-- [ ] A14 (DW11). Compose, Edit post, Edit profile and New message → 600 px wide with the same frame. Report and Repost → 400 px. All close on Esc, on the button and on a page change, and fit 375 x 600.
-- [ ] A15 (DW12, F5 to F8). The viewer at 1440 and 375 px → the whole picture, with the panel only at 1440. A like, a reply and a report work in the panel, and the page behind has the new numbers. Esc closes only the @mention list first. A link in the panel closes the viewer. The panel asks for nothing before the first click.
-- [ ] A16 (DW5). Messages at 1440 px → 68, 415 and 770 px. The search finds a person and a message, and opens the thread. The empty page opens "New message". At 375, 690 and 987 px the list or the thread shows, as before.
-- [ ] A17 (DW7, F14). The code of the board pages → at most 7 text sizes, all from the design. No `text-md` and no `noAvatar`.
-- [ ] A18 (DW8, F13). Every board page at 18 widths from 320 to 1920 px, and at 600 px height, once more with a wider font → no sideways overflow.
-- [ ] A19 (DW9). All Chrome checks of the last task → all pass. Changed checks are named in Result with the reason.
-- [ ] A20 (DW10). The steps of `verify.sh` and the parity test → all pass, lint with 0 errors and not more than 20 warnings.
-- [ ] A21 (F10). A8 again on the final code → the same limits.
-- [ ] A22. The first open of 20 pages → the median stays under 150 ms (64 ms today).
-- [ ] A23. The steps of `scripts/demo/CHECKLIST.md` in two real windows, and one real window dragged from 1440 to 500 px and back → every expected result is right.
+- [x] A11 (DW6, F15). The header on every page with a header → 53 px, title 20 px bold, on top after a scroll. The back arrow goes back inside the app, and to the given page after a direct load.
+- [x] A12. Own and other profile, and the page of a post, at 375, 690, 988 and 1440 px → the sizes of the Spec at 1440, nothing covers the text, layout shift under 0.01.
+- [x] A13 (DW14). The community page → cover 598 x 239, two equal tabs of 53 px. Join, Leave, Manage and the page About work. The list has one community per row.
+- [x] A14 (DW11). Compose, Edit post, Edit profile and New message → 600 px wide with the same frame. Report and Repost → 400 px. All close on Esc, on the button and on a page change, and fit 375 x 600.
+- [x] A15 (DW12, F5 to F8). The viewer at 1440 and 375 px → the whole picture, with the panel only at 1440. A like, a reply and a report work in the panel, and the page behind has the new numbers. Esc closes only the @mention list first. A link in the panel closes the viewer. The panel asks for nothing before the first click.
+- [x] A16 (DW5). Messages at 1440 px → 68, 415 and 770 px. The search finds a person and a message, and opens the thread. The empty page opens "New message". At 375, 690 and 987 px the list or the thread shows, as before.
+- [x] A17 (DW7, F14). The code of the board pages → at most 7 text sizes, all from the design. No `text-md` and no `noAvatar`.
+- [x] A18 (DW8, F13). Every board page at 18 widths from 320 to 1920 px, and at 600 px height, once more with a wider font → no sideways overflow.
+- [x] A19 (DW9). All Chrome checks of the last task → all pass. Changed checks are named in Result with the reason.
+- [x] A20 (DW10). The steps of `verify.sh` and the parity test → all pass, lint with 0 errors and not more than 20 warnings.
+- [x] A21 (F10). A8 again on the final code → the same limits.
+- [x] A22. The first open of 20 pages → the median stays under 150 ms (64 ms today).
+- [x] A23. The steps of `scripts/demo/CHECKLIST.md` in two real windows, and one real window dragged from 1440 to 500 px and back → every expected result is right.
 - [ ] A24 (DW15). The pictures of every page before and after, next to X → the author accepts the look.
 
 ## Result
 
-Not started.
+Everything is done and checked on 2026-12-30, except A24: the author has not looked at it yet. The task stays open until then.
+
+**Tests.** Integration 188 → 195 (16 → 17 files, 7 new tests in `post-media.it-spec.ts`; the 5 of TC1 and TC2 failed first). Backend unit 239, ranking 85, eval 444, demo 22, parity 102 of 102. Typecheck passes. Lint: 0 errors, 18 warnings (20 before). The steps of `verify.sh` were run in parallel parts, not through the script.
+
+**Acceptance.** A1 to A23 pass, on the production demo in real Chrome, on the final code (`e41efb5`). Details that the item text does not say:
+- A8 and A21, React error 418 (FE-F15): 5 of 600 loads after part A and **2 of 600** on the final code, against 8 of 600 before the task. With one new browser: 0 of 40, both times. The reason is not proven. The menu is one client component now, and FE-F15 stays open.
+- A16: the list is 414 px and the thread 772 px. The Spec allows 5 px.
+- A17: 6 text sizes.
+- A22: median 57 ms, slowest 118 ms.
+- Rare states that the plan does not name were looked at too: a post that waits for approval, a ban from a community, a blocked profile, and the admin and sign-in pages.
+
+**Commits.** Part A: `d58824d` · `64d9136` · `cfca0bc` · `48f7a5f` · `7e99482`. Part B: `c599136` · `9f1b6c9` · `1717212` · `2c073a5` · `5791833` · `71e28d7` · `febf0c1`. After the check of part B: `e41efb5`. Then the docs commit.
+
+**Old checks that changed, because the Spec changed what they look at (F17).**
+- `shell`: the "Hide Left Menu" button is gone, so the check looks at the chat button instead.
+- `b-layout`: the frame of the image editor, the name on the profile (now an `h2`), the compose box, and the file input, which has no fixed id any more. It also scrolls to the post with the long word, because the test data has more posts now.
+- `b-media`: the name of the default picture.
+
+**Different from the design.**
+1. **No wait at Stop A.** The author decided this on 2026-12-30. The author also allowed work outside the design in this task, in separate commits and named here. Nothing outside the design needed its own commit.
+2. **An old bug was fixed in step 10.** A picture chosen in the Compose window went to the compose box of Home behind it, because both file inputs had the id `file`.
+3. **Two pictures in one post are capped at 510 px**, because A5 asks for it. The design kept the grid as it was. Three or more pictures can still be higher.
+4. **The tabs of Home stay on top** while scrolling, like the page headers (DW6). The row of the three algo links scrolls away.
+5. **Small windows:** under 500 px a window of 600 px fills the screen, and `Window` has one more prop, `closeOnBackdrop`, so a click outside does what it did before.
+6. **After the check** (`e41efb5`): comments, replies and notifications use the short time too, a community page does not repeat its name above every post, the picture viewer shows no focus ring after a mouse click, and Settings lost its second link to Home.
+7. Two more new files: `ViewerPanel.tsx` and `NewMessageButton.tsx`.
+
+**Removed.** `noAvatar.png`, six icons that nothing used (`emoji`, `gif`, `job`, `location`, `poll`, `schedule`) and the folder `public/svg/`. The package `timeago.js` is not used any more, but it is still in `package.json`.
+
+**Docs updated.** `docs/System_Architecture.md` §4.1, Guidance Manual 12 and 13 (en, vi; 13 still named two files that listen to live events, and that had changed in `p10-frontend-fixes`), `scripts/demo/CHECKLIST.md`, `docs/slides/demo-workflow.md`, `.docs/Frontend Bugs Report.md` (FE-S4 and §4.7), `.docs/implementation-plan.md` (row 29c, change log 1.33).
+
+**Open for the author.**
+1. **A24:** look at the pages, then close the task (step 15).
+2. **The thesis still says 182 integration tests in 15 files.** It is now 195 in 17, and the total 1,064 becomes 1,077. Lines: `chapters/test-cases-and-demonstration.tex` 38, `chapters/appendix.tex` 70 (and a row for each of the two new files), `drafts/08-test-cases-and-demonstration.md` 25 and 33, `drafts/10-appendix.md` 60 and 81.
+3. The pictures of Chapter 8 (fig8-1 to fig8-8) show the old layout. They can be taken once the look is accepted.
+4. The default **cover** of a profile (`noCover.webp`) also looks like a picture from a film. It was not part of this task.
+5. `/communities` has no Join button in its rows. `GET /api/communities` does not say if the user is a member, and the join call is a toggle, so a button could leave a community by mistake. It needs a small backend change.
+6. Not tried: Windows, Safari and Firefox, a touch screen, and pictures on Cloudinary.

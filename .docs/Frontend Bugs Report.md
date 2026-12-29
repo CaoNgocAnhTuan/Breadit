@@ -231,7 +231,7 @@ File paths below start at `apps/frontend/src/` unless they say `apps/backend`.
 **FE-S4. Posts jump when a picture loads.** A 16:9 picture moved the content by 246 px.
 - **Cause:** each picture first takes a 600 x 600 square (`Post.tsx:223-231`).
 - **Fix:** a box with a fixed shape, or save the real size of the picture.
-- **Fixed.** One picture now has a 16:9 box, so nothing moves while it loads. A tall picture is cut in the feed, and a click shows all of it. A post with **two** pictures still moves (section 4.7).
+- **Fixed.** One picture now has a 16:9 box, so nothing moves while it loads. A tall picture is cut in the feed, and a click shows all of it. *Changed on 2026-12-30 (task `p10-x-layout`):* the backend stores the size of a picture, so it keeps its own shape, at most 510 px high. Two pictures do not move the page any more.
 
 ### 4.4 Medium: wrong behavior
 
@@ -298,14 +298,15 @@ File paths below start at `apps/frontend/src/` unless they say `apps/backend`.
 
 ### 4.7 Small things, seen and not fixed
 
-The agent that wrote the fixes noted these. The main session did not check them again.
+The agent that wrote the fixes noted these. The main session did not check them again. The ones marked ✅ were fixed later by the task `p10-x-layout` (2026-12-30).
 
-- A post with two pictures still moves the page when they load (59 px at 375 px).
-- The "…" button of a post is 16 px, and the buttons of a comment are under 24 px.
+- ✅ A post with two pictures still moves the page when they load (59 px at 375 px).
+- ✅ The "…" button of a post is 16 px, and the buttons of a comment are under 24 px.
+- ✅ A picture chosen in the Compose window goes to the compose box of Home behind it. Both had the id `file`. Found on 2026-12-30.
 - A message over 1,000 characters fails without a reason. A thread says "not found" when the server cannot load its messages.
-- The notification list is not loaded again after a network drop. The search box shows no picture for a user without one. The legal text on the sign-in pages is blue but is not a link.
+- The notification list is not loaded again after a network drop. (✅) The search box shows no picture for a user without one. The legal text on the sign-in pages is blue but is not a link.
 
-**For the author:** the default avatar looks like a picture from a film. Check that you may use it.
+**For the author:** ✅ the default avatar looked like a picture from a film. It is now a gray figure drawn for Breadit. The default **cover** of a profile (`noCover.webp`) also looks like a picture from a film. Check that you may use it.
 
 ---
 

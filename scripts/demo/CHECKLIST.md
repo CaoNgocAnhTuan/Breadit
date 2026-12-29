@@ -42,7 +42,7 @@ If `start` prints other users, use those. The steps are the same.
 5. **A live notification.** In B, on the profile of the long user, click the heart of the first post. Watch the **Notifications** item in A's left bar.
    - Expected: the notification count in A goes up without a reload. The list in A (`/notifications`) shows "User 787 liked your post".
 
-6. **An admin ban logs the user out.** In A, click the account menu (the dots at the bottom of the left bar) and **Logout**. Sign in as the admin. The admin's For You is empty (the admin follows nobody), so do not show it. Click **Admin Console** in the left bar: it opens **Manage Users**. Search `u0000000787`, click **Ban**.
+6. **An admin ban logs the user out.** In A, click your name at the bottom of the left bar, then **Logout**. Sign in as the admin. The admin's For You is empty (the admin follows nobody), so do not show it. Click **Admin Console** in the left bar: it opens **Manage Users**. Search `u0000000787`, click **Ban**.
    - Expected: the row shows BANNED. In B, which stays on any page, the user is logged out at once and lands on `/sign-in?banned=true` with "Your account has been suspended."
    - Ban only the little user. Do not ban `demo_admin`: since task `p10-security-fixes` an admin cannot ban their own account or another admin (400).
 
@@ -53,6 +53,6 @@ If `start` prints other users, use those. The steps are the same.
 ## Notes
 
 - Run `npm run demo:stop` also when `start` failed half way. It says "nothing to do" for what is not running.
-- The posts say `Post 123` and users have no picture. That is the generated data.
+- The posts say `Post 123` and users have no picture, so everyone shows the same gray figure. That is the generated data.
 - The first page of each feed is cached for 10 s. After a click, wait a moment if the same list shows twice.
 - If the demo is run again on the same day, run `npm run demo:stop` and `npm run demo:start` again. This also resets the login counters.

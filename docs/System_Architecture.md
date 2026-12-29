@@ -144,7 +144,7 @@ Three rules hold the picture together (implementation-plan §1):
 
 ### 4.1 Frontend (`apps/frontend`)
 
-The two ways to fetch data are unchanged from the pre-thesis. The feed toggle is new, and task `p10-frontend-fixes` (2026-12-30) rebuilt the live updates, the lists and the windows.
+The two ways to fetch data are unchanged from the pre-thesis. The feed toggle is new, and task `p10-frontend-fixes` (2026-12-30) rebuilt the live updates, the lists and the windows, and task `p10-x-layout` (2026-12-30) gave every page the proportions of X.
 
 - **Server components** call the backend with `serverFetch()` / `getSession()` (`src/lib/session.ts`) on `BACKEND_INTERNAL_URL` and forward the `breadit_session` cookie by hand.
 - **Client components** call `api()` / `apiMultipart()` (`src/lib/api.ts`) on `NEXT_PUBLIC_BACKEND_URL` with `credentials: 'include'`. TanStack Query handles infinite scroll and optimistic updates.
@@ -153,7 +153,10 @@ The two ways to fetch data are unchanged from the pre-thesis. The feed toggle is
 - **Community compose box** ✅ (task 8, D1). A community page shows the compose box only to members. Joining refreshes the page, so the box appears at once.
 - **One place for live events.** `LiveUpdates.tsx` is the only listener for `newMessage` and `getNotification`. It writes into the TanStack Query cache, and the badges, the lists, the thread and the chat popups read from there. After a dropped connection it loads the messages, the conversations and the unread counts again.
 - **Loaded data stays fresh for 10 s** (`QueryProvider.tsx`), the same time as a feed page in the Redis cache. A like is written into the loaded feeds (`lib/postCache.ts`), so it stays after a tab change. The server cache is not cleared by a like.
-- **Shared parts.** `InfiniteList.tsx` loads the next page when the end of a list is visible. `Modal.tsx` (on the browser's `<dialog>`) is the base of every window. `MessageComposer.tsx` is the message box of the thread and of the popup.
+- **Layout** (`app/(board)/BoardLayoutClient.tsx`). From 1265 px: a menu of 275 px, a middle column of 600 px and a right column of 350 px. Below that the menu shows only icons (68 px), and below 988 px there is no right column. Messages always has the small menu. The Tailwind variant `wide:` means "from 1265 px, and not on Messages". `LeftMenu.tsx` marks the open page.
+- **One set of rules.** Six text sizes in `tailwind.config.ts` (`text-micro` to `text-name`) are the only ones in the board pages. The admin and sign-in pages keep the sizes of Tailwind. `lib/ui.ts` has the buttons, and `lib/format.ts` the short times and counts.
+- **Shared parts.** `PageHeader`, `Tabs`, `Avatar`, `Field` and `PostMediaGrid` draw the same thing on every page. `InfiniteList.tsx` loads the next page when the end of a list is visible. `Modal.tsx` (on the browser's `<dialog>`) is the base of every window, and `Window.tsx` is the frame on top of it. `MediaViewer.tsx` shows a picture, with the post and its comments beside it from 988 px. `ConversationSearch` and `ConversationRow` serve Messages and the chat drawer. `MessageComposer.tsx` is the message box of the thread and of the popup.
+- **Pictures keep their shape.** The backend stores the size of the saved file in `PostMedia.width` and `height` (`UploadsService.saveMedia`). The browser draws the box from it before the picture loads, at most 510 px high, so nothing moves. A picture without a size gets a 16:9 box.
 
 ### 4.2 Backend (`apps/backend`)
 

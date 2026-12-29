@@ -104,7 +104,7 @@ Hai guard đầu điền `req.user`, nên phải đứng trước. Một thao t�
 nút bấm → POST /api/posts/:id/like → các guard → InteractionsService.toggleLike
        → tạo dòng Like → NotificationsService.emit('LIKE') (không chờ)
        → lưu dòng Notification → gateway.server.to(<username người nhận>).emit('getNotification')
-       → components/Notification.tsx trên trình duyệt của người nhận
+       → components/LiveUpdates.tsx trên trình duyệt của người nhận
 ```
 
 - `interactions.service.ts:29`: bài phải còn sống và tôi được phép thấy. Gọi lần hai thì bỏ like.
@@ -120,7 +120,7 @@ Follow (`users.service.ts:305`) và report (`posts.service.ts:755`, báo cho m�
 3. **Đã đọc** (`messages.service.ts:329`): lưu `lastReadAt` và gửi `messageRead` cho người kia.
 4. **Đang gõ:** không đụng database. Socket chỉ vào được `conversation:<id>` khi database xác nhận nó là thành viên (`notifications.gateway.ts:107`). `userTyping` mang username lấy từ phiên đăng nhập, không lấy từ client. Ở frontend: `hooks/useTypingIndicator.ts`.
 
-**Nơi lắng nghe `newMessage`:** `MessageThread`, `ConversationList`, `ChatPopup` và manager của nó, `ChatToggleButton`, `MessagesBadge`.
+**Nơi lắng nghe `newMessage`:** chỉ có `components/LiveUpdates.tsx`. Nó ghi vào cache của TanStack Query, còn khung chat, các danh sách, popup và badge đọc từ đó.
 
 ### 3.5 Admin ban một user
 

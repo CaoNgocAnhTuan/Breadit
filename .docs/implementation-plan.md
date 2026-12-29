@@ -1,6 +1,6 @@
 # Implementation blueprint
 
-Version 1.32 · 2026-12-30 · Status: approved 2026-10-28
+Version 1.33 · 2026-12-30 · Status: approved 2026-10-28
 Super-plan: [super-plan.md](super-plan.md) · Task: `.docs/works/2026-10-28-p2-implementation-blueprint/`
 
 How the pieces of P3 to P10 fit together in the code. A thing is here only if two or more tasks share it. Detail that one task owns stays in that task's `design.md`. Frozen values live in super-plan §7. This file points to them as "§7, <row name>" and does not copy them.
@@ -309,6 +309,7 @@ Written on 2026-10-28; the Status column was last updated on 2026-11-25. ✅ mea
 | ✅ 11-23 (run again after the feedback) | 28 | `p10-final-checks` | P10 | 27 | every number a macro, every citation verified in super-plan §10, the abstract matches Chapter 6, a local overlap check against the pre-thesis text and the paper extracts, at most 100 pages | 1 | — | — |
 | ✅ 11-25 | 29 | `p10-security-fixes` (only for a shared server) | P10 | — | the P2 bugs of the Bugs Report | 1 | — | S4, S6, B1, R6, B5, R3 |
 | ✅ 12-30 | 29b | `p10-frontend-fixes` | P10 | 22 | the frontend bugs seen at the demo of 2026-12-28: layout, live updates, lists, windows ([Frontend Bugs Report](Frontend%20Bugs%20Report.md)) | — | — | FE-R1 to FE-R15, FE-S1 to FE-S6, FE-F1 to FE-F14, FE-F16, FE-F17 |
+| 🔄 12-30 (waits for the author's look) | 29c | `p10-x-layout` | P10 | 29b | the board pages follow the proportions, the layout and the philosophy of X: columns, menu, posts, headers, windows, picture viewer, Messages; the backend stores the size of a picture | — | — | — |
 | ⬜ | 30 | `p10-defense-package` | P10 | 28 | defense slides from the same figures and macros, the defense demo script; then run `npm run thesis:check` again | 1 | — | — |
 | ⬜ | 31 | Freeze | P10 | 30 | `npm run thesis:check` passes, clean clone, `thesis:repro` if the ranking or eval code changed, tag `v3-thesis-final`, fast-forward `main`, push (each needs the author) | 0.5 | — | — |
 
@@ -376,3 +377,4 @@ The supervisor checkpoints (★) are sends, not stops. The next task starts, and
 - 1.30 · 2026-11-25 · §2.7 and §2.8: a new results file `groups.csv` (run `p9-orient-groups`, made by `npm run orient` from the per-user ranks of `p7-main`), read by the report (216 macros, 12 tables). It is the supervisor's Orientation group comparison (5 or fewer against more than 20 earlier interactions), exploratory: no p-value, no frozen value changed, H1 unchanged. `thesis:repro` runs it before the report. Done at the author's request without the task workflow (folder `2026-11-25-p9-orientation-metrics` keeps the Spec).
 - 1.31 · 2026-12-23 · §2.8: the report also writes the comparison of H with today's For You feed (BL0): 32 macros and the table `for-you` (248 macros, 13 tables). The rows are family F2 of `p7-main`, computed on 2026-11-12: no new run, no frozen value changed, H1 unchanged. Done at the author's request without the task workflow; the text goes into Chapters 6 and 7 in their refactor (`.docs/Thesis-Report/thesis-plan.md`).
 - 1.32 · 2026-12-30 · §5 new row 29b ✅: task `p10-frontend-fixes`. 37 of the 39 findings of the new Frontend Bugs Report are fixed (round 1 before the task, rounds 2 and 3 in it). Two stay open: FE-F15 (a rare React error) and FE-F18 (deep replies are not shown). The integration tests go from 182 to 188. The feed order did not change (`test:parity` 102 of 102). No contract, rule or frozen value changed.
+- 1.33 · 2026-12-30 · §5 new row 29c: task `p10-x-layout`. The board pages of the frontend follow the proportions of X. One backend change: a post stores the size of its pictures in columns that exist already, with no migration. The integration tests go from 188 to 195. The feed order did not change (`test:parity` 102 of 102). No contract, rule or frozen value changed. The task closes when the author accepts the look.
