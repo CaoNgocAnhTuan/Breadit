@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "./Image";
-import Modal from "./Modal";
+import Avatar from "./Avatar";
+import Window from "./Window";
 import { api } from "@/lib/api";
 
 type UserResult = {
@@ -57,63 +57,40 @@ const NewConversationModal = ({ onClose }: Props) => {
   };
 
   return (
-    <Modal label="New message" onClose={onClose}>
-      <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-2 py-20 bg-black/60">
-        <div className="bg-black border border-borderGray rounded-2xl w-full max-w-md h-max p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-bold text-lg">New message</h2>
-            <button
-              onClick={onClose}
-              aria-label="Close"
-              className="p-1 rounded-full hover:bg-[#181818]"
-            >
-              <Image path="icons/close.svg" alt="close" w={20} h={20} />
-            </button>
-          </div>
+    <Window title="New message" onClose={onClose}>
+      {/* A fixed height, so the window does not grow while results come in. */}
+      <div className="flex min-h-full flex-col xsm:h-[597px]">
+        <div className="px-4 pb-3">
           <input
             data-autofocus
             type="text"
             placeholder="Search people"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent border border-borderGray rounded-full px-4 py-2 outline-none text-sm mb-3"
+            className="w-full rounded-full border border-borderGray bg-transparent px-4 py-2 text-body outline-none focus:border-iconBlue"
           />
-          {loading && (
-            <p className="text-sm text-textGray text-center py-2">Searching…</p>
-          )}
-          <div className="flex flex-col gap-1 max-h-60 overflow-y-auto">
-            {results.map((u) => (
-              <button
-                key={u.id}
-                onClick={() => startConversation(u.id)}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#181818] text-left"
-              >
-                <div className="w-10 h-10 relative rounded-full overflow-hidden shrink-0">
-                  <Image
-                    path={u.img || "general/noAvatar.png"}
-                    alt=""
-                    fill
-                    className="object-cover object-center"
-                    tr={true}
-                  />
-                </div>
-                <div>
-                  <p className="font-semibold text-sm">
-                    {u.displayName || u.username}
-                  </p>
-                  <p className="text-textGray text-xs">@{u.username}</p>
-                </div>
-              </button>
-            ))}
-            {!loading && query.trim() && results.length === 0 && (
-              <p className="text-sm text-textGray text-center py-2">
-                No users found
-              </p>
-            )}
-          </div>
         </div>
+        {loading && (
+          <p className="py-2 text-center text-body text-textGray">Searching…</p>
+        )}
+        {results.map((u) => (
+          <button
+            key={u.id}
+            onClick={() => startConversation(u.id)}
+            className="flex shrink-0 items-center gap-2 px-4 py-3 text-left hover:bg-white/5"
+          >
+            <Avatar img={u.img} size={40} />
+            <div className="min-w-0">
+              <p className="truncate text-body font-bold">{u.displayName || u.username}</p>
+              <p className="truncate text-body text-textGray">@{u.username}</p>
+            </div>
+          </button>
+        ))}
+        {!loading && query.trim() && results.length === 0 && (
+          <p className="py-2 text-center text-body text-textGray">No users found</p>
+        )}
       </div>
-    </Modal>
+    </Window>
   );
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "./Image";
 import NextImage from "next/image";
@@ -35,6 +35,8 @@ const Share = ({ communityId, onDone }: Props) => {
 
   const descRef = useRef<MentionInputHandle>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // The Compose window has a composer too: a fixed id would send its picture to the box behind.
+  const fileId = useId();
 
   const session = useSession();
   const user = session?.user;
@@ -209,12 +211,12 @@ const Share = ({ communityId, onDone }: Props) => {
             type="file"
             onChange={handleMediaChange}
             className="hidden"
-            id="file"
+            id={fileId}
             accept="image/*,video/*"
             multiple
           />
           <label
-            htmlFor="file"
+            htmlFor={fileId}
             className="-ml-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-iconBlue/10"
           >
             <Image path="icons/image.svg" alt="Add a picture or a video" w={20} h={20} />

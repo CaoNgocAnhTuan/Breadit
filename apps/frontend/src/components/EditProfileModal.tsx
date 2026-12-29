@@ -5,7 +5,11 @@ import { useMutation } from "@tanstack/react-query";
 import { api, apiMultipart } from "@/lib/api";
 import type { SessionUser } from "@/lib/session";
 import NextImage from "next/image";
-import Modal from "./Modal";
+import Window from "./Window";
+import Field from "./Field";
+import Image from "./Image";
+import { DEFAULT_AVATAR } from "./Avatar";
+import { buttonClass } from "@/lib/ui";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000";
 
@@ -96,108 +100,64 @@ export default function EditProfileModal({
     },
   });
 
-  const currentAvatar = avatarPreview ?? resolveImgSrc(user.img, "general/noAvatar.png");
+  const currentAvatar = avatarPreview ?? resolveImgSrc(user.img, DEFAULT_AVATAR);
   const currentCover = coverPreview ?? resolveImgSrc(user.cover, "general/noCover.webp");
 
   return (
-    <Modal label="Edit profile" onClose={onClose}>
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
-        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      >
-        <div className="bg-black border border-gray-700 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-          {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-700 sticky top-0 bg-black z-10">
-            <div className="flex items-center gap-6">
-              <button onClick={onClose} aria-label="Close" className="text-white font-bold text-lg leading-none">✕</button>
-              <h2 className="font-bold text-lg">Edit profile</h2>
-            </div>
-            <button
-              onClick={() => mutation.mutate()}
-              disabled={mutation.isPending}
-              className="bg-white text-black font-bold text-sm px-4 py-1.5 rounded-full disabled:opacity-50"
-            >
-              {mutation.isPending ? "Saving…" : "Save"}
-            </button>
-          </div>
+    <Window
+      title="Edit profile"
+      onClose={onClose}
+      closeOnBackdrop
+      action={
+        <button
+          type="button"
+          onClick={() => mutation.mutate()}
+          disabled={mutation.isPending}
+          className={buttonClass("white", 32)}
+        >
+          {mutation.isPending ? "Saving…" : "Save"}
+        </button>
+      }
+    >
+      {/* Cover, in the shape it has on the profile. */}
+      <div className="relative w-full aspect-[5/2] bg-gray-800 cursor-pointer" onClick={() => coverInputRef.current?.click()}>
+        <NextImage src={currentCover} alt="cover" fill className="object-cover" unoptimized />
+        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/60">
+            <Image path="icons/image.svg" alt="" w={22} h={22} />
+          </span>
+        </div>
+        <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
+      </div>
 
-          {/* Cover */}
-          <div className="relative w-full aspect-[3/1] bg-gray-800 cursor-pointer" onClick={() => coverInputRef.current?.click()}>
-            <NextImage src={currentCover} alt="cover" fill className="object-cover" unoptimized />
-            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-              <span className="text-white text-2xl">🖼</span>
-            </div>
-            <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
-          </div>
-
-          {/* Avatar */}
-          <div className="px-4 -mt-10 mb-4 relative">
-            <div
-              className="w-20 h-20 rounded-full overflow-hidden border-4 border-black bg-gray-600 cursor-pointer relative"
-              onClick={() => avatarInputRef.current?.click()}
-            >
-              <NextImage src={currentAvatar} alt="avatar" fill className="object-cover" unoptimized />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full">
-                <span className="text-white text-xl">📷</span>
-              </div>
-            </div>
-            <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
-          </div>
-
-          {/* Fields */}
-          <div className="px-4 pb-6 flex flex-col gap-4">
-            {mutation.isError && (
-              <p className="text-red-500 text-sm">{(mutation.error as Error).message}</p>
-            )}
-
-            <Field label="Name" value={displayName} onChange={setDisplayName} maxLength={50} />
-            <Field label="Bio" value={bio} onChange={setBio} maxLength={160} multiline />
-            <Field label="Location" value={location} onChange={setLocation} maxLength={30} />
-            <Field label="Job" value={job} onChange={setJob} maxLength={60} />
-            <Field label="Website" value={website} onChange={setWebsite} maxLength={100} />
+      {/* Avatar */}
+      <div className="relative -mt-14 mb-4 px-4">
+        <div
+          className="relative h-28 w-28 cursor-pointer overflow-hidden rounded-full border-4 border-black bg-black"
+          onClick={() => avatarInputRef.current?.click()}
+        >
+          <NextImage src={currentAvatar} alt="avatar" fill className="object-cover" unoptimized />
+          <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/30">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/60">
+              <Image path="icons/image.svg" alt="" w={22} h={22} />
+            </span>
           </div>
         </div>
+        <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
       </div>
-    </Modal>
-  );
-}
 
-function Field({
-  label,
-  value,
-  onChange,
-  maxLength,
-  multiline,
-}: {
-  label: string;
-  value: string;
-  onChange: (_v: string) => void;
-  maxLength: number;
-  multiline?: boolean;
-}) {
-  const cls =
-    "w-full bg-transparent border border-gray-600 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500 resize-none";
+      {/* Fields */}
+      <div className="flex flex-col gap-4 px-4 pb-6">
+        {mutation.isError && (
+          <p className="text-body text-red-500">{(mutation.error as Error).message}</p>
+        )}
 
-  return (
-    <div className="flex flex-col gap-1">
-      <label className="text-sm text-gray-400">{label}</label>
-      {multiline ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          maxLength={maxLength}
-          rows={3}
-          className={cls}
-        />
-      ) : (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          maxLength={maxLength}
-          className={cls}
-        />
-      )}
-    </div>
+        <Field label="Name" value={displayName} onChange={setDisplayName} maxLength={50} />
+        <Field label="Bio" value={bio} onChange={setBio} maxLength={160} multiline />
+        <Field label="Location" value={location} onChange={setLocation} maxLength={30} />
+        <Field label="Job" value={job} onChange={setJob} maxLength={60} />
+        <Field label="Website" value={website} onChange={setWebsite} maxLength={100} />
+      </div>
+    </Window>
   );
 }

@@ -8,7 +8,9 @@ import { POST_LIST_KEYS, removePostFromCaches } from "@/lib/postCache";
 import { useSession } from "@/providers/SessionProvider";
 import Image from "./Image";
 import EditPostModal from "./EditPostModal";
-import Modal from "./Modal";
+import Window from "./Window";
+import Field from "./Field";
+import { buttonClass } from "@/lib/ui";
 
 const PostInfo = ({
   postId,
@@ -151,43 +153,33 @@ const PostInfo = ({
           </div>
         )}
         {showReportModal && (
-          <Modal label="Report post" onClose={() => setShowReportModal(false)}>
-            <div 
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-              onClick={() => setShowReportModal(false)}
-            >
-              <div 
-                className="bg-black border border-borderGray rounded-2xl p-6 w-full max-w-md flex flex-col gap-4"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <h3 className="text-xl font-bold">Report Post</h3>
-                <p className="text-textGray text-sm">Why are you reporting this post?</p>
-                <textarea
-                  data-autofocus
-                  value={reportReason}
-                  onChange={(e) => setReportReason(e.target.value)}
-                  placeholder="Reason (e.g. Spam, Harassment, etc.)"
-                  className="bg-transparent border border-borderGray rounded-xl p-3 text-sm outline-none min-h-[100px] resize-none focus:border-white transition-colors"
-                  maxLength={500}
-                />
-                <div className="flex gap-2 justify-end mt-2">
-                  <button
-                    onClick={() => setShowReportModal(false)}
-                    className="py-2 px-6 rounded-full font-bold border border-borderGray hover:bg-white/5 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    disabled={reportMutation.isPending || !reportReason.trim()}
-                    onClick={submitReport}
-                    className="py-2 px-6 bg-white text-black font-bold rounded-full disabled:opacity-50 hover:bg-white/90 transition-colors"
-                  >
-                    {reportMutation.isPending ? "Submitting..." : "Submit Report"}
-                  </button>
-                </div>
+          <Window title="Report post" size="sm" onClose={() => setShowReportModal(false)} closeOnBackdrop>
+            <div className="flex flex-col gap-4 px-4 pb-4">
+              <p className="text-body text-textGray">Why are you reporting this post?</p>
+              <Field
+                label="Reason"
+                value={reportReason}
+                onChange={setReportReason}
+                maxLength={500}
+                placeholder="Reason (e.g. Spam, Harassment, etc.)"
+                multiline
+                autoFocus
+              />
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={() => setShowReportModal(false)} className={buttonClass("border", 36)}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={reportMutation.isPending || !reportReason.trim()}
+                  onClick={submitReport}
+                  className={buttonClass("white", 36)}
+                >
+                  {reportMutation.isPending ? "Submitting..." : "Submit Report"}
+                </button>
               </div>
             </div>
-          </Modal>
+          </Window>
         )}
         {reportError && (
           <p className="absolute right-0 top-10 text-meta text-red-400 bg-black border border-borderGray rounded px-2 py-1 z-20">

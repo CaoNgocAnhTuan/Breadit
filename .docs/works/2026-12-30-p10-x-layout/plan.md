@@ -39,7 +39,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 9. **Communities.** The community page with cover, gray block and `Tabs`, the page About, and the list in one column (Design: Code files). Commit: `feat(frontend): community pages with the proportions of X`.
 
-- [ ] 10. **One frame for the windows.** `Window` and `Field`. Move Compose, Edit post, Edit profile, New message, the image editor, Report and Repost to them, and the form for a new community to `Field` (Design: D). What the last task fixed must stay: Esc, the scroll lock, the @mention list, the place of the feed. Commit: `feat(frontend): one frame for every window`.
+- [x] 10. **One frame for the windows.** `Window` and `Field`. Move Compose, Edit post, Edit profile, New message, the image editor, Report and Repost to them, and the form for a new community to `Field` (Design: D). What the last task fixed must stay: Esc, the scroll lock, the @mention list, the place of the feed. Commit: `feat(frontend): one frame for every window`.
 
 - [ ] 11. **The picture viewer.** `MediaViewer` on `Modal`, with the panel from 988 px (Design: G; F5 to F8). Commit: `feat(frontend): the picture viewer shows the post and its comments`.
 

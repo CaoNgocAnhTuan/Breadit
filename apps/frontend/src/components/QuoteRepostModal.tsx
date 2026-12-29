@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import Modal from "./Modal";
+import Window from "./Window";
+import { buttonClass } from "@/lib/ui";
 
 const QuoteRepostModal = ({
   isReposted,
@@ -17,44 +18,38 @@ const QuoteRepostModal = ({
   const descRef = useRef<HTMLInputElement>(null);
 
   return (
-    <Modal label="Repost" onClose={onClose}>
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
-        onClick={onClose}
-      >
-        <div
-          className="bg-black border border-borderGray rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4"
-          onClick={(e) => e.stopPropagation()}
+    <Window title="Repost" size="sm" onClose={onClose} closeOnBackdrop>
+      <div className="flex flex-col gap-4 px-4 pb-4">
+        {/* Enter right after the window opens reposts, as it did before. */}
+        <button
+          data-autofocus
+          type="button"
+          disabled={isPending}
+          onClick={() => onRepost()}
+          className={`${buttonClass("white", 52)} w-full`}
         >
-          <button
-            disabled={isPending}
-            onClick={() => onRepost()}
-            className="py-2 px-4 bg-white text-black font-bold rounded-full disabled:opacity-50"
-          >
-            {isReposted ? "Undo Repost" : "Repost"}
-          </button>
-          <div className="flex flex-col gap-2">
-            <input
-              ref={descRef}
-              type="text"
-              placeholder="Add a comment…"
-              className="bg-transparent border border-borderGray rounded-xl px-3 py-2 text-sm outline-none"
-              maxLength={255}
-            />
-            <button
-              disabled={isPending}
-              onClick={() => {
-                const val = descRef.current?.value?.trim();
-                if (val) onRepost(val);
-              }}
-              className="py-2 px-4 bg-white text-black font-bold rounded-full disabled:opacity-50"
-            >
-              Quote
-            </button>
-          </div>
-        </div>
+          {isReposted ? "Undo Repost" : "Repost"}
+        </button>
+        <input
+          ref={descRef}
+          type="text"
+          placeholder="Add a comment…"
+          className="rounded border border-borderGray bg-transparent px-3 py-3 text-read outline-none focus:border-iconBlue"
+          maxLength={255}
+        />
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={() => {
+            const val = descRef.current?.value?.trim();
+            if (val) onRepost(val);
+          }}
+          className={`${buttonClass("white", 52)} w-full`}
+        >
+          Quote
+        </button>
       </div>
-    </Modal>
+    </Window>
   );
 };
 

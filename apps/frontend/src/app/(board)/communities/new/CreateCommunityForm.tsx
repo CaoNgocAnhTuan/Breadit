@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { buttonClass } from "@/lib/ui";
+import Field from "@/components/Field";
 
 export default function CreateCommunityForm() {
   const [name, setName] = useState("");
@@ -47,54 +49,28 @@ export default function CreateCommunityForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label className="text-body font-bold text-textGray">Name</label>
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          maxLength={50}
-          className="bg-transparent border border-borderGray rounded-lg p-2 outline-none focus:border-iconBlue transition"
-          placeholder="Community Name"
-        />
-      </div>
+      <Field label="Name" value={name} onChange={setName} maxLength={50} placeholder="Community Name" required />
+      <Field
+        label="Slug (url)"
+        prefix="c/"
+        value={slug}
+        onChange={(v) => setSlug(v.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+        maxLength={30}
+        placeholder="community_slug"
+        required
+      />
+      <Field
+        label="Description"
+        value={description}
+        onChange={setDescription}
+        maxLength={255}
+        placeholder="What is this community about?"
+        multiline
+      />
 
-      <div className="flex flex-col gap-1">
-        <label className="text-body font-bold text-textGray">Slug (url)</label>
-        <div className="flex items-center gap-1 border border-borderGray rounded-lg p-2 focus-within:border-iconBlue transition">
-          <span className="text-textGray">c/</span>
-          <input
-            type="text"
-            value={slug}
-            onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
-            required
-            maxLength={30}
-            className="bg-transparent outline-none flex-1"
-            placeholder="community_slug"
-          />
-        </div>
-      </div>
+      {error && <p className="text-body text-red-500">{error}</p>}
 
-      <div className="flex flex-col gap-1">
-        <label className="text-body font-bold text-textGray">Description</label>
-        <textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          maxLength={255}
-          rows={3}
-          className="bg-transparent border border-borderGray rounded-lg p-2 outline-none focus:border-iconBlue transition resize-none"
-          placeholder="What is this community about?"
-        />
-      </div>
-
-      {error && <p className="text-red-500 text-body">{error}</p>}
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="bg-white text-black font-bold py-2 rounded-full hover:opacity-90 transition disabled:opacity-50"
-      >
+      <button type="submit" disabled={loading} className={`${buttonClass("white", 52)} w-full`}>
         {loading ? "Creating..." : "Create Community"}
       </button>
     </form>

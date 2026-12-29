@@ -1,7 +1,7 @@
 "use client";
 
-import Modal from "@/components/Modal";
 import Share from "@/components/Share";
+import Window from "@/components/Window";
 import { useRouter } from "next/navigation";
 
 const PostModal = () => {
@@ -9,20 +9,12 @@ const PostModal = () => {
   const close = () => router.back();
 
   return (
-    <Modal label="New post" onClose={close}>
-      <div className="h-full overflow-y-auto bg-[#293139a6] flex justify-center items-start px-2 py-12">
-        <div className="py-4 px-3 xsm:px-8 rounded-xl bg-black w-[600px] max-w-full">
-          {/* TOP */}
-          <div className="flex items-center justify-between mb-2">
-            <button type="button" aria-label="Close" onClick={close}>
-              X
-            </button>
-          </div>
-          {/* COMPOSE */}
-          <Share onDone={close} />
-        </div>
+    <Window title="New post" onClose={close}>
+      {/* Room for the @mention list under the text. */}
+      <div className="min-h-[280px]">
+        <Share onDone={close} />
       </div>
-    </Modal>
+    </Window>
   );
 };
 
