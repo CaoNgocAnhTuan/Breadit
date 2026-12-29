@@ -4,6 +4,8 @@ import EditProfileButton from "@/components/EditProfileButton";
 import MessageButton from "@/components/MessageButton";
 import Image from "@/components/Image";
 import ProfilePostSearch from "@/components/ProfilePostSearch";
+import PageHeader from "@/components/PageHeader";
+import { DEFAULT_AVATAR } from "@/components/Avatar";
 import { getSession, serverFetch } from "@/lib/session";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -66,37 +68,33 @@ const UserPage = async ({
   const followings = Array.isArray(user.followings) ? user.followings : [];
 
   return (
-    <div className="">
-      <div className="flex items-center gap-8 sticky top-0 backdrop-blur-md p-4 z-10 bg-[#00000084]">
-        <Link href="/">
-          <Image path="icons/back.svg" alt="back" w={24} h={24} />
-        </Link>
-        <h1 className="font-bold text-lg">
-          {profileRestricted ? `@${user.username}` : user.displayName ?? user.username}
-        </h1>
-      </div>
+    <div>
+      <PageHeader
+        title={profileRestricted ? `@${user.username}` : user.displayName || user.username}
+        back="/"
+      />
 
       {profileRestricted ? (
-        <div className="px-4 py-6 flex flex-col gap-4">
-          <p className="text-textGray text-sm leading-relaxed">
+        <div className="flex flex-col gap-4 px-4 py-6 text-body">
+          <p className="text-textGray">
             {youBlockedThem && !theyBlockedYou && (
-              <>You have blocked <span className="text-white font-semibold">@{user.username}</span>.</>
+              <>You have blocked <span className="font-bold text-white">@{user.username}</span>.</>
             )}
             {theyBlockedYou && !youBlockedThem && (
-              <>You can’t view this profile because <span className="text-white font-semibold">@{user.username}</span> has blocked you.</>
+              <>You can’t view this profile because <span className="font-bold text-white">@{user.username}</span> has blocked you.</>
             )}
             {youBlockedThem && theyBlockedYou && (
               <>You’ve blocked each other. Unblock from your side to restore some actions.</>
             )}
           </p>
-          <p className="text-textGray text-xs">
+          <p className="text-meta text-textGray">
             Manage everyone you’ve blocked from{" "}
             <Link href="/settings/blocked" className="text-iconBlue hover:underline">
               Settings → Blocked accounts
             </Link>
             .
           </p>
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-wrap items-center gap-2">
             {userId && userId !== user.id && youBlockedThem && (
               <UserActions
                 userId={user.id}
@@ -110,8 +108,8 @@ const UserPage = async ({
         </div>
       ) : (
         <>
-          <div className="">
-            <div className="relative w-full aspect-[3/1]">
+          <div>
+            <div className="relative aspect-[5/2] w-full">
               <Image
                 path={user.cover || "general/noCover.webp"}
                 alt=""
@@ -120,19 +118,19 @@ const UserPage = async ({
                 tr={true}
               />
             </div>
-            {/* The avatar hangs half over the cover: its size and its margin are both shares of the row.
-                The buttons stand beside it, so the name starts under both. */}
+            {/* The picture hangs half over the cover: its size and its margin are both shares of the row,
+                up to 140 px. The buttons stand beside it, so the name starts under both. */}
             <div className="flex items-start justify-between gap-2 px-4">
-              <div className="relative shrink-0 w-1/5 aspect-square -mt-[10%] rounded-full overflow-hidden border-4 border-black bg-gray-300">
+              <div className="relative -mt-[min(70px,12.5%)] aspect-square w-1/4 max-w-[140px] shrink-0 overflow-hidden rounded-full border-4 border-black bg-black">
                 <Image
-                  path={user.img || "general/noAvatar.png"}
+                  path={user.img || DEFAULT_AVATAR}
                   alt=""
                   fill
                   className="object-cover object-center"
                   tr={true}
                 />
               </div>
-              <div className="flex flex-wrap items-center justify-end gap-2 py-2">
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-3">
                 {userId && userId !== user.id && (
                   <MessageButton targetUserId={user.id} />
                 )}
@@ -151,26 +149,21 @@ const UserPage = async ({
                 )}
               </div>
             </div>
-            <div className="p-4 pt-2 flex flex-col gap-2 break-words">
-              <div className="">
-                <h1 className="text-2xl font-bold">{user.displayName}</h1>
-                <span className="text-textGray text-sm">@{user.username}</span>
+            <div className="flex flex-col gap-3 break-words px-4 pb-4 pt-3 text-body">
+              <div>
+                <h2 className="text-title font-bold">{user.displayName || user.username}</h2>
+                <p className="text-textGray">@{user.username}</p>
               </div>
               {user.bio && <p>{user.bio}</p>}
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-textGray text-[15px]">
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-textGray">
                 {user.location && (
-                  <div className="flex items-center gap-2">
-                    <Image
-                      path="icons/userLocation.svg"
-                      alt="location"
-                      w={20}
-                      h={20}
-                    />
-                    <span>{user.location}</span>
+                  <div className="flex min-w-0 items-center gap-1">
+                    <Image path="icons/userLocation.svg" alt="location" w={18} h={18} />
+                    <span className="min-w-0">{user.location}</span>
                   </div>
                 )}
-                <div className="flex items-center gap-2">
-                  <Image path="icons/date.svg" alt="date" w={20} h={20} />
+                <div className="flex items-center gap-1">
+                  <Image path="icons/date.svg" alt="date" w={18} h={18} />
                   <span>
                     Joined{" "}
                     {new Date(user.createdAt.toString()).toLocaleDateString(
@@ -180,20 +173,14 @@ const UserPage = async ({
                   </span>
                 </div>
               </div>
-              <div className="flex gap-4">
-                <Link
-                  href={`/${username}/following`}
-                  className="flex items-center gap-2 hover:underline"
-                >
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
+                <Link href={`/${username}/following`} className="flex gap-1 hover:underline">
                   <span className="font-bold">{user._count.followers}</span>
-                  <span className="text-textGray text-[15px]">Following</span>
+                  <span className="text-textGray">Following</span>
                 </Link>
-                <Link
-                  href={`/${username}/followers`}
-                  className="flex items-center gap-2 hover:underline"
-                >
+                <Link href={`/${username}/followers`} className="flex gap-1 hover:underline">
                   <span className="font-bold">{user._count.followings}</span>
-                  <span className="text-textGray text-[15px]">Followers</span>
+                  <span className="text-textGray">Followers</span>
                 </Link>
               </div>
             </div>

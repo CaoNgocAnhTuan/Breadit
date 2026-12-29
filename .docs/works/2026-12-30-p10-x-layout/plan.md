@@ -35,7 +35,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 7. **Headers and lists.** `PageHeader` on Notifications, Bookmarks, Connect, Search, Settings, Blocked accounts, Hashtag, Followers and Following. Their rows of people and notifications get the new sizes and `Avatar`. "Mark all as read" moves into the header (Design: D, Code files). Commit: `feat(frontend): the same header and rows on every list page`.
 
-- [ ] 8. **Profile and the page of a post.** Cover, picture, buttons and `Tabs` of the profile. The page of a post with its larger text, and the sizes of the comments. The tree of replies stays (Design: Code files). Commit: `feat(frontend): profile and post page with the proportions of X`.
+- [x] 8. **Profile and the page of a post.** Cover, picture, buttons and `Tabs` of the profile. The page of a post with its larger text, and the sizes of the comments. The tree of replies stays (Design: Code files). Commit: `feat(frontend): profile and post page with the proportions of X`.
 
 - [ ] 9. **Communities.** The community page with cover, gray block and `Tabs`, the page About, and the list in one column (Design: Code files). Commit: `feat(frontend): community pages with the proportions of X`.
 

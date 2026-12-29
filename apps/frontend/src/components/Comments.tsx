@@ -11,6 +11,7 @@ import { Comment as CommentType } from "@breadit/shared";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { updatePostInCaches } from "@/lib/postCache";
+import { buttonClass } from "@/lib/ui";
 import { format } from "timeago.js";
 import Link from "next/link";
 import Video from "./Video";
@@ -188,7 +189,7 @@ function CommentNode({
       <div className="flex items-center gap-2 py-1.5 group">
         <button
           onClick={() => setCollapsed(false)}
-          className="flex items-center gap-2 text-textGray hover:text-white transition-colors text-sm"
+          className="flex items-center gap-2 text-meta text-textGray transition-colors hover:text-white"
         >
           <svg width="12" height="12" viewBox="0 0 12 12" className="fill-current">
             <path d="M3 1.5L9 6L3 10.5V1.5Z" />
@@ -226,17 +227,15 @@ function CommentNode({
         {/* Comment content */}
         <div className="flex-1 min-w-0 pb-2">
           {/* Header */}
-          <div className="flex items-center gap-1.5 flex-wrap text-sm">
-            <Link
-              href={`/${comment.user.username}`}
-              className="font-bold hover:underline text-[13px]"
-            >
+          <div className="flex flex-wrap items-center gap-1 text-body">
+            <Link href={`/${comment.user.username}`} className="min-w-0 break-words font-bold hover:underline">
               {comment.user.displayName || comment.user.username}
             </Link>
-            <span className="text-textGray text-xs">
+            {/* Deep in a thread the column is narrow: one long word must not widen the page. */}
+            <span className="min-w-0 truncate text-textGray">
               @{comment.user.username}
             </span>
-            <span className="text-textGray text-xs">
+            <span className="text-textGray">
               · {format(comment.createdAt)}
               {new Date(comment.updatedAt).getTime() -
                 new Date(comment.createdAt).getTime() >
@@ -252,7 +251,7 @@ function CommentNode({
               <MentionInput
                 ref={editRef}
                 rows={3}
-                className="w-full bg-transparent border border-borderGray rounded-lg p-2 text-sm outline-none focus:border-iconBlue resize-none"
+                className="w-full resize-none rounded-lg border border-borderGray bg-transparent p-2 text-body outline-none focus:border-iconBlue"
               />
 
               {(editExistingMedia.length ?? 0) > 0 && (
@@ -260,7 +259,7 @@ function CommentNode({
                   {editExistingMedia.map((m) => (
                     <div key={m.id} className="relative w-20 h-20 rounded-lg overflow-hidden border border-borderGray">
                       {m.type === "VIDEO" ? (
-                        <div className="w-full h-full bg-black flex items-center justify-center text-xs text-textGray">
+                        <div className="w-full h-full bg-black flex items-center justify-center text-micro text-textGray">
                           VIDEO
                         </div>
                       ) : (
@@ -269,7 +268,7 @@ function CommentNode({
                       <button
                         type="button"
                         onClick={() => handleEditRemoveExisting(m.id)}
-                        className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 text-xs"
+                        className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 text-meta"
                       >
                         ×
                       </button>
@@ -286,7 +285,7 @@ function CommentNode({
                       <button
                         type="button"
                         onClick={() => handleEditRemoveNew(i)}
-                        className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 text-xs"
+                        className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 text-meta"
                       >
                         ×
                       </button>
@@ -296,7 +295,7 @@ function CommentNode({
               )}
 
               <div className="flex justify-end gap-2 mt-2">
-                <label className="text-xs text-textGray hover:text-white px-3 py-1 cursor-pointer">
+                <label className="text-meta text-textGray hover:text-white px-3 py-1 cursor-pointer">
                   Add media
                   <input
                     type="file"
@@ -314,21 +313,21 @@ function CommentNode({
                     setEditRemovedMediaIds([]);
                     setEditExistingMedia(comment.media ?? []);
                   }}
-                  className="text-xs text-textGray hover:text-white px-3 py-1"
+                  className="text-meta text-textGray hover:text-white px-3 py-1"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={() => editMutation.mutate()}
                   disabled={editMutation.isPending}
-                  className="text-xs font-bold bg-white text-black rounded-full px-4 py-1.5 disabled:opacity-50"
+                  className={buttonClass("white", 32)}
                 >
                   {editMutation.isPending ? "Saving..." : "Save"}
                 </button>
               </div>
             </div>
           ) : (
-            <p className="text-[15px] mt-0.5 break-words whitespace-pre-wrap">
+            <p className="mt-0.5 whitespace-pre-wrap break-words text-body">
               <RichText text={comment.body} mentions={comment.mentions} />
             </p>
           )}
@@ -358,7 +357,7 @@ function CommentNode({
                 if (!user) return;
                 likeMutation.mutate();
               }}
-              className="flex items-center gap-1 text-xs hover:text-iconPink transition-colors group"
+              className="group flex min-h-6 items-center gap-1 text-meta transition-colors hover:text-iconPink"
             >
               <svg width="16" height="16" viewBox="0 0 24 24">
                 <path
@@ -375,7 +374,7 @@ function CommentNode({
             {depth < MAX_THREAD_DEPTH && user && (
               <button
                 onClick={() => setShowReply(!showReply)}
-                className="flex items-center gap-1 text-xs hover:text-iconBlue transition-colors group"
+                className="group flex min-h-6 items-center gap-1 text-meta transition-colors hover:text-iconBlue"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24">
                   <path
@@ -395,7 +394,7 @@ function CommentNode({
                     setIsEditing(true);
                     setEditExistingMedia(comment.media ?? []);
                   }}
-                  className="text-xs hover:text-white transition-colors"
+                  className="min-h-6 text-meta transition-colors hover:text-white"
                 >
                   Edit
                 </button>
@@ -403,7 +402,7 @@ function CommentNode({
                   onClick={() => {
                     if (confirm("Delete this comment?")) deleteMutation.mutate();
                   }}
-                  className="text-xs hover:text-red-400 transition-colors"
+                  className="min-h-6 text-meta transition-colors hover:text-red-400"
                 >
                   Delete
                 </button>
@@ -419,7 +418,7 @@ function CommentNode({
                 <MentionInput
                   ref={replyRef}
                   rows={2}
-                  className="w-full bg-transparent border border-borderGray rounded-lg p-2 text-sm outline-none focus:border-iconBlue resize-none"
+                  className="w-full resize-none rounded-lg border border-borderGray bg-transparent p-2 text-body outline-none focus:border-iconBlue"
                   placeholder={`Reply to @${comment.user.username}...`}
                   autoFocus
                 />
@@ -433,7 +432,7 @@ function CommentNode({
                         <button
                           type="button"
                           onClick={() => handleReplyRemoveNew(i)}
-                          className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 text-xs"
+                          className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 text-meta"
                         >
                           ×
                         </button>
@@ -443,7 +442,7 @@ function CommentNode({
                 )}
 
                 <div className="flex flex-wrap justify-end gap-2 mt-1">
-                  <label className="text-xs text-textGray hover:text-white px-3 py-1 cursor-pointer">
+                  <label className="text-meta text-textGray hover:text-white px-3 py-1 cursor-pointer">
                     Add media
                     <input
                       type="file"
@@ -455,14 +454,14 @@ function CommentNode({
                   </label>
                   <button
                     onClick={() => setShowReply(false)}
-                    className="text-xs text-textGray hover:text-white px-3 py-1"
+                    className="text-meta text-textGray hover:text-white px-3 py-1"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSubmitReply}
                     disabled={replyMutation.isPending}
-                    className="text-xs font-bold bg-white text-black rounded-full px-4 py-1.5 disabled:opacity-50"
+                    className={buttonClass("white", 32)}
                   >
                     {replyMutation.isPending ? "Replying..." : "Reply"}
                   </button>
@@ -490,7 +489,7 @@ function CommentNode({
           {depth >= MAX_THREAD_DEPTH && (comment._count?.replies ?? 0) > 0 && (
             <Link
               href={`#comment-${comment.id}`}
-              className="text-iconBlue text-xs mt-1 inline-block hover:underline"
+              className="text-iconBlue text-meta mt-1 inline-block hover:underline"
             >
               Continue this thread →
             </Link>
@@ -521,11 +520,11 @@ function SortDropdown({
 
   return (
     <div className="flex items-center justify-between px-4 py-3 border-b border-borderGray">
-      <span className="text-sm text-textGray">Replies</span>
+      <span className="text-body text-textGray">Replies</span>
       <div className="relative">
         <button
           onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-1.5 text-sm font-bold text-iconBlue hover:underline"
+          className="flex items-center gap-1.5 text-body font-bold text-iconBlue hover:underline"
         >
           {current.label}
           <svg width="14" height="14" viewBox="0 0 24 24" className="fill-iconBlue">
@@ -541,7 +540,7 @@ function SortDropdown({
             />
             <div className="absolute right-0 top-8 z-50 bg-black border border-borderGray rounded-2xl shadow-lg w-72 py-1 overflow-hidden">
               <div className="px-4 py-3 border-b border-borderGray">
-                <h4 className="font-bold text-[15px]">Sort replies</h4>
+                <h4 className="text-body font-bold">Sort replies</h4>
               </div>
               {SORT_OPTIONS.map((opt) => (
                 <button
@@ -553,8 +552,8 @@ function SortDropdown({
                   className="w-full text-left px-4 py-3 hover:bg-white/5 transition-colors flex items-start gap-3"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-[15px] font-bold">{opt.label}</p>
-                    <p className="text-textGray text-[13px] mt-0.5">{opt.desc}</p>
+                    <p className="text-body font-bold">{opt.label}</p>
+                    <p className="mt-0.5 text-meta text-textGray">{opt.desc}</p>
                   </div>
                   {sort === opt.value && (
                     <svg width="20" height="20" viewBox="0 0 24 24" className="fill-iconBlue flex-shrink-0 mt-0.5">
@@ -635,60 +634,58 @@ const Comments = ({ postId }: { postId: number }) => {
 
   return (
     <div>
-      {/* Top-level comment input */}
+      {/* Top-level comment input: the compose box of Home. */}
       {user && (
-        <div className="p-4 border-b border-borderGray">
-          <div className="flex gap-3 items-start">
-            <Avatar img={user?.img} size={32} alt="Avatar" className="mt-1" />
-            <div className="flex-1 min-w-0">
-              <MentionInput
-                ref={commentRef}
-                rows={2}
-                className="w-full bg-transparent outline-none p-2 text-[15px] resize-none border border-borderGray rounded-lg focus:border-iconBlue"
-                placeholder="What are your thoughts?"
-              />
-              {commentPreviews.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {commentPreviews.map((src, i) => (
-                    <div key={src} className="relative w-20 h-20 rounded-lg overflow-hidden border border-borderGray">
-                      <img src={src} alt="" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveCommentNew(i)}
-                        className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 text-xs"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-              <div className="flex justify-end mt-1">
-                <label className="mr-auto text-xs text-textGray hover:text-white px-2 py-1 cursor-pointer">
-                  Add media
-                  <input
-                    type="file"
-                    accept="image/*,video/*"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => handlePickCommentFiles(e.target.files)}
-                  />
-                </label>
-                <button
-                  onClick={() => commentMutation.mutate()}
-                  disabled={commentMutation.isPending}
-                  className="py-1.5 px-5 font-bold bg-white text-black rounded-full text-sm disabled:opacity-50"
-                >
-                  {commentMutation.isPending ? "Commenting..." : "Comment"}
-                </button>
+        <div className="flex gap-2 border-b border-borderGray px-4 pb-2 pt-3">
+          <Avatar img={user?.img} size={40} alt="Avatar" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <MentionInput
+              ref={commentRef}
+              rows={2}
+              className="w-full resize-none bg-transparent pt-2 text-title outline-none placeholder:text-textGray"
+              placeholder="What are your thoughts?"
+            />
+            {commentPreviews.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {commentPreviews.map((src, i) => (
+                  <div key={src} className="relative w-20 h-20 rounded-lg overflow-hidden border border-borderGray">
+                    <img src={src} alt="" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCommentNew(i)}
+                      className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 text-meta"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
               </div>
+            )}
+            <div className="mt-1 flex items-center justify-between gap-4">
+              <label
+                title="Add media"
+                className="-ml-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-iconBlue/10"
+              >
+                <Image path="icons/image.svg" alt="" w={20} h={20} />
+                <span className="sr-only">Add media</span>
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => handlePickCommentFiles(e.target.files)}
+                />
+              </label>
+              <button
+                onClick={() => commentMutation.mutate()}
+                disabled={commentMutation.isPending}
+                className={buttonClass("white", 32)}
+              >
+                {commentMutation.isPending ? "Commenting..." : "Comment"}
+              </button>
             </div>
+            {error && <span className="mt-1 block text-meta text-red-400">{error}</span>}
           </div>
-          {error && (
-            <span className="text-red-400 text-sm mt-1 block ml-11">
-              {error}
-            </span>
-          )}
         </div>
       )}
 
@@ -701,12 +698,12 @@ const Comments = ({ postId }: { postId: number }) => {
           isError ? (
             <LoadError text="Could not load comments." onRetry={() => refetch()} />
           ) : (
-            <p className="text-textGray text-sm py-4 text-center">
+            <p className="py-4 text-center text-body text-textGray">
               Loading comments...
             </p>
           )
         ) : comments.length === 0 ? (
-          <p className="text-textGray text-sm py-4 text-center">
+          <p className="py-4 text-center text-body text-textGray">
             No comments yet. Be the first to comment!
           </p>
         ) : (

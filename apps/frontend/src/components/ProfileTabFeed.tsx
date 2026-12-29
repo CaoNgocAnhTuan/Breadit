@@ -5,7 +5,6 @@ import InfiniteList from "./InfiniteList";
 import Post from "./Post";
 import RichText from "./RichText";
 import Link from "next/link";
-import Image from "./Image";
 import Avatar from "./Avatar";
 import { format } from "timeago.js";
 
@@ -24,28 +23,25 @@ function ReplyThread({ comment }: { comment: any }) {
   const post = comment.post;
 
   return (
-    <div className="border-b border-borderGray">
+    <div className="border-b border-borderGray text-body">
       {/* Parent post context */}
       {post && (
-        <div className="flex gap-3 px-4 pt-3 pb-0">
-          <div className="flex flex-col items-center flex-shrink-0">
+        <div className="flex gap-2 px-4 pb-0 pt-3">
+          <div className="flex w-10 shrink-0 flex-col items-center">
             <Link href={`/${post.user.username}`}>
               <Avatar img={post.user.img} size={32} alt={post.user.username} />
             </Link>
-            <div className="w-0.5 flex-1 min-h-[16px] bg-borderGray mt-1" />
+            <div className="mt-1 min-h-[16px] w-0.5 flex-1 bg-borderGray" />
           </div>
 
-          <Link
-            href={`/${post.user.username}/status/${post.id}`}
-            className="flex-1 min-w-0 break-words pb-2"
-          >
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <span className="font-bold text-sm">{post.user.displayName || post.user.username}</span>
-              <span className="text-textGray text-xs">@{post.user.username}</span>
-              <span className="text-textGray text-xs" suppressHydrationWarning>{format(post.createdAt)}</span>
+          <Link href={`/${post.user.username}/status/${post.id}`} className="min-w-0 flex-1 break-words pb-2">
+            <div className="flex items-center gap-1">
+              <span className="truncate font-bold">{post.user.displayName || post.user.username}</span>
+              <span className="truncate text-textGray">@{post.user.username}</span>
+              <span className="shrink-0 text-textGray" suppressHydrationWarning>· {format(post.createdAt)}</span>
             </div>
             {post.desc && (
-              <p className="text-sm text-textGray line-clamp-2">
+              <p className="line-clamp-2 text-textGray">
                 <RichText text={post.desc} mentions={post.mentions} />
               </p>
             )}
@@ -54,39 +50,27 @@ function ReplyThread({ comment }: { comment: any }) {
       )}
 
       {/* Comment reply row */}
-      <div className="flex gap-3 px-4 pb-3 pt-1">
-        <div className="flex flex-col items-center flex-shrink-0">
-          <Link href={`/${comment.user.username}`}>
-            <div className="w-10 h-10 relative rounded-full overflow-hidden">
-              <Image
-                path={comment.user.img || "general/noAvatar.png"}
-                alt={comment.user.username}
-                fill
-                className="object-cover object-center"
-                tr
-              />
-            </div>
-          </Link>
-        </div>
+      <div className="flex gap-2 px-4 pb-3 pt-1">
+        <Link href={`/${comment.user.username}`} className="h-10 shrink-0">
+          <Avatar img={comment.user.img} size={40} alt={comment.user.username} />
+        </Link>
 
-        <div className="flex-1 min-w-0 break-words pb-1">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <Link href={`/${comment.user.username}`} className="font-bold hover:underline">
-                {comment.user.displayName || comment.user.username}
-              </Link>
-              <span className="text-textGray text-sm">@{comment.user.username}</span>
-              <span className="text-textGray text-sm" suppressHydrationWarning>{format(comment.createdAt)}</span>
-            </div>
+        <div className="min-w-0 flex-1 break-words">
+          <div className="flex flex-wrap items-center gap-1">
+            <Link href={`/${comment.user.username}`} className="font-bold hover:underline">
+              {comment.user.displayName || comment.user.username}
+            </Link>
+            <span className="text-textGray">@{comment.user.username}</span>
+            <span className="text-textGray" suppressHydrationWarning>· {format(comment.createdAt)}</span>
           </div>
           <Link href={post ? `/${post.user.username}/status/${post.id}` : "#"}>
             {comment.body && (
-              <p className="mt-1 mb-2">
+              <p className="mt-0.5">
                 <RichText text={comment.body} mentions={comment.mentions} />
               </p>
             )}
           </Link>
-          <div className="flex items-center gap-6 text-textGray text-sm py-1">
+          <div className="flex items-center gap-6 pt-2 text-meta text-textGray">
             <span>{comment._count?.replies ?? 0} replies</span>
             <span>{comment._count?.likes ?? 0} likes</span>
           </div>
@@ -137,7 +121,7 @@ const ProfileTabFeed = ({
   // A failed request keeps the posts that are on screen; only an empty tab shows the error.
   if (!data) {
     return (
-      <p className="p-8 text-center text-textGray">
+      <p className="p-8 text-center text-body text-textGray">
         {error ? "Something went wrong." : "Loading..."}
       </p>
     );
@@ -147,7 +131,7 @@ const ProfileTabFeed = ({
   const forbidden = data.pages.some((page: any) => page.forbidden);
   if (forbidden) {
     return (
-      <p className="p-8 text-center text-textGray">
+      <p className="p-8 text-center text-body text-textGray">
         Profile content isn&apos;t available.
       </p>
     );
@@ -157,7 +141,7 @@ const ProfileTabFeed = ({
   const allPosts = data.pages.flatMap((page: any) => page.posts);
 
   if (allPosts.length === 0) {
-    return <p className="p-8 text-center text-textGray">No posts yet.</p>;
+    return <p className="p-8 text-center text-body text-textGray">No posts yet.</p>;
   }
 
   return (
@@ -166,7 +150,7 @@ const ProfileTabFeed = ({
       isLoading={isFetching}
       isError={isFetchNextPageError}
       onLoadMore={() => fetchNextPage()}
-      end={<p className="p-4 text-center text-textGray">All posts loaded.</p>}
+      end={<p className="p-4 text-center text-body text-textGray">All posts loaded.</p>}
     >
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       {allPosts.map((item: any) =>

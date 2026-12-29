@@ -45,7 +45,7 @@ const UserActions = ({
     <div className="flex items-center gap-2">
       <div className="relative">
         <div
-          className="w-9 h-9 flex items-center justify-center rounded-full border border-gray-500 cursor-pointer hover:bg-white/10"
+          className="w-9 h-9 flex items-center justify-center rounded-full border border-white/30 cursor-pointer hover:bg-white/10"
           onClick={() => setMenuOpen((v) => !v)}
         >
           <Image path="icons/more.svg" alt="more" w={20} h={20} />
@@ -58,7 +58,7 @@ const UserActions = ({
                 blockMutation.mutate();
               }}
               disabled={blockMutation.isPending}
-              className="w-full text-left px-4 py-3 text-red-400 hover:bg-white/10 rounded-xl text-sm font-semibold disabled:opacity-50"
+              className="w-full text-left px-4 py-3 text-red-400 hover:bg-white/10 rounded-xl text-body font-bold disabled:opacity-50"
             >
               {youBlocked ? `Unblock @${username}` : `Block @${username}`}
             </button>
@@ -70,6 +70,7 @@ const UserActions = ({
           userId={userId}
           isFollowed={isFollowed}
           username={username}
+          size={36}
         />
       )}
     </div>

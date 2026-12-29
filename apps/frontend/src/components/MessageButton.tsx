@@ -31,7 +31,7 @@ const MessageButton = ({ targetUserId }: Props) => {
     <button
       onClick={handleClick}
       disabled={loading}
-      className="w-9 h-9 flex items-center justify-center rounded-full border-[1px] border-gray-500 cursor-pointer hover:bg-[#181818] disabled:opacity-50"
+      className="w-9 h-9 flex items-center justify-center rounded-full border border-white/30 cursor-pointer hover:bg-white/10 disabled:opacity-50"
     >
       <Image path="icons/message.svg" alt="Message" w={20} h={20} />
     </button>

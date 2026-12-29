@@ -10,10 +10,13 @@ import { buttonClass } from "@/lib/ui";
 const FollowButton = ({
   userId,
   isFollowed,
+  size = 32,
 }: {
   userId: string;
   isFollowed: boolean;
   username: string;
+  // 36 on the profile, 32 in rows.
+  size?: 32 | 36;
 }) => {
   const [following, setFollowing] = useState(isFollowed);
 
@@ -46,7 +49,7 @@ const FollowButton = ({
     return (
       <button
         onClick={() => router.push("/sign-in")}
-        className={buttonClass("white", 32)}
+        className={buttonClass("white", size)}
       >
         Follow
       </button>
@@ -57,7 +60,7 @@ const FollowButton = ({
     <button
       onClick={() => followMutation.mutate()}
       disabled={followMutation.isPending}
-      className={buttonClass(following ? "border" : "white", 32)}
+      className={buttonClass(following ? "border" : "white", size)}
     >
       {following ? "Unfollow" : "Follow"}
     </button>

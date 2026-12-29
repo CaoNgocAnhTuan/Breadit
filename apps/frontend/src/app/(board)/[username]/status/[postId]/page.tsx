@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Comments from "@/components/Comments";
-import Image from "@/components/Image";
 import Post from "@/components/Post";
+import PageHeader from "@/components/PageHeader";
 import { getSession, serverFetch } from "@/lib/session";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 const BACKEND_INTERNAL = process.env.BACKEND_INTERNAL_URL ?? "http://localhost:4000";
@@ -56,13 +55,8 @@ const StatusPage = async ({
   const post = await res.json();
 
   return (
-    <div className="">
-      <div className="flex items-center gap-8 sticky top-0 backdrop-blur-md p-4 z-10 bg-[#00000084]">
-        <Link href="/">
-          <Image path="icons/back.svg" alt="back" w={24} h={24} />
-        </Link>
-        <h1 className="font-bold text-lg">Post</h1>
-      </div>
+    <div>
+      <PageHeader title="Post" back="/" />
       <Post type="status" post={post} />
       <Comments postId={post.id} />
     </div>

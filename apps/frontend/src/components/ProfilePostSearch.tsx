@@ -22,7 +22,7 @@ export default function ProfilePostSearch({ username }: { username: string }) {
       <div id="profile-post-search" className="border-b border-borderGray">
         {!open ? (
           <div className="px-4 py-3 flex items-center justify-between">
-            <p className="text-sm text-textGray">Search this profile</p>
+            <p className="text-body text-textGray">Search this profile</p>
             <button
               onClick={() => {
                 setOpen(true);
@@ -46,12 +46,12 @@ export default function ProfilePostSearch({ username }: { username: string }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search posts on this profile"
-                className="flex-1 bg-transparent outline-none placeholder:text-textGray text-sm"
+                className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-textGray"
               />
               {query.length > 0 && (
                 <button
                   onClick={() => setQuery("")}
-                  className="text-xs text-textGray hover:text-white transition-colors"
+                  className="text-meta text-textGray hover:text-white transition-colors"
                 >
                   Clear
                 </button>
@@ -61,13 +61,13 @@ export default function ProfilePostSearch({ username }: { username: string }) {
                   setOpen(false);
                   setQuery("");
                 }}
-                className="text-xs text-textGray hover:text-white transition-colors"
+                className="text-meta text-textGray hover:text-white transition-colors"
               >
                 Close
               </button>
             </div>
             {hasQuery && (
-              <p className="text-xs text-textGray mt-2">
+              <p className="mt-2 text-meta text-textGray">
                 Showing results for “{debounced}”
               </p>
             )}
@@ -79,7 +79,7 @@ export default function ProfilePostSearch({ username }: { username: string }) {
         hasQuery ? (
           <ProfileTabs username={username} query={debounced} />
         ) : (
-          <p className="p-8 text-center text-textGray">
+          <p className="p-8 text-center text-body text-textGray">
             Type to search this profile’s posts.
           </p>
         )
