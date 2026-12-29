@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegment } from "next/navigation";
 
 export default function BoardLayoutClient({
   leftBar,
@@ -12,8 +12,9 @@ export default function BoardLayoutClient({
   rightBar: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const isMessages = pathname?.startsWith("/messages");
+  // The page segment under this layout, not the pathname: Compose changes the URL to /compose/post
+  // while the page behind its window stays, and the layout must stay with that page.
+  const isMessages = useSelectedLayoutSegment() === "messages";
   const [showLeft, setShowLeft] = useState(true);
   const [showRight, setShowRight] = useState(true);
   // Messages has no right panel. This is derived, so the panel comes back when the user leaves.

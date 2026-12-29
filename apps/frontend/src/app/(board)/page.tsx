@@ -59,11 +59,12 @@ const Homepage = async ({
         </Link>
       </div>
       {!feed && (
-        <div className="flex gap-2 px-4 py-2 border-b-[1px] border-borderGray text-sm text-textGray">
+        // A narrow column scrolls this row sideways, so the page never does.
+        <div className="flex gap-2 px-2 xsm:px-4 py-2 border-b-[1px] border-borderGray text-sm text-textGray overflow-x-auto no-scrollbar">
           {algos.map((a) => (
             <Link
               key={a.value}
-              className={`px-3 py-1 rounded-full transition-colors duration-150 hover:bg-white/10 ${
+              className={`shrink-0 px-3 py-1 rounded-full transition-colors duration-150 hover:bg-white/10 ${
                 algo === a.value ? "bg-white/10 text-white font-bold" : ""
               }`}
               href={`/?algo=${a.value}`}

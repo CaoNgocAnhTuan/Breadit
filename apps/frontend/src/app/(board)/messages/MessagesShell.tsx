@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegment } from "next/navigation";
 
 // Below lg there is room for one column: the list at /messages, the thread at /messages/<id>.
 // The hidden column stays mounted, so the list keeps its live updates.
@@ -11,7 +11,9 @@ export default function MessagesShell({
   list: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const inThread = usePathname().startsWith("/messages/");
+  // The conversation id, or null at /messages. Not the pathname: Compose changes the URL to
+  // /compose/post while the thread behind its window stays.
+  const inThread = useSelectedLayoutSegment() !== null;
 
   return (
     <div className="flex h-screen overflow-hidden">
