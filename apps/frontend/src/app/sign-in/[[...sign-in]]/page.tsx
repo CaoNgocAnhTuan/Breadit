@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { api } from "@/lib/api";
 import Image from "@/components/Image";
 
 function SignInForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const verified = searchParams.get("verified");
   const reset = searchParams.get("reset");
@@ -24,12 +23,13 @@ function SignInForm() {
       method: "POST",
       body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
     });
-    setLoading(false);
     if (!res.ok) {
+      setLoading(false);
       setError("Invalid email or password");
     } else {
-      router.push("/");
-      router.refresh();
+      // Full page load: the socket logs in once with the cookie, and the query cache belongs to the old user.
+      // The button stays in its loading state until the page changes.
+      window.location.assign("/");
     }
   };
 

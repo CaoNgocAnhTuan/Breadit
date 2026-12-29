@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import Image from "./Image";
 
 const Logout = ({ username }: { username: string }) => {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -24,8 +22,8 @@ const Logout = ({ username }: { username: string }) => {
   const handleLogout = async () => {
     setOpen(false);
     await api("/api/auth/logout", { method: "POST" });
-    router.push("/sign-in");
-    router.refresh();
+    // Full page load: the socket logs in once with the cookie, and the query cache belongs to the old user.
+    window.location.assign("/sign-in");
   };
 
   return (

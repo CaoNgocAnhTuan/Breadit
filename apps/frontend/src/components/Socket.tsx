@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { socket } from "../socket";
 import { useSession } from "@/providers/SessionProvider";
 import { api } from "@/lib/api";
@@ -12,7 +11,6 @@ export default function Socket() {
 
   const session = useSession();
   const user = session?.user;
-  const router = useRouter();
 
   useEffect(() => {
     if (socket.connected) {
@@ -40,8 +38,8 @@ export default function Socket() {
     // Immediately log out and redirect so the user can't continue acting.
     async function onAccountBanned() {
       await api("/api/auth/logout", { method: "POST" });
-      router.push("/sign-in?banned=true");
-      router.refresh();
+      // Full page load: the socket logs in once with the cookie, and the query cache belongs to the old user.
+      window.location.assign("/sign-in?banned=true");
     }
 
     socket.on("connect", onConnect);
@@ -53,7 +51,7 @@ export default function Socket() {
       socket.off("disconnect", onDisconnect);
       socket.off("accountBanned", onAccountBanned);
     };
-  }, [user, router]);
+  }, [user]);
 
   return (
     <span></span>
