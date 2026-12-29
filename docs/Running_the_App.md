@@ -80,7 +80,7 @@ This writes the eight synthetic datasets to `eval/data/`. The folder is git-igno
 npm run demo:start
 ```
 
-It takes about 40 s. It builds the two shared packages, loads `syn-W2M-M` into the Postgres schema `eval_demo` (dated to now), adds an admin account, starts the backend on port 4000 and the frontend on port 3000, picks two demo users and warms up the pages. At the end it prints these lines, among others:
+It takes about 25 s on an M1 Mac. It builds the two shared packages and the frontend (`next build`), loads `syn-W2M-M` into the Postgres schema `eval_demo` (dated to now), adds an admin account, starts the backend on port 4000 and the frontend (`next start`) on port 3000, picks two demo users and warms up the pages. At the end it prints these lines, among others:
 
 ```text
 == the demo is up (start took N s) ==
@@ -348,8 +348,8 @@ npx prisma generate --schema=apps/backend/prisma/schema.prisma
 
 **The backend container stops at start (Way C).** The log says `JWT_SECRET must be set (at least 32 characters) when NODE_ENV=production`. Put a secret of 32 characters or more in `.env` (`openssl rand -base64 32`), then run `docker compose up -d` again. Read the log with `make backend-logs`.
 
-**The demo backend or frontend does not come up.** `demo:start` prints the last log lines. The full logs are in `.claude/state/backend.log` and `.claude/state/demo/frontend.log`. Run `npm run demo:stop`, fix the cause, and start again.
+**The demo backend or frontend does not come up.** `demo:start` prints the last lines of the log, or of the frontend build when that failed. The full logs of the two servers are in `.claude/state/backend.log` and `.claude/state/demo/frontend.log`. Run `npm run demo:stop`, fix the cause, and start again.
 
-**The first page load is slow in the demo.** The frontend is a dev server, and it compiles a page on the first request. `demo:start` warms up the pages the checklist uses.
+**A code change does not show in the demo.** The demo frontend is a production build, made when `demo:start` runs. Run `npm run demo:stop`, then `npm run demo:start` again.
 
 More: [README.md](../README.md) (stack, environment variables), [docker-compose.yml](../docker-compose.yml), [Makefile](../Makefile), [scripts/demo/CHECKLIST.md](../scripts/demo/CHECKLIST.md), [System_Architecture.md](System_Architecture.md).

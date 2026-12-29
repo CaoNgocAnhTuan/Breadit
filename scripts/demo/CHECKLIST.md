@@ -19,7 +19,7 @@ If `start` prints other users, use those. The steps are the same.
 ## Before: the day of the demo
 
 0. Run `nvm use`, then `docker compose up db redis -d` if they are not up. Run `npm run demo:start` close to the demo, not the evening before: the newest post is dated at the start time, and Explore shows 7 days.
-   - Expected: it takes about 40 s and ends with "the demo is up". It prints the rebase time, `eval_demo`, Redis database 3, `http://localhost:3000`, `http://localhost:4000`, the admin login and the two user logins. All eight warm-up lines say `ok`.
+   - Expected: it takes about 25 s on an M1 Mac and ends with "the demo is up". The frontend runs as a production build (`next build`, then `next start`), so no page is compiled on its first open. It prints the rebase time, `eval_demo`, Redis database 3, `http://localhost:3000`, `http://localhost:4000`, the admin login and the two user logins. All eight warm-up lines say `ok`.
    - If it stops with "port 3000 (or 4000) is in use", stop that server first (`npm run demo:stop` if it is a demo one) and run start again.
    - Never run `npm run load:check` on `eval_demo`: the demo admin is an extra row, so it shows a difference. That is expected, not an error.
 

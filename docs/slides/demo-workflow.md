@@ -92,12 +92,17 @@ Hai dòng `$env:` chỉ có tác dụng trong cửa sổ này và được ưu t
 
 ### 3.3 Cửa sổ 2: frontend
 
+Frontend chạy bản production: build trước, rồi chạy bản đã build.
+
 ```powershell
 $env:BACKEND_INTERNAL_URL="http://localhost:4000"
-npm run dev
+npm run build
+npm run start
 ```
 
-**Sẽ thấy:** dòng `Ready in ...` và địa chỉ `http://localhost:3000`.
+**Sẽ thấy:** lệnh build chạy xong và in ra bảng các trang. Sau đó là dòng `Ready in ...` và địa chỉ `http://localhost:3000`.
+
+Phải build lại sau mỗi lần `git pull`, nếu không frontend vẫn chạy code cũ. Khi code không đổi, chỉ cần chạy dòng `$env:` và `npm run start`.
 
 ### 3.4 Tài khoản và cửa sổ trình duyệt
 
@@ -112,7 +117,7 @@ Mở hai cửa sổ Chrome, mỗi cửa sổ rộng hơn khoảng 1.270 px (hẹ
 - **Cửa sổ A:** cửa sổ thường, dùng cho User 64.
 - **Cửa sổ B:** cửa sổ ẩn danh (Ctrl+Shift+N), dùng cho User 787.
 
-Trước khi có người xem, hãy mở mỗi trang sẽ dùng một lần. Lần mở đầu tiên chậm hơn, vì frontend phải biên dịch trang đó.
+Không cần mở trước từng trang: với bản đã build, lần mở đầu tiên không phải chờ biên dịch.
 
 ## 4. Các bước demo
 
@@ -235,9 +240,11 @@ Bài 18501 không có like nào. H đưa nó lên đầu chủ yếu vì hai tư
 
 Ngày 2026-12-28, trên **macOS**, với một bản clone mới từ GitHub và database trống:
 
-- Đã chạy các lệnh ở mục 2, 3 và 5 bằng terminal của macOS (ở đó biến môi trường được đặt theo cú pháp khác với `$env:`).
+- Đã chạy các lệnh ở mục 2, 3 và 5 bằng terminal của macOS (ở đó biến môi trường được đặt theo cú pháp khác với `$env:`). Lần đó mục 3.3 còn dùng `npm run dev`.
 - Một script đã gọi backend và tải các trang của frontend. Danh sách bài ở bước 2 và 3 đúng như trong hướng dẫn. Tín hiệu đang gõ, tin nhắn, thông báo và lệnh buộc đăng xuất đều tới nơi. Sau khi nạp lại file SQL, ban và tin nhắn cũ đã mất.
 - Đã thử như trên với cả Node 22.23.4 và Node 24.24.0, kết quả giống nhau. Riêng việc nạp lại dữ liệu sau khi ban chỉ thử với Node 22.
 - Các số ở mục 6 được chạy lại trên máy của tác giả và vẫn đúng.
+
+Ngày 2026-12-29, mục 3.3 đổi sang bản production (`npm run build`, rồi `npm run start`). Trên macOS, hai lệnh này đã chạy được và trang đăng nhập mở được. **Chúng chưa được thử trên Windows.**
 
 **Chưa kiểm tra:** chạy trên máy Windows thật, và bấm tay từng bước trên trình duyệt trong lần này. Vì vậy hãy chạy thử một lần trước buổi demo.

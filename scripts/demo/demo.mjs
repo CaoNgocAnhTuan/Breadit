@@ -2,8 +2,9 @@
 // Demo script for the progress check (task p10-demo-script, design "Approach").
 // Run it from the repo root with Node from .nvmrc (`nvm use`) and `docker compose up db redis -d`:
 //
-//   npm run demo:start   load syn-W2M-M into the schema eval_demo (rebased to now), add the demo admin,
-//                        start the backend (run-safe.sh) and the frontend on it, print the URLs and logins
+//   npm run demo:start   build the frontend (next build), load syn-W2M-M into the schema eval_demo (rebased
+//                        to now), add the demo admin, start the backend (run-safe.sh) and the frontend
+//                        (next start) on it, print the URLs and logins
 //   npm run demo:users   pick the two demo users and show the first page of each algo for them
 //   npm run demo:stop    lift the bans, stop the frontend and the backend, empty Redis database 3
 //
@@ -146,6 +147,11 @@ function serverEnv() {
   return { ...env, DATABASE_URL, REDIS_URL };
 }
 
+/** The env of the frontend, for both `next build` (which fixes NEXT_PUBLIC_BACKEND_URL in the code) and `next start`. */
+function frontendEnv() {
+  return { ...serverEnv(), BACKEND_INTERNAL_URL: BACKEND_URL, NEXT_PUBLIC_BACKEND_URL: BACKEND_URL };
+}
+
 function stopBackend() {
   const r = run('bash', [RUN_SAFE, 'stop']);
   const text = r.stdout.trim();
@@ -209,11 +215,11 @@ function startFrontend() {
   mkdirSync(STATE_DIR, { recursive: true });
   const log = openSync(FRONTEND_LOG, 'w');
   launched.frontend = true;
-  const child = spawn('npm', ['run', 'dev', '-w', '@breadit/frontend', '--', '-p', String(FRONTEND_PORT)], {
+  const child = spawn('npm', ['run', 'start', '-w', '@breadit/frontend', '--', '-p', String(FRONTEND_PORT)], {
     cwd: ROOT,
-    detached: true, // its own process group, so stop can kill next dev and its children (F14)
+    detached: true, // its own process group, so stop can kill next start and its children (F14)
     stdio: ['ignore', log, log],
-    env: { ...serverEnv(), BACKEND_INTERNAL_URL: BACKEND_URL, NEXT_PUBLIC_BACKEND_URL: BACKEND_URL },
+    env: frontendEnv(),
   });
   closeSync(log);
   writeFileSync(FRONTEND_PID, `${child.pid}\n`, 'utf8');
@@ -352,6 +358,11 @@ async function startCommand() {
       if (b.status !== 0) fail(`build of ${w} failed:\n${(b.stdout + b.stderr).slice(-2000)}`);
     }
 
+    // Built before the data load, so a build error stops early. A dev server would compile each page on its first open.
+    step('build the frontend (next build)');
+    const web = run('npm', ['run', 'build', '-w', '@breadit/frontend'], { env: frontendEnv() });
+    if (web.status !== 0) fail(`the frontend build failed (nothing was started):\n${(web.stdout + web.stderr).slice(-3000)}`);
+
     // The script reads the clock; eval/ never does, so the time goes to the loader as an argument.
     const rebaseTime = rebaseIso(new Date());
     step(`load ${DATASET} into ${SCHEMA}, rebased to ${rebaseTime}`);
@@ -380,7 +391,7 @@ async function startCommand() {
     const b = run('bash', [RUN_SAFE, 'start'], { env: serverEnv(), stdio: 'inherit' });
     if (b.status !== 0) fail('the backend did not start (see the output above)');
 
-    step(`frontend on :${FRONTEND_PORT} (next dev)`);
+    step(`frontend on :${FRONTEND_PORT} (next start)`);
     const fe = startFrontend();
     if (!(await waitFor(`${FRONTEND_URL}/sign-in`, FRONTEND_WAIT_SECONDS, () => fe.dead))) {
       const log = existsSync(FRONTEND_LOG) ? readFileSync(FRONTEND_LOG, 'utf8').split('\n').slice(-30).join('\n') : '(no log)';
@@ -392,9 +403,9 @@ async function startCommand() {
     const users = await chooseUsers(rebaseTime);
     printUsers(users);
 
-    // A page is compiled on its first request. A real session is needed, because the middleware sends everyone else to /sign-in.
+    // One request per page of the checklist: each must answer 200. A real session is needed, because the middleware sends everyone else to /sign-in.
     // Design says `/explore`, but Explore is `/?feed=explore` (a tab of `/`), so the pages of the checklist are warmed here.
-    step('warm-up of the pages (first compile)');
+    step('warm-up of the pages');
     const admin = await login(ADMIN.email);
     const own = users.long.cookie;
     await warmUp('/sign-in', '/sign-in');
