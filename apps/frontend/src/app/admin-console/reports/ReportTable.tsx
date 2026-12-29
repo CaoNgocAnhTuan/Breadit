@@ -40,53 +40,58 @@ export default function ReportTable({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="bg-[#181818] border border-borderGray rounded-xl overflow-hidden">
+      {/* Narrow windows drop ID and Date, then Reporter. The post column takes what is left and cuts its text. */}
+      <div className="bg-[#181818] border border-borderGray rounded-xl overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-borderGray bg-black">
-              <th className="p-4">Report ID</th>
-              <th className="p-4">Reporter</th>
-              <th className="p-4">Reported Post</th>
-              <th className="p-4">Date</th>
-              <th className="p-4 text-right">Actions</th>
+              <th className="hidden lg:table-cell p-2 sm:p-4 whitespace-nowrap">Report ID</th>
+              <th className="hidden md:table-cell p-2 sm:p-4">Reporter</th>
+              <th className="w-full p-2 sm:p-4">Reported Post</th>
+              <th className="hidden lg:table-cell p-2 sm:p-4">Date</th>
+              <th className="p-2 sm:p-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
             {initialData.items.map((report) => (
               <tr key={report.id} className="border-b border-borderGray/50 hover:bg-black/40">
-                <td className="p-4 font-mono text-sm text-textGray">#{report.id}</td>
-                <td className="p-4">
+                <td className="hidden lg:table-cell p-2 sm:p-4 font-mono text-sm text-textGray">#{report.id}</td>
+                <td className="hidden md:table-cell p-2 sm:p-4">
                   <Link href={`/${report.reporter.username}`} target="_blank" className="font-bold hover:underline underline-offset-4">
                     @{report.reporter.username}
                   </Link>
                 </td>
-                <td className="p-4">
+                <td className="w-full max-w-0 p-2 sm:p-4">
                   <div className="max-w-xs">
-                    <Link href={`/${report.post.user.username}/status/${report.post.id}`} target="_blank" className="font-bold text-sm hover:underline underline-offset-4">
-                      @{report.post.user.username}
-                    </Link>
+                    <div className="truncate">
+                      <Link href={`/${report.post.user.username}/status/${report.post.id}`} target="_blank" className="font-bold text-sm hover:underline underline-offset-4">
+                        @{report.post.user.username}
+                      </Link>
+                    </div>
                     <div className="text-textGray text-sm truncate">{report.post.desc || "(Media only)"}</div>
-                    <div className="text-xs text-red-400 mt-1 font-semibold">{report.reason}</div>
+                    <div className="text-xs text-red-400 mt-1 font-semibold break-words">{report.reason}</div>
                   </div>
                 </td>
-                <td className="p-4 text-textGray text-sm">
+                <td className="hidden lg:table-cell p-2 sm:p-4 text-textGray text-sm whitespace-nowrap">
                   {new Date(report.createdAt).toLocaleDateString()}
                 </td>
-                <td className="p-4 text-right space-x-2">
-                  <button
-                    onClick={() => handleDismiss(report.id)}
-                    disabled={loadingId === report.id}
-                    className="px-3 py-1.5 rounded text-sm font-bold bg-gray-700 hover:bg-gray-600 text-white disabled:opacity-50"
-                  >
-                    Dismiss
-                  </button>
-                  <button
-                    onClick={() => handleDeletePost(report.id)}
-                    disabled={loadingId === report.id}
-                    className="px-3 py-1.5 rounded text-sm font-bold bg-red-600 hover:bg-red-500 text-white disabled:opacity-50"
-                  >
-                    Delete Post
-                  </button>
+                <td className="p-2 sm:p-4">
+                  <div className="flex flex-col lg:flex-row justify-end gap-2 whitespace-nowrap">
+                    <button
+                      onClick={() => handleDismiss(report.id)}
+                      disabled={loadingId === report.id}
+                      className="px-3 py-1.5 rounded text-sm font-bold bg-gray-700 hover:bg-gray-600 text-white disabled:opacity-50"
+                    >
+                      Dismiss
+                    </button>
+                    <button
+                      onClick={() => handleDeletePost(report.id)}
+                      disabled={loadingId === report.id}
+                      className="px-3 py-1.5 rounded text-sm font-bold bg-red-600 hover:bg-red-500 text-white disabled:opacity-50"
+                    >
+                      Delete Post
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

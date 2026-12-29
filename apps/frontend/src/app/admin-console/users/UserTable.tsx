@@ -53,51 +53,52 @@ export default function UserTable({
           placeholder="Search by username or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="bg-[#181818] border border-borderGray rounded px-4 py-2 flex-1"
+          className="bg-[#181818] border border-borderGray rounded px-4 py-2 flex-1 min-w-0"
         />
         <button type="submit" className="bg-white text-black px-6 font-bold rounded">
           Search
         </button>
       </form>
 
-      <div className="bg-[#181818] border border-borderGray rounded-xl overflow-hidden">
+      {/* Narrow windows drop Joined, then Email, then Role, so Ban stays on screen. */}
+      <div className="bg-[#181818] border border-borderGray rounded-xl overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-borderGray bg-black">
-              <th className="p-4">User</th>
-              <th className="p-4">Email</th>
-              <th className="p-4">Role</th>
-              <th className="p-4">Joined</th>
-              <th className="p-4 text-right">Actions</th>
+              <th className="p-2 sm:p-4">User</th>
+              <th className="hidden md:table-cell p-2 sm:p-4">Email</th>
+              <th className="hidden xsm:table-cell p-2 sm:p-4">Role</th>
+              <th className="hidden lg:table-cell p-2 sm:p-4">Joined</th>
+              <th className="p-2 sm:p-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
             {initialData.items.map((user) => (
               <tr key={user.id} className="border-b border-borderGray/50 hover:bg-black/40">
-                <td className="p-4 flex items-center gap-3">
+                <td className="p-2 sm:p-4 flex items-center gap-3">
                   <Link href={`/${user.username}`} target="_blank" className="flex items-center gap-3 hover:underline underline-offset-4">
                     <div className="w-10 h-10 rounded-full overflow-hidden shrink-0">
                       <Image path={user.img || "general/noAvatar.png"} alt="" w={40} h={40} tr />
                     </div>
-                    <div>
-                      <div className="font-bold flex items-center gap-2 text-white">
+                    <div className="min-w-0 [overflow-wrap:anywhere]">
+                      <div className="font-bold flex flex-wrap items-center gap-x-2 text-white">
                         {user.displayName || user.username}
-                        {user.banned && <span className="bg-red-900/50 text-red-400 text-[10px] px-2 py-0.5 rounded no-underline">BANNED</span>}
+                        {user.banned && <span className="whitespace-nowrap bg-red-900/50 text-red-400 text-[10px] px-2 py-0.5 rounded no-underline">BANNED</span>}
                       </div>
                       <div className="text-textGray text-sm">@{user.username}</div>
                     </div>
                   </Link>
                 </td>
-                <td className="p-4 text-textGray">{user.email}</td>
-                <td className="p-4">
+                <td className="hidden md:table-cell p-2 sm:p-4 text-textGray [overflow-wrap:anywhere]">{user.email}</td>
+                <td className="hidden xsm:table-cell p-2 sm:p-4">
                   <span className={`text-xs px-2 py-1 rounded ${user.role === "ADMIN" ? "bg-red-900 text-white" : "bg-gray-800"}`}>
                     {user.role}
                   </span>
                 </td>
-                <td className="p-4 text-textGray text-sm">
+                <td className="hidden lg:table-cell p-2 sm:p-4 text-textGray text-sm whitespace-nowrap">
                   {new Date(user.createdAt).toLocaleDateString()}
                 </td>
-                <td className="p-4 text-right">
+                <td className="p-2 sm:p-4 text-right">
                   <button
                     onClick={() => handleBanToggle(user)}
                     disabled={loadingId === user.id || user.role === "ADMIN"}
