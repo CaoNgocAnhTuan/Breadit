@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Image from "./Image";
 import Video from "./Video";
 import MediaViewer from "./MediaViewer";
 import TypingDots from "./TypingDots";
+import LoadError from "./LoadError";
 import { useTypingIndicator } from "@/hooks/useTypingIndicator";
+import { useMessages } from "@/hooks/useMessages";
+import { appendMessage, updateConversationLists } from "@/lib/messageCache";
+import { registerOpen } from "@/lib/openConversations";
 import { api, apiMultipart } from "@/lib/api";
 import { socket } from "@/socket";
 import { useSession } from "@/providers/SessionProvider";
@@ -42,7 +47,6 @@ type PendingFile = { file: File; preview: string };
 
 type Props = {
   popup: ChatPopupHandle;
-  incomingMessage: MessageItem | null; // latest pushed from parent
   onClose: () => void;
   onToggleMinimize: () => void;
   onRead: () => void;
@@ -50,19 +54,22 @@ type Props = {
 
 export default function ChatPopup({
   popup,
-  incomingMessage,
   onClose,
   onToggleMinimize,
   onRead,
 }: Props) {
   const session = useSession();
   const myId = session?.user.id;
+  const queryClient = useQueryClient();
 
-  const [messages, setMessages] = useState<MessageItem[]>([]);
+  // Off while minimized: loading the messages also marks them as read on the server.
+  const { data, isError, refetch } = useMessages(popup.conversationId, { enabled: !popup.minimized });
+  const messages = data?.pages.slice().reverse().flatMap((p) => p.items) ?? [];
+  const lastId = messages[messages.length - 1]?.id;
+
   const [body, setBody] = useState("");
   const [pending, setPending] = useState<PendingFile[]>([]);
   const [sending, setSending] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<{
     url: string;
     type: "image" | "video";
@@ -91,26 +98,22 @@ export default function ChatPopup({
     return () => { socket.off("messageRead", readHandler); };
   }, [popup.conversationId, popup.otherUser.id]);
 
-  // load last page of messages on mount
+  // While the popup is open, new messages in it are read at once.
   useEffect(() => {
-    api(`/api/conversations/${popup.conversationId}/messages`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { items: MessageItem[] } | null) => {
-        if (data) setMessages(data.items);
-        setLoaded(true);
-        setTimeout(() => bottomRef.current?.scrollIntoView(), 30);
-      });
-   
-  }, [popup.conversationId]);
+    if (popup.minimized) return;
+    return registerOpen(popup.conversationId);
+  }, [popup.minimized, popup.conversationId]);
 
-  // scroll to bottom when expanded
+  // mark as read when expanded
   useEffect(() => {
-    if (!popup.minimized) {
-      setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
-      onRead();
-    }
+    if (!popup.minimized) onRead();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [popup.minimized]);
+
+  // scroll to bottom when expanded and for each new message
+  useEffect(() => {
+    if (!popup.minimized) bottomRef.current?.scrollIntoView();
+  }, [popup.minimized, lastId]);
 
   // scroll to bottom when partner typing dots appear
   useEffect(() => {
@@ -119,19 +122,6 @@ export default function ChatPopup({
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [partnerTyping]);
-
-  // append incoming messages from parent manager
-  useEffect(() => {
-    if (!incomingMessage) return;
-    setMessages((prev) => {
-      if (prev.find((m) => m.id === incomingMessage.id)) return prev;
-      return [...prev, incomingMessage];
-    });
-    if (!popup.minimized) {
-      setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [incomingMessage]);
 
   // file helpers
   const addFiles = useCallback((files: FileList | File[]) => {
@@ -174,9 +164,11 @@ export default function ChatPopup({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const appendMsg = (msg: MessageItem) => {
-    setMessages((prev) => [...prev, msg]);
-    setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
+  // A message that this box sent: the server tells only the other side.
+  const addSent = (message: MessageItem) => {
+    const { conversationId } = popup;
+    appendMessage(queryClient, conversationId, message);
+    updateConversationLists(queryClient, { conversationId, message }, true)();
   };
 
   const handleSend = async () => {
@@ -194,7 +186,7 @@ export default function ChatPopup({
         `/api/conversations/${popup.conversationId}/messages`,
         { method: "POST", body: JSON.stringify({ body: text }) },
       );
-      if (res.ok) appendMsg(await res.json());
+      if (res.ok) addSent(await res.json());
     }
 
     for (const { file, preview } of filesToSend) {
@@ -208,7 +200,7 @@ export default function ChatPopup({
         `/api/conversations/${popup.conversationId}/messages`,
         { method: "POST", body: JSON.stringify({ mediaUrl: filename }) },
       );
-      if (res.ok) appendMsg(await res.json());
+      if (res.ok) addSent(await res.json());
     }
 
     setSending(false);
@@ -288,10 +280,13 @@ export default function ChatPopup({
         <>
           {/* ── messages ── */}
           <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-1 min-h-0">
-            {!loaded && (
-              <p className="text-textGray text-xs text-center py-4">Loading…</p>
-            )}
-            {loaded && messages.length === 0 && (
+            {!data &&
+              (isError ? (
+                <LoadError onRetry={() => refetch()} />
+              ) : (
+                <p className="text-textGray text-xs text-center py-4">Loading…</p>
+              ))}
+            {data && messages.length === 0 && (
               <p className="text-textGray text-xs text-center py-4">
                 No messages yet. Say hi!
               </p>

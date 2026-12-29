@@ -1,30 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "./Image";
-import { socket } from "@/socket";
-import { api } from "@/lib/api";
+import { useUnreadNotifications } from "@/hooks/useUnread";
 
 const Notification = () => {
-  const [unreadCount, setUnreadCount] = useState(0);
-
-  useEffect(() => {
-    api("/api/notifications?unread=true&cursor=1")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { total: number } | null) => {
-        if (data) setUnreadCount(data.total);
-      });
-
-    const handler = () => setUnreadCount((c) => c + 1);
-    socket.on("getNotification", handler);
-    const clearHandler = () => setUnreadCount(0);
-    window.addEventListener('notifications:clear-badge', clearHandler);
-    return () => {
-      socket.off("getNotification", handler);
-      window.removeEventListener('notifications:clear-badge', clearHandler);
-    };
-  }, []);
+  const unreadCount = useUnreadNotifications();
 
   return (
     <Link

@@ -19,8 +19,12 @@ export function useTypingIndicator(conversationId: number, username: string) {
 
   // join / leave conversation room
   useEffect(() => {
-    socket.emit("joinConversation", conversationId);
+    const join = () => socket.emit("joinConversation", conversationId);
+    join();
+    // The server forgets the rooms of a socket that drops, so join again when it is back.
+    socket.on("connect", join);
     return () => {
+      socket.off("connect", join);
       socket.emit("leaveConversation", conversationId);
       // clean up our own typing state on unmount
       if (isTypingRef.current) {

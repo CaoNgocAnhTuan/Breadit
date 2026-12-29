@@ -1,29 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "./Image";
-import { api } from "@/lib/api";
-import { socket } from "@/socket";
+import { useUnreadMessages } from "@/hooks/useUnread";
 
 export default function ChatToggleButton() {
-  const [unreadCount, setUnreadCount] = useState(0);
-
-  useEffect(() => {
-    api("/api/conversations/unread-count")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { count: number } | null) => {
-        if (data) setUnreadCount(data.count);
-      });
-
-    const handler = () => setUnreadCount((c) => c + 1);
-    socket.on("newMessage", handler);
-    const clearHandler = () => setUnreadCount(0);
-    window.addEventListener("messages:clear-badge", clearHandler);
-    return () => {
-      socket.off("newMessage", handler);
-      window.removeEventListener("messages:clear-badge", clearHandler);
-    };
-  }, []);
+  const unreadCount = useUnreadMessages();
 
   return (
     <button

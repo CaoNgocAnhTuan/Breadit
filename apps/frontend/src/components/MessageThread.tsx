@@ -2,30 +2,31 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Image from "./Image";
 import Video from "./Video";
 import MediaViewer from "./MediaViewer";
 import TypingDots from "./TypingDots";
 import LocalTime from "./LocalTime";
 import { useTypingIndicator } from "@/hooks/useTypingIndicator";
+import { useMessages } from "@/hooks/useMessages";
 import { socket } from "@/socket";
-import { api, apiMultipart, jsonOrThrow } from "@/lib/api";
+import { api, apiMultipart } from "@/lib/api";
+import {
+  appendMessage,
+  markConversationRead,
+  updateConversationLists,
+  type MessagesPage,
+} from "@/lib/messageCache";
+import { registerOpen } from "@/lib/openConversations";
 import { useSession } from "@/providers/SessionProvider";
 import type { MessageItem } from "@breadit/shared";
 
-type MessagesPage = { items: MessageItem[]; nextCursor: number | null };
 type OtherUser = { id: string; username: string; displayName: string | null; img: string | null; lastReadAt?: string | null; };
 type Props = { conversationId: number; initialData: MessagesPage; otherUser: OtherUser };
 
 const isVideo = (url: string) =>
   /\.(mp4|mov|webm|ogg)$/i.test(url) || url.includes("/video/upload/");
-
-const fetchMessages = async (id: number, cursor?: number): Promise<MessagesPage> => {
-  const q = cursor ? `?cursor=${cursor}` : "";
-  const res = await api(`/api/conversations/${id}/messages${q}`);
-  return jsonOrThrow<MessagesPage>(res);
-};
 
 // ── pending-file entry ──────────────────────────────────────────────────────
 type PendingFile = { file: File; preview: string };
@@ -65,26 +66,17 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
   const didScrollRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { data, hasNextPage, fetchNextPage } = useInfiniteQuery({
-    queryKey: ["messages", conversationId],
-    queryFn: ({ pageParam }) =>
-      fetchMessages(conversationId, pageParam as number | undefined),
-    initialPageParam: undefined as number | undefined,
-    initialData: { pages: [initialData], pageParams: [undefined] },
-    getNextPageParam: (p) => p.nextCursor ?? undefined,
-    // A message can arrive while the user is away from the thread. So it is always checked again.
-    staleTime: 0,
-  });
+  const { data, hasNextPage, fetchNextPage } = useMessages(conversationId, { initialData });
 
   const allMessages = data?.pages.slice().reverse().flatMap((p) => p.items) ?? [];
+  const lastId = allMessages[allMessages.length - 1]?.id;
 
-  // scroll to bottom on first load
+  // scroll to the bottom: at once on first load, then for each new message
   useEffect(() => {
-    if (!didScrollRef.current && allMessages.length > 0) {
-      bottomRef.current?.scrollIntoView();
-      didScrollRef.current = true;
-    }
-  }, [allMessages.length]);
+    if (lastId === undefined) return;
+    bottomRef.current?.scrollIntoView({ behavior: didScrollRef.current ? "smooth" : "auto" });
+    didScrollRef.current = true;
+  }, [lastId]);
 
   // scroll to bottom when partner typing indicator appears
   useEffect(() => {
@@ -93,33 +85,22 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
     }
   }, [partnerTyping]);
 
-  // mark read + clear badge
+  // While the thread is on screen, new messages in it are read at once.
   useEffect(() => {
-    api(`/api/conversations/${conversationId}/read`, { method: "PATCH" });
-    window.dispatchEvent(new CustomEvent("messages:clear-badge"));
-  }, [conversationId]);
+    const close = registerOpen(conversationId);
+    void markConversationRead(queryClient, conversationId);
+    return close;
+  }, [conversationId, queryClient]);
 
-  // real-time incoming messages
   useEffect(() => {
-    const handler = (payload: { conversationId: number; message: MessageItem }) => {
-      if (payload.conversationId !== conversationId) return;
-      appendToCache(payload.message);
-      setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
-    };
-    
     const readHandler = (payload: { conversationId: number; readerId: string }) => {
       if (payload.conversationId === conversationId && payload.readerId === otherUser.id) {
         setPartnerReadAt(new Date());
       }
     };
 
-    socket.on("newMessage", handler);
     socket.on("messageRead", readHandler);
-    return () => { 
-      socket.off("newMessage", handler); 
-      socket.off("messageRead", readHandler);
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { socket.off("messageRead", readHandler); };
   }, [conversationId, otherUser.id]);
 
   // cleanup blob URLs
@@ -128,16 +109,11 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const appendToCache = useCallback(
-    (msg: MessageItem) => {
-      queryClient.setQueryData<{ pages: MessagesPage[]; pageParams: unknown[] }>(
-        ["messages", conversationId],
-        (old) => {
-          if (!old) return old;
-          const first = old.pages[0];
-          return { ...old, pages: [{ ...first, items: [...first.items, msg] }, ...old.pages.slice(1)] };
-        },
-      );
+  // A message that this box sent: the server tells only the other side.
+  const addSent = useCallback(
+    (message: MessageItem) => {
+      appendMessage(queryClient, conversationId, message);
+      updateConversationLists(queryClient, { conversationId, message }, true)();
     },
     [conversationId, queryClient],
   );
@@ -211,8 +187,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
         body: JSON.stringify({ body: text }),
       });
       if (res.ok) {
-        appendToCache(await res.json());
-        setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
+        addSent(await res.json());
       }
     }
 
@@ -229,8 +204,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
         body: JSON.stringify({ mediaUrl: filename }),
       });
       if (res.ok) {
-        appendToCache(await res.json());
-        setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
+        addSent(await res.json());
       }
     }
 
@@ -304,12 +278,10 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
         <div className="ml-auto">
           <button
             onClick={() => {
-              const lastMsg = allMessages[allMessages.length - 1];
               window.dispatchEvent(
                 new CustomEvent("open-chat-popup", {
                   detail: {
                     conversationId,
-                    message: lastMsg || { senderId: myId },
                     senderHint: otherUser,
                   },
                 })

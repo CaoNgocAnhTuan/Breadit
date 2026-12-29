@@ -1,31 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import Image from "./Image";
 import InfiniteList from "./InfiniteList";
 import LoadError from "./LoadError";
 import NewConversationModal from "./NewConversationModal";
-import { socket } from "@/socket";
-import { api, jsonOrThrow } from "@/lib/api";
-import { useSession } from "@/providers/SessionProvider";
-import type { ConversationListItem, MessageItem } from "@breadit/shared";
-
-type ConversationsPage = {
-  items: ConversationListItem[];
-  nextCursor: number | null;
-};
+import { fetchConversations, type ConversationsPage } from "@/lib/messageCache";
 
 type Props = {
   // Missing when the server could not load the list: then the browser loads it.
   initialData?: ConversationsPage;
-};
-
-const fetchConversations = async (cursor?: number): Promise<ConversationsPage> => {
-  const params = cursor ? `?cursor=${cursor}` : "";
-  const res = await api(`/api/conversations${params}`);
-  return jsonOrThrow<ConversationsPage>(res);
 };
 
 const timeAgo = (dateStr: string) => {
@@ -41,8 +27,6 @@ const timeAgo = (dateStr: string) => {
 const ConversationList = ({ initialData }: Props) => {
   const router = useRouter();
   const params = useParams();
-  const session = useSession();
-  const queryClient = useQueryClient();
   const [showModal, setShowModal] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -56,63 +40,8 @@ const ConversationList = ({ initialData }: Props) => {
 
   const allConversations = data?.pages.flatMap((p) => p.items) ?? [];
 
-  useEffect(() => {
-    const handler = (payload: { conversationId: number; message: MessageItem }) => {
-      queryClient.setQueryData<{ pages: ConversationsPage[]; pageParams: unknown[] }>(
-        ["conversations"],
-        (old) => {
-          if (!old) return old;
-          const updated = old.pages.map((page) => ({
-            ...page,
-            items: page.items.map((conv) => {
-              if (conv.id !== payload.conversationId) return conv;
-              const isFromMe = payload.message.senderId === session?.user.id;
-              return {
-                ...conv,
-                lastMessage: payload.message,
-                updatedAt: payload.message.createdAt,
-                unreadCount: isFromMe ? conv.unreadCount : conv.unreadCount + 1,
-              };
-            }),
-          }));
-          // Move updated conversation to top of first page
-          const allItems = updated.flatMap((p) => p.items);
-          const idx = allItems.findIndex((c) => c.id === payload.conversationId);
-          if (idx > 0) {
-            const [moved] = allItems.splice(idx, 1);
-            allItems.unshift(moved);
-          }
-          // Rebuild pages (only first page for simplicity)
-          const firstPage = { ...updated[0], items: allItems.slice(0, updated[0].items.length) };
-          return { pages: [firstPage, ...updated.slice(1)], pageParams: old.pageParams };
-        },
-      );
-    };
-
-    socket.on("newMessage", handler);
-    return () => { socket.off("newMessage", handler); };
-  }, [queryClient, session?.user.id]);
-
-  const openConversation = async (id: number) => {
-    router.push(`/messages/${id}`);
-    window.dispatchEvent(new CustomEvent("messages:clear-badge"));
-    await api(`/api/conversations/${id}/read`, { method: "PATCH" });
-    queryClient.setQueryData<{ pages: ConversationsPage[]; pageParams: unknown[] }>(
-      ["conversations"],
-      (old) => {
-        if (!old) return old;
-        return {
-          ...old,
-          pages: old.pages.map((page) => ({
-            ...page,
-            items: page.items.map((conv) =>
-              conv.id === id ? { ...conv, unreadCount: 0 } : conv,
-            ),
-          })),
-        };
-      },
-    );
-  };
+  // The thread marks the conversation as read when it opens.
+  const openConversation = (id: number) => router.push(`/messages/${id}`);
 
   const activeId = params?.conversationId ? Number(params.conversationId) : null;
 

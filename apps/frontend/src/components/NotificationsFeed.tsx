@@ -1,12 +1,13 @@
 "use client";
 
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { format } from "timeago.js";
 import Image from "./Image";
 import InfiniteList from "./InfiniteList";
 import LoadError from "./LoadError";
 import { api, jsonOrThrow } from "@/lib/api";
+import { UNREAD_NOTIFICATIONS_KEY } from "@/hooks/useUnread";
 import type { NotificationItem } from "@breadit/shared";
 
 type NotifPage = { items: NotificationItem[]; nextCursor: number | null; total: number };
@@ -50,16 +51,47 @@ const NotificationsFeed = ({ initialData }: { initialData?: NotifPage }) => {
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
+  // Marks one row, or all rows, as read in the loaded list without waiting for the server.
+  const setRead = (id?: number) => {
+    const readAt = new Date().toISOString();
+    queryClient.setQueryData<InfiniteData<NotifPage>>(["notifications"], (old) =>
+      old && {
+        ...old,
+        pages: old.pages.map((page) => ({
+          ...page,
+          items: page.items.map((n) =>
+            !n.readAt && (id === undefined || n.id === id) ? { ...n, readAt } : n,
+          ),
+        })),
+      },
+    );
+  };
+
   const markRead = useMutation({
-    mutationFn: (id: number) =>
-      api(`/api/notifications/${id}/read`, { method: "PATCH" }),
+    mutationFn: async (id: number) => {
+      const res = await api(`/api/notifications/${id}/read`, { method: "PATCH" });
+      if (!res.ok) throw new Error(String(res.status));
+    },
+    onMutate: (id) => {
+      setRead(id);
+      queryClient.setQueryData<number>(UNREAD_NOTIFICATIONS_KEY, (n) => n && n - 1);
+    },
+    // The row and the badge were changed early: ask the server what is true.
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: UNREAD_NOTIFICATIONS_KEY });
+    },
   });
 
   const markAllRead = useMutation({
-    mutationFn: () => api("/api/notifications/read-all", { method: "PATCH" }),
+    mutationFn: async () => {
+      const res = await api("/api/notifications/read-all", { method: "PATCH" });
+      if (!res.ok) throw new Error(String(res.status));
+    },
     onSuccess: () => {
+      setRead();
+      queryClient.setQueryData<number>(UNREAD_NOTIFICATIONS_KEY, 0);
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
-      window.dispatchEvent(new CustomEvent('notifications:clear-badge'));
     },
   });
 
@@ -76,7 +108,8 @@ const NotificationsFeed = ({ initialData }: { initialData?: NotifPage }) => {
     );
   }
 
-  const allItems = data.pages.flatMap((p) => p.items);
+  // A live notification pushes the rows down, so one can come again on the next page.
+  const allItems = [...new Map(data.pages.flatMap((p) => p.items).map((n) => [n.id, n])).values()];
 
   return (
     <div>

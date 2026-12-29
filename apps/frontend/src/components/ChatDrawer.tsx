@@ -6,13 +6,9 @@ import Image from "./Image";
 import InfiniteList from "./InfiniteList";
 import LoadError from "./LoadError";
 import NewConversationModal from "./NewConversationModal";
-import { api, jsonOrThrow } from "@/lib/api";
-import type { ConversationListItem, MessageItem } from "@breadit/shared";
-
-type ConversationsPage = {
-  items: ConversationListItem[];
-  nextCursor: number | null;
-};
+import { api } from "@/lib/api";
+import { fetchConversations } from "@/lib/messageCache";
+import type { MessageItem } from "@breadit/shared";
 
 type SearchUserHit = {
   conversationId: number;
@@ -43,12 +39,6 @@ type SearchResponse = {
 type Props = {
   open: boolean;
   onClose: () => void;
-};
-
-const fetchConversations = async (cursor?: number): Promise<ConversationsPage> => {
-  const params = cursor ? `?cursor=${cursor}` : "";
-  const res = await api(`/api/conversations${params}`);
-  return jsonOrThrow<ConversationsPage>(res);
 };
 
 const timeAgo = (dateStr: string) => {
@@ -129,26 +119,10 @@ export default function ChatDrawer({ open, onClose }: Props) {
     return () => clearTimeout(timer);
   }, [q, open]);
 
-  const openPopup = (
-    conversationId: number,
-    otherMember: SearchUserHit["otherMember"],
-    message?: MessageItem,
-  ) => {
+  const openPopup = (conversationId: number, otherMember: SearchUserHit["otherMember"]) => {
     window.dispatchEvent(
       new CustomEvent("open-chat-popup", {
-        detail: {
-          conversationId,
-          message:
-            message ??
-            ({
-              id: 0,
-              body: null,
-              mediaUrl: null,
-              senderId: otherMember.id,
-              createdAt: new Date().toISOString(),
-            } satisfies MessageItem),
-          senderHint: otherMember,
-        },
+        detail: { conversationId, senderHint: otherMember },
       }),
     );
     onClose();
@@ -288,9 +262,7 @@ export default function ChatDrawer({ open, onClose }: Props) {
                   <button
                     key={`m-${m.conversationId}-${m.message.id}`}
                     type="button"
-                    onClick={() =>
-                      openPopup(m.conversationId, m.otherMember, m.message)
-                    }
+                    onClick={() => openPopup(m.conversationId, m.otherMember)}
                     className="w-full flex items-start gap-3 px-4 py-2 hover:bg-white/5 text-left"
                   >
                     <div className="relative w-10 h-10 rounded-full overflow-hidden shrink-0 mt-0.5">
@@ -346,13 +318,7 @@ export default function ChatDrawer({ open, onClose }: Props) {
                     <button
                       key={conv.id}
                       type="button"
-                      onClick={() =>
-                        openPopup(
-                          conv.id,
-                          conv.otherMember,
-                          conv.lastMessage ?? undefined,
-                        )
-                      }
+                      onClick={() => openPopup(conv.id, conv.otherMember)}
                       className="w-full flex items-start gap-3 px-4 py-3 hover:bg-[#181818] text-left border-b border-borderGray/30"
                     >
                       <div className="w-11 h-11 relative rounded-full overflow-hidden shrink-0">
