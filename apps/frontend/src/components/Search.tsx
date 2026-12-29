@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "./Image";
+import Avatar from "./Avatar";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000";
@@ -84,7 +85,10 @@ const Search = () => {
 
   return (
     <div ref={containerRef} className="relative">
-      <form onSubmit={handleSubmit} className="bg-inputGray py-2 px-4 flex items-center gap-4 rounded-full">
+      <form
+        onSubmit={handleSubmit}
+        className="flex h-11 items-center gap-3 rounded-full border border-borderGray px-4 focus-within:border-iconBlue"
+      >
         <Image path="icons/explore.svg" alt="search" w={16} h={16} />
         <input
           type="text"
@@ -92,31 +96,29 @@ const Search = () => {
           value={query}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
           onFocus={() => setOpen(true)}
-          className="bg-transparent outline-none placeholder:text-textGray w-full"
+          className="w-full bg-transparent outline-none placeholder:text-textGray"
         />
       </form>
 
       {open && query.trim() && (
         <div className="absolute top-full mt-2 left-0 right-0 z-50 bg-black border border-borderGray rounded-2xl shadow-xl overflow-hidden">
           {!hasResults && (
-            <p className="p-4 text-textGray text-sm">No results for &ldquo;{query}&rdquo;</p>
+            <p className="p-4 text-textGray">No results for &ldquo;{query}&rdquo;</p>
           )}
 
           {results && results.users.length > 0 && (
             <div>
-              <p className="px-4 pt-3 pb-1 text-xs text-textGray font-semibold uppercase tracking-wide">People</p>
+              <p className="px-4 pt-3 pb-1 text-meta font-bold text-textGray">People</p>
               {results.users.map((u) => (
                 <button
                   key={u.id}
                   onClick={() => { router.push(`/${u.username}`); setOpen(false); setQuery(""); }}
                   className="w-full flex items-center gap-3 px-4 py-2 hover:bg-white/5 text-left"
                 >
-                  <div className="relative w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
-                    <Image src={u.img || undefined} alt={u.username} w={32} h={32} tr />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm leading-tight">{u.displayName ?? u.username}</p>
-                    <p className="text-textGray text-xs">@{u.username}</p>
+                  <Avatar img={u.img} size={32} />
+                  <div className="min-w-0">
+                    <p className="truncate font-bold">{u.displayName ?? u.username}</p>
+                    <p className="truncate text-meta text-textGray">@{u.username}</p>
                   </div>
                 </button>
               ))}
@@ -125,7 +127,7 @@ const Search = () => {
 
           {results && results.communities && results.communities.length > 0 && (
             <div>
-              <p className="px-4 pt-3 pb-1 text-xs text-textGray font-semibold uppercase tracking-wide">Communities</p>
+              <p className="px-4 pt-3 pb-1 text-meta font-bold text-textGray">Communities</p>
               {results.communities.map((c) => (
                 <button
                   key={c.id}
@@ -135,9 +137,9 @@ const Search = () => {
                   <div className="relative w-8 h-8 rounded-lg overflow-hidden flex-shrink-0 bg-iconBlue/20">
                     <Image path={c.img || "icons/community.svg"} alt={c.name} w={32} h={32} />
                   </div>
-                  <div>
-                    <p className="font-semibold text-sm leading-tight">{c.name}</p>
-                    <p className="text-textGray text-xs">c/{c.slug}</p>
+                  <div className="min-w-0">
+                    <p className="truncate font-bold">{c.name}</p>
+                    <p className="truncate text-meta text-textGray">c/{c.slug}</p>
                   </div>
                 </button>
               ))}
@@ -146,12 +148,12 @@ const Search = () => {
 
           {results && results.hashtags.length > 0 && (
             <div>
-              <p className="px-4 pt-3 pb-1 text-xs text-textGray font-semibold uppercase tracking-wide">Hashtags</p>
+              <p className="px-4 pt-3 pb-1 text-meta font-bold text-textGray">Hashtags</p>
               {results.hashtags.map((h) => (
                 <button
                   key={h.id}
                   onClick={() => { router.push(`/hashtag/${h.tag}`); setOpen(false); setQuery(""); }}
-                  className="w-full px-4 py-2 hover:bg-white/5 text-left text-sm font-semibold"
+                  className="w-full px-4 py-2 hover:bg-white/5 text-left font-bold"
                 >
                   #{h.tag}
                 </button>
@@ -161,15 +163,15 @@ const Search = () => {
 
           {results && results.posts.length > 0 && (
             <div>
-              <p className="px-4 pt-3 pb-1 text-xs text-textGray font-semibold uppercase tracking-wide">Posts</p>
+              <p className="px-4 pt-3 pb-1 text-meta font-bold text-textGray">Posts</p>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {results.posts.map((p: any) => (
                 <button
                   key={p.id}
                   onClick={() => { router.push(`/${p.user.username}/status/${p.id}`); setOpen(false); setQuery(""); }}
-                  className="w-full px-4 py-2 hover:bg-white/5 text-left text-sm"
+                  className="w-full px-4 py-2 hover:bg-white/5 text-left"
                 >
-                  <span className="text-textGray text-xs">@{p.user.username} · </span>
+                  <span className="text-meta text-textGray">@{p.user.username} · </span>
                   <span className="line-clamp-1">{p.desc}</span>
                 </button>
               ))}
@@ -177,7 +179,7 @@ const Search = () => {
           )}
           <button
             onClick={() => { router.push(`/search?q=${encodeURIComponent(query.trim())}`); setOpen(false); setQuery(""); }}
-            className="w-full px-4 py-3 text-left text-sm text-iconBlue hover:bg-white/5 border-t border-borderGray"
+            className="w-full px-4 py-3 text-left text-iconBlue hover:bg-white/5 border-t border-borderGray"
           >
             See all results for &ldquo;{query}&rdquo;
           </button>

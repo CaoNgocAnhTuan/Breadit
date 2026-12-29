@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/providers/SessionProvider";
+import { buttonClass } from "@/lib/ui";
 
 const FollowButton = ({
   userId,
@@ -45,7 +46,7 @@ const FollowButton = ({
     return (
       <button
         onClick={() => router.push("/sign-in")}
-        className="shrink-0 py-2 px-4 bg-white text-black font-bold rounded-full"
+        className={buttonClass("white", 32)}
       >
         Follow
       </button>
@@ -56,7 +57,7 @@ const FollowButton = ({
     <button
       onClick={() => followMutation.mutate()}
       disabled={followMutation.isPending}
-      className="shrink-0 py-2 px-4 bg-white text-black font-bold rounded-full disabled:opacity-70"
+      className={buttonClass(following ? "border" : "white", 32)}
     >
       {following ? "Unfollow" : "Follow"}
     </button>

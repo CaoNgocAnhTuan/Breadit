@@ -2,16 +2,12 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { formatCount } from "@/lib/format";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000";
 
 type TrendingTag = { tag: string; postCount: number };
-
-function formatCount(n: number): string {
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
-  return String(n);
-}
 
 const PopularTags = () => {
   const { data: tags = [] } = useQuery<TrendingTag[]>({
@@ -29,21 +25,21 @@ const PopularTags = () => {
   if (tags.length === 0) return null;
 
   return (
-    <div className="p-4 rounded-2xl border-[1px] border-borderGray flex flex-col gap-3">
-      <h1 className="text-xl font-bold text-textGrayLight">Trending</h1>
-      {tags.map((t) => (
+    <div className="shrink-0 overflow-hidden rounded-2xl border border-borderGray">
+      <h2 className="px-4 py-3 text-title font-bold text-textGrayLight">Trending</h2>
+      {tags.slice(0, 3).map((t) => (
         <Link
           key={t.tag}
           href={`/hashtag/${t.tag}`}
-          className="block hover:bg-white/5 -mx-2 px-2 py-1.5 rounded-lg transition-colors"
+          className="block px-4 py-2 transition-colors hover:bg-white/5"
         >
-          <h2 className="text-textGrayLight font-bold">#{t.tag}</h2>
-          <span className="text-textGray text-sm">
+          <p className="truncate font-bold text-textGrayLight">#{t.tag}</p>
+          <span className="text-meta text-textGray">
             {formatCount(t.postCount)} posts
           </span>
         </Link>
       ))}
-      <Link href="/search" className="text-iconBlue text-sm">
+      <Link href="/search" className="block px-4 py-3 text-iconBlue hover:bg-white/5">
         Show More
       </Link>
     </div>

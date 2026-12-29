@@ -15,7 +15,7 @@ export default function ChatToggleButton() {
     >
       <Image path="icons/message.svg" alt="Chat" w={22} h={22} />
       {unreadCount > 0 && (
-        <div className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-iconBlue rounded-full flex items-center justify-center text-[10px] font-bold">
+        <div className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-iconBlue rounded-full flex items-center justify-center text-micro font-bold">
           {unreadCount > 99 ? "99+" : unreadCount}
         </div>
       )}

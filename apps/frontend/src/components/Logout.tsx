@@ -5,7 +5,18 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import Image from "./Image";
 
-const Logout = ({ username }: { username: string }) => {
+const ROW = "px-4 py-3 hover:bg-white/10";
+
+// The account menu. `children` is what opens it: the account row of the left bar, or else three dots.
+const Logout = ({
+  username,
+  children,
+  className = "flex items-center justify-center rounded-full p-2 hover:bg-white/10",
+}: {
+  username: string;
+  children?: React.ReactNode;
+  className?: string;
+}) => {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -30,41 +41,41 @@ const Logout = ({ username }: { username: string }) => {
     <div ref={containerRef} className="relative flex-shrink-0">
       <button
         type="button"
-        className="p-2 rounded-full hover:bg-white/10 flex items-center justify-center"
+        className={className}
         aria-expanded={open}
         aria-haspopup="true"
         aria-label="Account menu"
         onClick={() => setOpen((prev) => !prev)}
       >
-        <Image path="icons/more.svg" alt="" w={20} h={20} />
+        {children ?? <Image path="icons/more.svg" alt="" w={20} h={20} />}
       </button>
       {open && (
-        <div className="bg-white py-4 px-6 rounded-xl absolute left-0 bottom-full mb-2 flex flex-col gap-3 w-max z-50 shadow-lg border border-black/5">
+        <div className="absolute bottom-full left-0 z-50 mb-2 flex w-max min-w-[220px] flex-col overflow-hidden rounded-2xl border border-borderGray bg-black py-2 text-body font-bold shadow-[0_0_15px_rgba(255,255,255,0.2)]">
           <Link
             href={`/${username}`}
-            className="text-gray-600 text-sm hover:text-black transition-colors"
+            className={ROW}
             onClick={() => setOpen(false)}
           >
             User Profile Page
           </Link>
           <Link
             href="/bookmarks"
-            className="text-gray-600 text-sm hover:text-black transition-colors"
+            className={ROW}
             onClick={() => setOpen(false)}
           >
             Saved Posts
           </Link>
           <Link
             href="/settings"
-            className="text-gray-600 text-sm hover:text-black transition-colors"
+            className={ROW}
             onClick={() => setOpen(false)}
           >
             Settings
           </Link>
-          <hr className="border-black/10" />
+          <hr className="my-2 border-borderGray" />
           <button
             type="button"
-            className="bg-black rounded-full px-4 py-2 text-white text-sm font-semibold hover:bg-black/90"
+            className={`${ROW} text-left`}
             onClick={handleLogout}
           >
             Logout

@@ -21,7 +21,7 @@ export default async function BoardLayout({
   if (session?.user?.banned) {
     return (
       <div className="flex flex-col items-center justify-center h-screen gap-4 text-center px-4">
-        <h1 className="text-3xl font-bold">Your account has been suspended.</h1>
+        <h1 className="text-name font-bold">Your account has been suspended.</h1>
         <p className="text-textGray">Contact support if you believe this is an error.</p>
         <div className="mt-6 flex justify-center">
           <Logout username={session.user.username} />
@@ -37,7 +37,7 @@ export default async function BoardLayout({
   const centerContent = (
     <>
       {isUnverified && (
-        <div className="bg-iconBlue/10 border-b border-borderGray px-4 py-2 text-sm flex items-center justify-between">
+        <div className="bg-iconBlue/10 border-b border-borderGray px-4 py-2 flex items-center justify-between">
           <span className="text-textGray">
             Please verify your email to post.
           </span>

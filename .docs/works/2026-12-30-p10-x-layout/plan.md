@@ -21,7 +21,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 3. **The rules and the shared parts.** The six text sizes, the variant `wide:` and the font. `lib/ui.ts` and `lib/format.ts`. `PageHeader`, `BackButton` and `Tabs`. The new default picture, and `Avatar` as the one place that names it (Design: A, D; F13 to F15). Nothing uses the new parts yet, except `Avatar`. Commit: `feat(frontend): one set of text sizes and shared parts for every page`.
 
-- [ ] 4. **The three columns.** The widths of `BoardLayoutClient`, without the two hide buttons. `LeftMenu` with the open page marked, the badges and the account row, and the filled icons. The right column with the search box, "Who to follow", the popular hashtags and the chat button (Design: B, C; F1, F9, F11, F16). Commit: `feat(frontend): columns, menu and right column with the proportions of X`.
+- [x] 4. **The three columns.** The widths of `BoardLayoutClient`, without the two hide buttons. `LeftMenu` with the open page marked, the badges and the account row, and the filled icons. The right column with the search box, "Who to follow", the popular hashtags and the chat button (Design: B, C; F1, F9, F11, F16). Commit: `feat(frontend): columns, menu and right column with the proportions of X`.
 
 - [ ] 5. **The post.** The spaces, the one line with name and time, the line of the community or the repost above it, and the counts. `PostMediaGrid` with the real shape of a picture (Design: E, F; F2, F3, F12). The buttons stay at least 24 px. Commit: `feat(frontend): compact posts, and pictures in their real shape`.
 
