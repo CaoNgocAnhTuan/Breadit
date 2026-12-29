@@ -80,7 +80,7 @@ This writes the eight synthetic datasets to `eval/data/`. The folder is git-igno
 npm run demo:start
 ```
 
-It takes about 25 s on an M1 Mac. It builds the two shared packages and the frontend (`next build`), loads `syn-W2M-M` into the Postgres schema `eval_demo` (dated to now), adds an admin account, starts the backend on port 4000 and the frontend (`next start`) on port 3000, picks two demo users and warms up the pages. At the end it prints these lines, among others:
+It takes about 25 s on an M1 Mac, a few seconds more for a first build. It builds the two shared packages and the frontend (`next build`), loads `syn-W2M-M` into the Postgres schema `eval_demo` (dated to now), adds an admin account, starts the backend on port 4000 and the frontend (`next start`) on port 3000, picks two demo users and warms up the pages. At the end it prints these lines, among others:
 
 ```text
 == the demo is up (start took N s) ==
