@@ -504,7 +504,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
           }}
         />
 
-        <div className="flex-1 bg-[#2f3336] rounded-2xl px-4 py-2 flex items-end gap-2">
+        <div className="flex-1 min-w-0 bg-[#2f3336] rounded-2xl px-4 py-2 flex items-end gap-2">
           <textarea
             value={body}
             onChange={(e) => {
@@ -517,7 +517,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
             onPaste={onPaste as React.ClipboardEventHandler<HTMLTextAreaElement>}
             placeholder={pending.length ? "Add a caption…" : "Start a new message"}
             rows={1}
-            className="flex-1 bg-transparent outline-none resize-none text-sm overflow-hidden leading-5"
+            className="flex-1 min-w-0 bg-transparent outline-none resize-none text-sm overflow-hidden leading-5"
             style={{ minHeight: "20px", maxHeight: "120px" }}
           />
         </div>

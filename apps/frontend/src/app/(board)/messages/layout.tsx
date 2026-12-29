@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import ConversationList from "@/components/ConversationList";
 import { getSession, serverFetch } from "@/lib/session";
+import MessagesShell from "./MessagesShell";
 
 export default async function MessagesLayout({
   children,
@@ -16,11 +17,8 @@ export default async function MessagesLayout({
     : { items: [], nextCursor: null };
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <div className="w-[360px] border-r border-borderGray overflow-hidden flex flex-col shrink-0">
-        <ConversationList initialData={initialData} />
-      </div>
-      <div className="flex-1 min-w-0 overflow-hidden">{children}</div>
-    </div>
+    <MessagesShell list={<ConversationList initialData={initialData} />}>
+      {children}
+    </MessagesShell>
   );
 }
