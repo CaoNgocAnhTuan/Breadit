@@ -2,6 +2,7 @@ import Feed from "@/components/Feed";
 import Share from "@/components/Share";
 import PendingLabel from "@/components/PendingLabel";
 import Search from "@/components/Search";
+import Tabs from "@/components/Tabs";
 import Link from "next/link";
 
 const Homepage = async ({
@@ -24,53 +25,29 @@ const Homepage = async ({
     ? undefined
     : algos.find((a) => a.value === params.algo)?.value;
 
+  const tabs = [
+    { label: "For you", href: "/", active: !feed },
+    { label: "Explore", href: "/?feed=explore", active: feed === "explore" },
+    { label: "Following", href: "/?feed=following", active: feed === "following" },
+    { label: "Communities", href: "/?feed=communities", active: feed === "communities" },
+  ];
+
   return (
-    <div className="">
-      {/* Small text when narrow, so all four fit at 375 px. Below that the row scrolls, never the page. */}
-      <div className="px-2 xsm:px-4 pt-4 flex justify-between text-textGray font-bold text-[13px] xsm:text-base border-b-[1px] border-borderGray overflow-x-auto no-scrollbar">
-        <Link
-          className={`shrink-0 pb-3 px-1 xsm:px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
-            !feed ? "border-b-4 border-iconBlue text-white" : ""
-          }`}
-          href="/"
-        >
-          <PendingLabel>For you</PendingLabel>
-        </Link>
-        <Link
-          className={`shrink-0 pb-3 px-1 xsm:px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
-            feed === "explore" ? "border-b-4 border-iconBlue text-white" : ""
-          }`}
-          href="/?feed=explore"
-        >
-          <PendingLabel>Explore</PendingLabel>
-        </Link>
-        <Link
-          className={`shrink-0 pb-3 px-1 xsm:px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
-            feed === "following" ? "border-b-4 border-iconBlue text-white" : ""
-          }`}
-          href="/?feed=following"
-        >
-          <PendingLabel>Following</PendingLabel>
-        </Link>
-        <Link
-          className={`shrink-0 pb-3 px-1 xsm:px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
-            feed === "communities" ? "border-b-4 border-iconBlue text-white" : ""
-          }`}
-          href="/?feed=communities"
-        >
-          <PendingLabel>Communities</PendingLabel>
-        </Link>
+    <div>
+      <div className="sticky top-0 z-10 bg-black/80 backdrop-blur-md">
+        <Tabs items={tabs} />
       </div>
       {!feed && (
         // A narrow column scrolls this row sideways, so the page never does.
-        <div className="flex gap-2 px-2 xsm:px-4 py-2 border-b-[1px] border-borderGray text-sm text-textGray overflow-x-auto no-scrollbar">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-borderGray px-2 xsm:px-4 py-2 text-meta text-textGray">
           {algos.map((a) => (
             <Link
               key={a.value}
-              className={`shrink-0 px-3 py-1 rounded-full transition-colors duration-150 hover:bg-white/10 ${
-                algo === a.value ? "bg-white/10 text-white font-bold" : ""
+              className={`shrink-0 rounded-full px-3 py-1 transition-colors duration-150 hover:bg-white/10 ${
+                algo === a.value ? "bg-white/10 font-bold text-textGrayLight" : ""
               }`}
               href={`/?algo=${a.value}`}
+              aria-current={algo === a.value ? "true" : undefined}
             >
               <PendingLabel>{a.label}</PendingLabel>
             </Link>
@@ -79,7 +56,7 @@ const Homepage = async ({
       )}
       {/* The right bar holds the search box from 988 px. */}
       {feed === "explore" && (
-        <div className="lg:hidden px-2 xsm:px-4 py-2 border-b-[1px] border-borderGray">
+        <div className="border-b border-borderGray px-4 py-2 lg:hidden">
           <Search />
         </div>
       )}

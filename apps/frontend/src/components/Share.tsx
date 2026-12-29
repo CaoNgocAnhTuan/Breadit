@@ -9,6 +9,8 @@ import MentionInput, { type MentionInputHandle } from "./MentionInput";
 import { useSession } from "@/providers/SessionProvider";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiMultipart } from "@/lib/api";
+import { buttonClass } from "@/lib/ui";
+import Avatar from "./Avatar";
 
 const MAX_ATTACHMENTS = 10;
 
@@ -142,22 +144,19 @@ const Share = ({ communityId, onDone }: Props) => {
   };
 
   return (
-    <div className={`p-4 flex gap-4 ${onDone ? "" : "border-b border-borderGray"}`}>
-      {/* AVATAR */}
-      <div className="relative w-10 h-10 rounded-full overflow-hidden">
-        <Image path={user?.img || "general/noAvatar.png"} alt="" fill className="object-cover object-center" tr={true} />
-      </div>
+    <div className={`flex gap-2 px-4 pt-4 pb-2 ${onDone ? "" : "border-b border-borderGray"}`}>
+      <Avatar img={user?.img} size={40} />
       {/* OTHERS */}
-      <div className="flex-1 min-w-0 break-words flex flex-col gap-4">
+      <div className="flex min-w-0 flex-1 flex-col break-words">
         <MentionInput
           ref={descRef}
           variant="input"
           placeholder="What is happening?!"
-          className="bg-transparent outline-none placeholder:text-textGray text-xl w-full"
+          className="h-10 w-full bg-transparent text-title outline-none placeholder:text-textGray"
         />
         {/* PREVIEW MEDIA LIST */}
         {mediaList.length > 0 && (
-          <div className={`grid gap-2 ${mediaList.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+          <div className={`mt-3 grid gap-2 ${mediaList.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
             {mediaList.map((m, idx) => (
               <div key={idx} className="relative rounded-xl overflow-hidden group">
                 {m.file.type.includes("image") ? (
@@ -175,7 +174,7 @@ const Share = ({ communityId, onDone }: Props) => {
                 <div className="absolute top-2 left-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                   {m.file.type.includes("image") && (
                     <div
-                      className="bg-black bg-opacity-50 text-white py-1 px-4 rounded-full font-bold text-sm cursor-pointer"
+                      className="bg-black bg-opacity-50 text-white py-1 px-4 rounded-full font-bold text-body cursor-pointer"
                       onClick={() => openEditor(idx)}
                     >
                       Edit
@@ -183,7 +182,7 @@ const Share = ({ communityId, onDone }: Props) => {
                   )}
                 </div>
                 <div
-                  className="absolute top-2 right-2 bg-black bg-opacity-50 text-white h-8 w-8 flex items-center justify-center rounded-full cursor-pointer font-bold text-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-2 right-2 bg-black bg-opacity-50 text-white h-8 w-8 flex items-center justify-center rounded-full cursor-pointer font-bold text-body opacity-0 group-hover:opacity-100 transition-opacity"
                   onClick={() => removeMedia(idx)}
                 >
                   X
@@ -204,38 +203,27 @@ const Share = ({ communityId, onDone }: Props) => {
             setSettings={setSettings}
           />
         )}
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex gap-4 flex-wrap">
-            <input
-              ref={fileInputRef}
-              type="file"
-              onChange={handleMediaChange}
-              className="hidden"
-              id="file"
-              accept="image/*,video/*"
-              multiple
-            />
-            <label htmlFor="file">
-              <Image
-                path="icons/image.svg"
-                alt=""
-                w={20}
-                h={20}
-                className="cursor-pointer"
-              />
-            </label>
-          </div>
-          <button
-            onClick={handlePost}
-            disabled={mutation.isPending}
-            className="bg-iconBlue text-white font-bold rounded-full py-1.5 px-4 text-sm hover:brightness-95 active:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <input
+            ref={fileInputRef}
+            type="file"
+            onChange={handleMediaChange}
+            className="hidden"
+            id="file"
+            accept="image/*,video/*"
+            multiple
+          />
+          <label
+            htmlFor="file"
+            className="-ml-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-iconBlue/10"
           >
+            <Image path="icons/image.svg" alt="Add a picture or a video" w={20} h={20} />
+          </label>
+          <button onClick={handlePost} disabled={mutation.isPending} className={buttonClass("white", 36)}>
             {mutation.isPending ? "Posting" : "Post"}
           </button>
-          {error && (
-            <span className="text-red-300 p-4">{error}</span>
-          )}
         </div>
+        {error && <p className="mt-2 text-meta text-red-300">{error}</p>}
       </div>
     </div>
   );

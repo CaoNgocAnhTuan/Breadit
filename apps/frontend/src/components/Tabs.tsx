@@ -9,7 +9,7 @@ export default function Tabs({ items }: { items: Tab[] }) {
   return (
     <div className="no-scrollbar flex h-[53px] overflow-x-auto border-b border-borderGray">
       {items.map((tab) => {
-        const className = `flex min-w-max flex-1 items-center justify-center px-1 xsm:px-2 text-meta xsm:text-body transition-colors duration-150 hover:bg-white/10 ${
+        const className = `flex min-w-max flex-1 items-center justify-center px-0.5 xsm:px-2 text-meta xsm:text-body transition-colors duration-150 hover:bg-white/10 ${
           tab.active ? "font-bold text-textGrayLight" : "font-medium text-textGray"
         }`;
         const label = (

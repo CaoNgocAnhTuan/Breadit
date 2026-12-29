@@ -25,7 +25,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 5. **The post.** The spaces, the one line with name and time, the line of the community or the repost above it, and the counts. `PostMediaGrid` with the real shape of a picture (Design: E, F; F2, F3, F12). The buttons stay at least 24 px. Commit: `feat(frontend): compact posts, and pictures in their real shape`.
 
-- [ ] 6. **Home.** `Tabs` with four equal columns, the row of the three algo links under it, and the compose box (Design: D, Code files). The search box on Explore under 988 px stays. Commit: `feat(frontend): tabs and compose box of Home`.
+- [x] 6. **Home.** `Tabs` with four equal columns, the row of the three algo links under it, and the compose box (Design: D, Code files). The search box on Explore under 988 px stays. Commit: `feat(frontend): tabs and compose box of Home`.
 
 - [ ] **Stop A.** Sonnet reports. Opus does A1 to A10, and shows the author Home before and after. Part B starts when the checks pass and the author says go on.
 
