@@ -147,11 +147,11 @@ export default function ChatDrawer({ open, onClose }: Props) {
 
       <div
         ref={panelRef}
-        className="fixed bottom-20 right-4 lg:right-8 w-[360px] max-w-[calc(100vw-32px)] bg-black border border-borderGray rounded-2xl shadow-2xl overflow-hidden"
+        className="fixed bottom-20 right-4 lg:right-8 w-[360px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-6rem)] flex flex-col bg-black border border-borderGray rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-4 py-3 border-b border-borderGray flex items-center gap-2">
+        <div className="shrink-0 px-4 py-3 border-b border-borderGray flex items-center gap-2">
           <div className="min-w-0">
             <p className="font-bold text-lg leading-tight">Chat</p>
             <p className="text-textGray text-xs leading-tight">All</p>
@@ -186,7 +186,7 @@ export default function ChatDrawer({ open, onClose }: Props) {
         </div>
 
         {/* Search */}
-        <div className="px-4 py-3 border-b border-borderGray">
+        <div className="shrink-0 px-4 py-3 border-b border-borderGray">
           <div className="bg-inputGray py-2 px-4 flex items-center gap-3 rounded-full">
             <Image path="icons/explore.svg" alt="search" w={16} h={16} />
             <input
@@ -214,7 +214,7 @@ export default function ChatDrawer({ open, onClose }: Props) {
         </div>
 
         {/* Body */}
-        <div ref={bodyRef} className="max-h-[520px] overflow-y-auto">
+        <div ref={bodyRef} className="min-h-0 max-h-[520px] overflow-y-auto">
           {showSearch ? (
             <div className="py-2">
               <p className="px-4 pt-2 pb-1 text-xs text-textGray font-semibold uppercase tracking-wide">

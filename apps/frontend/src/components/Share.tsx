@@ -148,7 +148,7 @@ const Share = ({ communityId, onDone }: Props) => {
         <Image path={user?.img || "general/noAvatar.png"} alt="" fill className="object-cover object-center" tr={true} />
       </div>
       {/* OTHERS */}
-      <div className="flex-1 flex flex-col gap-4">
+      <div className="flex-1 min-w-0 break-words flex flex-col gap-4">
         <MentionInput
           ref={descRef}
           variant="input"

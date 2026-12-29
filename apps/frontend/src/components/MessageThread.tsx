@@ -235,7 +235,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
                 </div>
               )}
 
-              <div className={`flex flex-col gap-0.5 max-w-[65%] ${isMe ? "items-end" : "items-start"}`}>
+              <div className={`flex flex-col gap-0.5 min-w-0 max-w-[65%] ${isMe ? "items-end" : "items-start"}`}>
                 {msg.mediaUrl && (
                   <div className="rounded-2xl overflow-hidden max-w-[280px]">
                     {isVid ? (
@@ -257,7 +257,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
                 )}
                 {msg.body && (
                   <div
-                    className={`px-4 py-2 rounded-2xl text-sm break-words ${
+                    className={`px-4 py-2 rounded-2xl text-sm max-w-full break-words ${
                       isMe
                         ? "bg-iconBlue text-white rounded-br-sm"
                         : "bg-[#2f3336] text-white rounded-bl-sm"

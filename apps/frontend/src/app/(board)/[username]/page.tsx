@@ -111,17 +111,19 @@ const UserPage = async ({
       ) : (
         <>
           <div className="">
-            <div className="relative w-full">
-              <div className="w-full aspect-[3/1] relative">
-                <Image
-                  path={user.cover || "general/noCover.webp"}
-                  alt=""
-                  w={600}
-                  h={200}
-                  tr={true}
-                />
-              </div>
-              <div className="relative w-1/5 aspect-square rounded-full overflow-hidden border-4 border-black bg-gray-300 absolute left-4 top-full -translate-y-1/2">
+            <div className="relative w-full aspect-[3/1]">
+              <Image
+                path={user.cover || "general/noCover.webp"}
+                alt=""
+                fill
+                className="object-cover"
+                tr={true}
+              />
+            </div>
+            {/* The avatar hangs half over the cover: its size and its margin are both shares of the row.
+                The buttons stand beside it, so the name starts under both. */}
+            <div className="flex items-start justify-between gap-2 px-4">
+              <div className="relative shrink-0 w-1/5 aspect-square -mt-[10%] rounded-full overflow-hidden border-4 border-black bg-gray-300">
                 <Image
                   path={user.img || "general/noAvatar.png"}
                   alt=""
@@ -130,34 +132,32 @@ const UserPage = async ({
                   tr={true}
                 />
               </div>
+              <div className="flex flex-wrap items-center justify-end gap-2 py-2">
+                {userId && userId !== user.id && (
+                  <MessageButton targetUserId={user.id} />
+                )}
+                {userId && userId === user.id ? (
+                  <EditProfileButton user={session!.user} />
+                ) : (
+                  userId && (
+                    <UserActions
+                      userId={user.id}
+                      isFollowed={followings.length > 0}
+                      youBlockedThem={youBlockedThem}
+                      theyBlockedYou={theyBlockedYou}
+                      username={username}
+                    />
+                  )
+                )}
+              </div>
             </div>
-            {/* relative: keeps the buttons above the name block below, which is pulled up over this row.
-                No z-index: it would trap the Edit profile modal under the sticky header. */}
-            <div className="relative flex w-full items-center justify-end gap-2 p-2">
-              {userId && userId !== user.id && (
-                <MessageButton targetUserId={user.id} />
-              )}
-              {userId && userId === user.id ? (
-                <EditProfileButton user={session!.user} />
-              ) : (
-                userId && (
-                  <UserActions
-                    userId={user.id}
-                    isFollowed={followings.length > 0}
-                    youBlockedThem={youBlockedThem}
-                    theyBlockedYou={theyBlockedYou}
-                    username={username}
-                  />
-                )
-              )}
-            </div>
-            <div className="p-4 pt-0 flex flex-col gap-2" style={{ marginTop: "-5rem" }}>
+            <div className="p-4 pt-2 flex flex-col gap-2 break-words">
               <div className="">
                 <h1 className="text-2xl font-bold">{user.displayName}</h1>
                 <span className="text-textGray text-sm">@{user.username}</span>
               </div>
               {user.bio && <p>{user.bio}</p>}
-              <div className="flex gap-4 text-textGray text-[15px]">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-textGray text-[15px]">
                 {user.location && (
                   <div className="flex items-center gap-2">
                     <Image

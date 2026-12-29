@@ -132,8 +132,11 @@ export default function ChatPopup({
   return (
     <div
       ref={containerRef}
-      className="flex flex-col w-[320px] rounded-t-2xl shadow-2xl border border-borderGray bg-black overflow-hidden"
-      style={{ maxHeight: popup.minimized ? "52px" : "440px" }}
+      // A minimized popup is narrow below 988 px, so the account menu button stays free.
+      className={`flex flex-col w-[320px] ${
+        popup.minimized ? "max-w-[200px] lg:max-w-[320px]" : "max-w-[calc(100vw-1rem)]"
+      } rounded-t-2xl shadow-2xl border border-borderGray bg-black overflow-hidden`}
+      style={{ maxHeight: popup.minimized ? "52px" : "min(440px, calc(100dvh - 7rem))" }}
     >
       {/* ── header ── */}
       {/* Two sibling buttons: the toggle covers the whole header, and close sits on top of it. */}
@@ -217,7 +220,7 @@ export default function ChatPopup({
                     {isFirst && <Avatar img={popup.otherUser.img} size={24} />}
                   </div>
                 )}
-                <div className={`flex flex-col gap-0.5 max-w-[75%] ${isMe ? "items-end" : "items-start"}`}>
+                <div className={`flex flex-col gap-0.5 min-w-0 max-w-[75%] ${isMe ? "items-end" : "items-start"}`}>
                   {msg.mediaUrl && (
                     <div className="rounded-xl overflow-hidden max-w-[200px]">
                       {isVid ? (
@@ -235,7 +238,7 @@ export default function ChatPopup({
                   )}
                   {msg.body && (
                     <div
-                      className={`px-3 py-1.5 rounded-2xl text-sm break-words leading-5 ${
+                      className={`px-3 py-1.5 rounded-2xl text-sm max-w-full break-words leading-5 ${
                         isMe
                           ? "bg-iconBlue text-white rounded-br-sm"
                           : "bg-[#2f3336] text-white rounded-bl-sm"

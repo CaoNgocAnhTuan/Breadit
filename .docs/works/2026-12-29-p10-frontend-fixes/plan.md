@@ -37,7 +37,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 10. **Pictures (FE-R13, FE-S4, FE-S5).** Make the square `noAvatar.png` and `noCover.webp` from the present files with `sharp`, which is already installed, and remove `noCover.png`. Add `Avatar` and use it in the places of the design. One picture in a post gets the 16:9 box (Design: G). Commit: `fix(frontend): round default avatars, a small cover, and pictures that do not move the page (FE-R13, FE-S4, FE-S5)`.
 
-- [ ] 11. **Layout of profile, posts and chat (FE-R11, FE-R12, FE-R14).** Build the profile header again. Long words break, and deep replies use a smaller indent when narrow. The number of popups follows the window width, and the drawer follows its height (Design: Code files). Commit: `fix(frontend): profile header, long words and chat windows fit every size (FE-R11, FE-R12, FE-R14)`.
+- [x] 11. **Layout of profile, posts and chat (FE-R11, FE-R12, FE-R14).** Build the profile header again. Long words break, and deep replies use a smaller indent when narrow. The number of popups follows the window width, and the drawer follows its height (Design: Code files). Commit: `fix(frontend): profile header, long words and chat windows fit every size (FE-R11, FE-R12, FE-R14)`.
 
 - [ ] 12. **Navigation when narrow, and dead controls (FE-R8, FE-F14).** All four tabs at every width, and the search box on Explore and on `/search` below 988 px. Remove "More", the five icons, "Drafts" and the four footer links. Keep the copyright line (Design: G). Commit: `fix(frontend): search and all tabs on narrow windows, no dead controls (FE-R8, FE-F14)`.
 

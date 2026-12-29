@@ -341,7 +341,7 @@ function CommentNode({
                   {m.type === "VIDEO" ? (
                     <Video path={m.url} className="max-h-72 max-w-full" />
                   ) : (
-                    <div className="relative w-[220px] h-[220px]">
+                    <div className="relative w-[220px] max-w-full aspect-square">
                       <Image path={m.url} alt="" fill className="object-cover" />
                     </div>
                   )}
@@ -351,7 +351,7 @@ function CommentNode({
           )}
 
           {/* Actions */}
-          <div className="flex items-center gap-4 mt-1.5 text-textGray">
+          <div className="flex items-center flex-wrap gap-x-4 gap-y-1 mt-1.5 text-textGray">
             {/* Like */}
             <button
               onClick={() => {
@@ -415,7 +415,7 @@ function CommentNode({
           {showReply && (
             <div className="mt-2 flex gap-2 items-start">
               <Avatar img={user?.img} size={24} className="mt-1" />
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <MentionInput
                   ref={replyRef}
                   rows={2}
@@ -442,7 +442,7 @@ function CommentNode({
                   </div>
                 )}
 
-                <div className="flex justify-end gap-2 mt-1">
+                <div className="flex flex-wrap justify-end gap-2 mt-1">
                   <label className="text-xs text-textGray hover:text-white px-3 py-1 cursor-pointer">
                     Add media
                     <input
@@ -472,8 +472,9 @@ function CommentNode({
           )}
 
           {/* Nested replies */}
+          {/* Below 500 px each level takes half the indent. The thread line stays clear. */}
           {hasReplies && (
-            <div className="mt-1">
+            <div className="mt-1 -ml-5 xsm:ml-0">
               {replies.map((reply) => (
                 <CommentNode
                   key={reply.id}
@@ -639,7 +640,7 @@ const Comments = ({ postId }: { postId: number }) => {
         <div className="p-4 border-b border-borderGray">
           <div className="flex gap-3 items-start">
             <Avatar img={user?.img} size={32} alt="Avatar" className="mt-1" />
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <MentionInput
                 ref={commentRef}
                 rows={2}

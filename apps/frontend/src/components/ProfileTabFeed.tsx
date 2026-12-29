@@ -37,7 +37,7 @@ function ReplyThread({ comment }: { comment: any }) {
 
           <Link
             href={`/${post.user.username}/status/${post.id}`}
-            className="flex-1 pb-2"
+            className="flex-1 min-w-0 break-words pb-2"
           >
             <div className="flex items-center gap-1.5 mb-0.5">
               <span className="font-bold text-sm">{post.user.displayName || post.user.username}</span>
@@ -69,7 +69,7 @@ function ReplyThread({ comment }: { comment: any }) {
           </Link>
         </div>
 
-        <div className="flex-1 pb-1">
+        <div className="flex-1 min-w-0 break-words pb-1">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 flex-wrap">
               <Link href={`/${comment.user.username}`} className="font-bold hover:underline">
