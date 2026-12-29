@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import Image from "./Image";
 import Video from "./Video";
 import Modal from "./Modal";
+import type { PostWithDetails } from "./Post";
 import { apiMultipartWithMethod } from "@/lib/api";
+import { POST_LIST_KEYS, updatePostInCaches } from "@/lib/postCache";
 
 type Media = { id: number; url: string; type: string };
 
@@ -21,6 +24,7 @@ export default function EditPostModal({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [desc, setDesc] = useState(initialDesc ?? "");
   const [existingMedia, setExistingMedia] = useState<Media[]>(initialMedia);
   const [removedMediaIds, setRemovedMediaIds] = useState<number[]>([]);
@@ -44,11 +48,22 @@ export default function EditPostModal({
       if (!res.ok) throw new Error(String(res.status));
       return res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
-      queryClient.invalidateQueries({ queryKey: ["profile-posts"] });
+    onSuccess: async (post: PostWithDetails) => {
+      const showNew = () =>
+        updatePostInCaches(queryClient, postId, () => ({
+          desc: post.desc,
+          media: post.media,
+          mentions: post.mentions,
+          updatedAt: post.updatedAt,
+        }));
+      await showNew();
+      router.refresh(); // The post's own page is drawn on the server.
       queryClient.invalidateQueries({ queryKey: ["comments", postId] });
       onClose();
+      // The server may still send its page from before the edit (cached 10 s), so the new
+      // text goes in once more after the reload.
+      await Promise.all(POST_LIST_KEYS.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await showNew();
     },
   });
 

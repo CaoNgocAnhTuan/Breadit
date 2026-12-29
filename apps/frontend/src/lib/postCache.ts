@@ -5,7 +5,10 @@ import type { PostWithDetails } from "@/components/Post";
 export const POST_LIST_KEYS = [["posts"], ["profile-posts"], ["hashtag"], ["saved-posts"]];
 
 type PostList = InfiniteData<{ posts: PostWithDetails[] }>;
-type Counted = Pick<PostWithDetails, "_count" | "likes" | "rePosts" | "saves">;
+type Patchable = Pick<
+  PostWithDetails,
+  "_count" | "likes" | "rePosts" | "saves" | "desc" | "media" | "mentions" | "updatedAt"
+>;
 
 type Cached = { queryKey: QueryKey; state: { data?: unknown } };
 
@@ -43,7 +46,7 @@ export function updatePostInCaches(
   qc: QueryClient,
   postId: number,
   // eslint-disable-next-line no-unused-vars -- a name in a type, not a variable
-  patch: (post: Counted) => Partial<Counted>,
+  patch: (post: Patchable) => Partial<Patchable>,
 ) {
   return changeLists(qc, postId, (posts) =>
     posts.map((p) => {

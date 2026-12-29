@@ -8,7 +8,8 @@ import RichText from "./RichText";
 import MentionInput, { type MentionInputHandle } from "./MentionInput";
 import { Comment as CommentType } from "@breadit/shared";
 import { useEffect, useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { updatePostInCaches } from "@/lib/postCache";
 import { format } from "timeago.js";
 import Link from "next/link";
 import Video from "./Video";
@@ -18,9 +19,13 @@ const BACKEND_URL =
 
 const MAX_THREAD_DEPTH = 5;
 
-// V2: PostInteractions (the post's header on the status page) listens and adds 1 to its comment count.
-function announceCommentAdded(postId: number) {
-  window.dispatchEvent(new CustomEvent("post:comment-added", { detail: { postId } }));
+// V2: PostInteractions under the post on its page listens. The lists get the new number too.
+// The server takes one off per delete, also when the comment has replies.
+function countComment(queryClient: QueryClient, postId: number, delta: 1 | -1) {
+  window.dispatchEvent(new CustomEvent("post:comment-count", { detail: { postId, delta } }));
+  void updatePostInCaches(queryClient, postId, (p) => ({
+    _count: { ...p._count, comments: p._count.comments + delta },
+  }));
 }
 
 function CommentNode({
@@ -74,7 +79,7 @@ function CommentNode({
       setReplyPreviews([]);
       setShowReply(false);
       queryClient.invalidateQueries({ queryKey: ["comments", postId] });
-      announceCommentAdded(postId);
+      countComment(queryClient, postId, 1);
     },
   });
 
@@ -112,6 +117,7 @@ function CommentNode({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["comments", postId] });
+      countComment(queryClient, postId, -1);
     },
   });
 
@@ -626,8 +632,7 @@ const Comments = ({ postId }: { postId: number }) => {
       setCommentPreviews([]);
       setError(null);
       queryClient.invalidateQueries({ queryKey: ["comments", postId] });
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
-      announceCommentAdded(postId);
+      countComment(queryClient, postId, 1);
     },
     onError: (err: Error) => {
       if (err.message === "empty") setError("Comment cannot be empty.");

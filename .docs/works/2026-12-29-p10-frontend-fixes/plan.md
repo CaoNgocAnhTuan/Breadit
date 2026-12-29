@@ -33,7 +33,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 8. **One window (FE-F13, FE-R9, FE-R10).** Write `Modal` and `useScrollLock`. `Modal` listens to `cancel` and to `close`. Move the seven windows of the design to it. Add the two slot pages that return `null`, `onDone` in `Share`, and `scroll={false}` on the Compose links. Esc in `MentionInput` closes only its list. The post menu closes on a click outside (Design: E; FM12 to FM14). Commit: `fix(frontend): windows close on Esc, fit the screen and stop the page behind (FE-F13, FE-R9, FE-R10)`.
 
-- [ ] 9. **The right state after an action (FE-F12).** Refresh after an edit, go to the feed after a delete on the post's own page, and lower the count after a comment is deleted. The count event covers both directions (Design: Code files, `PostInfo`, `EditPostModal`, `Comments`). Commit: `fix(frontend): edits, deletes and comment counts show at once (FE-F12)`.
+- [x] 9. **The right state after an action (FE-F12).** Refresh after an edit, go to the feed after a delete on the post's own page, and lower the count after a comment is deleted. The count event covers both directions (Design: Code files, `PostInfo`, `EditPostModal`, `Comments`). Commit: `fix(frontend): edits, deletes and comment counts show at once (FE-F12)`.
 
 - [ ] 10. **Pictures (FE-R13, FE-S4, FE-S5).** Make the square `noAvatar.png` and `noCover.webp` from the present files with `sharp`, which is already installed, and remove `noCover.png`. Add `Avatar` and use it in the places of the design. One picture in a post gets the 16:9 box (Design: G). Commit: `fix(frontend): round default avatars, a small cover, and pictures that do not move the page (FE-R13, FE-S4, FE-S5)`.
 

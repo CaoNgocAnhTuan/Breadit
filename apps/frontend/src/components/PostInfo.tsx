@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { POST_LIST_KEYS, removePostFromCaches } from "@/lib/postCache";
 import { useSession } from "@/providers/SessionProvider";
@@ -43,6 +43,7 @@ const PostInfo = ({
 
   const queryClient = useQueryClient();
   const router = useRouter();
+  const pathname = usePathname();
 
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("");
@@ -101,7 +102,9 @@ const PostInfo = ({
     onSuccess: () => {
       // Confirm the optimistic removal with a real refetch + RSC refresh
       invalidateLists();
-      router.refresh();
+      // On the post's own page there is nothing left to show, so the feed takes its place.
+      if (/\/status\/\d+$/.test(pathname)) router.replace("/");
+      else router.refresh();
     },
   });
 
