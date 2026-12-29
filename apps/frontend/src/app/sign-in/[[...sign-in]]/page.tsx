@@ -6,6 +6,13 @@ import { Suspense, useState } from "react";
 import { api } from "@/lib/api";
 import Image from "@/components/Image";
 
+function loginError(status: number | undefined) {
+  if (status === undefined) return "Could not reach the server. Check your connection and try again.";
+  if (status === 401) return "Invalid email or password";
+  if (status === 429) return "Too many sign-in tries. Wait a minute, then try again.";
+  return "Something went wrong. Please try again.";
+}
+
 function SignInForm() {
   const searchParams = useSearchParams();
   const verified = searchParams.get("verified");
@@ -19,13 +26,14 @@ function SignInForm() {
     setError(null);
     setLoading(true);
     const fd = new FormData(e.currentTarget);
+    // No answer at all (no network) makes the request throw.
     const res = await api("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
-    });
-    if (!res.ok) {
+    }).catch(() => null);
+    if (!res?.ok) {
       setLoading(false);
-      setError("Invalid email or password");
+      setError(loginError(res?.status));
     } else {
       // Full page load: the socket logs in once with the cookie, and the query cache belongs to the old user.
       // The button stays in its loading state until the page changes.

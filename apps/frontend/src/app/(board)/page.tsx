@@ -1,5 +1,6 @@
 import Feed from "@/components/Feed";
 import Share from "@/components/Share";
+import PendingLabel from "@/components/PendingLabel";
 import Link from "next/link";
 
 const Homepage = async ({
@@ -31,7 +32,7 @@ const Homepage = async ({
           }`}
           href="/"
         >
-          For you
+          <PendingLabel>For you</PendingLabel>
         </Link>
         <Link
           className={`pb-3 px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
@@ -39,7 +40,7 @@ const Homepage = async ({
           }`}
           href="/?feed=explore"
         >
-          Explore
+          <PendingLabel>Explore</PendingLabel>
         </Link>
         <Link
           className={`hidden pb-3 px-2 md:flex items-center transition-colors duration-150 hover:bg-white/10 ${
@@ -47,7 +48,7 @@ const Homepage = async ({
           }`}
           href="/?feed=following"
         >
-          Following
+          <PendingLabel>Following</PendingLabel>
         </Link>
         <Link
           className={`hidden pb-3 px-2 md:flex items-center transition-colors duration-150 hover:bg-white/10 ${
@@ -55,7 +56,7 @@ const Homepage = async ({
           }`}
           href="/?feed=communities"
         >
-          Communities
+          <PendingLabel>Communities</PendingLabel>
         </Link>
       </div>
       {!feed && (
@@ -69,7 +70,7 @@ const Homepage = async ({
               }`}
               href={`/?algo=${a.value}`}
             >
-              {a.label}
+              <PendingLabel>{a.label}</PendingLabel>
             </Link>
           ))}
         </div>

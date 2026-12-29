@@ -25,7 +25,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 6. **Likes stay (FE-F6).** Write `postCache` from the code in `PostInfo`, and use it there and in `PostInteractions`. The buttons show the props, with their own state only between the click and the answer (Design: A, second diagram; FM10). Commit: `fix(frontend): a like stays after a tab change (FE-F6)`.
 
-- [ ] 7. **Feedback after a click, and sign-in errors (FE-S2, FE-F9).** First try `useLinkStatus` on one tab in a production build. If it does not react at once, stop and report, because the design depends on it. Then add `PendingLabel` to the tabs and the three `loading.tsx` files. The skeletons have the size of the real content. The sign-in page gets its three error texts, and its button always comes back (Design: F, Code files). Commit: `fix(frontend): loading states for pages and tabs, and clear sign-in errors (FE-S2, FE-F9)`.
+- [x] 7. **Feedback after a click, and sign-in errors (FE-S2, FE-F9).** First try `useLinkStatus` on one tab in a production build. If it does not react at once, stop and report, because the design depends on it. Then add `PendingLabel` to the tabs and the three `loading.tsx` files. The skeletons have the size of the real content. The sign-in page gets its three error texts, and its button always comes back (Design: F, Code files). Commit: `fix(frontend): loading states for pages and tabs, and clear sign-in errors (FE-S2, FE-F9)`.
 
 - [ ] **Stop A.** Sonnet reports. Opus does A1 to A13. Part B starts when they pass.
 
