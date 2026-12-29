@@ -105,23 +105,26 @@ const LeftBar = async () => {
                   href={user ? "/bookmarks" : "/sign-in"}
                   className="p-2 rounded-full hover:bg-[#181818] flex items-center gap-4"
                 >
-                  <Image path={`icons/${item.icon}`} alt={item.name} w={24} h={24} />
-                  <span className="hidden xxl:inline">{item.name}</span>
+                  <PendingLabel className="flex items-center gap-4">
+                    <Image path={`icons/${item.icon}`} alt={item.name} w={24} h={24} />
+                    <span className="hidden xxl:inline">{item.name}</span>
+                  </PendingLabel>
                 </Link>
               ) : item.id === 9 ? (
                 <Link
                   href={user ? `/${user.username}` : "/sign-in"}
                   className="p-2 rounded-full hover:bg-[#181818] flex items-center gap-4"
                 >
-                  <Image path={`icons/${item.icon}`} alt={item.name} w={24} h={24} />
-                  <span className="hidden xxl:inline">{item.name}</span>
+                  <PendingLabel className="flex items-center gap-4">
+                    <Image path={`icons/${item.icon}`} alt={item.name} w={24} h={24} />
+                    <span className="hidden xxl:inline">{item.name}</span>
+                  </PendingLabel>
                 </Link>
               ) : (
                 <Link
                   href={item.link}
                   className="p-2 rounded-full hover:bg-[#181818] flex items-center gap-4"
                 >
-                  {/* Home to Explore changes only the query, so nothing else shows the wait. */}
                   <PendingLabel className="flex items-center gap-4">
                     <Image path={`icons/${item.icon}`} alt={item.name} w={24} h={24} />
                     <span className="hidden xxl:inline">{item.name}</span>
