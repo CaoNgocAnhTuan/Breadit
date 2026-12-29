@@ -73,7 +73,7 @@ export default function ReportTable({
                   </div>
                 </td>
                 <td className="hidden lg:table-cell p-2 sm:p-4 text-textGray text-sm whitespace-nowrap">
-                  {new Date(report.createdAt).toLocaleDateString()}
+                  {new Date(report.createdAt).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" })}
                 </td>
                 <td className="p-2 sm:p-4">
                   <div className="flex flex-col lg:flex-row justify-end gap-2 whitespace-nowrap">

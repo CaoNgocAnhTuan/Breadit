@@ -49,7 +49,7 @@ function ReplyThread({ comment }: { comment: any }) {
             <div className="flex items-center gap-1.5 mb-0.5">
               <span className="font-bold text-sm">{post.user.displayName || post.user.username}</span>
               <span className="text-textGray text-xs">@{post.user.username}</span>
-              <span className="text-textGray text-xs">{format(post.createdAt)}</span>
+              <span className="text-textGray text-xs" suppressHydrationWarning>{format(post.createdAt)}</span>
             </div>
             {post.desc && (
               <p className="text-sm text-textGray line-clamp-2">
@@ -83,7 +83,7 @@ function ReplyThread({ comment }: { comment: any }) {
                 {comment.user.displayName || comment.user.username}
               </Link>
               <span className="text-textGray text-sm">@{comment.user.username}</span>
-              <span className="text-textGray text-sm">{format(comment.createdAt)}</span>
+              <span className="text-textGray text-sm" suppressHydrationWarning>{format(comment.createdAt)}</span>
             </div>
           </div>
           <Link href={post ? `/${post.user.username}/status/${post.id}` : "#"}>

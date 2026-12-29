@@ -7,6 +7,7 @@ import Image from "./Image";
 import Video from "./Video";
 import MediaViewer from "./MediaViewer";
 import TypingDots from "./TypingDots";
+import LocalTime from "./LocalTime";
 import { useTypingIndicator } from "@/hooks/useTypingIndicator";
 import { socket } from "@/socket";
 import { api, apiMultipart } from "@/lib/api";
@@ -19,9 +20,6 @@ type Props = { conversationId: number; initialData: MessagesPage; otherUser: Oth
 
 const isVideo = (url: string) =>
   /\.(mp4|mov|webm|ogg)$/i.test(url) || url.includes("/video/upload/");
-
-const timeLabel = (d: string) =>
-  new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 const fetchMessages = async (id: number, cursor?: number): Promise<MessagesPage> => {
   const q = cursor ? `?cursor=${cursor}` : "";
@@ -417,12 +415,12 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
                 )}
                 {msg.showAvatar && !isMe && (
                   <span className="text-[11px] text-textGray px-1">
-                    {timeLabel(msg.createdAt)}
+                    <LocalTime date={msg.createdAt} />
                   </span>
                 )}
                 {isLastRead && (
                   <span className="text-[11px] text-textGray px-1">
-                    Seen {timeLabel(partnerReadAt.toISOString())}
+                    Seen <LocalTime date={partnerReadAt.toISOString()} />
                   </span>
                 )}
               </div>

@@ -96,7 +96,7 @@ export default function UserTable({
                   </span>
                 </td>
                 <td className="hidden lg:table-cell p-2 sm:p-4 text-textGray text-sm whitespace-nowrap">
-                  {new Date(user.createdAt).toLocaleDateString()}
+                  {new Date(user.createdAt).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" })}
                 </td>
                 <td className="p-2 sm:p-4 text-right">
                   <button

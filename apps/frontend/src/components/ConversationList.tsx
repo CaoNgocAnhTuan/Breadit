@@ -163,7 +163,7 @@ const ConversationList = ({ initialData }: Props) => {
                     <span className="font-semibold text-sm truncate">
                       {conv.otherMember.displayName || conv.otherMember.username}
                     </span>
-                    <span className="text-textGray text-xs shrink-0">
+                    <span className="text-textGray text-xs shrink-0" suppressHydrationWarning>
                       {conv.lastMessage ? timeAgo(conv.lastMessage.createdAt) : ""}
                     </span>
                   </div>

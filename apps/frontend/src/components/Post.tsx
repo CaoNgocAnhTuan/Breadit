@@ -145,7 +145,7 @@ const Post = ({
                   @{originalPost.user.username}
                 </span>
                 {type !== "status" && (
-                  <span className="text-textGray">
+                  <span className="text-textGray" suppressHydrationWarning>
                     {format(originalPost.createdAt)}
                     {new Date(originalPost.updatedAt).getTime() -
                       new Date(originalPost.createdAt).getTime() >

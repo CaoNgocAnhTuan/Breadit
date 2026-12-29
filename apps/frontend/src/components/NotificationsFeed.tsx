@@ -114,7 +114,7 @@ const NotificationsFeed = ({ initialData }: { initialData: NotifPage }) => {
                 <span className="font-bold">{n.actor.displayName ?? n.actor.username}</span>{" "}
                 <span className="text-textGray">{notifText(n.type)}</span>
               </p>
-              <span className="text-xs text-textGray">{format(n.createdAt)}</span>
+              <span className="text-xs text-textGray" suppressHydrationWarning>{format(n.createdAt)}</span>
             </div>
             {!n.readAt && (
               <div className="w-2 h-2 bg-iconBlue rounded-full flex-shrink-0 mt-1 ml-auto" />

@@ -234,47 +234,55 @@ export default function ChatPopup({
       style={{ maxHeight: popup.minimized ? "52px" : "440px" }}
     >
       {/* ── header ── */}
-      <button
-        onClick={onToggleMinimize}
-        className="flex items-center gap-2 px-3 py-3 hover:bg-[#181818] transition-colors cursor-pointer shrink-0 w-full text-left"
-      >
-        <div className="relative">
-          <div className="w-8 h-8 rounded-full overflow-hidden shrink-0">
-            <Image
-              path={popup.otherUser.img || "general/noAvatar.png"}
-              alt=""
-              w={32}
-              h={32}
-              tr={true}
-            />
-          </div>
-          {popup.minimized && popup.unread > 0 && (
-            <div className="absolute -top-1 -right-1 w-4 h-4 bg-iconBlue rounded-full flex items-center justify-center text-[10px] font-bold">
-              {popup.unread > 9 ? "9+" : popup.unread}
-            </div>
-          )}
-        </div>
-        <span className="font-semibold text-sm flex-1 truncate">
-          {popup.otherUser.displayName || popup.otherUser.username}
-        </span>
-        {popup.minimized ? (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-textGray shrink-0">
-            <path d="M18 15l-6-6-6 6" />
-          </svg>
-        ) : (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-textGray shrink-0">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        )}
+      {/* Two sibling buttons: the toggle covers the whole header, and close sits on top of it. */}
+      <div className="relative shrink-0 hover:bg-[#181818] transition-colors">
         <button
-          onClick={(e) => { e.stopPropagation(); onClose(); }}
-          className="p-0.5 rounded-full hover:bg-gray-700 text-textGray shrink-0"
+          type="button"
+          onClick={onToggleMinimize}
+          aria-expanded={!popup.minimized}
+          title={popup.minimized ? "Expand chat" : "Minimize chat"}
+          className="flex items-center gap-2 pl-3 pr-[38px] py-3 cursor-pointer w-full text-left"
+        >
+          <div className="relative">
+            <div className="w-8 h-8 rounded-full overflow-hidden shrink-0">
+              <Image
+                path={popup.otherUser.img || "general/noAvatar.png"}
+                alt=""
+                w={32}
+                h={32}
+                tr={true}
+              />
+            </div>
+            {popup.minimized && popup.unread > 0 && (
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-iconBlue rounded-full flex items-center justify-center text-[10px] font-bold">
+                {popup.unread > 9 ? "9+" : popup.unread}
+              </div>
+            )}
+          </div>
+          <span className="font-semibold text-sm flex-1 truncate">
+            {popup.otherUser.displayName || popup.otherUser.username}
+          </span>
+          {popup.minimized ? (
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-textGray shrink-0">
+              <path d="M18 15l-6-6-6 6" />
+            </svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-textGray shrink-0">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close chat"
+          className="absolute right-3 top-1/2 -translate-y-1/2 flex p-0.5 rounded-full hover:bg-gray-700 text-textGray"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
-      </button>
+      </div>
 
       {!popup.minimized && (
         <>
