@@ -50,11 +50,11 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
   if (community.isBanned) {
     return (
       <div className="">
-        <CommunityHeader community={community} />
-        <div className="flex flex-col items-center justify-center py-20 gap-3 text-center px-4">
-          <span className="text-4xl">🚫</span>
-          <h2 className="text-xl font-bold">You are banned from this community</h2>
-          <p className="text-textGray text-sm max-w-xs">
+        <CommunityHeader community={community} tab="feed" />
+        <div className="flex flex-col items-center justify-center gap-3 px-4 py-20 text-center">
+          <span className="text-name">🚫</span>
+          <h2 className="text-title font-bold">You are banned from this community</h2>
+          <p className="max-w-xs text-body text-textGray">
             You cannot view posts, join, or interact with c/{community.slug}.
           </p>
         </div>
@@ -68,7 +68,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
 
   return (
     <div className="">
-      <CommunityHeader community={community} />
+      <CommunityHeader community={community} tab="feed" />
       {isStaff && <PendingPostsBanner communityId={community.id} />}
       {community.membership && <Share communityId={community.id} />}
       <InfiniteFeed communityId={community.id} initialData={initialPosts} />

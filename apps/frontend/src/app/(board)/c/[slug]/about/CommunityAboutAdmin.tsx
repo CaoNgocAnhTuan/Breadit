@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api, apiMultipartWithMethod } from "@/lib/api";
 import { format } from "timeago.js";
 import Image from "@/components/Image";
+import { buttonClass } from "@/lib/ui";
 
 type Member = {
   id: number;
@@ -235,15 +236,15 @@ export default function CommunityAboutAdmin({
       <div className="border border-borderGray rounded-xl overflow-hidden">
         <div className="p-4 border-b border-borderGray flex items-center justify-between gap-3">
           <div>
-            <h3 className="font-bold">Community images</h3>
-            <p className="text-xs text-textGray">
+            <h3 className="text-body font-bold">Community images</h3>
+            <p className="text-meta text-textGray">
               Owners and mods can update avatar and cover.
             </p>
           </div>
           <button
             onClick={saveImages}
             disabled={imagesSaving || (!avatarFile && !coverFile)}
-            className="bg-white text-black font-bold text-sm px-4 py-1.5 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`${buttonClass("white", 32)} disabled:cursor-not-allowed`}
           >
             {imagesSaving ? "Saving…" : "Save"}
           </button>
@@ -251,7 +252,7 @@ export default function CommunityAboutAdmin({
 
         {/* Cover preview */}
         <div
-          className="relative w-full aspect-[3/1] bg-iconBlue/10 cursor-pointer"
+          className="relative w-full aspect-[5/2] bg-iconBlue/10 cursor-pointer"
           onClick={() => coverInputRef.current?.click()}
         >
           <Image
@@ -261,7 +262,7 @@ export default function CommunityAboutAdmin({
             className="object-cover object-center"
           />
           <div className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 hover:opacity-100 transition-opacity">
-            <span className="text-sm font-bold px-4 py-1.5 rounded-full bg-black/60 border border-white/10">
+            <span className="text-body font-bold px-4 py-1.5 rounded-full bg-black/60 border border-white/10">
               Change cover
             </span>
           </div>
@@ -288,11 +289,11 @@ export default function CommunityAboutAdmin({
             />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-bold">Avatar</p>
-            <p className="text-xs text-textGray">
+            <p className="text-body font-bold">Avatar</p>
+            <p className="text-meta text-textGray">
               Click the image to upload a new square avatar.
             </p>
-            {imagesError && <p className="text-xs text-red-400 mt-2">{imagesError}</p>}
+            {imagesError && <p className="text-meta text-red-400 mt-2">{imagesError}</p>}
           </div>
           <input
             ref={avatarInputRef}
@@ -306,42 +307,42 @@ export default function CommunityAboutAdmin({
 
       {/* Pending Posts */}
       <div className="border border-borderGray rounded-xl p-4">
-        <h3 className="font-bold mb-3">
+        <h3 className="mb-3 text-body font-bold">
           Pending Approval
           {pendingPosts.length > 0 && (
-            <span className="ml-2 text-xs bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded-full">
+            <span className="ml-2 text-meta bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded-full">
               {pendingPosts.length}
             </span>
           )}
         </h3>
         {pendingLoading ? (
-          <p className="text-sm text-textGray">Loading...</p>
+          <p className="text-body text-textGray">Loading...</p>
         ) : pendingPosts.length === 0 ? (
-          <p className="text-sm text-textGray">No posts pending approval.</p>
+          <p className="text-body text-textGray">No posts pending approval.</p>
         ) : (
           <div className="flex flex-col gap-4">
             {pendingPosts.map((p) => (
               <div key={p.id} className="border border-borderGray rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-sm font-bold">@{p.user.username}</span>
-                  <span className="text-xs text-textGray">{format(p.createdAt)}</span>
+                  <span className="text-body font-bold">@{p.user.username}</span>
+                  <span className="text-meta text-textGray">{format(p.createdAt)}</span>
                 </div>
-                {p.desc && <p className="text-sm mb-2">{p.desc}</p>}
+                {p.desc && <p className="text-body mb-2">{p.desc}</p>}
                 {p.media.length > 0 && (
-                  <p className="text-xs text-textGray mb-2">[{p.media.length} attachment(s)]</p>
+                  <p className="text-meta text-textGray mb-2">[{p.media.length} attachment(s)]</p>
                 )}
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleModerate(p.id, "APPROVE")}
                     disabled={moderatingId === p.id}
-                    className="text-xs bg-green-600 text-white font-bold px-3 py-1 rounded-full disabled:opacity-50 hover:bg-green-700 transition"
+                    className="text-meta bg-green-600 text-white font-bold px-3 py-1 rounded-full disabled:opacity-50 hover:bg-green-700 transition"
                   >
                     {moderatingId === p.id ? "..." : "Approve"}
                   </button>
                   <button
                     onClick={() => handleModerate(p.id, "REMOVE")}
                     disabled={moderatingId === p.id}
-                    className="text-xs border border-red-400/40 text-red-400 px-3 py-1 rounded-full disabled:opacity-50 hover:bg-red-400/10 transition"
+                    className="text-meta border border-red-400/40 text-red-400 px-3 py-1 rounded-full disabled:opacity-50 hover:bg-red-400/10 transition"
                   >
                     {moderatingId === p.id ? "..." : "Reject"}
                   </button>
@@ -354,7 +355,7 @@ export default function CommunityAboutAdmin({
 
       {/* Add Rule */}
       <div className="border border-borderGray rounded-xl p-4">
-        <h3 className="font-bold mb-3">Add Rule</h3>
+        <h3 className="mb-3 text-body font-bold">Add Rule</h3>
         <form onSubmit={handleAddRule} className="flex flex-col gap-2">
           <input
             value={ruleTitle}
@@ -362,20 +363,20 @@ export default function CommunityAboutAdmin({
             required
             maxLength={200}
             placeholder="Rule title"
-            className="bg-transparent border border-borderGray rounded-lg p-2 text-sm outline-none focus:border-iconBlue"
+            className="bg-transparent border border-borderGray rounded-lg p-2 text-body outline-none focus:border-iconBlue"
           />
           <input
             value={ruleDesc}
             onChange={(e) => setRuleDesc(e.target.value)}
             maxLength={500}
             placeholder="Description (optional)"
-            className="bg-transparent border border-borderGray rounded-lg p-2 text-sm outline-none focus:border-iconBlue"
+            className="bg-transparent border border-borderGray rounded-lg p-2 text-body outline-none focus:border-iconBlue"
           />
-          {ruleError && <p className="text-red-500 text-xs">{ruleError}</p>}
+          {ruleError && <p className="text-red-500 text-meta">{ruleError}</p>}
           <button
             type="submit"
             disabled={ruleLoading}
-            className="bg-white text-black font-bold text-sm py-1.5 rounded-full disabled:opacity-50"
+            className={buttonClass("white", 36)}
           >
             {ruleLoading ? "Adding..." : "Add Rule"}
           </button>
@@ -385,15 +386,15 @@ export default function CommunityAboutAdmin({
       {/* Ban Members */}
       {bannable.length > 0 && (
         <div className="border border-borderGray rounded-xl p-4">
-          <h3 className="font-bold mb-3">Ban Members</h3>
+          <h3 className="mb-3 text-body font-bold">Ban Members</h3>
           <div className="flex flex-col gap-2">
             {bannable.map((m) => (
               <div key={m.id} className="flex items-center justify-between">
-                <span className="text-sm">@{m.user.username}</span>
+                <span className="text-body">@{m.user.username}</span>
                 <button
                   onClick={() => handleBan(m.user.id, m.user.username)}
                   disabled={banningId === m.user.id}
-                  className="text-xs text-red-400 border border-red-400/40 px-3 py-1 rounded-full hover:bg-red-400/10 transition disabled:opacity-50"
+                  className="text-meta text-red-400 border border-red-400/40 px-3 py-1 rounded-full hover:bg-red-400/10 transition disabled:opacity-50"
                 >
                   {banningId === m.user.id ? "Banning..." : "Ban"}
                 </button>
@@ -405,33 +406,33 @@ export default function CommunityAboutAdmin({
 
       {/* Banned Users */}
       <div className="border border-borderGray rounded-xl p-4">
-        <h3 className="font-bold mb-3">
+        <h3 className="mb-3 text-body font-bold">
           Banned Users
           {bannedUsers.length > 0 && (
-            <span className="ml-2 text-xs bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full">
+            <span className="ml-2 text-meta bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full">
               {bannedUsers.length}
             </span>
           )}
         </h3>
         {bannedLoading ? (
-          <p className="text-sm text-textGray">Loading...</p>
+          <p className="text-body text-textGray">Loading...</p>
         ) : bannedUsers.length === 0 ? (
-          <p className="text-sm text-textGray">No banned users.</p>
+          <p className="text-body text-textGray">No banned users.</p>
         ) : (
           <div className="flex flex-col gap-3">
             {bannedUsers.map((b) => (
               <div key={b.userId} className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold truncate">@{b.user.username}</p>
+                  <p className="text-body font-bold truncate">@{b.user.username}</p>
                   {b.reason && (
-                    <p className="text-xs text-textGray truncate">Reason: {b.reason}</p>
+                    <p className="text-meta text-textGray truncate">Reason: {b.reason}</p>
                   )}
-                  <p className="text-xs text-textGray">{format(b.createdAt)}</p>
+                  <p className="text-meta text-textGray">{format(b.createdAt)}</p>
                 </div>
                 <button
                   onClick={() => handleUnban(b.userId)}
                   disabled={unbanningId === b.userId}
-                  className="text-xs border border-green-500/40 text-green-400 px-3 py-1 rounded-full hover:bg-green-500/10 transition disabled:opacity-50 flex-shrink-0"
+                  className="text-meta border border-green-500/40 text-green-400 px-3 py-1 rounded-full hover:bg-green-500/10 transition disabled:opacity-50 flex-shrink-0"
                 >
                   {unbanningId === b.userId ? "..." : "Unban"}
                 </button>
@@ -444,14 +445,14 @@ export default function CommunityAboutAdmin({
       {/* Delete Community — owner only */}
       {role === "OWNER" && (
         <div className="border border-red-500/40 rounded-xl p-4">
-          <h3 className="font-bold text-red-400 mb-1">Danger Zone</h3>
-          <p className="text-xs text-textGray mb-3">
+          <h3 className="mb-1 text-body font-bold text-red-400">Danger Zone</h3>
+          <p className="text-meta text-textGray mb-3">
             Permanently delete this community, all its members, rules, and posts.
           </p>
           {!deleteConfirm ? (
             <button
               onClick={() => setDeleteConfirm(true)}
-              className="text-sm text-red-400 border border-red-400/40 px-4 py-1.5 rounded-full hover:bg-red-400/10 transition"
+              className="text-body text-red-400 border border-red-400/40 px-4 py-1.5 rounded-full hover:bg-red-400/10 transition"
             >
               Delete Community
             </button>
@@ -460,13 +461,13 @@ export default function CommunityAboutAdmin({
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="text-sm bg-red-500 text-white font-bold px-4 py-1.5 rounded-full disabled:opacity-50"
+                className="text-body bg-red-500 text-white font-bold px-4 py-1.5 rounded-full disabled:opacity-50"
               >
                 {deleting ? "Deleting..." : "Confirm Delete"}
               </button>
               <button
                 onClick={() => setDeleteConfirm(false)}
-                className="text-sm border border-borderGray px-4 py-1.5 rounded-full"
+                className="text-body border border-borderGray px-4 py-1.5 rounded-full"
               >
                 Cancel
               </button>

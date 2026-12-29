@@ -48,7 +48,7 @@ export default function CreateCommunityForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-bold text-textGray">Name</label>
+        <label className="text-body font-bold text-textGray">Name</label>
         <input
           type="text"
           value={name}
@@ -61,7 +61,7 @@ export default function CreateCommunityForm() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-bold text-textGray">Slug (url)</label>
+        <label className="text-body font-bold text-textGray">Slug (url)</label>
         <div className="flex items-center gap-1 border border-borderGray rounded-lg p-2 focus-within:border-iconBlue transition">
           <span className="text-textGray">c/</span>
           <input
@@ -77,7 +77,7 @@ export default function CreateCommunityForm() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-bold text-textGray">Description</label>
+        <label className="text-body font-bold text-textGray">Description</label>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -88,7 +88,7 @@ export default function CreateCommunityForm() {
         />
       </div>
 
-      {error && <p className="text-red-500 text-sm">{error}</p>}
+      {error && <p className="text-red-500 text-body">{error}</p>}
 
       <button
         type="submit"
