@@ -45,7 +45,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 12. **Messages.** The small menu, the wider list with its search, the empty page with its button, and the sizes of the thread, the drawer and the popups. `ConversationSearch` and `ConversationRow` serve the drawer and the list (Design: H). Commit: `feat(frontend): Messages with a small menu, a search box and a wider list`.
 
-- [ ] 13. **Clean up.** No old text size, no `text-md` and no `noAvatar` in the board pages and their components. Remove `noAvatar.png` and every file and icon that nothing uses any more. Commit: `refactor(frontend): remove the old sizes and unused files`.
+- [x] 13. **Clean up.** No old text size, no `text-md` and no `noAvatar` in the board pages and their components. Remove `noAvatar.png` and every file and icon that nothing uses any more. Commit: `refactor(frontend): remove the old sizes and unused files`.
 
 - [ ] **Stop B.** Sonnet reports. Opus does A11 to A23. The author looks at the pictures (A24).
 
