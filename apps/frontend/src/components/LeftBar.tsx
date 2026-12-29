@@ -146,12 +146,14 @@ const LeftBar = async () => {
       {/* BUTTON */}
       <Link
         href="/compose/post"
+        scroll={false}
         className="shrink-0 self-center bg-white text-black rounded-full w-12 h-12 flex items-center justify-center xxl:hidden"
       >
         <Image path="icons/post.svg" alt="new post" w={24} h={24} />
       </Link>
       <Link
         href="/compose/post"
+        scroll={false}
         className="shrink-0 self-start hidden xxl:block bg-white text-black rounded-full text-lg font-bold py-2 px-14 text-center"
       >
         Post

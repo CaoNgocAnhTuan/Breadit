@@ -86,15 +86,16 @@ export default function ChatDrawer({ open, onClose }: Props) {
   useEffect(() => {
     if (!open) return;
 
+    // While the "New message" window is open, Esc is for that window.
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !showModal) onClose();
     };
 
     document.addEventListener("keydown", onEsc);
     return () => {
       document.removeEventListener("keydown", onEsc);
     };
-  }, [open, onClose]);
+  }, [open, onClose, showModal]);
 
   useEffect(() => {
     if (!open) return;

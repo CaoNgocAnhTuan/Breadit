@@ -3,6 +3,7 @@
 import { useEffect, useCallback } from "react";
 import Image, { resolve } from "./Image";
 import Video from "./Video";
+import { useScrollLock } from "@/hooks/useScrollLock";
 
 type MediaViewerProps = {
   url: string;
@@ -14,20 +15,19 @@ const MediaViewer = ({ url, type, onClose }: MediaViewerProps) => {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // A window behind the picture stays open.
+        e.preventDefault();
         onClose();
       }
     },
     [onClose]
   );
 
+  useScrollLock();
+
   useEffect(() => {
     document.addEventListener("keydown", handleKeyDown);
-    // Prevent scrolling when modal is open
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "auto";
-    };
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
 
   return (

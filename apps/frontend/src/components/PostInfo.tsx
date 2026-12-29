@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
@@ -8,6 +8,7 @@ import { POST_LIST_KEYS, removePostFromCaches } from "@/lib/postCache";
 import { useSession } from "@/providers/SessionProvider";
 import Image from "./Image";
 import EditPostModal from "./EditPostModal";
+import Modal from "./Modal";
 
 const PostInfo = ({
   postId,
@@ -25,6 +26,16 @@ const PostInfo = ({
   const [reportError, setReportError] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // A click outside closes the menu, as in Logout.
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
 
   const session = useSession();
   const isOwner = session?.user?.id === postUserId;
@@ -104,7 +115,7 @@ const PostInfo = ({
     }
 
     return (
-      <div className="relative">
+      <div ref={menuRef} className="relative">
         <div
           className="cursor-pointer w-4 h-4"
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((v) => !v); }}
@@ -129,41 +140,43 @@ const PostInfo = ({
           </div>
         )}
         {showReportModal && (
-          <div 
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-            onClick={() => setShowReportModal(false)}
-          >
+          <Modal label="Report post" onClose={() => setShowReportModal(false)}>
             <div 
-              className="bg-black border border-borderGray rounded-2xl p-6 w-full max-w-md flex flex-col gap-4"
-              onClick={(e) => e.stopPropagation()}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+              onClick={() => setShowReportModal(false)}
             >
-              <h3 className="text-xl font-bold">Report Post</h3>
-              <p className="text-textGray text-sm">Why are you reporting this post?</p>
-              <textarea
-                autoFocus
-                value={reportReason}
-                onChange={(e) => setReportReason(e.target.value)}
-                placeholder="Reason (e.g. Spam, Harassment, etc.)"
-                className="bg-transparent border border-borderGray rounded-xl p-3 text-sm outline-none min-h-[100px] resize-none focus:border-white transition-colors"
-                maxLength={500}
-              />
-              <div className="flex gap-2 justify-end mt-2">
-                <button
-                  onClick={() => setShowReportModal(false)}
-                  className="py-2 px-6 rounded-full font-bold border border-borderGray hover:bg-white/5 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  disabled={reportMutation.isPending || !reportReason.trim()}
-                  onClick={submitReport}
-                  className="py-2 px-6 bg-white text-black font-bold rounded-full disabled:opacity-50 hover:bg-white/90 transition-colors"
-                >
-                  {reportMutation.isPending ? "Submitting..." : "Submit Report"}
-                </button>
+              <div 
+                className="bg-black border border-borderGray rounded-2xl p-6 w-full max-w-md flex flex-col gap-4"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h3 className="text-xl font-bold">Report Post</h3>
+                <p className="text-textGray text-sm">Why are you reporting this post?</p>
+                <textarea
+                  data-autofocus
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  placeholder="Reason (e.g. Spam, Harassment, etc.)"
+                  className="bg-transparent border border-borderGray rounded-xl p-3 text-sm outline-none min-h-[100px] resize-none focus:border-white transition-colors"
+                  maxLength={500}
+                />
+                <div className="flex gap-2 justify-end mt-2">
+                  <button
+                    onClick={() => setShowReportModal(false)}
+                    className="py-2 px-6 rounded-full font-bold border border-borderGray hover:bg-white/5 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    disabled={reportMutation.isPending || !reportReason.trim()}
+                    onClick={submitReport}
+                    className="py-2 px-6 bg-white text-black font-bold rounded-full disabled:opacity-50 hover:bg-white/90 transition-colors"
+                  >
+                    {reportMutation.isPending ? "Submitting..." : "Submit Report"}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          </Modal>
         )}
         {reportError && (
           <p className="absolute right-0 top-10 text-xs text-red-400 bg-black border border-borderGray rounded px-2 py-1 z-20">
@@ -175,7 +188,7 @@ const PostInfo = ({
   }
 
   return (
-    <div className="relative">
+    <div ref={menuRef} className="relative">
       <div
         className="cursor-pointer w-4 h-4"
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((v) => !v); }}

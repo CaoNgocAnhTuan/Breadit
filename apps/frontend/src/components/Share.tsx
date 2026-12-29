@@ -12,7 +12,13 @@ import { apiMultipart } from "@/lib/api";
 
 const MAX_ATTACHMENTS = 10;
 
-const Share = ({ communityId }: { communityId?: number }) => {
+type Props = {
+  communityId?: number;
+  // Called after a post, so the Compose window can close.
+  onDone?: () => void;
+};
+
+const Share = ({ communityId, onDone }: Props) => {
   const [mediaList, setMediaList] = useState<{ file: File; preview: string }[]>([]);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
@@ -91,7 +97,9 @@ const Share = ({ communityId }: { communityId?: number }) => {
       setError("Please verify your email before posting.");
       return;
     }
-    mutation.mutate();
+    // Given here, not to useMutation: it does not run if the window was closed meanwhile,
+    // and closing twice would go back two pages.
+    mutation.mutate(undefined, { onSuccess: () => onDone?.() });
   };
 
   const handleMediaChange = (e: React.ChangeEvent<HTMLInputElement>) => {

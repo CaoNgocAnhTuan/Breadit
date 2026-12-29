@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Modal from "./Modal";
 
 const QuoteRepostModal = ({
   isReposted,
@@ -16,42 +17,44 @@ const QuoteRepostModal = ({
   const descRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
-      onClick={onClose}
-    >
+    <Modal label="Repost" onClose={onClose}>
       <div
-        className="bg-black border border-borderGray rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+        onClick={onClose}
       >
-        <button
-          disabled={isPending}
-          onClick={() => onRepost()}
-          className="py-2 px-4 bg-white text-black font-bold rounded-full disabled:opacity-50"
+        <div
+          className="bg-black border border-borderGray rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4"
+          onClick={(e) => e.stopPropagation()}
         >
-          {isReposted ? "Undo Repost" : "Repost"}
-        </button>
-        <div className="flex flex-col gap-2">
-          <input
-            ref={descRef}
-            type="text"
-            placeholder="Add a comment…"
-            className="bg-transparent border border-borderGray rounded-xl px-3 py-2 text-sm outline-none"
-            maxLength={255}
-          />
           <button
             disabled={isPending}
-            onClick={() => {
-              const val = descRef.current?.value?.trim();
-              if (val) onRepost(val);
-            }}
+            onClick={() => onRepost()}
             className="py-2 px-4 bg-white text-black font-bold rounded-full disabled:opacity-50"
           >
-            Quote
+            {isReposted ? "Undo Repost" : "Repost"}
           </button>
+          <div className="flex flex-col gap-2">
+            <input
+              ref={descRef}
+              type="text"
+              placeholder="Add a comment…"
+              className="bg-transparent border border-borderGray rounded-xl px-3 py-2 text-sm outline-none"
+              maxLength={255}
+            />
+            <button
+              disabled={isPending}
+              onClick={() => {
+                const val = descRef.current?.value?.trim();
+                if (val) onRepost(val);
+              }}
+              className="py-2 px-4 bg-white text-black font-bold rounded-full disabled:opacity-50"
+            >
+              Quote
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };
 

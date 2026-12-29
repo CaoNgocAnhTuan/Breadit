@@ -27,11 +27,11 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 7. **Feedback after a click, and sign-in errors (FE-S2, FE-F9).** First try `useLinkStatus` on one tab in a production build. If it does not react at once, stop and report, because the design depends on it. Then add `PendingLabel` to the tabs and the three `loading.tsx` files. The skeletons have the size of the real content. The sign-in page gets its three error texts, and its button always comes back (Design: F, Code files). Commit: `fix(frontend): loading states for pages and tabs, and clear sign-in errors (FE-S2, FE-F9)`.
 
-- [ ] **Stop A.** Sonnet reports. Opus does A1 to A13. Part B starts when they pass.
+- [x] **Stop A.** Sonnet reports. Opus does A1 to A13. Part B starts when they pass.
 
 ### Part B: round 3
 
-- [ ] 8. **One window (FE-F13, FE-R9, FE-R10).** Write `Modal` and `useScrollLock`. `Modal` listens to `cancel` and to `close`. Move the seven windows of the design to it. Add the two slot pages that return `null`, `onDone` in `Share`, and `scroll={false}` on the Compose links. Esc in `MentionInput` closes only its list. The post menu closes on a click outside (Design: E; FM12 to FM14). Commit: `fix(frontend): windows close on Esc, fit the screen and stop the page behind (FE-F13, FE-R9, FE-R10)`.
+- [x] 8. **One window (FE-F13, FE-R9, FE-R10).** Write `Modal` and `useScrollLock`. `Modal` listens to `cancel` and to `close`. Move the seven windows of the design to it. Add the two slot pages that return `null`, `onDone` in `Share`, and `scroll={false}` on the Compose links. Esc in `MentionInput` closes only its list. The post menu closes on a click outside (Design: E; FM12 to FM14). Commit: `fix(frontend): windows close on Esc, fit the screen and stop the page behind (FE-F13, FE-R9, FE-R10)`.
 
 - [ ] 9. **The right state after an action (FE-F12).** Refresh after an edit, go to the feed after a delete on the post's own page, and lower the count after a comment is deleted. The count event covers both directions (Design: Code files, `PostInfo`, `EditPostModal`, `Comments`). Commit: `fix(frontend): edits, deletes and comment counts show at once (FE-F12)`.
 
@@ -72,19 +72,19 @@ Opus does these on the production demo (`npm run demo:start`), with the scripts 
 
 **After part A**
 
-- [ ] A1 (DW1, FM1, FM3). B sends 3 messages into the thread that A has open → A's badge and list dot stay 0, with no jump. A goes to Home and back within 10 s while B sends one more → it is in the thread, once.
-- [ ] A2 (DW2). Two conversations with unread messages, A opens one → the badge goes from 2 to 1, and is 1 after a reload.
-- [ ] A3 (DW3, FM4). A clicks one of 3 unread notifications, then "mark all" → 3, 2, 0, and the same after a reload.
-- [ ] A4 (DW4). B starts a new conversation while A has `/messages` open → it is at the top of A's list. After A answers, A's own list shows the new text too.
-- [ ] A5 (DW5, FM8). Followers at 1440 x 1080 and a profile at 1440 x 1300 → all 77 followers and all posts are reached. When page 2 answers 500 → "Try again" shows, and not more than 2 requests are sent.
-- [ ] A6 (DW6). Bookmarks with 12 saved posts and one deleted → 11 can be reached. The deleted one is not there.
-- [ ] A7 (DW7). Like, change the tab, come back within 10 s → full heart and the right count. One more click → the like is gone, once.
-- [ ] A8 (DW8). A 429 and a 500 on one refetch of the thread, the list, the notifications, the drawer and the comments → the old content stays. With no content → an error text.
-- [ ] A9 (DW9, FM7). Send with the network off → the text stays, an error shows, and Send works again. Sign-in with the network off, and an 11th sign-in within a minute → the right text for each.
-- [ ] A10 (DW10, FM5, FM6). ⌘ + Enter, Ctrl + Enter and Enter in the popup and in the thread → one message each. Shift + Enter → a new line. Enter while a word is being composed → nothing is sent.
-- [ ] A11 (DW11). Every answer 1.5 s late, then a click on a page link and on an algo tab → a loading state within 200 ms.
-- [ ] A12 (DW12). A load of Home → the first page is requested once. Back to a feed with 16 pages within 10 s → no request.
-- [ ] A13 (DW28, DW29). The 96 checks of round 1, `verify.sh` and the parity test → all pass.
+- [x] A1 (DW1, FM1, FM3). B sends 3 messages into the thread that A has open → A's badge and list dot stay 0, with no jump. A goes to Home and back within 10 s while B sends one more → it is in the thread, once.
+- [x] A2 (DW2). Two conversations with unread messages, A opens one → the badge goes from 2 to 1, and is 1 after a reload.
+- [x] A3 (DW3, FM4). A clicks one of 3 unread notifications, then "mark all" → 3, 2, 0, and the same after a reload.
+- [x] A4 (DW4). B starts a new conversation while A has `/messages` open → it is at the top of A's list. After A answers, A's own list shows the new text too.
+- [x] A5 (DW5, FM8). Followers at 1440 x 1080 and a profile at 1440 x 1300 → all 77 followers and all posts are reached. When page 2 answers 500 → "Try again" shows, and not more than 2 requests are sent.
+- [x] A6 (DW6). Bookmarks with 12 saved posts and one deleted → 11 can be reached. The deleted one is not there.
+- [x] A7 (DW7). Like, change the tab, come back within 10 s → full heart and the right count. One more click → the like is gone, once.
+- [x] A8 (DW8). A 429 and a 500 on one refetch of the thread, the list, the notifications, the drawer and the comments → the old content stays. With no content → an error text.
+- [x] A9 (DW9, FM7). Send with the network off → the text stays, an error shows, and Send works again. Sign-in with the network off, and an 11th sign-in within a minute → the right text for each.
+- [x] A10 (DW10, FM5, FM6). ⌘ + Enter, Ctrl + Enter and Enter in the popup and in the thread → one message each. Shift + Enter → a new line. Enter while a word is being composed → nothing is sent.
+- [x] A11 (DW11). Every answer 1.5 s late, then a click on a page link and on an algo tab → a loading state within 200 ms.
+- [x] A12 (DW12). A load of Home → the first page is requested once. Back to a feed with 16 pages within 10 s → no request.
+- [x] A13 (DW28, DW29). The 96 checks of round 1, `verify.sh` and the parity test → all pass.
 
 **After part B**
 

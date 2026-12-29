@@ -128,6 +128,8 @@ const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(
           e.preventDefault();
           insertMention(suggestions[selectedIdx]);
         } else if (e.key === "Escape") {
+          // Without this the window around the box closes too.
+          e.preventDefault();
           setShowDropdown(false);
         }
       },
