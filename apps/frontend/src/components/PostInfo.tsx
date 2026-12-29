@@ -4,11 +4,10 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { POST_LIST_KEYS, removePostFromCaches } from "@/lib/postCache";
 import { useSession } from "@/providers/SessionProvider";
 import Image from "./Image";
 import EditPostModal from "./EditPostModal";
-
-type PostPage = { posts: { id: number }[]; hasMore: boolean };
 
 const PostInfo = ({
   postId,
@@ -71,55 +70,26 @@ const PostInfo = ({
     reportMutation.mutate(reportReason);
   };
 
+  const invalidateLists = () => {
+    for (const queryKey of POST_LIST_KEYS) void queryClient.invalidateQueries({ queryKey });
+  };
+
   const deleteMutation = useMutation({
     mutationFn: async () => {
       const res = await api(`/api/posts/${postId}`, { method: "DELETE" });
       if (!res.ok) throw new Error(String(res.status));
     },
-    onMutate: async () => {
-      // Cancel any in-flight refetches so they don't overwrite our optimistic update
-      await queryClient.cancelQueries({ queryKey: ["posts"] });
-      await queryClient.cancelQueries({ queryKey: ["profile-posts"] });
-
-      // Optimistically remove from ALL feed variants (prefix match via setQueriesData)
-      queryClient.setQueriesData<{ pages: PostPage[] }>(
-        { queryKey: ["posts"] },
-        (old) => {
-          if (!old) return old;
-          return {
-            ...old,
-            pages: old.pages.map((page) => ({
-              ...page,
-              posts: page.posts.filter((p) => p.id !== postId),
-            })),
-          };
-        }
-      );
-      queryClient.setQueriesData<{ pages: PostPage[] }>(
-        { queryKey: ["profile-posts"] },
-        (old) => {
-          if (!old) return old;
-          return {
-            ...old,
-            pages: old.pages.map((page) => ({
-              ...page,
-              posts: page.posts.filter((p) => p.id !== postId),
-            })),
-          };
-        }
-      );
-    },
+    // Take the post out of every list at once, before the server answers.
+    onMutate: () => removePostFromCaches(queryClient, postId),
     onError: () => {
       // Revert by invalidating — refetch will restore the post
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
-      queryClient.invalidateQueries({ queryKey: ["profile-posts"] });
+      invalidateLists();
       setDeleteError(true);
       setTimeout(() => setDeleteError(false), 3000);
     },
     onSuccess: () => {
       // Confirm the optimistic removal with a real refetch + RSC refresh
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
-      queryClient.invalidateQueries({ queryKey: ["profile-posts"] });
+      invalidateLists();
       router.refresh();
     },
   });

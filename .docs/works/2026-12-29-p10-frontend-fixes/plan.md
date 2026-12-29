@@ -23,7 +23,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 5. **One message box (FE-F9, FE-F16, FE-S6).** First read the two copies of the send code and note how they differ. Write `MessageComposer` and use it in the thread and the popup. The text stays until it is sent, a lock stops double sends, and Enter is ignored while a word is being typed (FM5 to FM7). In `MessageThread`, find the "Seen" row once (Design: C). Commit: `fix(frontend): a failed message is kept, and one key press sends one message (FE-F9, FE-F16, FE-S6)`.
 
-- [ ] 6. **Likes stay (FE-F6).** Write `postCache` from the code in `PostInfo`, and use it there and in `PostInteractions`. The buttons show the props, with their own state only between the click and the answer (Design: A, second diagram; FM10). Commit: `fix(frontend): a like stays after a tab change (FE-F6)`.
+- [x] 6. **Likes stay (FE-F6).** Write `postCache` from the code in `PostInfo`, and use it there and in `PostInteractions`. The buttons show the props, with their own state only between the click and the answer (Design: A, second diagram; FM10). Commit: `fix(frontend): a like stays after a tab change (FE-F6)`.
 
 - [ ] 7. **Feedback after a click, and sign-in errors (FE-S2, FE-F9).** First try `useLinkStatus` on one tab in a production build. If it does not react at once, stop and report, because the design depends on it. Then add `PendingLabel` to the tabs and the three `loading.tsx` files. The skeletons have the size of the real content. The sign-in page gets its three error texts, and its button always comes back (Design: F, Code files). Commit: `fix(frontend): loading states for pages and tabs, and clear sign-in errors (FE-S2, FE-F9)`.
 

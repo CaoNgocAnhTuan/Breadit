@@ -1,12 +1,27 @@
 "use client";
 
 import { api } from "@/lib/api";
+import { updatePostInCaches } from "@/lib/postCache";
 import { useSession } from "@/providers/SessionProvider";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import QuoteRepostModal from "./QuoteRepostModal";
+
+// A list row tells "mine" by one entry in likes, rePosts or saves.
+const MINE = [{ id: 0 }];
+
+// The shown value is the data. A click shows its own value until the data changes.
+function useShown<T>(data: T) {
+  const [own, setOwn] = useState<T | null>(null);
+  const [seen, setSeen] = useState(data);
+  if (seen !== data) {
+    setSeen(data);
+    setOwn(null);
+  }
+  return [own ?? data, setOwn] as const;
+}
 
 const PostInteractions = ({
   username,
@@ -23,13 +38,11 @@ const PostInteractions = ({
   isRePosted: boolean;
   isSaved: boolean;
 }) => {
-  const [state, setState] = useState({
-    likes: count.likes,
-    isLiked,
-    rePosts: count.rePosts,
-    isRePosted,
-    isSaved,
-  });
+  const [likes, setLikes] = useShown(count.likes);
+  const [liked, setLiked] = useShown(isLiked);
+  const [rePosts, setRePosts] = useShown(count.rePosts);
+  const [reposted, setReposted] = useShown(isRePosted);
+  const [saved, setSaved] = useShown(isSaved);
   const [repostOpen, setRepostOpen] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const [interactionError, setInteractionError] = useState<string | null>(null);
@@ -51,6 +64,12 @@ const PostInteractions = ({
   const router = useRouter();
   const queryClient = useQueryClient();
 
+  const showError = (err: Error) => {
+    const msg = err.message === "403" ? "Please verify your email to interact." : "Something went wrong. Please try again.";
+    setInteractionError(msg);
+    setTimeout(() => setInteractionError(null), 3000);
+  };
+
   const likeMutation = useMutation({
     mutationFn: async () => {
       const res = await api(`/api/posts/${postId}/like`, { method: "POST" });
@@ -58,24 +77,25 @@ const PostInteractions = ({
       return res.json() as Promise<{ liked: boolean; count: number }>;
     },
     onMutate: () => {
-      setState((prev) => ({
-        ...prev,
-        likes: prev.isLiked ? prev.likes - 1 : prev.likes + 1,
-        isLiked: !prev.isLiked,
-      }));
+      setLikes(liked ? likes - 1 : likes + 1);
+      setLiked(!liked);
+      return { likes, liked };
     },
     onSuccess: (data) => {
-      setState((prev) => ({ ...prev, likes: data.count, isLiked: data.liked }));
-    },
-    onError: (err: Error) => {
-      setState((prev) => ({
-        ...prev,
-        likes: prev.isLiked ? prev.likes - 1 : prev.likes + 1,
-        isLiked: !prev.isLiked,
+      setLikes(data.count);
+      setLiked(data.liked);
+      // The other lists show the same post: without this, a tab change brought the old heart back.
+      return updatePostInCaches(queryClient, postId, (p) => ({
+        likes: data.liked ? MINE : [],
+        _count: { ...p._count, likes: data.count },
       }));
-      const msg = err.message === "403" ? "Please verify your email to interact." : "Something went wrong. Please try again.";
-      setInteractionError(msg);
-      setTimeout(() => setInteractionError(null), 3000);
+    },
+    onError: (err: Error, _vars, before) => {
+      if (before) {
+        setLikes(before.likes);
+        setLiked(before.liked);
+      }
+      showError(err);
     },
   });
 
@@ -86,16 +106,18 @@ const PostInteractions = ({
       return res.json() as Promise<{ saved: boolean }>;
     },
     onMutate: () => {
-      setState((prev) => ({ ...prev, isSaved: !prev.isSaved }));
+      setSaved(!saved);
+      return { saved };
     },
-    onSuccess: (data) => {
-      setState((prev) => ({ ...prev, isSaved: data.saved }));
+    onSuccess: async (data) => {
+      setSaved(data.saved);
+      await updatePostInCaches(queryClient, postId, () => ({ saves: data.saved ? MINE : [] }));
+      // Bookmarks loads again at the next visit, so a new bookmark is there. The open page stays.
+      void queryClient.invalidateQueries({ queryKey: ["saved-posts"], refetchType: "none" });
     },
-    onError: (err: Error) => {
-      setState((prev) => ({ ...prev, isSaved: !prev.isSaved }));
-      const msg = err.message === "403" ? "Please verify your email to interact." : "Something went wrong. Please try again.";
-      setInteractionError(msg);
-      setTimeout(() => setInteractionError(null), 3000);
+    onError: (err: Error, _vars, before) => {
+      if (before) setSaved(before.saved);
+      showError(err);
     },
   });
 
@@ -110,29 +132,27 @@ const PostInteractions = ({
     },
     onMutate: (desc) => {
       if (!desc) {
-        setState((prev) => ({
-          ...prev,
-          rePosts: prev.isRePosted ? prev.rePosts - 1 : prev.rePosts + 1,
-          isRePosted: !prev.isRePosted,
-        }));
+        setRePosts(reposted ? rePosts - 1 : rePosts + 1);
+        setReposted(!reposted);
       }
+      return { rePosts, reposted };
     },
-    onSuccess: (data, desc) => {
-      if (!desc) {
-        setState((prev) => ({ ...prev, isRePosted: data.reposted, rePosts: data.count }));
-      } else {
-        setState((prev) => ({ ...prev, rePosts: data.count }));
-      }
+    onSuccess: async (data, desc) => {
+      setRePosts(data.count);
+      if (!desc) setReposted(data.reposted);
       setRepostOpen(false);
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      // First the reload, which brings the new row of the repost, then the numbers. The server
+      // may still send its page from before the repost (cached 10 s), and that must not stay.
+      await queryClient.invalidateQueries({ queryKey: ["posts"] });
+      await updatePostInCaches(queryClient, postId, (p) => ({
+        ...(desc ? {} : { rePosts: data.reposted ? MINE : [] }),
+        _count: { ...p._count, rePosts: data.count },
+      }));
     },
-    onError: (_err, desc) => {
-      if (!desc) {
-        setState((prev) => ({
-          ...prev,
-          rePosts: prev.isRePosted ? prev.rePosts - 1 : prev.rePosts + 1,
-          isRePosted: !prev.isRePosted,
-        }));
+    onError: (_err, desc, before) => {
+      if (!desc && before) {
+        setRePosts(before.rePosts);
+        setReposted(before.reposted);
       }
     },
   });
@@ -173,7 +193,7 @@ const PostInteractions = ({
     <>
       {repostOpen && (
         <QuoteRepostModal
-          isReposted={state.isRePosted}
+          isReposted={reposted}
           isPending={repostMutation.isPending}
           onRepost={handleRepost}
           onClose={() => setRepostOpen(false)}
@@ -196,24 +216,24 @@ const PostInteractions = ({
           <button onClick={handleRepostOpen} className="flex items-center gap-2 cursor-pointer group">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
               <path
-                className={`${state.isRePosted ? "fill-iconGreen" : "fill-textGray"} group-hover:fill-iconGreen`}
+                className={`${reposted ? "fill-iconGreen" : "fill-textGray"} group-hover:fill-iconGreen`}
                 d="M4.75 3.79l4.603 4.3-1.706 1.82L6 8.38v7.37c0 .97.784 1.75 1.75 1.75H13V20H7.75c-2.347 0-4.25-1.9-4.25-4.25V8.38L1.853 9.91.147 8.09l4.603-4.3zm11.5 2.71H11V4h5.25c2.347 0 4.25 1.9 4.25 4.25v7.37l1.647-1.53 1.706 1.82-4.603 4.3-4.603-4.3 1.706-1.82L18 15.62V8.25c0-.97-.784-1.75-1.75-1.75z"
               />
             </svg>
-            <span className={`${state.isRePosted ? "text-iconGreen" : "text-textGray"} group-hover:text-iconGreen text-sm`}>
-              {state.rePosts}
+            <span className={`${reposted ? "text-iconGreen" : "text-textGray"} group-hover:text-iconGreen text-sm`}>
+              {rePosts}
             </span>
           </button>
           {/* LIKE */}
           <button onClick={handleLike} disabled={likeMutation.isPending} className="flex items-center gap-2 cursor-pointer group disabled:opacity-70">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
               <path
-                className={`${state.isLiked ? "fill-iconPink" : "fill-textGray"} group-hover:fill-iconPink`}
+                className={`${liked ? "fill-iconPink" : "fill-textGray"} group-hover:fill-iconPink`}
                 d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"
               />
             </svg>
-            <span className={`${state.isLiked ? "text-iconPink" : "text-textGray"} group-hover:text-iconPink text-sm`}>
-              {state.likes}
+            <span className={`${liked ? "text-iconPink" : "text-textGray"} group-hover:text-iconPink text-sm`}>
+              {likes}
             </span>
           </button>
         </div>
@@ -222,7 +242,7 @@ const PostInteractions = ({
           <button onClick={handleSave} disabled={saveMutation.isPending} className="cursor-pointer group disabled:opacity-70">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
               <path
-                className={`${state.isSaved ? "fill-iconBlue" : "fill-textGray"} group-hover:fill-iconBlue`}
+                className={`${saved ? "fill-iconBlue" : "fill-textGray"} group-hover:fill-iconBlue`}
                 d="M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z"
               />
             </svg>
