@@ -17,13 +17,13 @@ export async function call(cookie, method, path, body) {
   const t = await r.text(); if (r.status >= 400) console.log('!!', method, path, r.status, t.slice(0, 160));
   try { return JSON.parse(t); } catch { return t; }
 }
-export const launch = () => chromium.launch({ channel: 'chrome', headless: true });
+export const launch = () => chromium.launch({ channel: 'chrome', headless: !process.env.WINDOWS });
 export async function ctx(b, who, o = {}) {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, ...o });
   if (who) await c.addCookies([{ name: 'breadit_session', value: cookies()[who], domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
   return c;
 }
-export function watch(p) { const l = []; p.on('console', (m) => { if (m.type() === 'error') l.push(m.text().slice(0, 260)); }); p.on('pageerror', (e) => l.push('PAGEERROR ' + String(e).slice(0, 260))); return l; }
+export function watch(p) { const l = []; p.on('console', (m) => { if (m.type() === 'error') l.push(m.text().slice(0, 260)); }); p.on('pageerror', (e) => { l.push('PAGEERROR ' + String(e).slice(0, 260)); if (!/#418/.test(String(e))) console.log('STACK', p.url(), String(e.stack).slice(0, 700)); }); return l; }
 export const settle = async (p, ms = 350) => { await p.waitForLoadState('load'); await sleep(ms); };
 let bad = 0; export const failed = () => bad;
 export function check(id, name, ok, info = '') { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${name}${info !== '' ? ' | ' + info : ''}`); }

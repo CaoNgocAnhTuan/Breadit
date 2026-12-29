@@ -1,6 +1,6 @@
 # Plan: Frontend fixes after the demo
 
-Status: approved · 2026-12-29
+Status: done · 2026-12-30
 Design: [design.md](design.md) · Folder: `.docs/works/2026-12-29-p10-frontend-fixes/`
 
 The work has two parts, with a stop after each one. Sonnet writes the code of a part. Then the main session (Opus) checks that part in Chrome, before the next part starts. The frontend has no tests, so its checks are the Acceptance items.
@@ -43,13 +43,13 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 13. **The last small ones (FE-R15, FE-F7, FE-F17).** Centre the five sign-in pages, make the post buttons at least 24 px, add the two "not found" pages (FM16), and write the date of a post through `LocalTime`. Commit: `fix(frontend): centred sign-in pages, our own 404 page, and local post dates (FE-R15, FE-F7, FE-F17)`.
 
-- [ ] **Stop B.** Sonnet reports. Opus does A14 to A31.
+- [x] **Stop B.** Sonnet reports. Opus does A14 to A31.
 
 ### Close
 
-- [ ] 14. **Docs (Opus).** The Frontend Bugs Report (status, commit and result of each finding, and the counts), `docs/System_Architecture.md` §4.1, the Guidance Manual (12 in both languages: live events and the number of integration tests; 08 only if its text on the cache is no longer right), `scripts/demo/CHECKLIST.md` and `docs/slides/demo-workflow.md` where a step changed, and implementation plan §5 with a row and a change log line. Commit: `docs: p10-frontend-fixes in the bug report, the architecture and the manuals`.
+- [x] 14. **Docs (Opus).** The Frontend Bugs Report (status, commit and result of each finding, and the counts), `docs/System_Architecture.md` §4.1, the Guidance Manual (12 in both languages: live events and the number of integration tests; 08 only if its text on the cache is no longer right), `scripts/demo/CHECKLIST.md` and `docs/slides/demo-workflow.md` where a step changed, and implementation plan §5 with a row and a change log line. Commit: `docs: p10-frontend-fixes in the bug report, the architecture and the manuals`.
 
-- [ ] 15. **Close the task (Opus).** Fill in Result, with the lines of the thesis that name the number of tests, for the author to decide. Commit: `docs: close p10-frontend-fixes`.
+- [x] 15. **Close the task (Opus).** Fill in Result, with the lines of the thesis that name the number of tests, for the author to decide. Commit: `docs: close p10-frontend-fixes`.
 
 After every step: typecheck, lint (0 errors, not more than 20 warnings), and the tests that the step names.
 
@@ -88,25 +88,50 @@ Opus does these on the production demo (`npm run demo:start`), with the scripts 
 
 **After part B**
 
-- [ ] A14 (DW13). 375 px → a search box on Explore and on `/search`, and four tabs that can be reached.
-- [ ] A15 (DW14, FM12, FM13). Compose at 375, 690 and 1440 px → it covers the window and is centred. Esc, X, a post and a page change close it, and the feed keeps its place. Esc with the list of @mentions open → only the list closes.
-- [ ] A16 (DW15). Image editor, two popups, and the drawer with 12 conversations, at 375 px width and 600 px height → everything is inside or can be scrolled to.
-- [ ] A17 (DW16). Own and other profile at 375, 690, 988 and 1440 px → nothing covers the text, and CLS is under 0.01.
-- [ ] A18 (DW17). A word of 150 letters, and 7 reply levels, at 375 and 768 px → no sideways overflow.
-- [ ] A19 (DW18). The default avatar is a full circle in every place of the design. Both files are under 200 KB.
-- [ ] A20 (DW19). Four sign-in pages at 375, 768 and 844 x 390 → centred, no text cut. The post buttons are at least 24 px.
-- [ ] A21 (DW20). A 16:9 and a tall picture on a slow network → the content under them does not move.
-- [ ] A22 (DW21). A thread of 1,000 messages → a median under 50 ms per key.
-- [ ] A23 (DW22, FM16). `/nobody_here` and `/a/b/c` with the light theme → our own dark page with a link to Home.
-- [ ] A24 (DW23, FM2, FM18). The socket is cut for 5 s while B sends one message → it is in A's thread, once, and typing dots work again.
-- [ ] A25 (DW24). Edit a post on its page, delete a comment, delete the post → the new text, a count that is 1 lower, then the feed.
-- [ ] A26 (DW25, FM14). Every window closes on Esc and the page behind stays still. Two windows, close one → still locked. With visible scrollbars → no sideways jump. A click outside closes the post menu.
-- [ ] A27 (DW26). Every control in the left bar, the compose box and the footer does something.
-- [ ] A28 (DW27). The server on UTC and Chrome on Asia/Ho_Chi_Minh → no React error on a post page, and the local time.
-- [ ] A29 (DW28). The 96 checks of round 1, and A1 to A12 again → all pass. A check that must change because of the design is named in Result, with the reason (FM19).
-- [ ] A30 (DW29). `verify.sh` and the parity test → all pass, and lint has 0 errors and not more than 20 warnings.
-- [ ] A31. The steps of `scripts/demo/CHECKLIST.md`, once with a real pair of windows → every expected result is right.
+- [x] A14 (DW13). 375 px → a search box on Explore and on `/search`, and four tabs that can be reached.
+- [x] A15 (DW14, FM12, FM13). Compose at 375, 690 and 1440 px → it covers the window and is centred. Esc, X, a post and a page change close it, and the feed keeps its place. Esc with the list of @mentions open → only the list closes.
+- [x] A16 (DW15). Image editor, two popups, and the drawer with 12 conversations, at 375 px width and 600 px height → everything is inside or can be scrolled to.
+- [x] A17 (DW16). Own and other profile at 375, 690, 988 and 1440 px → nothing covers the text, and CLS is under 0.01.
+- [x] A18 (DW17). A word of 150 letters, and 7 reply levels, at 375 and 768 px → no sideways overflow.
+- [x] A19 (DW18). The default avatar is a full circle in every place of the design. Both files are under 200 KB.
+- [x] A20 (DW19). Four sign-in pages at 375, 768 and 844 x 390 → centred, no text cut. The post buttons are at least 24 px.
+- [x] A21 (DW20). A 16:9 and a tall picture on a slow network → the content under them does not move.
+- [x] A22 (DW21). A thread of 1,000 messages → a median under 50 ms per key.
+- [x] A23 (DW22, FM16). `/nobody_here` and `/a/b/c` with the light theme → our own dark page with a link to Home.
+- [x] A24 (DW23, FM2, FM18). The socket is cut for 5 s while B sends one message → it is in A's thread, once, and typing dots work again.
+- [x] A25 (DW24). Edit a post on its page, delete a comment, delete the post → the new text, a count that is 1 lower, then the feed.
+- [x] A26 (DW25, FM14). Every window closes on Esc and the page behind stays still. Two windows, close one → still locked. With visible scrollbars → no sideways jump. A click outside closes the post menu.
+- [x] A27 (DW26). Every control in the left bar, the compose box and the footer does something.
+- [x] A28 (DW27). The server on UTC and Chrome on Asia/Ho_Chi_Minh → no React error on a post page, and the local time.
+- [x] A29 (DW28). The 96 checks of round 1, and A1 to A12 again → all pass. A check that must change because of the design is named in Result, with the reason (FM19).
+- [x] A30 (DW29). `verify.sh` and the parity test → all pass, and lint has 0 errors and not more than 20 warnings.
+- [x] A31. The steps of `scripts/demo/CHECKLIST.md`, once with a real pair of windows → every expected result is right.
 
 ## Result
 
-Not started.
+Done 2026-12-30. Rounds 2 and 3 of the Frontend Bugs Report are fixed: 26 findings here, and 11 in round 1 before the task. Two are open: FE-F15 (out of scope) and FE-F18 (new).
+
+**Tests.** Integration 183 → 188 (15 → 16 files, TC1 to TC4 in `saved-posts.it-spec.ts`, 5 tests, all failed first). Backend unit 239, ranking 85, eval 444, demo 22, parity 102 of 102. Typecheck passes. Lint: 0 errors, 20 warnings. The steps of `verify.sh` were run in parallel parts, not through the script. All of this ran on `851cd40`. After it only the frontend changed (`488d908`), and typecheck and lint were run again.
+
+**Acceptance.** A1 to A31 pass, on the production demo in real Chrome. The checks that matter were run again after the last code change. Details that the item text does not say:
+- A11: seven menu links and the algo tabs are dimmed within 200 ms. A click on a post or a name shows nothing until the page is there.
+- A16: the drawer opens only from 988 px, so it was checked at 988 x 600, 1440 x 600 and 988 x 500, not at 375 px.
+- A18: a thread shows five levels, not seven (FE-F18). The check uses the deepest level shown.
+- A22: median 6 ms per key, slowest 24 ms.
+- A29: 96 of 96. Two scripts changed because of the design: `extra` closes Compose with the new Close button, and `shell` looks at Profile, because "More" is removed. `a-state` now also looks at the menu for a loading state.
+- A31: the checklist in two visible Chrome windows (13 of 13), and a real window from 1440 to 500 px and back on three pages, with no overflowing frame.
+
+**Commits.** Part A: `7c9d42a` · `a14ad82` · `e17fdd7` · `851f7c3` · `97cf8f3` · `85da80a` · `1532739`. Part B: `8397937` · `7805e21` · `d2fbd0b` · `58ab0c4` · `e7146c0` · `851cd40`. After the check of part B: `488d908`. Then the docs commit and the closing commit.
+
+**Different from the plan.**
+1. **The page skeleton is removed** (the author decided on 2026-12-30). It passed at Stop A, but it made React error 418 (FE-F15) more frequent: 17 of 300 loads with six tabs open, against 0 of 300 before the task. Without it: 8 of 600. At Stop A the main session saw 7 of 120 against 3 of 120 and called it too few to judge. It should have measured more then.
+2. Three more bugs in the same code were fixed: a picture pasted once was added twice, the followers list skipped page 2, and long words in message bubbles scrolled sideways.
+3. Popups that do not fit are hidden, not closed, so what was typed in them stays.
+
+**Docs updated.** `.docs/Frontend Bugs Report.md`, `docs/System_Architecture.md` §4.1, Guidance Manual 12 (en, vi), `scripts/demo/CHECKLIST.md`, `docs/slides/demo-workflow.md`, `.docs/implementation-plan.md` (row 29b, change log 1.32). Guidance Manual 08 is still right and did not change.
+
+**Open for the author.**
+1. **The thesis still says 182 integration tests in 15 files.** It is now 188 in 16. The total 1,064 becomes 1,070. Lines: `chapters/test-cases-and-demonstration.tex` 38, `chapters/appendix.tex` 70 (and a row for the new file), `drafts/08-test-cases-and-demonstration.md` 25 and 33, `drafts/10-appendix.md` 60 and 81.
+2. The pictures of Chapter 8 (fig8-1 to fig8-8) show the old layout. Taking them again is a separate step.
+3. Not tried: the demo on Windows, and Enter with a real Vietnamese keyboard (Telex).
+4. FE-F18, and the small things in section 4.7 of the report, with the question about the default avatar picture.

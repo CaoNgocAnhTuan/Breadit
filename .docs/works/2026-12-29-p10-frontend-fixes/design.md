@@ -160,6 +160,8 @@ Most of the 26 findings come from the same thing being written several times: fo
 
 **F. Feedback after a click (FE-S2).** `loading.tsx` files show a skeleton for a page. The tabs use `useLinkStatus` from `next/link` (it is in 15.5.29), because `loading.tsx` does not run when only `?algo=` or `?feed=` changes.
 
+> **Changed on 2026-12-30 (the author's decision).** The skeleton of the board pages is removed, because it made FE-F15 more frequent. All menu links use `useLinkStatus` instead. The skeletons of a conversation and of the admin pages stay. See Result in plan.md.
+
 **G. Layout and small fixes (the rest of round 3).** Local changes in the files below. Notes on the ones with a choice:
 - **FE-R8:** the Explore tab shows the search box (`Search.tsx`) on top below 988 px. The magnifier in the left bar already leads there. `/search` shows the box too.
 - **FE-S4:** one picture gets a 16:9 box and is cut to fit, as pictures in a group are today. A click still opens the whole picture. The real size is not stored, and a schema change is out of scope.
