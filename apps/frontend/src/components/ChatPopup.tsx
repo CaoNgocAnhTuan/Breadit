@@ -151,12 +151,12 @@ export default function ChatPopup({
           <div className="relative">
             <Avatar img={popup.otherUser.img} size={32} />
             {popup.minimized && popup.unread > 0 && (
-              <div className="absolute -top-1 -right-1 w-4 h-4 bg-iconBlue rounded-full flex items-center justify-center text-[10px] font-bold">
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-iconBlue rounded-full flex items-center justify-center text-micro font-bold">
                 {popup.unread > 9 ? "9+" : popup.unread}
               </div>
             )}
           </div>
-          <span className="font-semibold text-sm flex-1 truncate">
+          <span className="flex-1 truncate text-body font-bold">
             {popup.otherUser.displayName || popup.otherUser.username}
           </span>
           {popup.minimized ? (
@@ -188,10 +188,10 @@ export default function ChatPopup({
             (isError ? (
               <LoadError onRetry={() => refetch()} />
             ) : (
-              <p className="text-textGray text-xs text-center py-4">Loading…</p>
+              <p className="py-4 text-center text-meta text-textGray">Loading…</p>
             ))}
           {data && messages.length === 0 && (
-            <p className="text-textGray text-xs text-center py-4">
+            <p className="py-4 text-center text-meta text-textGray">
               No messages yet. Say hi!
             </p>
           )}
@@ -238,7 +238,7 @@ export default function ChatPopup({
                   )}
                   {msg.body && (
                     <div
-                      className={`px-3 py-1.5 rounded-2xl text-sm max-w-full break-words leading-5 ${
+                      className={`px-3 py-1.5 rounded-2xl text-body max-w-full break-words ${
                         isMe
                           ? "bg-iconBlue text-white rounded-br-sm"
                           : "bg-[#2f3336] text-white rounded-bl-sm"
@@ -248,12 +248,12 @@ export default function ChatPopup({
                     </div>
                   )}
                   {(!messages[i + 1] || messages[i + 1].senderId !== msg.senderId) && !isMe && (
-                    <span className="text-[10px] text-textGray px-1">
+                    <span className="text-micro text-textGray px-1">
                       {timeLabel(msg.createdAt)}
                     </span>
                   )}
                   {isLastRead && (
-                    <span className="text-[10px] text-textGray px-1">
+                    <span className="text-micro text-textGray px-1">
                       Seen {timeLabel(partnerReadAt.toISOString())}
                     </span>
                   )}

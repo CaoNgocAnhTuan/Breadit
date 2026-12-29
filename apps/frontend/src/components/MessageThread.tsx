@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import Image from "./Image";
 import Avatar from "./Avatar";
 import Video from "./Video";
 import MediaViewer from "./MediaViewer";
@@ -155,24 +154,22 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
       {/* ── drag overlay ── */}
       {dragging && (
         <div className="absolute inset-0 z-50 bg-iconBlue/20 border-2 border-dashed border-iconBlue rounded-lg flex items-center justify-center pointer-events-none">
-          <p className="text-iconBlue font-semibold text-lg">Drop files here</p>
+          <p className="text-title font-bold text-iconBlue">Drop files here</p>
         </div>
       )}
 
       {/* ── header ── */}
-      <div className="flex items-center gap-3 px-4 py-2 border-b border-borderGray shrink-0">
+      <div className="flex h-[53px] shrink-0 items-center gap-3 border-b border-borderGray px-4">
         <button
           onClick={() => router.push("/messages")}
-          className="p-1 rounded-full hover:bg-[#181818] lg:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-title hover:bg-white/10 lg:hidden"
         >
           ←
         </button>
-        <div className="w-10 h-10 relative rounded-full overflow-hidden shrink-0">
-          <Image path={otherUser.img || "general/noAvatar.png"} alt="" fill className="object-cover object-center" tr={true} />
-        </div>
-        <div>
-          <p className="font-semibold">{otherUser.displayName || otherUser.username}</p>
-          <p className="text-textGray text-xs">@{otherUser.username}</p>
+        <Avatar img={otherUser.img} size={32} />
+        <div className="min-w-0">
+          <p className="truncate text-body font-bold">{otherUser.displayName || otherUser.username}</p>
+          <p className="truncate text-meta text-textGray">@{otherUser.username}</p>
         </div>
         <div className="ml-auto">
           <button
@@ -212,7 +209,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
                   scrollRef.current.scrollTop = scrollRef.current.scrollHeight - prevH;
               });
             }}
-            className="text-iconBlue text-sm text-center py-2 hover:underline"
+            className="py-2 text-center text-body text-iconBlue hover:underline"
           >
             Load older messages
           </button>
@@ -257,7 +254,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
                 )}
                 {msg.body && (
                   <div
-                    className={`px-4 py-2 rounded-2xl text-sm max-w-full break-words ${
+                    className={`px-4 py-2 rounded-2xl text-body max-w-full break-words ${
                       isMe
                         ? "bg-iconBlue text-white rounded-br-sm"
                         : "bg-[#2f3336] text-white rounded-bl-sm"
@@ -267,12 +264,12 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
                   </div>
                 )}
                 {msg.showAvatar && !isMe && (
-                  <span className="text-[11px] text-textGray px-1">
+                  <span className="text-micro text-textGray px-1">
                     <LocalTime date={msg.createdAt} />
                   </span>
                 )}
                 {partnerReadAt && msg.id === seenId && (
-                  <span className="text-[11px] text-textGray px-1">
+                  <span className="text-micro text-textGray px-1">
                     Seen <LocalTime date={partnerReadAt.toISOString()} />
                   </span>
                 )}

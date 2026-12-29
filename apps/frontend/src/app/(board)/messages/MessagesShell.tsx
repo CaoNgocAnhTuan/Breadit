@@ -18,7 +18,7 @@ export default function MessagesShell({
   return (
     <div className="flex h-screen overflow-hidden">
       <div
-        className={`w-full lg:w-[360px] lg:border-r border-borderGray overflow-hidden flex-col shrink-0 ${
+        className={`w-full lg:w-[360px] xxl:w-[415px] lg:border-r border-borderGray overflow-hidden flex-col shrink-0 ${
           inThread ? "hidden lg:flex" : "flex"
         }`}
       >

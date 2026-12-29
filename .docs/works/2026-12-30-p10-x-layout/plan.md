@@ -43,7 +43,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 11. **The picture viewer.** `MediaViewer` on `Modal`, with the panel from 988 px (Design: G; F5 to F8). Commit: `feat(frontend): the picture viewer shows the post and its comments`.
 
-- [ ] 12. **Messages.** The small menu, the wider list with its search, the empty page with its button, and the sizes of the thread, the drawer and the popups. `ConversationSearch` and `ConversationRow` serve the drawer and the list (Design: H). Commit: `feat(frontend): Messages with a small menu, a search box and a wider list`.
+- [x] 12. **Messages.** The small menu, the wider list with its search, the empty page with its button, and the sizes of the thread, the drawer and the popups. `ConversationSearch` and `ConversationRow` serve the drawer and the list (Design: H). Commit: `feat(frontend): Messages with a small menu, a search box and a wider list`.
 
 - [ ] 13. **Clean up.** No old text size, no `text-md` and no `noAvatar` in the board pages and their components. Remove `noAvatar.png` and every file and icon that nothing uses any more. Commit: `refactor(frontend): remove the old sizes and unused files`.
 

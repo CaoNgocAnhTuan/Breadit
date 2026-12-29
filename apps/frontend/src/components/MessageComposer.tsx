@@ -150,13 +150,13 @@ export default function MessageComposer({ ref, conversationId, variant, onTyping
                     disabled={sending}
                     aria-label="Remove file"
                     className={`absolute bg-gray-700 rounded-full flex items-center justify-center hover:bg-gray-500 opacity-0 group-hover:opacity-100 transition-opacity ${
-                      page ? "-top-1.5 -right-1.5 w-5 h-5 text-xs" : "-top-1 -right-1 w-4 h-4 text-[10px]"
+                      page ? "-top-1.5 -right-1.5 w-5 h-5 text-meta" : "-top-1 -right-1 w-4 h-4 text-micro"
                     }`}
                   >
                     ✕
                   </button>
                   {page && p.file.type.startsWith("video/") && (
-                    <div className="absolute bottom-1 left-1 bg-black/60 rounded px-1 text-[10px]">▶</div>
+                    <div className="absolute bottom-1 left-1 bg-black/60 rounded px-1 text-micro">▶</div>
                   )}
                 </div>
               );
@@ -164,7 +164,7 @@ export default function MessageComposer({ ref, conversationId, variant, onTyping
             {page && (
               <button
                 onClick={() => fileRef.current?.click()}
-                className="w-20 h-20 rounded-xl border border-dashed border-borderGray flex items-center justify-center text-textGray hover:border-iconBlue hover:text-iconBlue transition-colors text-2xl"
+                className="w-20 h-20 rounded-xl border border-dashed border-borderGray flex items-center justify-center text-textGray hover:border-iconBlue hover:text-iconBlue transition-colors text-name"
               >
                 +
               </button>
@@ -174,7 +174,7 @@ export default function MessageComposer({ ref, conversationId, variant, onTyping
       )}
 
       {failed && (
-        <p role="alert" className={`text-red-400 text-xs pt-2 shrink-0 ${page ? "px-4" : "px-3"}`}>
+        <p role="alert" className={`text-red-400 text-meta pt-2 shrink-0 ${page ? "px-4" : "px-3"}`}>
           Could not send. Try again.
         </p>
       )}
@@ -230,7 +230,7 @@ export default function MessageComposer({ ref, conversationId, variant, onTyping
                 : pending.length ? "Add caption…" : "Aa"
             }
             rows={1}
-            className="block w-full bg-transparent outline-none resize-none text-sm overflow-hidden leading-5"
+            className="block w-full bg-transparent outline-none resize-none text-body overflow-hidden"
             style={{ minHeight: "20px", maxHeight: page ? "120px" : "80px" }}
           />
         </div>
@@ -258,7 +258,7 @@ export default function MessageComposer({ ref, conversationId, variant, onTyping
 
       {/* hint text */}
       {page && pending.length === 0 && (
-        <p className="text-center text-textGray text-[11px] pb-1">
+        <p className="text-center text-textGray text-micro pb-1">
           Enter to send · Shift+Enter for a new line · Paste or drag images/videos
         </p>
       )}
