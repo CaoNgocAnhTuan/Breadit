@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { updatePostInCaches } from "@/lib/postCache";
 import { buttonClass } from "@/lib/ui";
-import { format } from "timeago.js";
+import { shortTime } from "@/lib/format";
 import Link from "next/link";
 import Video from "./Video";
 
@@ -236,7 +236,7 @@ function CommentNode({
               @{comment.user.username}
             </span>
             <span className="text-textGray">
-              · {format(comment.createdAt)}
+              · {shortTime(comment.createdAt)}
               {new Date(comment.updatedAt).getTime() -
                 new Date(comment.createdAt).getTime() >
                 1000

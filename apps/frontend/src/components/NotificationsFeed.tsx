@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { format } from "timeago.js";
+import { shortTime } from "@/lib/format";
 import Avatar from "./Avatar";
 import InfiniteList from "./InfiniteList";
 import LoadError from "./LoadError";
@@ -159,7 +159,7 @@ const NotificationsFeed = ({ initialData }: { initialData?: NotifPage }) => {
                     <span className="font-bold">{n.actor.displayName ?? n.actor.username}</span>{" "}
                     <span className="text-textGray">{notifText(n.type)}</span>
                   </p>
-                  <span className="text-meta text-textGray" suppressHydrationWarning>{format(n.createdAt)}</span>
+                  <span className="text-meta text-textGray" suppressHydrationWarning>{shortTime(n.createdAt)}</span>
                 </div>
                 {!n.readAt && (
                   <div className="ml-auto mt-1 h-2 w-2 shrink-0 rounded-full bg-iconBlue" />

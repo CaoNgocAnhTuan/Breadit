@@ -53,11 +53,14 @@ const Post = ({
   type,
   post,
   inViewer = false,
+  inCommunity = false,
 }: {
   type?: "status" | "comment";
   post: PostWithDetails;
   // In the panel of the picture viewer the picture is beside the post already.
   inViewer?: boolean;
+  // On the page of its community: the name of the community is at the top already.
+  inCommunity?: boolean;
 }) => {
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
   const originalPost = post.rePost || post;
@@ -162,7 +165,7 @@ const Post = ({
           {post.user.displayName || post.user.username} reposted
         </ContextLine>
       )}
-      {originalPost.community && (
+      {originalPost.community && !inCommunity && (
         <ContextLine
           icon={<Image path="icons/community.svg" alt="" w={16} h={16} className="opacity-50" />}
         >

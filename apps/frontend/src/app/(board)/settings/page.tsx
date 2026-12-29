@@ -12,9 +12,6 @@ export default function SettingsPage() {
             ›
           </span>
         </Link>
-        <Link href="/" className="block px-4 py-3 text-textGray hover:text-white">
-          ← Back to home
-        </Link>
       </div>
     </div>
   );

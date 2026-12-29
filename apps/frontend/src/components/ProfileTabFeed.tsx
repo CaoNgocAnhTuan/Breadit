@@ -6,7 +6,7 @@ import Post from "./Post";
 import RichText from "./RichText";
 import Link from "next/link";
 import Avatar from "./Avatar";
-import { format } from "timeago.js";
+import { shortTime } from "@/lib/format";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000";
 
@@ -38,7 +38,7 @@ function ReplyThread({ comment }: { comment: any }) {
             <div className="flex items-center gap-1">
               <span className="truncate font-bold">{post.user.displayName || post.user.username}</span>
               <span className="truncate text-textGray">@{post.user.username}</span>
-              <span className="shrink-0 text-textGray" suppressHydrationWarning>· {format(post.createdAt)}</span>
+              <span className="shrink-0 text-textGray" suppressHydrationWarning>· {shortTime(post.createdAt)}</span>
             </div>
             {post.desc && (
               <p className="line-clamp-2 text-textGray">
@@ -61,7 +61,7 @@ function ReplyThread({ comment }: { comment: any }) {
               {comment.user.displayName || comment.user.username}
             </Link>
             <span className="text-textGray">@{comment.user.username}</span>
-            <span className="text-textGray" suppressHydrationWarning>· {format(comment.createdAt)}</span>
+            <span className="text-textGray" suppressHydrationWarning>· {shortTime(comment.createdAt)}</span>
           </div>
           <Link href={post ? `/${post.user.username}/status/${post.id}` : "#"}>
             {comment.body && (

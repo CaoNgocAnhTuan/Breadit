@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { format } from "timeago.js";
+import { shortTime } from "@/lib/format";
 
 type PendingPost = {
   id: number;
@@ -64,7 +64,7 @@ export default function PendingPostsBanner({ communityId }: { communityId: numbe
           <div key={p.id} className="border border-borderGray rounded-lg p-3 bg-black/30">
             <div className="flex items-center gap-2 mb-1">
               <span className="text-body font-bold">@{p.user.username}</span>
-              <span className="text-meta text-textGray">{format(p.createdAt)}</span>
+              <span className="text-meta text-textGray">{shortTime(p.createdAt)}</span>
               {p.media.length > 0 && (
                 <span className="text-meta text-textGray">[{p.media.length} attachment(s)]</span>
               )}

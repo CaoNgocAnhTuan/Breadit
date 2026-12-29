@@ -61,9 +61,7 @@ export default async function CommunitiesPage() {
               <p className="truncate text-meta text-textGray">
                 c/{c.slug} · {c._count?.members || 0} members
               </p>
-              <p className="line-clamp-2 break-words text-body">
-                {c.description || "No description provided."}
-              </p>
+              {c.description && <p className="line-clamp-2 break-words text-body">{c.description}</p>}
             </div>
           </Link>
         ))

@@ -74,7 +74,7 @@ const InfiniteFeed = ({
       end={<p className="p-4 text-center text-body text-textGray">All posts loaded!</p>}
     >
       {allPosts.map((post: PostWithDetails) => (
-        <Post key={post.id} post={post} />
+        <Post key={post.id} post={post} inCommunity={!!communityId} />
       ))}
     </InfiniteList>
   );

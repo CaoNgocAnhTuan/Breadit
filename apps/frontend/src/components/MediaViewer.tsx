@@ -49,7 +49,13 @@ const MediaViewer = ({ url, type, post, onClose }: MediaViewerProps) => {
 
   return (
     <Modal label="Picture" onClose={onClose}>
-      <div className="fixed inset-0 flex bg-black/90 text-left" onClickCapture={leaveOnLink}>
+      {/* It takes the focus first. On the close button it would show a ring after a click with the mouse. */}
+      <div
+        tabIndex={-1}
+        data-autofocus
+        className="fixed inset-0 flex bg-black/90 text-left outline-none"
+        onClickCapture={leaveOnLink}
+      >
         <div className="relative flex min-w-0 flex-1 flex-col">
           <button
             type="button"

@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { api, apiMultipartWithMethod } from "@/lib/api";
-import { format } from "timeago.js";
+import { shortTime } from "@/lib/format";
 import Image from "@/components/Image";
 import { buttonClass } from "@/lib/ui";
 
@@ -325,7 +325,7 @@ export default function CommunityAboutAdmin({
               <div key={p.id} className="border border-borderGray rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-body font-bold">@{p.user.username}</span>
-                  <span className="text-meta text-textGray">{format(p.createdAt)}</span>
+                  <span className="text-meta text-textGray">{shortTime(p.createdAt)}</span>
                 </div>
                 {p.desc && <p className="text-body mb-2">{p.desc}</p>}
                 {p.media.length > 0 && (
@@ -427,7 +427,7 @@ export default function CommunityAboutAdmin({
                   {b.reason && (
                     <p className="text-meta text-textGray truncate">Reason: {b.reason}</p>
                   )}
-                  <p className="text-meta text-textGray">{format(b.createdAt)}</p>
+                  <p className="text-meta text-textGray">{shortTime(b.createdAt)}</p>
                 </div>
                 <button
                   onClick={() => handleUnban(b.userId)}
