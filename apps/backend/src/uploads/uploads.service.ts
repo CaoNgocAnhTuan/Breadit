@@ -12,6 +12,16 @@ export type BufferedFile = {
   filename: string;
 };
 
+/** A stored file. The size is that of the saved file, or null when the server does not know it. */
+export type SavedMedia = {
+  url: string;
+  type: 'IMAGE' | 'VIDEO';
+  width: number | null;
+  height: number | null;
+};
+
+type Saved = Omit<SavedMedia, 'type'>;
+
 function tryExtractCloudinaryPublicId(url: string) {
   // Example: https://res.cloudinary.com/<cloud>/image/upload/v123/breadit/abc.jpg
   // We want: breadit/abc (no extension, no version segment)
@@ -23,11 +33,11 @@ function tryExtractCloudinaryPublicId(url: string) {
 function uploadToCloudinary(
   buffer: Buffer,
   options: UploadApiOptions,
-): Promise<string> {
+): Promise<Saved> {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(options, (err, result) => {
       if (err || !result) return reject(err ?? new Error('No result from Cloudinary'));
-      resolve(result.secure_url);
+      resolve({ url: result.secure_url, width: result.width || null, height: result.height || null });
     });
     stream.end(buffer);
   });
@@ -55,12 +65,17 @@ export class UploadsService {
   }
 
   async saveFile(file: BufferedFile, imgType?: string): Promise<string> {
+    return (await this.saveMedia(file, imgType)).url;
+  }
+
+  async saveMedia(file: BufferedFile, imgType?: string): Promise<SavedMedia> {
     // S4: every upload (posts, comments, communities, /api/uploads) comes through here, on disk and on Cloudinary.
-    if (mediaKind(file.mimetype) === null) throw new BadRequestException('Unsupported file type');
-    if (this.useCloudinary) {
-      return this.saveToCloudinary(file, imgType);
-    }
-    return this.saveToLocalDisk(file, imgType);
+    const kind = mediaKind(file.mimetype);
+    if (kind === null) throw new BadRequestException('Unsupported file type');
+    const saved = this.useCloudinary
+      ? await this.saveToCloudinary(file, imgType)
+      : await this.saveToLocalDisk(file, imgType);
+    return { ...saved, type: kind === 'video' ? 'VIDEO' : 'IMAGE' };
   }
 
   async deleteFile(pathOrUrl: string) {
@@ -81,7 +96,7 @@ export class UploadsService {
     await fs.unlink(path.join(this.uploadDir, filename)).catch(() => null);
   }
 
-  private async saveToCloudinary(file: BufferedFile, imgType?: string): Promise<string> {
+  private async saveToCloudinary(file: BufferedFile, imgType?: string): Promise<Saved> {
     if (file.mimetype.startsWith('image/')) {
       let transformation: object[];
       if (imgType === 'square') transformation = [{ width: 600, height: 600, crop: 'fill' }];
@@ -104,7 +119,7 @@ export class UploadsService {
     });
   }
 
-  private async saveToLocalDisk(file: BufferedFile, imgType?: string): Promise<string> {
+  private async saveToLocalDisk(file: BufferedFile, imgType?: string): Promise<Saved> {
     if (mediaKind(file.mimetype) === 'image') {
       let image = sharp(file.buffer);
       if (imgType === 'square') {
@@ -114,22 +129,22 @@ export class UploadsService {
       } else {
         image = image.resize(600);
       }
-      let output: Buffer;
-      try {
-        output = await image.jpeg({ quality: 80 }).toBuffer();
-      } catch {
-        // F8: a file that says it is an image but is not. Nothing is written.
-        throw new BadRequestException('The file is not a valid image');
-      }
+      const { data, info } = await image
+        .jpeg({ quality: 80 })
+        .toBuffer({ resolveWithObject: true })
+        .catch(() => {
+          // F8: a file that says it is an image but is not. Nothing is written.
+          throw new BadRequestException('The file is not a valid image');
+        });
       const filename = `${randomUUID()}.jpg`;
-      await fs.writeFile(path.join(this.uploadDir, filename), output);
-      return filename;
+      await fs.writeFile(path.join(this.uploadDir, filename), data);
+      return { url: filename, width: info.width, height: info.height };
     }
 
     // S4: the extension comes from the checked type (saveFile has refused every type outside VIDEO_EXT).
     const filename = `${randomUUID()}${VIDEO_EXT[file.mimetype]}`;
     await fs.writeFile(path.join(this.uploadDir, filename), file.buffer);
-    return filename;
+    return { url: filename, width: null, height: null };
   }
 
   isVideo(file: BufferedFile): boolean {

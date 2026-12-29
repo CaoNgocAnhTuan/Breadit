@@ -9,7 +9,7 @@ import { CommunityRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { BlockService } from '../block/block.service';
 import { CacheService } from '../cache/cache.service';
-import { UploadsService, type BufferedFile } from '../uploads/uploads.service';
+import { UploadsService, type BufferedFile, type SavedMedia } from '../uploads/uploads.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { POST_DESC_MAX, isTooLong } from '../common/limits';
 import { engagementSelect } from './engagement';
@@ -494,12 +494,10 @@ export class PostsService {
       if (!communityMembership) throw new ForbiddenException('Join the community to post in it');
     }
 
-    const uploadedMedia: { url: string; type: string }[] = [];
+    const uploadedMedia: SavedMedia[] = [];
 
     for (const file of files) {
-      const url = await this.uploadsService.saveFile(file, body.imgType);
-      const type = this.uploadsService.isVideo(file) ? 'VIDEO' : 'IMAGE';
-      uploadedMedia.push({ url, type });
+      uploadedMedia.push(await this.uploadsService.saveMedia(file, body.imgType));
     }
 
     const include = this.postInclude(userId);
@@ -513,12 +511,7 @@ export class PostsService {
           ? communityMembership?.role === 'OWNER' || communityMembership?.role === 'MOD'
           : true,
         userId,
-        media: {
-          create: uploadedMedia.map((m) => ({
-            url: m.url,
-            type: m.type,
-          })),
-        },
+        media: { create: uploadedMedia },
       },
       include: {
         rePost: { include },
@@ -649,11 +642,9 @@ export class PostsService {
       await this.uploadsService.deleteFile(m.url);
     }
 
-    const uploadedMedia: { url: string; type: string }[] = [];
+    const uploadedMedia: SavedMedia[] = [];
     for (const file of files) {
-      const url = await this.uploadsService.saveFile(file);
-      const type = this.uploadsService.isVideo(file) ? 'VIDEO' : 'IMAGE';
-      uploadedMedia.push({ url, type });
+      uploadedMedia.push(await this.uploadsService.saveMedia(file));
     }
 
     if (body.desc !== undefined) {
@@ -680,7 +671,7 @@ export class PostsService {
 
         if (uploadedMedia.length) {
           await tx.postMedia.createMany({
-            data: uploadedMedia.map((m) => ({ postId, url: m.url, type: m.type })),
+            data: uploadedMedia.map((m) => ({ postId, ...m })),
           });
         }
 
@@ -743,7 +734,7 @@ export class PostsService {
 
         if (uploadedMedia.length) {
           await tx.postMedia.createMany({
-            data: uploadedMedia.map((m) => ({ postId, url: m.url, type: m.type })),
+            data: uploadedMedia.map((m) => ({ postId, ...m })),
           });
         }
       });

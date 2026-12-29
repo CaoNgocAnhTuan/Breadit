@@ -31,7 +31,7 @@ function setup() {
   };
   const service = new PostsService(
     prisma as any,
-    { saveFile: jest.fn(), isVideo: jest.fn() } as any,
+    { saveMedia: jest.fn() } as any,
     { emit: jest.fn() } as any,
     { getAllBlockedPeerIds: jest.fn().mockResolvedValue(new Set()) } as any,
     cache as any,
