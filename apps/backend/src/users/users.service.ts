@@ -6,7 +6,7 @@ import { CacheService } from '../cache/cache.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { engagementSelect } from '../posts/engagement';
 
-const POST_LIMIT = 3;
+const POST_LIMIT = 10;
 const USER_LIMIT = 10;
 
 /**
@@ -403,20 +403,25 @@ export class UsersService {
 
   async getSavedPosts(userId: string, cursor: number) {
     const include = this.postInclude(userId);
+    const blockedIds = [...(await this.blockService.getAllBlockedPeerIds(userId))];
+    // The saved row stays when the post is deleted or a block is made later. The list leaves it
+    // out, and the count uses the same filter, so `hasMore` never promises an empty page.
+    const where = {
+      userId,
+      post: { deletedAt: null, ...(blockedIds.length ? { userId: { notIn: blockedIds } } : {}) },
+    };
     const [rows, total] = await Promise.all([
       this.prisma.savedPosts.findMany({
-        where: { userId },
-        orderBy: { createdAt: 'desc' },
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (cursor - 1) * POST_LIMIT,
         take: POST_LIMIT,
         include: { post: { include: { rePost: { include }, ...include } } },
       }),
-      this.prisma.savedPosts.count({ where: { userId } }),
+      this.prisma.savedPosts.count({ where }),
     ]);
-    return {
-      posts: rows.map((r) => r.post),
-      hasMore: cursor * POST_LIMIT < total,
-    };
+    const hasMore = cursor * POST_LIMIT < total;
+    return { posts: rows.map((r) => r.post), hasMore, nextCursor: hasMore ? cursor + 1 : null };
   }
 
   /**

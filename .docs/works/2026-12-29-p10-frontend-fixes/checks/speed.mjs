@@ -1,0 +1,7 @@
+// First open of each page by a click-like client navigation, in a fresh browser. Time until the new page is committed.
+import { launch, ctx, seed, FE, sleep, check } from './lib.mjs';
+const S = seed(); const b = await launch(); const p = await (await ctx(b, 'long')).newPage();
+const routes = ['/?algo=engagement', '/?algo=social', '/?feed=explore', '/?feed=following', '/?feed=communities', '/u0000000004/status/19479', '/messages', `/messages/${S.cid}`, '/notifications', '/bookmarks', '/communities', '/communities/new', '/connect', '/search?q=post', '/settings', '/settings/blocked', '/hashtag/test', '/u0000000787', '/u0000000787/followers', '/compose/post'];
+await p.goto(FE + '/?algo=chrono'); await sleep(1500); const t = {};
+for (const r of routes) { t[r] = await p.evaluate(async (r) => { const s = performance.now(); window.next.router.push(r); await new Promise((d) => { const f = () => (location.pathname + location.search === r || performance.now() - s > 15000 ? d() : requestAnimationFrame(f)); f(); }); return Math.round(performance.now() - s); }, r); await sleep(700); await p.evaluate(() => window.next.router.push('/?algo=chrono')); await sleep(700); }
+const v = Object.values(t).sort((a, z) => a - z); const med = (v[9] + v[10]) / 2; check('FE-S1', 'median first open under 150 ms', med < 150, `median ${med}, max ${v.at(-1)} ms, ${v.length} pages`); console.log(JSON.stringify(t)); await b.close();
