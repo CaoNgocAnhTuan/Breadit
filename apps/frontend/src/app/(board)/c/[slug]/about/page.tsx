@@ -1,6 +1,6 @@
 import CommunityHeader from "../CommunityHeader";
 import CommunityAboutAdmin from "./CommunityAboutAdmin";
-import Image from "@/components/Image";
+import Avatar from "@/components/Avatar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
@@ -77,9 +77,7 @@ export default async function CommunityAboutPage({ params }: { params: Promise<{
             {community.members?.map((m: Member) => (
               <div key={m.id} className="flex items-center justify-between">
                 <Link href={`/${m.user.username}`} className="flex items-center gap-3 hover:opacity-80 transition">
-                  <div className="w-8 h-8 rounded-full overflow-hidden relative bg-iconBlue/20 flex-shrink-0">
-                    <Image path={m.user.img || "general/noAvatar.png"} alt="" w={32} h={32} />
-                  </div>
+                  <Avatar img={m.user.img} size={32} className="bg-iconBlue/20" />
                   <div>
                     <p className="font-bold text-sm leading-tight">{m.user.displayName || m.user.username}</p>
                     <p className="text-xs text-textGray">@{m.user.username}</p>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "./Image";
+import Avatar from "./Avatar";
 import FollowButton from "./FollowButton";
 import { getSession, serverFetch } from "@/lib/session";
 
@@ -24,15 +24,7 @@ const Recommendations = async () => {
         <div className="flex items-center justify-between gap-2" key={person.id}>
           {/* IMAGE AND USER INFO */}
           <Link href={`/${person.username}`} className="flex items-center gap-2 hover:opacity-80 min-w-0">
-            <div className="relative rounded-full overflow-hidden w-10 h-10 shrink-0">
-              <Image
-                path={person.img || "general/noAvatar.png"}
-                alt={person.username}
-                w={100}
-                h={100}
-                tr={true}
-              />
-            </div>
+            <Avatar img={person.img} size={40} alt={person.username} />
             <div className="min-w-0">
               <h1 className="text-md font-bold truncate">{person.displayName || person.username}</h1>
               <div className="truncate">

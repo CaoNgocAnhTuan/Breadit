@@ -3,6 +3,7 @@
 import { useSession } from "@/providers/SessionProvider";
 import { api, apiMultipart, apiMultipartWithMethod } from "@/lib/api";
 import Image from "./Image";
+import Avatar from "./Avatar";
 import LoadError from "./LoadError";
 import RichText from "./RichText";
 import MentionInput, { type MentionInputHandle } from "./MentionInput";
@@ -192,15 +193,7 @@ function CommentNode({
           <svg width="12" height="12" viewBox="0 0 12 12" className="fill-current">
             <path d="M3 1.5L9 6L3 10.5V1.5Z" />
           </svg>
-          <div className="w-5 h-5 rounded-full overflow-hidden flex-shrink-0">
-            <Image
-              path={comment.user.img || "general/noAvatar.png"}
-              alt=""
-              w={20}
-              h={20}
-              tr
-            />
-          </div>
+          <Avatar img={comment.user.img} size={20} />
           <span className="font-medium">{comment.user.displayName || comment.user.username}</span>
           <span className="text-textGray">
             {likeState.count} points · {comment._count?.replies ?? 0} replies
@@ -216,15 +209,7 @@ function CommentNode({
         {/* Thread line + avatar column */}
         <div className="flex flex-col items-center flex-shrink-0 w-8 mr-2">
           <Link href={`/${comment.user.username}`}>
-            <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0">
-              <Image
-                path={comment.user.img || "general/noAvatar.png"}
-                alt={comment.user.username}
-                w={28}
-                h={28}
-                tr
-              />
-            </div>
+            <Avatar img={comment.user.img} size={28} alt={comment.user.username} />
           </Link>
           {/* Vertical thread line - clickable to collapse */}
           {(hasReplies || showReply) && (
@@ -429,15 +414,7 @@ function CommentNode({
           {/* Inline reply input */}
           {showReply && (
             <div className="mt-2 flex gap-2 items-start">
-              <div className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 mt-1">
-                <Image
-                  path={user?.img || "general/noAvatar.png"}
-                  alt=""
-                  w={24}
-                  h={24}
-                  tr
-                />
-              </div>
+              <Avatar img={user?.img} size={24} className="mt-1" />
               <div className="flex-1">
                 <MentionInput
                   ref={replyRef}
@@ -661,15 +638,7 @@ const Comments = ({ postId }: { postId: number }) => {
       {user && (
         <div className="p-4 border-b border-borderGray">
           <div className="flex gap-3 items-start">
-            <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 mt-1">
-              <Image
-                path={user?.img || "general/noAvatar.png"}
-                alt="Avatar"
-                w={32}
-                h={32}
-                tr
-              />
-            </div>
+            <Avatar img={user?.img} size={32} alt="Avatar" className="mt-1" />
             <div className="flex-1">
               <MentionInput
                 ref={commentRef}

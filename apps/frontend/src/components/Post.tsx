@@ -205,7 +205,10 @@ const Post = ({
               {originalPost.media.map((m) => (
                 <div
                   key={m.id}
+                  // One picture gets its box before it loads, so nothing under it moves.
                   className={`relative transition-opacity ${m.type === "IMAGE" ? "cursor-pointer hover:opacity-90" : ""} ${
+                    originalPost.media.length === 1 && m.type === "IMAGE" ? "aspect-video overflow-hidden" : ""
+                  } ${
                     originalPost.media.length === 3 && m === originalPost.media[0]
                       ? "row-span-2"
                       : ""

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "@/components/Image";
+import Avatar from "@/components/Avatar";
 import FollowButton from "@/components/FollowButton";
 import { api } from "@/lib/api";
 
@@ -47,15 +47,7 @@ export default function ConnectFeed({ initialUsers, initialHasMore }: Props) {
         {users.map((person) => (
           <div key={person.id} className="flex items-center justify-between px-4 py-3 hover:bg-white/5">
             <Link href={`/${person.username}`} className="flex items-center gap-3 min-w-0">
-              <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-                <Image
-                  path={person.img || "general/noAvatar.png"}
-                  alt={person.username}
-                  w={48}
-                  h={48}
-                  tr={true}
-                />
-              </div>
+              <Avatar img={person.img} size={48} alt={person.username} />
               <div className="min-w-0">
                 <p className="font-bold leading-tight truncate">
                   {person.displayName || person.username}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/api";
-import Image from "@/components/Image";
+import Avatar from "@/components/Avatar";
 
 type AdminUserItem = {
   id: string;
@@ -77,9 +77,7 @@ export default function UserTable({
               <tr key={user.id} className="border-b border-borderGray/50 hover:bg-black/40">
                 <td className="p-2 sm:p-4 flex items-center gap-3">
                   <Link href={`/${user.username}`} target="_blank" className="flex items-center gap-3 hover:underline underline-offset-4">
-                    <div className="w-10 h-10 rounded-full overflow-hidden shrink-0">
-                      <Image path={user.img || "general/noAvatar.png"} alt="" w={40} h={40} tr />
-                    </div>
+                    <Avatar img={user.img} size={40} />
                     <div className="min-w-0 [overflow-wrap:anywhere]">
                       <div className="font-bold flex flex-wrap items-center gap-x-2 text-white">
                         {user.displayName || user.username}

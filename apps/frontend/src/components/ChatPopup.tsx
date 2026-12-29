@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "./Image";
+import Avatar from "./Avatar";
 import Video from "./Video";
 import MediaViewer from "./MediaViewer";
 import TypingDots from "./TypingDots";
@@ -146,15 +146,7 @@ export default function ChatPopup({
           className="flex items-center gap-2 pl-3 pr-[38px] py-3 cursor-pointer w-full text-left"
         >
           <div className="relative">
-            <div className="w-8 h-8 rounded-full overflow-hidden shrink-0">
-              <Image
-                path={popup.otherUser.img || "general/noAvatar.png"}
-                alt=""
-                w={32}
-                h={32}
-                tr={true}
-              />
-            </div>
+            <Avatar img={popup.otherUser.img} size={32} />
             {popup.minimized && popup.unread > 0 && (
               <div className="absolute -top-1 -right-1 w-4 h-4 bg-iconBlue rounded-full flex items-center justify-center text-[10px] font-bold">
                 {popup.unread > 9 ? "9+" : popup.unread}
@@ -221,18 +213,8 @@ export default function ChatPopup({
                 className={`flex items-end gap-1.5 ${isMe ? "flex-row-reverse" : "flex-row"} ${isFirst ? "mt-2" : "mt-0.5"}`}
               >
                 {!isMe && (
-                  <div className="w-6 h-6 rounded-full overflow-hidden shrink-0 mb-0.5">
-                    {isFirst ? (
-                      <Image
-                        path={popup.otherUser.img || "general/noAvatar.png"}
-                        alt=""
-                        w={24}
-                        h={24}
-                        tr={true}
-                      />
-                    ) : (
-                      <div className="w-6 h-6" />
-                    )}
+                  <div className="w-6 h-6 shrink-0 mb-0.5">
+                    {isFirst && <Avatar img={popup.otherUser.img} size={24} />}
                   </div>
                 )}
                 <div className={`flex flex-col gap-0.5 max-w-[75%] ${isMe ? "items-end" : "items-start"}`}>

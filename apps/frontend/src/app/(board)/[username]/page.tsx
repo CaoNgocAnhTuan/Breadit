@@ -114,7 +114,7 @@ const UserPage = async ({
             <div className="relative w-full">
               <div className="w-full aspect-[3/1] relative">
                 <Image
-                  path={user.cover || "general/noCover.png"}
+                  path={user.cover || "general/noCover.webp"}
                   alt=""
                   w={600}
                   h={200}

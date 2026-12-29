@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback, forwardRef, useImperativeHandle } from "react";
-import Image from "./Image";
+import Avatar from "./Avatar";
 import { api } from "@/lib/api";
 
 type FollowingUser = {
@@ -182,15 +182,7 @@ const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(
                   idx === selectedIdx ? "bg-white/10" : "hover:bg-white/5"
                 }`}
               >
-                <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
-                  <Image
-                    path={user.img || "general/noAvatar.png"}
-                    alt={user.username}
-                    w={32}
-                    h={32}
-                    tr
-                  />
-                </div>
+                <Avatar img={user.img} size={32} alt={user.username} />
                 <div className="min-w-0">
                   <p className="font-semibold text-sm leading-tight truncate">
                     {user.displayName ?? user.username}

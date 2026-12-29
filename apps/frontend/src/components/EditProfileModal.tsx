@@ -97,7 +97,7 @@ export default function EditProfileModal({
   });
 
   const currentAvatar = avatarPreview ?? resolveImgSrc(user.img, "general/noAvatar.png");
-  const currentCover = coverPreview ?? resolveImgSrc(user.cover, "general/noCover.png");
+  const currentCover = coverPreview ?? resolveImgSrc(user.cover, "general/noCover.webp");
 
   return (
     <Modal label="Edit profile" onClose={onClose}>

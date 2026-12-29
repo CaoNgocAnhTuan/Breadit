@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Image from "./Image";
+import Avatar from "./Avatar";
 import Video from "./Video";
 import MediaViewer from "./MediaViewer";
 import TypingDots from "./TypingDots";
@@ -229,18 +230,8 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
             >
               {/* other user avatar slot */}
               {!isMe && (
-                <div className="w-7 h-7 rounded-full overflow-hidden shrink-0 mb-0.5">
-                  {msg.showAvatar ? (
-                    <Image
-                      path={otherUser.img || "general/noAvatar.png"}
-                      alt=""
-                      w={28}
-                      h={28}
-                      tr={true}
-                    />
-                  ) : (
-                    <div className="w-7 h-7" />
-                  )}
+                <div className="w-7 h-7 shrink-0 mb-0.5">
+                  {msg.showAvatar && <Avatar img={otherUser.img} size={28} />}
                 </div>
               )}
 

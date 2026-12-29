@@ -6,6 +6,7 @@ import Post from "./Post";
 import RichText from "./RichText";
 import Link from "next/link";
 import Image from "./Image";
+import Avatar from "./Avatar";
 import { format } from "timeago.js";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000";
@@ -29,15 +30,7 @@ function ReplyThread({ comment }: { comment: any }) {
         <div className="flex gap-3 px-4 pt-3 pb-0">
           <div className="flex flex-col items-center flex-shrink-0">
             <Link href={`/${post.user.username}`}>
-              <div className="w-8 h-8 rounded-full overflow-hidden">
-                <Image
-                  path={post.user.img || "general/noAvatar.png"}
-                  alt={post.user.username}
-                  w={32}
-                  h={32}
-                  tr
-                />
-              </div>
+              <Avatar img={post.user.img} size={32} alt={post.user.username} />
             </Link>
             <div className="w-0.5 flex-1 min-h-[16px] bg-borderGray mt-1" />
           </div>
