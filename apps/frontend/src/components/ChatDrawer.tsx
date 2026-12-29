@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import Image from "./Image";
+import LoadError from "./LoadError";
 import NewConversationModal from "./NewConversationModal";
-import { api } from "@/lib/api";
+import { api, jsonOrThrow } from "@/lib/api";
 import type { ConversationListItem, MessageItem } from "@breadit/shared";
 
 type ConversationsPage = {
@@ -46,7 +47,7 @@ type Props = {
 const fetchConversations = async (cursor?: number): Promise<ConversationsPage> => {
   const params = cursor ? `?cursor=${cursor}` : "";
   const res = await api(`/api/conversations${params}`);
-  return res.json();
+  return jsonOrThrow<ConversationsPage>(res);
 };
 
 const timeAgo = (dateStr: string) => {
@@ -68,7 +69,7 @@ export default function ChatDrawer({ open, onClose }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } =
+  const { data, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useInfiniteQuery({
       // V1: not the key of ConversationList (it has server initialData), so the two lists do not share one entry.
       queryKey: ["conversations", "drawer"],
@@ -319,7 +320,15 @@ export default function ChatDrawer({ open, onClose }: Props) {
             </div>
           ) : (
             <div className="py-2">
-              {conversations.length === 0 ? (
+              {!data ? (
+                isError ? (
+                  <LoadError onRetry={() => refetch()} />
+                ) : (
+                  <p className="px-4 py-6 text-sm text-textGray text-center">
+                    Loading…
+                  </p>
+                )
+              ) : conversations.length === 0 ? (
                 <p className="px-4 py-6 text-sm text-textGray text-center">
                   No conversations yet
                 </p>
@@ -383,20 +392,22 @@ export default function ChatDrawer({ open, onClose }: Props) {
                 ))
               )}
 
-              <div className="px-4 py-3">
-                <button
-                  type="button"
-                  onClick={() => fetchNextPage()}
-                  disabled={!hasNextPage || isFetchingNextPage}
-                  className="w-full py-2 rounded-xl border border-borderGray text-sm text-textGray hover:text-white hover:bg-[#181818] disabled:opacity-40 transition-colors"
-                >
-                  {hasNextPage
-                    ? isFetchingNextPage
-                      ? "Loading…"
-                      : "Load more"
-                    : "No more"}
-                </button>
-              </div>
+              {data && (
+                <div className="px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => fetchNextPage()}
+                    disabled={!hasNextPage || isFetchingNextPage}
+                    className="w-full py-2 rounded-xl border border-borderGray text-sm text-textGray hover:text-white hover:bg-[#181818] disabled:opacity-40 transition-colors"
+                  >
+                    {hasNextPage
+                      ? isFetchingNextPage
+                        ? "Loading…"
+                        : "Load more"
+                      : "No more"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -5,9 +5,10 @@ import { useRouter, useParams } from "next/navigation";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import InfiniteScroll from "react-infinite-scroll-component";
 import Image from "./Image";
+import LoadError from "./LoadError";
 import NewConversationModal from "./NewConversationModal";
 import { socket } from "@/socket";
-import { api } from "@/lib/api";
+import { api, jsonOrThrow } from "@/lib/api";
 import { useSession } from "@/providers/SessionProvider";
 import type { ConversationListItem, MessageItem } from "@breadit/shared";
 
@@ -17,13 +18,14 @@ type ConversationsPage = {
 };
 
 type Props = {
-  initialData: ConversationsPage;
+  // Missing when the server could not load the list: then the browser loads it.
+  initialData?: ConversationsPage;
 };
 
 const fetchConversations = async (cursor?: number): Promise<ConversationsPage> => {
   const params = cursor ? `?cursor=${cursor}` : "";
   const res = await api(`/api/conversations${params}`);
-  return res.json();
+  return jsonOrThrow<ConversationsPage>(res);
 };
 
 const timeAgo = (dateStr: string) => {
@@ -43,11 +45,11 @@ const ConversationList = ({ initialData }: Props) => {
   const queryClient = useQueryClient();
   const [showModal, setShowModal] = useState(false);
 
-  const { data, hasNextPage, fetchNextPage } = useInfiniteQuery({
+  const { data, isError, refetch, hasNextPage, fetchNextPage } = useInfiniteQuery({
     queryKey: ["conversations"],
     queryFn: ({ pageParam }) => fetchConversations(pageParam as number | undefined),
     initialPageParam: undefined as number | undefined,
-    initialData: { pages: [initialData], pageParams: [undefined] },
+    initialData: initialData && { pages: [initialData], pageParams: [undefined] },
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
@@ -136,7 +138,13 @@ const ConversationList = ({ initialData }: Props) => {
           loader={<p className="text-center text-textGray text-sm py-2">Loading…</p>}
           scrollableTarget="conversation-scroll"
         >
-          {allConversations.length === 0 ? (
+          {!data ? (
+            isError ? (
+              <LoadError onRetry={() => refetch()} />
+            ) : (
+              <p className="text-center text-textGray text-sm py-8">Loading…</p>
+            )
+          ) : allConversations.length === 0 ? (
             <p className="text-center text-textGray text-sm py-8 px-4">
               No conversations yet
             </p>

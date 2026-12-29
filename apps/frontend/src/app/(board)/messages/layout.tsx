@@ -12,9 +12,8 @@ export default async function MessagesLayout({
   if (!session) redirect("/sign-in");
 
   const res = await serverFetch("/api/conversations");
-  const initialData = res.ok
-    ? await res.json()
-    : { items: [], nextCursor: null };
+  // An empty list here would read as "no conversations". With nothing, the browser loads the list.
+  const initialData = res.ok ? await res.json() : undefined;
 
   return (
     <MessagesShell list={<ConversationList initialData={initialData} />}>

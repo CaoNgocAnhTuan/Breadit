@@ -5,14 +5,15 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { useRouter } from "next/navigation";
 import { format } from "timeago.js";
 import Image from "./Image";
-import { api } from "@/lib/api";
+import LoadError from "./LoadError";
+import { api, jsonOrThrow } from "@/lib/api";
 import type { NotificationItem } from "@breadit/shared";
 
 type NotifPage = { items: NotificationItem[]; nextCursor: number | null; total: number };
 
 const fetchNotifications = async (cursor: number): Promise<NotifPage> => {
   const res = await api(`/api/notifications?cursor=${cursor}`);
-  return res.json();
+  return jsonOrThrow<NotifPage>(res);
 };
 
 function notifText(type: NotificationItem["type"]): string {
@@ -36,15 +37,16 @@ function notifLink(n: NotificationItem): string {
   return "/notifications";
 }
 
-const NotificationsFeed = ({ initialData }: { initialData: NotifPage }) => {
+// `initialData` is missing when the server could not load the list: then the browser loads it.
+const NotificationsFeed = ({ initialData }: { initialData?: NotifPage }) => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data, hasNextPage, fetchNextPage } = useInfiniteQuery({
+  const { data, isError, refetch, hasNextPage, fetchNextPage } = useInfiniteQuery({
     queryKey: ["notifications"],
     queryFn: ({ pageParam }) => fetchNotifications(pageParam as number),
     initialPageParam: 1,
-    initialData: { pages: [initialData], pageParams: [1] },
+    initialData: initialData && { pages: [initialData], pageParams: [1] },
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
@@ -66,7 +68,15 @@ const NotificationsFeed = ({ initialData }: { initialData: NotifPage }) => {
     router.push(notifLink(n));
   };
 
-  const allItems = data?.pages.flatMap((p) => p.items) ?? [];
+  if (!data) {
+    return isError ? (
+      <LoadError onRetry={() => refetch()} />
+    ) : (
+      <p className="text-center text-textGray py-10">Loading…</p>
+    );
+  }
+
+  const allItems = data.pages.flatMap((p) => p.items);
 
   return (
     <div>

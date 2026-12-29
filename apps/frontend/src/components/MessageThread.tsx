@@ -10,7 +10,7 @@ import TypingDots from "./TypingDots";
 import LocalTime from "./LocalTime";
 import { useTypingIndicator } from "@/hooks/useTypingIndicator";
 import { socket } from "@/socket";
-import { api, apiMultipart } from "@/lib/api";
+import { api, apiMultipart, jsonOrThrow } from "@/lib/api";
 import { useSession } from "@/providers/SessionProvider";
 import type { MessageItem } from "@breadit/shared";
 
@@ -24,7 +24,7 @@ const isVideo = (url: string) =>
 const fetchMessages = async (id: number, cursor?: number): Promise<MessagesPage> => {
   const q = cursor ? `?cursor=${cursor}` : "";
   const res = await api(`/api/conversations/${id}/messages${q}`);
-  return res.json();
+  return jsonOrThrow<MessagesPage>(res);
 };
 
 // ── pending-file entry ──────────────────────────────────────────────────────
@@ -72,6 +72,8 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
     initialPageParam: undefined as number | undefined,
     initialData: { pages: [initialData], pageParams: [undefined] },
     getNextPageParam: (p) => p.nextCursor ?? undefined,
+    // A message can arrive while the user is away from the thread. So it is always checked again.
+    staleTime: 0,
   });
 
   const allMessages = data?.pages.slice().reverse().flatMap((p) => p.items) ?? [];

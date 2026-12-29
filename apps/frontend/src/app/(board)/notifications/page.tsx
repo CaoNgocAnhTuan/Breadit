@@ -9,9 +9,7 @@ export default async function NotificationsPage() {
   if (!session) redirect("/sign-in");
 
   const res = await serverFetch("/api/notifications?cursor=1");
-  const data = res.ok
-    ? await res.json()
-    : { items: [], nextCursor: null, total: 0 };
+  const data = res.ok ? await res.json() : undefined;
 
   return (
     <div>

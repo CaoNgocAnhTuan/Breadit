@@ -3,6 +3,7 @@
 import { useSession } from "@/providers/SessionProvider";
 import { api, apiMultipart, apiMultipartWithMethod } from "@/lib/api";
 import Image from "./Image";
+import LoadError from "./LoadError";
 import RichText from "./RichText";
 import MentionInput, { type MentionInputHandle } from "./MentionInput";
 import { Comment as CommentType } from "@breadit/shared";
@@ -596,7 +597,7 @@ const Comments = ({ postId }: { postId: number }) => {
   const [sort, setSort] = useState<SortMode>("relevant");
   const queryClient = useQueryClient();
 
-  const { data: comments = [], isLoading } = useQuery({
+  const { data: comments, isError, refetch } = useQuery({
     queryKey: ["comments", postId, sort],
     queryFn: async () => {
       const res = await fetch(
@@ -721,10 +722,14 @@ const Comments = ({ postId }: { postId: number }) => {
 
       {/* Comments list */}
       <div className="px-4 py-2">
-        {isLoading ? (
-          <p className="text-textGray text-sm py-4 text-center">
-            Loading comments...
-          </p>
+        {!comments ? (
+          isError ? (
+            <LoadError text="Could not load comments." onRetry={() => refetch()} />
+          ) : (
+            <p className="text-textGray text-sm py-4 text-center">
+              Loading comments...
+            </p>
+          )
         ) : comments.length === 0 ? (
           <p className="text-textGray text-sm py-4 text-center">
             No comments yet. Be the first to comment!
