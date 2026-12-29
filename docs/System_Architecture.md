@@ -144,13 +144,16 @@ Three rules hold the picture together (implementation-plan §1):
 
 ### 4.1 Frontend (`apps/frontend`)
 
-Unchanged from the pre-thesis, except the feed toggle.
+The two ways to fetch data are unchanged from the pre-thesis. The feed toggle is new, and task `p10-frontend-fixes` (2026-12-30) rebuilt the live updates, the lists and the windows.
 
 - **Server components** call the backend with `serverFetch()` / `getSession()` (`src/lib/session.ts`) on `BACKEND_INTERNAL_URL` and forward the `breadit_session` cookie by hand.
 - **Client components** call `api()` / `apiMultipart()` (`src/lib/api.ts`) on `NEXT_PUBLIC_BACKEND_URL` with `credentials: 'include'`. TanStack Query handles infinite scroll and optimistic updates.
 - **`middleware.ts`** only checks that the session cookie exists. The backend does the real check.
 - **Feed toggle** ✅ (task 8). On the For You tab, three links ("Chronological", "Engagement", "Social") set `?algo=`. `app/(board)/page.tsx` whitelists `algo` (only when `feed` is not set), and `Feed.tsx` / `InfiniteFeed.tsx` put it in the request and the query key, so each option has its own cache entry. "For you" with no `algo` shows the default feed.
 - **Community compose box** ✅ (task 8, D1). A community page shows the compose box only to members. Joining refreshes the page, so the box appears at once.
+- **One place for live events.** `LiveUpdates.tsx` is the only listener for `newMessage` and `getNotification`. It writes into the TanStack Query cache, and the badges, the lists, the thread and the chat popups read from there. After a dropped connection it loads the messages, the conversations and the unread counts again.
+- **Loaded data stays fresh for 10 s** (`QueryProvider.tsx`), the same time as a feed page in the Redis cache. A like is written into the loaded feeds (`lib/postCache.ts`), so it stays after a tab change. The server cache is not cleared by a like.
+- **Shared parts.** `InfiniteList.tsx` loads the next page when the end of a list is visible. `Modal.tsx` (on the browser's `<dialog>`) is the base of every window. `MessageComposer.tsx` is the message box of the thread and of the popup.
 
 ### 4.2 Backend (`apps/backend`)
 
@@ -463,7 +466,7 @@ Breadit/
 │   │   │   ├── admin-console/        # admin pages, separate layout
 │   │   │   └── sign-in/ sign-up/ verify/ forgot-password/ reset/
 │   │   ├── src/components/           # UI · Feed.tsx and InfiniteFeed.tsx carry `algo` in the request and the query key
-│   │   ├── src/lib/                  # api.ts (client fetch) · session.ts (serverFetch, getSession)
+│   │   ├── src/lib/                  # api.ts (client fetch) · session.ts (serverFetch, getSession) · messageCache.ts and postCache.ts (changes to loaded data)
 │   │   ├── src/middleware.ts         # sends to /sign-in when the session cookie is missing
 │   │   └── src/socket.ts             # Socket.IO client singleton
 │   │

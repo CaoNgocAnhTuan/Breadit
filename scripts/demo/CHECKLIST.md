@@ -36,7 +36,7 @@ If `start` prints other users, use those. The steps are the same.
 3. **Explore.** In A, click **Explore** in the left bar.
    - Expected: 10 posts, the newest dated within the last day (the data is rebased to the start time).
 
-4. **A live direct message.** In B, open the profile of the long user (`http://localhost:3000/u0000000064`) and click the message icon. B opens the new conversation. In A, open **Messages**: the conversation is in the list. Open it. In B, type a few letters, then send the text.
+4. **A live direct message.** In B, open the profile of the long user (`http://localhost:3000/u0000000064`) and click the message icon. B opens the new conversation. In A, open **Messages**: the conversation is in the list. Open it. In B, type a few letters, then press Enter to send the text.
    - Expected: in A the typing dots show while B types, and the message shows without a reload.
 
 5. **A live notification.** In B, on the profile of the long user, click the heart of the first post. Watch the **Notifications** item in A's left bar.

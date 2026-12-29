@@ -169,7 +169,7 @@ Bước này cho thấy feed Social dùng ngay hành vi mới của user. Nó c�
 
 1. Ở B, bấm **Messages** ở thanh bên trái. Bấm **+** (New message), gõ `u0000000064`, rồi bấm **User 64**.
 2. Ở A, bấm **Messages**, rồi bấm vào cuộc trò chuyện với **User 787**.
-3. Ở B, gõ tin nhắn chậm, rồi gửi bằng nút mũi tên.
+3. Ở B, gõ tin nhắn chậm, rồi bấm Enter (hoặc nút mũi tên) để gửi.
 
 **Sẽ thấy:** ở A hiện dấu ba chấm "đang gõ" khi B gõ. Sau đó tin nhắn hiện ra mà không cần tải lại trang.
 

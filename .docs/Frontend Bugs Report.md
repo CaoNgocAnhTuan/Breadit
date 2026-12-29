@@ -1,8 +1,8 @@
 # Frontend Bugs Report
 
-2026-12-29 · branch `test-app` · investigated at commit `d2d8cd5` · status: **round 1 is fixed and checked (11 findings), 27 are open**
+2026-12-29 · branch `test-app` · investigated at commit `d2d8cd5` · status: **37 of 39 findings are fixed and checked, 2 are open (FE-F15, FE-F18)**
 
-All frontend problems found after the demo of 2026-12-28, where the layout broke when the window changed size and some actions felt slow. The investigation gave **35 findings: 13 High, 17 Medium, 5 Low**. The work on round 1 added 3 more (FE-F15 to FE-F17), so the list has 38.
+All frontend problems found after the demo of 2026-12-28, where the layout broke when the window changed size and some actions felt slow. The investigation gave **35 findings: 13 High, 17 Medium, 5 Low**. The fixing added 4 more (FE-F15 to FE-F18), so the list has 39. Round 1 was fixed on 2026-12-29, rounds 2 and 3 on 2026-12-29 and 2026-12-30 (task `p10-frontend-fixes`).
 
 The text of section 4 describes the bugs **before** the fixes, with the line numbers of commit `d2d8cd5`. A fixed finding has a line that starts with **Fixed**.
 
@@ -35,34 +35,35 @@ Effort: **XS** under 30 min, **S** under 2 hours, **M** half a day. The round is
 | FE-S1 | The demo runs on the dev server | High | S | 1 | **fixed** `70790bd` | – |
 | FE-F1 | Old user's private messages after an account switch | High | S | 1 | **fixed** `340e9e0` | – |
 | FE-F2 | "Load older messages" repeats messages (backend) | High | XS | 1 | **fixed** `1198b7d` | – |
-| FE-F3 | Message and notification badges are wrong | High | M | 2 | open | |
-| FE-F4 | Endless lists stop on a tall window | High | S | 2 | open | |
-| FE-F5 | Bookmarks shows 3 posts, and deleted ones too (part backend) | High | S | 2 | open | |
-| FE-R8 | Search and two feed tabs missing when narrow | Medium | S | 3 | open | |
-| FE-R9 | Compose window is off centre and does not close | Medium | S | 3 | open | |
-| FE-R10 | Image editor too big for the window | Medium | S | 3 | open | |
-| FE-R11 | Profile buttons cover the bio | Medium | S | 3 | open | |
-| FE-R12 | Long words and deep replies push the page wide | Medium | S | 3 | open | |
-| FE-R13 | Default avatar looks like a half circle | Medium | XS | 3 | open | |
-| FE-R14 | Chat popups and drawer go off screen | Medium | S | 3 | open | |
-| FE-S2 | A click gives no feedback while loading | Medium | S–M | 2 | open | |
-| FE-S3 | Too many repeated requests (part backend) | Medium | XS–S | 2 | open | |
-| FE-S4 | Posts jump when a picture loads | Medium | S | 3 | open | |
-| FE-F6 | A like seems to vanish (part backend) | Medium | S–M | 2 | open | |
-| FE-F7 | The 404 page turns the app white | Medium | XS | 3 | open | |
-| FE-F8 | One failed request breaks a whole page | Medium | XS–S | 2 | open | |
-| FE-F9 | Failed actions show no error | Medium | S | 2 | open | |
+| FE-F3 | Message and notification badges are wrong | High | M | 2 | **fixed** `851f7c3` | – |
+| FE-F4 | Endless lists stop on a tall window | High | S | 2 | **fixed** `e17fdd7` | – |
+| FE-F5 | Bookmarks shows 3 posts, and deleted ones too (part backend) | High | S | 2 | **fixed** `7c9d42a`, `e17fdd7` | – |
+| FE-R8 | Search and two feed tabs missing when narrow | Medium | S | 3 | **fixed** `e7146c0` | – |
+| FE-R9 | Compose window is off centre and does not close | Medium | S | 3 | **fixed** `8397937` | – |
+| FE-R10 | Image editor too big for the window | Medium | S | 3 | **fixed** `8397937` | – |
+| FE-R11 | Profile buttons cover the bio | Medium | S | 3 | **fixed** `58ab0c4` | – |
+| FE-R12 | Long words and deep replies push the page wide | Medium | S | 3 | **fixed** `58ab0c4` | – |
+| FE-R13 | Default avatar looks like a half circle | Medium | XS | 3 | **fixed** `d2fbd0b` | – |
+| FE-R14 | Chat popups and drawer go off screen | Medium | S | 3 | **fixed** `58ab0c4` | – |
+| FE-S2 | A click gives no feedback while loading | Medium | S–M | 2 | **fixed** `1532739`, `488d908` | – |
+| FE-S3 | Too many repeated requests (part backend) | Medium | XS–S | 2 | **fixed** `7c9d42a`, `a14ad82` | – |
+| FE-S4 | Posts jump when a picture loads | Medium | S | 3 | **fixed** `d2fbd0b` | – |
+| FE-F6 | A like seems to vanish (part backend) | Medium | S–M | 2 | **fixed** `85da80a` | – |
+| FE-F7 | The 404 page turns the app white | Medium | XS | 3 | **fixed** `851cd40` | – |
+| FE-F8 | One failed request breaks a whole page | Medium | XS–S | 2 | **fixed** `a14ad82` | – |
+| FE-F9 | Failed actions show no error | Medium | S | 2 | **fixed** `97cf8f3`, `1532739` | – |
 | FE-F10 | React errors, shown as a red "Issues" badge in dev | Medium | XS–S | 1 | **fixed** `276a6a7` | – |
-| FE-F11 | Typing dots stop after a network drop | Medium | S | 3 | open | |
-| FE-F12 | Old data stays after edit or delete | Medium | S | 3 | open | |
-| FE-R15 | Sign-in pages stick to the left when narrow | Low | S | 3 | open | |
-| FE-S5 | Default cover picture is 10 MB | Low | XS | 3 | open | |
-| FE-S6 | Typing is slow in a very long thread | Low | S | 3 | open | |
-| FE-F13 | Esc does not close most windows | Low | S–M | 3 | open | |
-| FE-F14 | Controls that do nothing | Low | XS–S | 3 | open | |
+| FE-F11 | Typing dots stop after a network drop | Medium | S | 3 | **fixed** `851f7c3` | – |
+| FE-F12 | Old data stays after edit or delete | Medium | S | 3 | **fixed** `7805e21` | – |
+| FE-R15 | Sign-in pages stick to the left when narrow | Low | S | 3 | **fixed** `851cd40` | – |
+| FE-S5 | Default cover picture is 10 MB | Low | XS | 3 | **fixed** `d2fbd0b` | – |
+| FE-S6 | Typing is slow in a very long thread | Low | S | 3 | **fixed** `97cf8f3` | – |
+| FE-F13 | Esc does not close most windows | Low | S–M | 3 | **fixed** `8397937` | – |
+| FE-F14 | Controls that do nothing | Low | XS–S | 3 | **fixed** `e7146c0`, `97cf8f3` | – |
 | FE-F15 | A rare React error on a production page when the computer is busy (new) | Low | not known | 3 | open | |
-| FE-F16 | ⌘ or Ctrl + Enter in the chat popup sends the message twice (new) | Medium | XS | 2 | open | |
-| FE-F17 | The date on a post page can raise a React error in Docker (new) | Low | XS | 3 | open | |
+| FE-F16 | ⌘ or Ctrl + Enter in the chat popup sends the message twice (new) | Medium | XS | 2 | **fixed** `97cf8f3` | – |
+| FE-F17 | The date on a post page can raise a React error in Docker (new) | Low | XS | 3 | **fixed** `851cd40` | – |
+| FE-F18 | Replies under the fifth level are saved but never shown (new, part backend) | Medium | S | – | open | |
 
 ## 3. How it was tested
 
@@ -158,112 +159,153 @@ File paths below start at `apps/frontend/src/` unless they say `apps/backend`.
 - **Cause:** each badge keeps its own counter and adds 1 for every event (`components/MessagesBadge.tsx`, `ChatToggleButton.tsx`, `Notification.tsx`). `ConversationList.tsx` updates only the conversations it already has.
 - **Fix:** keep the counts in one place (React Query), mark a message as read when its thread is open, and reload the list for an unknown conversation.
 - [Screenshot](frontend-bugs-img/fe-f3-badge-while-reading.png)
+- **Fixed.** The badge and the dot stay at 0 while the thread is open. With two unread conversations, opening one takes the badge from 2 to 1. Notifications go 3, 2, 0. A new conversation comes to the top of an open list. All of it is the same after a reload.
 
 **FE-F4. Endless lists stop on a tall window.**
 - **See it:** open the followers page of a user with 77 followers at a height of 900 px or more. It shows 10, and there is no way to load more. A profile stops at 3 posts at 1300 px.
 - **Cause:** `react-infinite-scroll-component` waits for a scroll. When the first page fits in the window, nothing can scroll (`components/UserList.tsx:54`, `ProfileTabFeed.tsx:165`).
 - **Fix:** load more when the end of the list is visible (IntersectionObserver), in one shared component.
 - [Screenshot](frontend-bugs-img/fe-f4-followers-stuck-1080.png)
+- **Fixed.** All 77 followers and all posts of a profile are reached on a tall window. When a page fails, the list shows "Try again" and does not ask again by itself. One component (`InfiniteList`) now does this for every list, and `react-infinite-scroll-component` is removed.
 
 **FE-F5. Bookmarks shows only 3 posts.** Part backend.
 - **See it:** save 8 posts and open Bookmarks. It shows 3, with no way to load more. A deleted post stays in the list and opens a 404 page.
 - **Cause:** `app/(board)/bookmarks/page.tsx` loads only page 1. `getSavedPosts` in `apps/backend/src/users/users.service.ts` has 3 posts per page and does not leave out deleted posts.
 - **Fix:** use the endless list here too, 10 posts per page, and filter on `deletedAt`.
+- **Fixed.** With 12 saved posts and one deleted, the list reaches the other 11. Posts of a blocked user, or of a user who blocked you, are hidden too. Five new integration tests cover it; all failed before the fix.
 
 ### 4.2 Medium: layout
 
 **FE-R8. Search and two feed tabs missing when narrow.** Below 988 px there is no search box, no suggestions and no chat button. Below 690 px the Following and Communities tabs are hidden.
 - **Cause:** the right column is hidden, `/search` has no box of its own, and the tabs are `hidden md:flex` (`app/(board)/page.tsx`).
 - **Fix:** put a search box on `/search` and link it from the left bar. Let the tabs scroll sideways.
+- **Fixed.** Below 988 px, Explore and `/search` have a search box. All four tabs can be reached from 320 px, and at 375 px they fit without a scroll. The suggestions and the chat button still need 988 px.
 
 **FE-R9. Compose window.** It is 88 px too far right at 1440 px, and the left bar stays bright above it. It stays open after posting and when you click Notifications, and it ignores Esc.
 - **Cause:** `app/(board)/@modal/(.)compose/post/page.tsx:10` is `absolute w-screen z-20`, there is no catch-all page in `@modal`, and `Share.tsx` does not tell the window that the post is done.
 - **Fix:** `fixed inset-0` with a higher z-index, add the catch-all page, close after posting.
 - [Screenshot](frontend-bugs-img/fe-r9-compose-stays-open.png)
+- **Fixed.** The window covers the page and is centred at 375, 690 and 1440 px. Esc, X, a post and a page change close it, and the feed keeps its place.
 
 **FE-R10. Image editor too big.** It is always 696 px wide and 796 px high. At a height of 600 px the Save button is off screen.
 - **Cause:** a fixed 600 x 600 picture box plus padding (`components/ImageEditor.tsx`).
 - **Fix:** limit the size to the window, let it scroll, raise the z-index.
 - [Screenshot](frontend-bugs-img/fe-r10-image-editor-h600.png)
+- **Fixed.** At 375 x 600 and 1440 x 600 the editor is inside the window, Save and Close are visible, and the settings can be scrolled to.
 
 **FE-R11. Profile buttons cover the bio.** This happens at every width. The content also jumps down 137 px on each load, and the cover does not fill the column at 690–987 px.
 - **Cause:** a `-5rem` margin and an avatar that is both `relative` and `absolute` (`app/(board)/[username]/page.tsx:115-154`).
 - **Fix:** rebuild this block.
 - [Screenshot](frontend-bugs-img/fe-r11-profile-1440.png)
+- **Fixed.** On the own profile and on another one, at 375, 690, 988 and 1440 px, nothing covers the text and the cover fills the column. The layout shift is 0 (0.022 before).
 
 **FE-R12. Long words and deep replies push the page wide.** A long word or link makes the page 364 px too wide at 768 px. A comment thread of seven levels is 101 px too wide at 375 px.
 - **Cause:** no `min-w-0` or `break-words` on the text columns of `Post.tsx` and `Share.tsx` and on parts of `Comments.tsx`. Each reply level adds the same indent.
 - **Fix:** add both classes, and make the indent smaller on a narrow window.
 - [Screenshot](frontend-bugs-img/fe-r12-long-word-768.png)
+- **Fixed.** A word of 150 letters and replies down to the deepest level shown give no sideways overflow from 320 to 1440 px. Message bubbles had the same problem and are fixed too.
 
 **FE-R13. Default avatar looks like a half circle** in suggestions, comments, Connect, the admin table and the chat popup.
 - **Cause:** `public/general/noAvatar.png` is 1024 x 576, not square, and these places do not use `object-cover`.
 - **Fix:** a square picture, plus `object-cover`.
+- **Fixed.** The picture is square, and every default avatar is a full circle in the 10 views checked.
 
 **FE-R14. Chat popups and drawer go off screen.** Two popups go 68 px past the left edge at 600 px. With many conversations, the top of the drawer (search and close) is off screen at a height of 720 px or less.
 - **Cause:** always up to 3 popups of 320 px (`ChatPopupManager.tsx:20`), and a drawer body of up to 520 px (`ChatDrawer.tsx:239`).
 - **Fix:** choose the number of popups by the window width, and the drawer height by the window height.
 - [Screenshot](frontend-bugs-img/fe-r14-chat-drawer-h600.png)
+- **Fixed.** One popup shows below 690 px, two from 690 and three from 1078. One that does not fit is hidden, and what was typed in it stays. The drawer with 14 conversations fits a height of 500 px.
 
 ### 4.3 Medium: slow or jumping
 
 **FE-S2. A click gives no feedback while loading.** With an answer 1.5 s late, nothing on the page had changed 1 s after the click. The chat drawer also shows its "empty" text while it is still loading.
 - **Cause:** there is no `loading.tsx` in the app, and the tabs show no waiting state.
 - **Fix:** loading skeletons per page, and a waiting state on the tabs. `loading.tsx` does not run when only `?algo=` changes, so the tabs need their own solution.
+- **Fixed.** With an answer 1.5 s late, the clicked menu link or tab is dimmed within 200 ms. A conversation and the admin pages show a skeleton. **Limit:** a click on a post or a name shows nothing until the page is there. A skeleton for all pages was built and then removed, because it made FE-F15 more frequent (the author decided on 2026-12-30).
 
 **FE-S3. Too many repeated requests.** Part backend. The first feed page is loaded by the server and again by the browser. Going back to a feed with 16 loaded pages sends 17 requests, one after another.
 - **Cause:** `QueryProvider` sets no `staleTime`, and `InfiniteFeed.tsx` has `refetchOnMount: true`. A profile page has only 3 posts (`POST_LIMIT` in `apps/backend/src/users/users.service.ts`).
 - **Fix:** `staleTime` of 30–60 s, no refetch on window focus, 10 posts per page.
+- **Fixed.** The browser no longer asks for the first page again. Going back to a feed of 160 posts within 10 s sends no request. A profile page has 10 posts.
 
 **FE-S4. Posts jump when a picture loads.** A 16:9 picture moved the content by 246 px.
 - **Cause:** each picture first takes a 600 x 600 square (`Post.tsx:223-231`).
 - **Fix:** a box with a fixed shape, or save the real size of the picture.
+- **Fixed.** One picture now has a 16:9 box, so nothing moves while it loads. A tall picture is cut in the feed, and a click shows all of it. A post with **two** pictures still moves (section 4.7).
 
 ### 4.4 Medium: wrong behavior
 
 **FE-F6. A like seems to vanish.** Part backend. Like a post, change the tab and come back within 10 s: the heart is empty. A second click then removes the like.
 - **Cause:** a like does not clear the 10 s feed cache (`interactions.service.ts`), and `PostInteractions.tsx` copies the counts only once.
 - **Fix:** update the saved feed data on a like, and read the counts from it.
+- **Fixed.** The like stays after a tab change, and one more click removes it once. The fix is in the browser only. The server cache stays as it was, because the thesis says that a like does not clear it.
 
 **FE-F7. The 404 page turns the app white** when the computer uses a light theme. White text and icons disappear.
 - **Cause:** there is no `not-found.tsx`, so Next.js shows its own page.
 - **Fix:** add one.
 - [Screenshot](frontend-bugs-img/fe-f7-404-white.png)
+- **Fixed.** Our own dark "Page not found" shows with the light theme on, with a link to Home, for a wrong address, post or community.
 
 **FE-F8. One failed request breaks a whole page.** One 429 or 500 answer replaces an open thread with "Something went wrong". When comments fail to load, the page says "No comments yet".
 - **Cause:** no `res.ok` check in `NotificationsFeed.tsx`, `ConversationList.tsx`, `ChatDrawer.tsx` and `MessageThread.tsx`. `Comments.tsx` ignores the error. This is the old bug B4, still there in these files.
 - **Fix:** use the existing `jsonOrThrow`, and show the error.
+- **Fixed.** A 429 or a 500 on the thread, the list, the drawer, the comments or the notifications leaves the loaded content on the page. With nothing loaded, an error text shows.
 
 **FE-F9. Failed actions show no error.** A message that fails is lost. After a network drop the Send button stays off. Sign-in without a network hangs on "Signing in…". Too many logins show "Invalid email or password".
 - **Cause:** `handleSend` in `MessageThread.tsx` and `ChatPopup.tsx` empties the box first and has no error path. The sign-in page shows one text for every error.
 - **Fix:** keep the text when sending fails, show the error, and always switch the button on again.
+- **Fixed.** A message that fails stays in the box with "Could not send. Try again.", and Send works again. The sign-in page has its own text for no network, for a wrong password and for too many tries.
 
 **FE-F10. React errors.** In dev they show as a red "Issues" badge at the bottom left, which is visible in a demo.
 - **Cause:** a button inside a button in `ChatPopup.tsx`. With Chrome in Vietnamese, the browser writes dates in another format than the server (`MessageThread.tsx:23`, `UserTable.tsx:98`, `ReportTable.tsx:73`).
 - **Fix:** two separate buttons, and one fixed date format.
-- **Fixed.** No React error on 7 pages (3 loads each) on the dev server with Chrome in Vietnamese, and none from the chat popup. Two rarer cases stay open: FE-F15 and FE-F17.
+- **Fixed.** No React error on 7 pages (3 loads each) on the dev server with Chrome in Vietnamese, and none from the chat popup. Two rarer cases were left: FE-F17 (fixed in round 3) and FE-F15 (open).
 
 **FE-F11. Typing dots stop after a network drop.** Messages sent during the drop do not appear in the open thread. New ones do.
 - **Cause:** `hooks/useTypingIndicator.ts:21` joins the conversation room only once.
 - **Fix:** join again and reload the thread on every `connect`.
+- **Fixed.** A message sent while the socket was cut for 5 s is in the thread once after the reconnect, and the typing dots work again.
 
 **FE-F12. Old data stays after edit or delete.** After you edit a post on its own page, the old text stays. After you delete it there, you land on the 404 page. Deleting a comment does not lower the count.
 - **Cause:** `EditPostModal.tsx` does not refresh the page, `PostInfo.tsx` refreshes a page that no longer exists, and `Comments.tsx` does not report the change.
 - **Fix:** refresh after an edit, go back after a delete, lower the count.
+- **Fixed.** The new text shows at once, on the page and in the lists. The count goes down by 1 after a deleted comment. After a delete on its own page, the user lands on the feed.
 
 ### 4.5 Low
 
-- **FE-R15.** Sign-in, sign-up, forgot and reset pages stick to the left below 988 px. At 844 x 390 the heading is cut. The buttons under a post are 16–20 px, which is small for a finger.
-- **FE-S5.** "Edit profile" loads `noCover.png`: 3840 x 2160, 10 MB. Use a small file.
-- **FE-S6.** Typing is fine with 30 messages. With 1,344 rows each key took about 360 ms, because `MessageThread.tsx:353-361` goes through all messages once per message. That row count came from the repeats of FE-F2.
-- **FE-F13.** Edit profile, edit post, repost, report and new message ignore Esc, and the page behind most of them still scrolls. One shared window component would fix them all.
-- **FE-F14.** "More" and the footer links go to Home. The GIF, poll, emoji, schedule and location icons and "Drafts" do nothing. Enter sends in the chat popup, but the full thread needs ⌘ or Ctrl + Enter. The footer links are **code only**.
+- **FE-R15.** Sign-in, sign-up, forgot and reset pages stick to the left below 988 px. At 844 x 390 the heading is cut. The buttons under a post are 16–20 px, which is small for a finger. **Fixed.** The five pages (verify too) are centred and not cut at 320, 375, 768 and 844 x 390. The buttons under a post are at least 24 px.
+- **FE-S5.** "Edit profile" loads `noCover.png`: 3840 x 2160, 10 MB. Use a small file. **Fixed.** `noCover.webp` has 49 KB and `noAvatar.png` 87 KB (328 KB before).
+- **FE-S6.** Typing is fine with 30 messages. With 1,344 rows each key took about 360 ms, because `MessageThread.tsx:353-361` goes through all messages once per message. That row count came from the repeats of FE-F2. **Fixed.** With 1,000 messages the median is 6 ms per key, and the slowest key took 24 ms.
+- **FE-F13.** Edit profile, edit post, repost, report and new message ignore Esc, and the page behind most of them still scrolls. One shared window component would fix them all. **Fixed.** All seven windows are built on one `Modal`. Esc closes the top one, and the page behind stays still. The picture viewer does the same. A click outside closes the menu of a post.
+- **FE-F14.** "More" and the footer links go to Home. The GIF, poll, emoji, schedule and location icons and "Drafts" do nothing. Enter sends in the chat popup, but the full thread needs ⌘ or Ctrl + Enter. The footer links are **code only**. **Fixed.** Every control left in the left bar, the compose box and the footer does something. "More", "Drafts", the five icons and the four footer links are removed. Enter sends in the popup and in the thread, and Shift + Enter makes a new line.
 
-### 4.6 New, found while round 1 was fixed and checked
+### 4.6 New, found while the rounds were fixed and checked
 
-- **FE-F15. Low.** On a production page React sometimes reports error 418 and draws the page again. The user sees no difference. It needs a busy computer: under heavy load it happened in 1 of 180 page loads on the old code and in 4 of 180 on the new code, too few to say that one is worse. React starts before the browser has read all of the HTML, and the element it complains about is a different one each time. Why Next.js allows this is not known yet.
-- **FE-F16. Medium, code only.** In `ChatPopup.tsx`, `onKeyDown` has one rule for ⌘ or Ctrl + Enter and one for Enter. ⌘ + Enter matches both, so the message should be sent twice. Fix: return after the first rule.
-- **FE-F17. Low, code only.** `Post.tsx` writes the full date of a post in the local time of the server. In Docker the server runs on UTC, so the browser gets another text. Fix: use `LocalTime.tsx`, made for FE-F10, for this date too.
+- **FE-F15. Low, open.** On a production page React sometimes reports error 418 and draws the page again. In all the loads below the page was right at the end. A short flash is possible. It is a matter of timing: it needs a busy computer or two new browsers at the same moment.
+  - The page skeleton of round 2 made it more frequent, so that skeleton is removed (FE-S2):
+
+    | Loads with the error | Before round 2 | With the skeleton | Now |
+    |---|---|---|---|
+    | Six tabs at once | 0 of 300 | 17 of 300 | 8 of 600 |
+    | Two new browsers open Home at the same moment | 7 of 40 | 1 of 40 | 3 of 30 |
+    | One tab, or one new browser | not measured | 0 of 120 | not measured alone |
+
+  - The numbers of the second row are too small to compare the versions. They show that the error is older than round 2.
+  - **What is known:** the element is mostly in the left bar. Next.js sends the left bar as a separate piece of data, and React may start before it is there. This is a likely cause, not a proven one.
+- **FE-F16. Medium, code only.** In `ChatPopup.tsx`, `onKeyDown` has one rule for ⌘ or Ctrl + Enter and one for Enter. ⌘ + Enter matches both, so the message should be sent twice. Fix: return after the first rule. **Fixed.** Seen in Chrome on the old code first (2 messages saved for ⌘ + Enter and for Ctrl + Enter). Now every way sends one.
+- **FE-F17. Low, code only.** `Post.tsx` writes the full date of a post in the local time of the server. In Docker the server runs on UTC, so the browser gets another text. Fix: use `LocalTime.tsx`, made for FE-F10, for this date too. **Fixed.** With the server on UTC and Chrome on Asia/Ho_Chi_Minh, the page shows the local time, and 15 loads gave no React error.
+- **FE-F18. Medium, part backend, open.** A comment thread shows five levels. The fifth level still has a Reply button, and a reply there is saved and counted, but never shown. A post with 8 levels shows "8" and five comments. **Cause:** `CommentsService` reads four levels of replies under a comment, and the link "Continue this thread" in `Comments.tsx` waits for a sixth level that never comes. **Fix:** no Reply button on the last level, or a page for the rest of the thread.
+
+### 4.7 Small things, seen and not fixed
+
+The agent that wrote the fixes noted these. The main session did not check them again.
+
+- A post with two pictures still moves the page when they load (59 px at 375 px).
+- The "…" button of a post is 16 px, and the buttons of a comment are under 24 px.
+- A message over 1,000 characters fails without a reason. A thread says "not found" when the server cannot load its messages.
+- The notification list is not loaded again after a network drop. The search box shows no picture for a user without one. The legal text on the sign-in pages is blue but is not a link.
+
+**For the author:** the default avatar looks like a picture from a film. Check that you may use it.
 
 ---
 
@@ -282,14 +324,16 @@ File paths below start at `apps/frontend/src/` unless they say `apps/backend`.
 | Times the page froze for 50 ms or more, over 15 scrolled pages | 12 | 0 |
 | Open the chat drawer | 142 ms | 84 ms |
 
-These numbers are from before the fixes. The layout bugs and FE-F1 were the same on both. A production build only removes the waiting.
+These numbers are from before the fixes. On 2026-12-30, after all rounds, the first open on production took 64 ms in the middle case and 113 ms at most (20 pages). The layout bugs and FE-F1 were the same on both. A production build only removes the waiting.
 
 **What is fine:** the typecheck passes, lint has 0 errors and 20 warnings, and `next build` works. Live messages, typing dots, live notifications and the ban with its automatic logout all work. The media viewer, edit post and edit profile fit at every width.
 
-## 6. Proposed order
+## 6. The three rounds
 
 1. **Round 1, what a demo shows (11): done on 2026-12-29.** FE-R1 to FE-R7, FE-S1, FE-F1, FE-F2, FE-F10.
-2. **Round 2, wrong in daily use (9):** FE-F3 to FE-F6, FE-F8, FE-F9, FE-F16, FE-S2, FE-S3.
-3. **Round 3 (18):** the rest.
+2. **Round 2, wrong in daily use (9): done on 2026-12-29.** FE-F3 to FE-F6, FE-F8, FE-F9, FE-F16, FE-S2, FE-S3.
+3. **Round 3 (17 of 18): done on 2026-12-30.** The rest, except FE-F15.
 
-FE-F5, FE-F6 and FE-S3 also change the backend.
+The checks of rounds 2 and 3 are the scripts in [checks/](works/2026-12-29-p10-frontend-fixes/checks/), run in real Chrome on the production demo. Not tried: Windows, and typing Vietnamese with a real keyboard (Telex). Only a simulated one was used.
+
+FE-F5 also changed the backend, and so did the page size of FE-S3.

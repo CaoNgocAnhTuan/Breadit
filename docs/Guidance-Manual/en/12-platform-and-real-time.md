@@ -105,8 +105,13 @@ sequenceDiagram
     MS->>PG: save the message, find the other member (Bob)
     MS->>GW: server.to("bob").emit("newMessage", …)
     GW-->>B: newMessage
+    B->>B: LiveUpdates writes it into the query cache
     B->>B: show the message, update the unread count
 ```
+
+**In the browser, one component listens.** `components/LiveUpdates.tsx` receives `newMessage` and `getNotification` and writes them into the TanStack Query cache. The badges, the conversation list, the open thread and the chat popups all read from that cache, so they always show the same thing. If Bob has the thread open, the browser marks the conversation as read, and the badge stays where it is.
+
+**After a dropped connection**, Bob's browser did not get the events of that time. When the socket is back, `LiveUpdates` loads the messages, the conversations and the unread counts again, and the thread joins its room again, so the typing dots work.
 
 **Why the Redis adapter.** With one backend process, a room lives in its memory. With two or more processes, Bob may be connected to a different one than the one that saved the message. The adapter (`@socket.io/redis-adapter`) sends the event through Redis to every process, so it reaches Bob wherever he is connected.
 
@@ -139,11 +144,11 @@ The feed pages live 10 s, and their key includes `algo`, the `v:user` version an
 
 ## 6. The tests and what each one proves
 
-| Level | Where | Count (2026-11-25) | What it proves |
+| Level | Where | Count (2026-12-30) | What it proves |
 |---|---|---|---|
 | Ranking unit tests | `packages/ranking/src/*.spec.ts` | 85 | Each scorer, the pool rule and the as-of features give the hand-checked values. |
 | Backend unit tests | `apps/backend/src/**/*.spec.ts` | 239 | Services and guards in isolation, e.g. the tuned α and β equal the approved run config, the gateway rules. |
-| Integration tests (IT) | `apps/backend/test/it/` | 182 | The real app on a real Postgres (schema `it_test`) and Redis (database 1): routes, guards, feeds, and the socket (`socket.it-spec.ts`). |
+| Integration tests (IT) | `apps/backend/test/it/` | 188 | The real app on a real Postgres (schema `it_test`) and Redis (database 1): routes, guards, feeds, and the socket (`socket.it-spec.ts`). |
 | Parity test | `npm run test:parity` | 102 tests; 300 of 300 orders, twice | The live feed order equals the harness order for 100 sampled (user, time) pairs, at the feed module and over HTTP. |
 | Eval tests | `npm run verify -w @breadit/eval` | 444 | The generator, the Digg adapter, the harness (golden, leakage, double run), the statistics and the report. |
 | Hook tests | `.claude/hooks/test-hooks.cjs` | 96 (2026-11-19) | The workflow rules: frozen folders, gated code, commits on `test-app`. |

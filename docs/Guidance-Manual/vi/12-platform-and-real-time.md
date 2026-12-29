@@ -105,8 +105,13 @@ sequenceDiagram
     MS->>PG: lưu tin nhắn, tìm thành viên còn lại (Bob)
     MS->>GW: server.to("bob").emit("newMessage", …)
     GW-->>B: newMessage
+    B->>B: LiveUpdates ghi tin vào query cache
     B->>B: hiện tin nhắn, cập nhật số chưa đọc
 ```
+
+**Trong trình duyệt, chỉ một component lắng nghe.** `components/LiveUpdates.tsx` nhận `newMessage` và `getNotification` rồi ghi chúng vào cache của TanStack Query. Các badge, danh sách cuộc trò chuyện, khung chat đang mở và các popup chat đều đọc từ cache đó, nên chúng luôn hiện cùng một dữ liệu. Nếu Bob đang mở cuộc trò chuyện đó, trình duyệt đánh dấu nó là đã đọc, và badge giữ nguyên.
+
+**Sau khi mất kết nối**, trình duyệt của Bob không nhận được các sự kiện trong khoảng thời gian đó. Khi socket nối lại, `LiveUpdates` tải lại tin nhắn, danh sách cuộc trò chuyện và các số chưa đọc, và khung chat vào lại room của nó, nên dấu "đang gõ" chạy lại.
 
 **Vì sao cần Redis adapter.** Với một tiến trình backend, room nằm trong bộ nhớ của nó. Với hai tiến trình trở lên, Bob có thể đang kết nối tới một tiến trình khác với tiến trình đã lưu tin nhắn. Adapter (`@socket.io/redis-adapter`) gửi sự kiện qua Redis tới mọi tiến trình, nên nó đến được Bob dù Bob kết nối ở đâu.
 
@@ -143,7 +148,7 @@ Các trang feed sống 10 giây, và key của chúng gồm `algo`, version `v:u
 |---|---|---|---|
 | Unit test của ranking | `packages/ranking/src/*.spec.ts` | 85 | Mỗi scorer, luật pool và các feature as-of cho đúng giá trị đã tính tay. |
 | Unit test của backend | `apps/backend/src/**/*.spec.ts` | 239 | Service và guard tách riêng, ví dụ α và β đã tune bằng đúng run config đã duyệt, các luật của gateway. |
-| Integration test (IT) | `apps/backend/test/it/` | 182 | App thật trên Postgres thật (schema `it_test`) và Redis (database 1): route, guard, feed, và socket (`socket.it-spec.ts`). |
+| Integration test (IT) | `apps/backend/test/it/` | 188 | App thật trên Postgres thật (schema `it_test`) và Redis (database 1): route, guard, feed, và socket (`socket.it-spec.ts`). |
 | Parity test | `npm run test:parity` | 102 test; 300 trên 300 thứ tự, hai lần | Thứ tự feed live bằng thứ tự của harness cho 100 cặp (user, thời điểm) lấy mẫu, ở module feed và qua HTTP. |
 | Test của eval | `npm run verify -w @breadit/eval` | 444 | Generator, adapter Digg, harness (golden, leakage, double run), thống kê và report. |
 | Test của hook | `.claude/hooks/test-hooks.cjs` | 96 (2026-11-19) | Các luật của quy trình: thư mục đóng băng, code cần duyệt, commit trên `test-app`. |
