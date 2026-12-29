@@ -1,6 +1,7 @@
 import Feed from "@/components/Feed";
 import Share from "@/components/Share";
 import PendingLabel from "@/components/PendingLabel";
+import Search from "@/components/Search";
 import Link from "next/link";
 
 const Homepage = async ({
@@ -25,9 +26,10 @@ const Homepage = async ({
 
   return (
     <div className="">
-      <div className="px-4 pt-4 flex justify-between text-textGray font-bold border-b-[1px] border-borderGray">
+      {/* Small text when narrow, so all four fit at 375 px. Below that the row scrolls, never the page. */}
+      <div className="px-2 xsm:px-4 pt-4 flex justify-between text-textGray font-bold text-[13px] xsm:text-base border-b-[1px] border-borderGray overflow-x-auto no-scrollbar">
         <Link
-          className={`pb-3 px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
+          className={`shrink-0 pb-3 px-1 xsm:px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
             !feed ? "border-b-4 border-iconBlue text-white" : ""
           }`}
           href="/"
@@ -35,7 +37,7 @@ const Homepage = async ({
           <PendingLabel>For you</PendingLabel>
         </Link>
         <Link
-          className={`pb-3 px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
+          className={`shrink-0 pb-3 px-1 xsm:px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
             feed === "explore" ? "border-b-4 border-iconBlue text-white" : ""
           }`}
           href="/?feed=explore"
@@ -43,7 +45,7 @@ const Homepage = async ({
           <PendingLabel>Explore</PendingLabel>
         </Link>
         <Link
-          className={`hidden pb-3 px-2 md:flex items-center transition-colors duration-150 hover:bg-white/10 ${
+          className={`shrink-0 pb-3 px-1 xsm:px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
             feed === "following" ? "border-b-4 border-iconBlue text-white" : ""
           }`}
           href="/?feed=following"
@@ -51,7 +53,7 @@ const Homepage = async ({
           <PendingLabel>Following</PendingLabel>
         </Link>
         <Link
-          className={`hidden pb-3 px-2 md:flex items-center transition-colors duration-150 hover:bg-white/10 ${
+          className={`shrink-0 pb-3 px-1 xsm:px-2 flex items-center transition-colors duration-150 hover:bg-white/10 ${
             feed === "communities" ? "border-b-4 border-iconBlue text-white" : ""
           }`}
           href="/?feed=communities"
@@ -73,6 +75,12 @@ const Homepage = async ({
               <PendingLabel>{a.label}</PendingLabel>
             </Link>
           ))}
+        </div>
+      )}
+      {/* The right bar holds the search box from 988 px. */}
+      {feed === "explore" && (
+        <div className="lg:hidden px-2 xsm:px-4 py-2 border-b-[1px] border-borderGray">
+          <Search />
         </div>
       )}
       <Share />

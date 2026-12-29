@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { serverFetch } from "@/lib/session";
 import Image from "@/components/Image";
+import Search from "@/components/Search";
 
 type SearchUser = {
   id: string;
@@ -50,9 +51,13 @@ export default async function SearchPage({
   return (
     <div>
       <div className="sticky top-0 bg-black/80 backdrop-blur-sm z-10 px-4 py-3 border-b border-borderGray">
-        <h1 className="font-bold text-xl">
+        <h1 className="font-bold text-xl break-words">
           {query ? `Search results for "${query}"` : "Search"}
         </h1>
+        {/* The right bar holds the search box from 988 px. */}
+        <div className="lg:hidden mt-2">
+          <Search />
+        </div>
       </div>
 
       {!query && (

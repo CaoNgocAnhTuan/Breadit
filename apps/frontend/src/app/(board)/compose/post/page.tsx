@@ -25,7 +25,6 @@ const ComposePostPage = () => {
         >
           X
         </div>
-        <div className="text-iconBlue font-bold">Drafts</div>
       </div>
       {/* COMPOSE */}
       <Share />

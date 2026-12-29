@@ -39,7 +39,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 11. **Layout of profile, posts and chat (FE-R11, FE-R12, FE-R14).** Build the profile header again. Long words break, and deep replies use a smaller indent when narrow. The number of popups follows the window width, and the drawer follows its height (Design: Code files). Commit: `fix(frontend): profile header, long words and chat windows fit every size (FE-R11, FE-R12, FE-R14)`.
 
-- [ ] 12. **Navigation when narrow, and dead controls (FE-R8, FE-F14).** All four tabs at every width, and the search box on Explore and on `/search` below 988 px. Remove "More", the five icons, "Drafts" and the four footer links. Keep the copyright line (Design: G). Commit: `fix(frontend): search and all tabs on narrow windows, no dead controls (FE-R8, FE-F14)`.
+- [x] 12. **Navigation when narrow, and dead controls (FE-R8, FE-F14).** All four tabs at every width, and the search box on Explore and on `/search` below 988 px. Remove "More", the five icons, "Drafts" and the four footer links. Keep the copyright line (Design: G). Commit: `fix(frontend): search and all tabs on narrow windows, no dead controls (FE-R8, FE-F14)`.
 
 - [ ] 13. **The last small ones (FE-R15, FE-F7, FE-F17).** Centre the five sign-in pages, make the post buttons at least 24 px, add the two "not found" pages (FM16), and write the date of a post through `LocalTime`. Commit: `fix(frontend): centred sign-in pages, our own 404 page, and local post dates (FE-R15, FE-F7, FE-F17)`.
 

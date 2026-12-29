@@ -3,6 +3,7 @@ import Image from "./Image";
 import Socket from "./Socket";
 import Notification from "./Notification";
 import MessagesBadge from "./MessagesBadge";
+import PendingLabel from "./PendingLabel";
 import { getSession } from "@/lib/session";
 import Logout from "./Logout";
 
@@ -48,12 +49,6 @@ const menuList = [
     name: "Profile",
     link: "/",
     icon: "profile.svg",
-  },
-  {
-    id: 10,
-    name: "More",
-    link: "/",
-    icon: "more.svg",
   },
 ];
 
@@ -126,8 +121,11 @@ const LeftBar = async () => {
                   href={item.link}
                   className="p-2 rounded-full hover:bg-[#181818] flex items-center gap-4"
                 >
-                  <Image path={`icons/${item.icon}`} alt={item.name} w={24} h={24} />
-                  <span className="hidden xxl:inline">{item.name}</span>
+                  {/* Home to Explore changes only the query, so nothing else shows the wait. */}
+                  <PendingLabel className="flex items-center gap-4">
+                    <Image path={`icons/${item.icon}`} alt={item.name} w={24} h={24} />
+                    <span className="hidden xxl:inline">{item.name}</span>
+                  </PendingLabel>
                 </Link>
               )}
             </div>

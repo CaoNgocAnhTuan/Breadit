@@ -17,7 +17,6 @@ const PostModal = () => {
             <button type="button" aria-label="Close" onClick={close}>
               X
             </button>
-            <div className="text-iconBlue font-bold">Drafts</div>
           </div>
           {/* COMPOSE */}
           <Share onDone={close} />
