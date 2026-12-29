@@ -45,7 +45,7 @@ const FollowButton = ({
     return (
       <button
         onClick={() => router.push("/sign-in")}
-        className="py-2 px-4 bg-white text-black font-bold rounded-full"
+        className="shrink-0 py-2 px-4 bg-white text-black font-bold rounded-full"
       >
         Follow
       </button>
@@ -56,7 +56,7 @@ const FollowButton = ({
     <button
       onClick={() => followMutation.mutate()}
       disabled={followMutation.isPending}
-      className="py-2 px-4 bg-white text-black font-bold rounded-full disabled:opacity-70"
+      className="shrink-0 py-2 px-4 bg-white text-black font-bold rounded-full disabled:opacity-70"
     >
       {following ? "Unfollow" : "Follow"}
     </button>

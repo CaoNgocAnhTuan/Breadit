@@ -39,7 +39,7 @@ const Logout = ({ username }: { username: string }) => {
         <Image path="icons/more.svg" alt="" w={20} h={20} />
       </button>
       {open && (
-        <div className="bg-white py-4 px-6 rounded-xl absolute right-0 bottom-full mb-2 flex flex-col gap-3 w-max z-50 shadow-lg border border-black/5">
+        <div className="bg-white py-4 px-6 rounded-xl absolute left-0 bottom-full mb-2 flex flex-col gap-3 w-max z-50 shadow-lg border border-black/5">
           <Link
             href={`/${username}`}
             className="text-gray-600 text-sm hover:text-black transition-colors"

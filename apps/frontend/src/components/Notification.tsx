@@ -34,7 +34,7 @@ const Notification = () => {
       <div className="relative">
         <Image path="icons/notification.svg" alt="" w={24} h={24} />
         {unreadCount > 0 && (
-          <div className="absolute -top-4 -right-4 w-6 h-6 bg-iconBlue p-2 rounded-full flex items-center justify-center text-sm">
+          <div className="absolute -top-4 -right-3 w-6 h-6 bg-iconBlue p-2 rounded-full flex items-center justify-center text-sm">
             {unreadCount > 99 ? "99+" : unreadCount}
           </div>
         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 
 export default function BoardLayoutClient({
@@ -16,10 +16,8 @@ export default function BoardLayoutClient({
   const isMessages = pathname?.startsWith("/messages");
   const [showLeft, setShowLeft] = useState(true);
   const [showRight, setShowRight] = useState(true);
-
-  useEffect(() => {
-    if (isMessages) setShowRight(false);
-  }, [isMessages]);
+  // Messages has no right panel. This is derived, so the panel comes back when the user leaves.
+  const rightVisible = showRight && !isMessages;
 
   return (
     <div className="max-w-screen-md lg:max-w-screen-lg xl:max-w-screen-xl xxl:max-w-screen-xxl mx-auto flex justify-between relative">
@@ -60,23 +58,23 @@ export default function BoardLayoutClient({
 
       {/* Left Bar Area */}
       {showLeft && (
-        <div className="px-2 xsm:px-4 xxl:px-8 relative z-50 shrink-0 w-[68px] xxl:w-[275px] transition-all duration-300">
+        <div className="px-2 xxl:px-8 relative z-50 shrink-0 w-[68px] xxl:w-[275px]">
           {leftBar}
         </div>
       )}
 
       {/* Center Feed Area */}
       <div
-        className={`flex-1 border-x-[1px] border-borderGray transition-all duration-300 lg:ml-3 ${
-          !showLeft && !showRight ? "max-w-3xl mx-auto" : "lg:min-w-[600px]"
+        className={`flex-1 min-w-0 border-x-[1px] border-borderGray lg:ml-3 ${
+          !showLeft && !rightVisible ? "max-w-3xl mx-auto" : ""
         }`}
       >
         {children}
       </div>
 
       {/* Right Bar Area */}
-      {showRight && (
-        <div className="hidden lg:flex ml-4 md:ml-8 shrink-0 w-[350px] transition-all duration-300">
+      {rightVisible && (
+        <div className="hidden lg:flex ml-4 md:ml-8 shrink-0 w-[350px]">
           {rightBar}
         </div>
       )}
