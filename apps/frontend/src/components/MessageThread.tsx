@@ -1,23 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Image from "./Image";
 import Video from "./Video";
 import MediaViewer from "./MediaViewer";
 import TypingDots from "./TypingDots";
+import MessageComposer, { pastedFiles, type MessageComposerHandle } from "./MessageComposer";
 import LocalTime from "./LocalTime";
 import { useTypingIndicator } from "@/hooks/useTypingIndicator";
 import { useMessages } from "@/hooks/useMessages";
 import { socket } from "@/socket";
-import { api, apiMultipart } from "@/lib/api";
-import {
-  appendMessage,
-  markConversationRead,
-  updateConversationLists,
-  type MessagesPage,
-} from "@/lib/messageCache";
+import { markConversationRead, type MessagesPage } from "@/lib/messageCache";
 import { registerOpen } from "@/lib/openConversations";
 import { useSession } from "@/providers/SessionProvider";
 import type { MessageItem } from "@breadit/shared";
@@ -28,23 +23,12 @@ type Props = { conversationId: number; initialData: MessagesPage; otherUser: Oth
 const isVideo = (url: string) =>
   /\.(mp4|mov|webm|ogg)$/i.test(url) || url.includes("/video/upload/");
 
-// ── pending-file entry ──────────────────────────────────────────────────────
-type PendingFile = { file: File; preview: string };
-
-const makePending = (f: File): PendingFile => ({
-  file: f,
-  preview: URL.createObjectURL(f),
-});
-
 // ── main component ──────────────────────────────────────────────────────────
 const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
   const router = useRouter();
   const session = useSession();
   const queryClient = useQueryClient();
 
-  const [body, setBody] = useState("");
-  const [pending, setPending] = useState<PendingFile[]>([]);
-  const [sending, setSending] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<{
     url: string;
@@ -61,7 +45,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
   );
 
   const bottomRef = useRef<HTMLDivElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const composerRef = useRef<MessageComposerHandle>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const didScrollRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -103,62 +87,20 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
     return () => { socket.off("messageRead", readHandler); };
   }, [conversationId, otherUser.id]);
 
-  // cleanup blob URLs
-  useEffect(() => {
-    return () => { pending.forEach((p) => URL.revokeObjectURL(p.preview)); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // A message that this box sent: the server tells only the other side.
-  const addSent = useCallback(
-    (message: MessageItem) => {
-      appendMessage(queryClient, conversationId, message);
-      updateConversationLists(queryClient, { conversationId, message }, true)();
-    },
-    [conversationId, queryClient],
-  );
-
-  // ── file helpers ────────────────────────────────────────────────────────
-  const addFiles = useCallback((files: FileList | File[]) => {
-    const arr = Array.from(files).filter(
-      (f) => f.type.startsWith("image/") || f.type.startsWith("video/"),
-    );
-    if (!arr.length) return;
-    setPending((prev) => [...prev, ...arr.map(makePending)]);
-  }, []);
-
-  const removeFile = (idx: number) => {
-    URL.revokeObjectURL(pending[idx].preview);
-    setPending((prev) => prev.filter((_, i) => i !== idx));
-  };
-
-  // ── paste handler ───────────────────────────────────────────────────────
-  const onPaste = useCallback(
-    (e: React.ClipboardEvent | ClipboardEvent) => {
-      const items = (e as ClipboardEvent).clipboardData?.items;
-      if (!items) return;
-      const files: File[] = [];
-      for (const item of items) {
-        if (item.kind === "file") {
-          const f = item.getAsFile();
-          if (f) files.push(f);
-        }
-      }
-      if (files.length) {
-        e.preventDefault();
-        addFiles(files);
-      }
-    },
-    [addFiles],
-  );
-
-  // global paste listener so user doesn't have to focus textarea
+  // paste anywhere in the thread, so the user doesn't have to focus the text box
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    el.addEventListener("paste", onPaste as EventListener);
-    return () => el.removeEventListener("paste", onPaste as EventListener);
-  }, [onPaste]);
+    const onPaste = (e: ClipboardEvent) => {
+      const files = pastedFiles(e.clipboardData);
+      if (files.length) {
+        e.preventDefault();
+        composerRef.current?.addFiles(files);
+      }
+    };
+    el.addEventListener("paste", onPaste);
+    return () => el.removeEventListener("paste", onPaste);
+  }, []);
 
   // ── drag & drop ─────────────────────────────────────────────────────────
   const onDragOver = (e: React.DragEvent) => { e.preventDefault(); setDragging(true); };
@@ -166,56 +108,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setDragging(false);
-    addFiles(e.dataTransfer.files);
-  };
-
-  // ── send ────────────────────────────────────────────────────────────────
-  const handleSend = async () => {
-    const text = body.trim();
-    if ((!text && pending.length === 0) || sending) return;
-    onSent();
-    setSending(true);
-
-    const filesToSend = [...pending];
-    setBody("");
-    setPending([]);
-
-    // send text first (if any)
-    if (text) {
-      const res = await api(`/api/conversations/${conversationId}/messages`, {
-        method: "POST",
-        body: JSON.stringify({ body: text }),
-      });
-      if (res.ok) {
-        addSent(await res.json());
-      }
-    }
-
-    // upload & send each file as its own message
-    for (const { file, preview } of filesToSend) {
-      URL.revokeObjectURL(preview);
-      const form = new FormData();
-      form.append("file", file);
-      const up = await apiMultipart("/api/uploads", form);
-      if (!up.ok) continue;
-      const { filename } = await up.json();
-      const res = await api(`/api/conversations/${conversationId}/messages`, {
-        method: "POST",
-        body: JSON.stringify({ mediaUrl: filename }),
-      });
-      if (res.ok) {
-        addSent(await res.json());
-      }
-    }
-
-    setSending(false);
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-      e.preventDefault();
-      handleSend();
-    }
+    composerRef.current?.addFiles(e.dataTransfer.files);
   };
 
   const onScroll = () => {
@@ -230,7 +123,12 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
   };
 
   const myId = session?.user.id;
-  const canSend = (body.trim().length > 0 || pending.length > 0) && !sending;
+  // The one message that gets "Seen": my newest one that the partner has read.
+  const seenId = partnerReadAt
+    ? allMessages.findLast(
+        (m) => m.senderId === myId && new Date(m.createdAt).getTime() <= partnerReadAt.getTime(),
+      )?.id
+    : undefined;
 
   // ── grouped messages (consecutive same sender = no repeat avatar) ───────
   type GroupedMsg = MessageItem & { showAvatar: boolean; isFirst: boolean };
@@ -322,16 +220,6 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
         {grouped.map((msg) => {
           const isMe = msg.senderId === myId;
           const isVid = msg.mediaUrl ? isVideo(msg.mediaUrl) : false;
-          const isLastRead =
-            partnerReadAt &&
-            isMe &&
-            msg.id ===
-              allMessages
-                .filter(
-                  (m) => m.senderId === myId && new Date(m.createdAt).getTime() <= partnerReadAt.getTime()
-                )
-                .pop()?.id;
-
           return (
             <div
               key={msg.id}
@@ -392,7 +280,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
                     <LocalTime date={msg.createdAt} />
                   </span>
                 )}
-                {isLastRead && (
+                {partnerReadAt && msg.id === seenId && (
                   <span className="text-[11px] text-textGray px-1">
                     Seen <LocalTime date={partnerReadAt.toISOString()} />
                   </span>
@@ -407,117 +295,13 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
         <div ref={bottomRef} />
       </div>
 
-      {/* ── file previews ── */}
-      {pending.length > 0 && (
-        <div className="px-4 pt-3 border-t border-borderGray/50 shrink-0">
-          <div className="flex flex-wrap gap-2">
-            {pending.map((p, i) => (
-              <div key={i} className="relative group">
-                {p.file.type.startsWith("video/") ? (
-                  <video
-                    src={p.preview}
-                    className="w-20 h-20 object-cover rounded-xl border border-borderGray"
-                  />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={p.preview}
-                    alt="preview"
-                    className="w-20 h-20 object-cover rounded-xl border border-borderGray"
-                  />
-                )}
-                <button
-                  onClick={() => removeFile(i)}
-                  className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-gray-700 rounded-full flex items-center justify-center text-xs hover:bg-gray-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                >
-                  ✕
-                </button>
-                {/* video indicator */}
-                {p.file.type.startsWith("video/") && (
-                  <div className="absolute bottom-1 left-1 bg-black/60 rounded px-1 text-[10px]">
-                    ▶
-                  </div>
-                )}
-              </div>
-            ))}
-            {/* add more button */}
-            <button
-              onClick={() => fileRef.current?.click()}
-              className="w-20 h-20 rounded-xl border border-dashed border-borderGray flex items-center justify-center text-textGray hover:border-iconBlue hover:text-iconBlue transition-colors text-2xl"
-            >
-              +
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ── input bar ── */}
-      <div className="px-4 py-3 flex items-end gap-3 shrink-0 border-t border-borderGray">
-        <button
-          onClick={() => fileRef.current?.click()}
-          className="p-2 rounded-full hover:bg-[#181818] shrink-0 text-textGray hover:text-white transition-colors"
-          title="Attach media (or paste)"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <polyline points="21 15 16 10 5 21" />
-          </svg>
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*,video/*"
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            if (e.target.files) addFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
-
-        <div className="flex-1 min-w-0 bg-[#2f3336] rounded-2xl px-4 py-2 flex items-end gap-2">
-          <textarea
-            value={body}
-            onChange={(e) => {
-              setBody(e.target.value);
-              onKeystroke();
-              e.target.style.height = "auto";
-              e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
-            }}
-            onKeyDown={onKeyDown}
-            onPaste={onPaste as React.ClipboardEventHandler<HTMLTextAreaElement>}
-            placeholder={pending.length ? "Add a caption…" : "Start a new message"}
-            rows={1}
-            className="flex-1 min-w-0 bg-transparent outline-none resize-none text-sm overflow-hidden leading-5"
-            style={{ minHeight: "20px", maxHeight: "120px" }}
-          />
-        </div>
-
-        <button
-          onClick={handleSend}
-          disabled={!canSend}
-          className="p-2.5 rounded-full bg-iconBlue disabled:opacity-40 shrink-0 hover:bg-blue-500 transition-colors"
-          title="Send (⌘+Enter)"
-        >
-          {sending ? (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="animate-spin">
-              <path d="M12 2a10 10 0 1 0 10 10" strokeWidth="2" stroke="currentColor" fill="none" strokeLinecap="round" />
-            </svg>
-          ) : (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M2 21l21-9L2 3v7l15 2-15 2v7z" />
-            </svg>
-          )}
-        </button>
-      </div>
-
-      {/* hint text */}
-      {pending.length === 0 && (
-        <p className="text-center text-textGray text-[11px] pb-1">
-          ⌘+Enter to send · Paste or drag images/videos
-        </p>
-      )}
+      <MessageComposer
+        ref={composerRef}
+        conversationId={conversationId}
+        variant="page"
+        onTyping={onKeystroke}
+        onSent={onSent}
+      />
 
       {selectedMedia && (
         <MediaViewer
