@@ -41,7 +41,7 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 10. **One frame for the windows.** `Window` and `Field`. Move Compose, Edit post, Edit profile, New message, the image editor, Report and Repost to them, and the form for a new community to `Field` (Design: D). What the last task fixed must stay: Esc, the scroll lock, the @mention list, the place of the feed. Commit: `feat(frontend): one frame for every window`.
 
-- [ ] 11. **The picture viewer.** `MediaViewer` on `Modal`, with the panel from 988 px (Design: G; F5 to F8). Commit: `feat(frontend): the picture viewer shows the post and its comments`.
+- [x] 11. **The picture viewer.** `MediaViewer` on `Modal`, with the panel from 988 px (Design: G; F5 to F8). Commit: `feat(frontend): the picture viewer shows the post and its comments`.
 
 - [ ] 12. **Messages.** The small menu, the wider list with its search, the empty page with its button, and the sizes of the thread, the drawer and the popups. `ConversationSearch` and `ConversationRow` serve the drawer and the list (Design: H). Commit: `feat(frontend): Messages with a small menu, a search box and a wider list`.
 

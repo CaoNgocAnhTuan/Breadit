@@ -52,9 +52,12 @@ const ContextLine = ({ icon, children }: { icon: React.ReactNode; children: Reac
 const Post = ({
   type,
   post,
+  inViewer = false,
 }: {
   type?: "status" | "comment";
   post: PostWithDetails;
+  // In the panel of the picture viewer the picture is beside the post already.
+  inViewer?: boolean;
 }) => {
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
   const originalPost = post.rePost || post;
@@ -119,7 +122,7 @@ const Post = ({
           </p>
         </div>
       )}
-      {originalPost.media && originalPost.media.length > 0 && (
+      {!inViewer && originalPost.media && originalPost.media.length > 0 && (
         <div className="mt-3">
           <PostMediaGrid media={originalPost.media} blur={originalPost.isSensitive} onOpen={setSelectedMedia} />
         </div>
@@ -208,7 +211,16 @@ const Post = ({
         </div>
       )}
       {selectedMedia && (
-        <MediaViewer url={selectedMedia} type="image" onClose={() => setSelectedMedia(null)} />
+        <MediaViewer
+          url={selectedMedia}
+          type="image"
+          post={originalPost as PostWithDetails}
+          onClose={() => {
+            setSelectedMedia(null);
+            // The page of a post is drawn on the server: a like or a reply in the viewer is not in it yet.
+            if (isStatus) router.refresh();
+          }}
+        />
       )}
     </div>
   );
