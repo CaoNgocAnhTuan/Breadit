@@ -324,6 +324,36 @@ describe('p9 quick wins', () => {
     });
   });
 
+  describe('FE-F2: "Load older messages" gives the older messages', () => {
+    it('page 1 has the 30 newest, page 2 the 5 others, with no repeat', async () => {
+      const [alice, bob] = await Promise.all([
+        createUserWithCookie({ username: uniq('f2alice') }),
+        createUserWithCookie({ username: uniq('f2bob') }),
+      ]);
+      const conv = await as(bob).post('/api/conversations', { targetUserId: alice.user.id });
+      expect(conv.status).toBeLessThan(300);
+      const id = conv.body.id as number;
+      // Straight into the database: 35 sends over HTTP are not needed to test the paging.
+      await prisma().message.createMany({
+        data: Array.from({ length: 35 }, (_, i) => ({ conversationId: id, senderId: bob.user.id, body: `m${i + 1}` })),
+      });
+      const names = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `m${from + i}`);
+      type Item = { id: number; body: string };
+
+      const first = await as(alice).get(`/api/conversations/${id}/messages`);
+      expect(first.status).toBe(200);
+      expect(first.body.items.map((m: Item) => m.body)).toEqual(names(6, 35));
+
+      const second = await as(alice).get(`/api/conversations/${id}/messages?cursor=${first.body.nextCursor}`);
+      expect(second.status).toBe(200);
+      expect(second.body.items.map((m: Item) => m.body)).toEqual(names(1, 5));
+      expect(second.body.nextCursor).toBeNull();
+
+      const ids = [...first.body.items, ...second.body.items].map((m: Item) => m.id);
+      expect(new Set(ids).size).toBe(35);
+    });
+  });
+
   describe('B2: the community slug format (TC8)', () => {
     it.each([
       ['a space and a slash', 'Has Space/And Slash'],

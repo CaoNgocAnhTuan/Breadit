@@ -268,8 +268,9 @@ export class MessagesService {
     // B10: the list caches the unread count for 60 s; opening the thread must clear it for the reader.
     await this.cache.del('dm:unreadCount', [conversationId, userId]);
 
-    const items = messages.reverse();
+    // Newest first here, so the last one is the oldest. Take it before reverse(), which changes the array.
     const nextCursor = messages.length === 30 ? messages[messages.length - 1].id : null;
+    const items = messages.reverse();
 
     return { items, nextCursor };
   }
