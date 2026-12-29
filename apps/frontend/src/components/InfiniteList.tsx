@@ -50,7 +50,7 @@ export default function InfiniteList({
       {!hasMore ? (
         end
       ) : isLoading ? (
-        <p className="p-4 text-center text-textGray text-sm">Loading…</p>
+        <p className="p-4 text-center text-body text-textGray">Loading…</p>
       ) : (
         isError && <LoadError text="Could not load more." onRetry={onLoadMore} />
       )}

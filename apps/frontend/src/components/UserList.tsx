@@ -50,7 +50,7 @@ const UserList = ({
   ];
 
   if (allUsers.length === 0) {
-    return <p className="p-8 text-center text-textGray">No users found.</p>;
+    return <p className="p-8 text-center text-body text-textGray">No users found.</p>;
   }
 
   return (
@@ -59,7 +59,7 @@ const UserList = ({
       isLoading={isFetching}
       isError={isFetchNextPageError}
       onLoadMore={() => fetchNextPage()}
-      end={<p className="p-4 text-center text-textGray">All users loaded.</p>}
+      end={<p className="p-4 text-center text-body text-textGray">All users loaded.</p>}
     >
       {allUsers.map((user) => (
         <UserCard key={user.id} user={user} />

@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import InfiniteList from "@/components/InfiniteList";
+import PageHeader from "@/components/PageHeader";
 import Post from "@/components/Post";
 import { use } from "react";
 import { jsonOrThrow } from "@/lib/api";
@@ -33,11 +34,9 @@ const HashtagPage = ({ params }: { params: Promise<{ tag: string }> }) => {
 
   return (
     <div>
-      <div className="px-4 py-4 border-b border-borderGray">
-        <h1 className="text-xl font-bold">#{tag}</h1>
-      </div>
+      <PageHeader title={`#${tag}`} back="/" />
       {!data ? (
-        <p className="p-8 text-center text-textGray">
+        <p className="p-8 text-center text-body text-textGray">
           {error ? "Something went wrong." : "Loading…"}
         </p>
       ) : (
@@ -48,11 +47,11 @@ const HashtagPage = ({ params }: { params: Promise<{ tag: string }> }) => {
           onLoadMore={() => fetchNextPage()}
           end={
             allPosts.length === 0 ? (
-              <p className="p-8 text-center text-textGray">
+              <p className="p-8 text-center text-body text-textGray">
                 No posts for #{tag} yet.
               </p>
             ) : (
-              <p className="p-4 text-center text-textGray">All posts loaded.</p>
+              <p className="p-4 text-center text-body text-textGray">All posts loaded.</p>
             )
           }
         >

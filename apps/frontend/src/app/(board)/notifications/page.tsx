@@ -13,9 +13,6 @@ export default async function NotificationsPage() {
 
   return (
     <div>
-      <div className="sticky top-0 bg-black/80 backdrop-blur-sm z-10 px-4 py-3 border-b border-borderGray">
-        <h1 className="font-bold text-xl">Notifications</h1>
-      </div>
       <NotificationsFeed initialData={data} />
     </div>
   );

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession, serverFetch } from "@/lib/session";
+import PageHeader from "@/components/PageHeader";
 import ConnectFeed from "./ConnectFeed";
 
 export default async function ConnectPage() {
@@ -13,13 +14,10 @@ export default async function ConnectPage() {
 
   return (
     <div>
-      <div className="sticky top-0 bg-black/80 backdrop-blur-sm z-10 px-4 py-3 border-b border-borderGray">
-        <h1 className="font-bold text-xl">Connect</h1>
-        <p className="text-textGray text-sm">People you might know</p>
-      </div>
+      <PageHeader title="Connect" sub="People you might know" back="/" />
 
       {data.users.length === 0 ? (
-        <p className="text-center text-textGray py-10">No suggestions right now &mdash; check back later</p>
+        <p className="py-10 text-center text-body text-textGray">No suggestions right now &mdash; check back later</p>
       ) : (
         <ConnectFeed initialUsers={data.users} initialHasMore={data.hasMore} />
       )}

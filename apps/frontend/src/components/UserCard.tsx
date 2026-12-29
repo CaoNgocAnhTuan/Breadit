@@ -1,4 +1,4 @@
-import Image from "./Image";
+import Avatar from "./Avatar";
 import Link from "next/link";
 
 type UserSummary = {
@@ -11,28 +11,16 @@ type UserSummary = {
 
 const UserCard = ({ user }: { user: UserSummary }) => {
   return (
-    <div className="flex items-start gap-4 p-4 border-b border-borderGray hover:bg-white/5 transition-colors">
+    <div className="flex items-start gap-2 border-b border-borderGray px-4 py-3 text-body transition-colors hover:bg-white/5">
       <Link href={`/${user.username}`} className="shrink-0">
-        <div className="relative w-10 h-10 rounded-full overflow-hidden">
-          <Image
-            path={user.img || "general/noAvatar.png"}
-            alt=""
-            fill
-            className="object-cover object-center"
-            tr={true}
-          />
-        </div>
+        <Avatar img={user.img} size={40} />
       </Link>
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         <Link href={`/${user.username}`}>
-          <p className="font-bold hover:underline truncate">
-            {user.displayName || user.username}
-          </p>
-          <p className="text-textGray text-sm">@{user.username}</p>
+          <p className="truncate font-bold hover:underline">{user.displayName || user.username}</p>
+          <p className="truncate text-textGray">@{user.username}</p>
         </Link>
-        {user.bio && (
-          <p className="text-sm mt-1 text-gray-300 line-clamp-2">{user.bio}</p>
-        )}
+        {user.bio && <p className="mt-1 line-clamp-2 break-words text-textGrayLight">{user.bio}</p>}
       </div>
     </div>
   );

@@ -170,7 +170,7 @@ const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(
             ref={dropdownRef}
             className="absolute z-50 left-0 right-0 mt-1 bg-black border border-borderGray rounded-xl shadow-xl overflow-hidden max-h-48 overflow-y-auto"
           >
-            <p className="px-3 pt-2 pb-1 text-xs text-textGray font-semibold uppercase tracking-wide">
+            <p className="px-3 pt-2 pb-1 text-meta text-textGray font-semibold uppercase tracking-wide">
               Following
             </p>
             {suggestions.map((user, idx) => (
@@ -184,10 +184,10 @@ const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(
               >
                 <Avatar img={user.img} size={32} alt={user.username} />
                 <div className="min-w-0">
-                  <p className="font-semibold text-sm leading-tight truncate">
+                  <p className="truncate text-body font-bold">
                     {user.displayName ?? user.username}
                   </p>
-                  <p className="text-textGray text-xs truncate">@{user.username}</p>
+                  <p className="truncate text-meta text-textGray">@{user.username}</p>
                 </div>
               </button>
             ))}

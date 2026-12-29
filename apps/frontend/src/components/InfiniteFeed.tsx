@@ -59,7 +59,9 @@ const InfiniteFeed = ({
   });
 
   // A failed refetch keeps the posts that are already on screen; only an empty feed shows the error.
-  if (!data) return error ? "Something went wrong!" : "Loading...";
+  if (!data) {
+    return <p className="p-8 text-center text-body text-textGray">{error ? "Something went wrong!" : "Loading..."}</p>;
+  }
 
   const allPosts = data.pages.flatMap((page: PostPage) => page.posts);
 
@@ -69,7 +71,7 @@ const InfiniteFeed = ({
       isLoading={isFetching}
       isError={isFetchNextPageError}
       onLoadMore={() => fetchNextPage()}
-      end={<h1>All posts loaded!</h1>}
+      end={<p className="p-4 text-center text-body text-textGray">All posts loaded!</p>}
     >
       {allPosts.map((post: PostWithDetails) => (
         <Post key={post.id} post={post} />

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession, serverFetch } from "@/lib/session";
+import PageHeader from "@/components/PageHeader";
 import SavedFeed from "@/components/SavedFeed";
 
 export default async function BookmarksPage() {
@@ -11,9 +12,7 @@ export default async function BookmarksPage() {
 
   return (
     <div>
-      <div className="sticky top-0 bg-black/80 backdrop-blur-sm z-10 px-4 py-3 border-b border-borderGray">
-        <h1 className="font-bold text-xl">Bookmarks</h1>
-      </div>
+      <PageHeader title="Bookmarks" back="/" />
       <SavedFeed initialData={data} />
     </div>
   );

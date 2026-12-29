@@ -16,7 +16,7 @@ export default function PageHeader({
   return (
     <div className="sticky top-0 z-20 flex h-[53px] items-center gap-4 border-b border-borderGray bg-black/70 px-4 backdrop-blur-md">
       {back && <BackButton to={back} />}
-      <div className="min-w-0 flex-1">
+      <div className={`min-w-0 flex-1 ${back ? "xsm:ml-3" : ""}`}>
         <h1 className="truncate text-title font-bold">{title}</h1>
         {sub && <p className="truncate text-meta text-textGray">{sub}</p>}
       </div>

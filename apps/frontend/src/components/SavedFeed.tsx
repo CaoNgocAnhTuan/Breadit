@@ -24,7 +24,7 @@ export default function SavedFeed({ initialData }: { initialData?: SavedPage }) 
     return isError ? (
       <LoadError onRetry={() => refetch()} />
     ) : (
-      <p className="text-center text-textGray py-10">Loading…</p>
+      <p className="py-10 text-center text-body text-textGray">Loading…</p>
     );
   }
 
@@ -38,7 +38,7 @@ export default function SavedFeed({ initialData }: { initialData?: SavedPage }) 
       isError={isFetchNextPageError}
       onLoadMore={() => fetchNextPage()}
     >
-      {posts.length === 0 && <p className="text-center text-textGray py-10">No bookmarks yet</p>}
+      {posts.length === 0 && <p className="py-10 text-center text-body text-textGray">No bookmarks yet</p>}
       {posts.map((post) => (
         <Post key={post.id} post={post} />
       ))}

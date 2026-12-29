@@ -5,6 +5,7 @@ import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import FollowButton from "@/components/FollowButton";
 import { api } from "@/lib/api";
+import { buttonClass } from "@/lib/ui";
 
 type ConnectUser = {
   id: string;
@@ -45,43 +46,33 @@ export default function ConnectFeed({ initialUsers, initialHasMore }: Props) {
     <div>
       <div className="grid grid-cols-1 divide-y divide-borderGray">
         {users.map((person) => (
-          <div key={person.id} className="flex items-center justify-between px-4 py-3 hover:bg-white/5">
-            <Link href={`/${person.username}`} className="flex items-center gap-3 min-w-0">
-              <Avatar img={person.img} size={48} alt={person.username} />
+          <div key={person.id} className="flex items-center justify-between gap-2 px-4 py-3 text-body hover:bg-white/5">
+            <Link href={`/${person.username}`} className="flex min-w-0 items-center gap-2">
+              <Avatar img={person.img} size={40} alt={person.username} />
               <div className="min-w-0">
-                <p className="font-bold leading-tight truncate">
-                  {person.displayName || person.username}
-                </p>
-                <p className="text-textGray text-sm">@{person.username}</p>
-                {person.bio && (
-                  <p className="text-textGray text-sm mt-0.5 line-clamp-1">{person.bio}</p>
-                )}
-                <p className="text-textGray text-xs mt-0.5">
+                <p className="truncate font-bold">{person.displayName || person.username}</p>
+                <p className="truncate text-textGray">@{person.username}</p>
+                {person.bio && <p className="line-clamp-1 break-all text-textGray">{person.bio}</p>}
+                <p className="text-meta text-textGray">
                   {person._count.followers.toLocaleString()} follower{person._count.followers !== 1 ? "s" : ""}
                 </p>
               </div>
             </Link>
-            <div className="flex-shrink-0 ml-3">
-              <FollowButton userId={person.id} isFollowed={false} username={person.username} />
-            </div>
+            <FollowButton userId={person.id} isFollowed={false} username={person.username} />
           </div>
         ))}
       </div>
 
       {hasMore && (
         <div className="flex justify-center py-6">
-          <button
-            onClick={loadMore}
-            disabled={loading}
-            className="px-6 py-2 bg-white text-black font-bold rounded-full disabled:opacity-50"
-          >
+          <button onClick={loadMore} disabled={loading} className={buttonClass("white", 36)}>
             {loading ? "Loading…" : "Show more"}
           </button>
         </div>
       )}
 
       {!hasMore && users.length > 0 && (
-        <p className="text-center text-textGray py-6 text-sm">You&apos;ve seen everyone</p>
+        <p className="py-6 text-center text-body text-textGray">You&apos;ve seen everyone</p>
       )}
     </div>
   );

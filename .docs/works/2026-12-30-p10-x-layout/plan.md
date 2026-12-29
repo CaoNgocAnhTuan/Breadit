@@ -27,11 +27,13 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 6. **Home.** `Tabs` with four equal columns, the row of the three algo links under it, and the compose box (Design: D, Code files). The search box on Explore under 988 px stays. Commit: `feat(frontend): tabs and compose box of Home`.
 
-- [ ] **Stop A.** Sonnet reports. Opus does A1 to A10, and shows the author Home before and after. Part B starts when the checks pass and the author says go on.
+- [x] **Stop A.** Sonnet reports. Opus does A1 to A10, and shows the author Home before and after. Part B starts when the checks pass and the author says go on.
+  - *2026-12-30, the author:* no wait at this stop. Part B follows when the checks of part A are done, and the author looks at everything at the end.
+  - A7 has one open point: the profile is 1 px too wide at 320 px with the wider font. Step 8 changes this page.
 
 ### Part B: the other pages, the windows and Messages
 
-- [ ] 7. **Headers and lists.** `PageHeader` on Notifications, Bookmarks, Connect, Search, Settings, Blocked accounts, Hashtag, Followers and Following. Their rows of people and notifications get the new sizes and `Avatar`. "Mark all as read" moves into the header (Design: D, Code files). Commit: `feat(frontend): the same header and rows on every list page`.
+- [x] 7. **Headers and lists.** `PageHeader` on Notifications, Bookmarks, Connect, Search, Settings, Blocked accounts, Hashtag, Followers and Following. Their rows of people and notifications get the new sizes and `Avatar`. "Mark all as read" moves into the header (Design: D, Code files). Commit: `feat(frontend): the same header and rows on every list page`.
 
 - [ ] 8. **Profile and the page of a post.** Cover, picture, buttons and `Tabs` of the profile. The page of a post with its larger text, and the sizes of the comments. The tree of replies stays (Design: Code files). Commit: `feat(frontend): profile and post page with the proportions of X`.
 
@@ -74,15 +76,15 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 
 **After part A**
 
-- [ ] A1 (DW1, F1). Home at 1440, 1265, 1264, 1078, 1077, 988, 987 and 690 px → the widths of the table in Design B. The logo is at the same place on Home and on Messages.
-- [ ] A2 (DW2, F9, F11). The menu at 1440 px → 50 px between items, text 20 px, icons 26 px, Post as wide as the menu and 52 px high. The right item is bold with `aria-current="page"` on all 7 places of the menu, and stays marked behind Compose. As admin at heights of 600, 650 and 720 px → Post, Admin Console and Logout can be used.
-- [ ] A3 (DW3). Home → one row of 53 px with four equal tabs. The three algo links work and can be reached at 375 and 1440 px.
-- [ ] A4 (DW4, F12). A post with one line → not higher than 100 px, 8 px from avatar to text, one line of 1 px between posts, no "0". A community post, a repost, a very long name and an edited post → nothing breaks. The buttons are at least 24 px and have a label with the number.
-- [ ] A5 (DW13, F2, F3). A wide, a square and a tall picture (600 x 1600), a picture with no size, a video, and two pictures, on a slow network → each single picture keeps its shape, no box is higher than 510 px, and the text under it does not move.
-- [ ] A6 (DW1, F16). The right column → "Who to follow" shows. The hashtag box is not there without hashtags, and is there after two posts with one. Two popups are open → the chat button can still be clicked.
+- [x] A1 (DW1, F1). Home at 1440, 1265, 1264, 1078, 1077, 988, 987 and 690 px → the widths of the table in Design B. The logo is at the same place on Home and on Messages.
+- [x] A2 (DW2, F9, F11). The menu at 1440 px → 50 px between items, text 20 px, icons 26 px, Post as wide as the menu and 52 px high. The right item is bold with `aria-current="page"` on all 7 places of the menu, and stays marked behind Compose. As admin at heights of 600, 650 and 720 px → Post, Admin Console and Logout can be used.
+- [x] A3 (DW3). Home → one row of 53 px with four equal tabs. The three algo links work and can be reached at 375 and 1440 px.
+- [x] A4 (DW4, F12). A post with one line → not higher than 100 px, 8 px from avatar to text, one line of 1 px between posts, no "0". A community post, a repost, a very long name and an edited post → nothing breaks. The buttons are at least 24 px and have a label with the number.
+- [x] A5 (DW13, F2, F3). A wide, a square and a tall picture (600 x 1600), a picture with no size, a video, and two pictures, on a slow network → each single picture keeps its shape, no box is higher than 510 px, and the text under it does not move.
+- [x] A6 (DW1, F16). The right column → "Who to follow" shows. The hashtag box is not there without hashtags, and is there after two posts with one. Two popups are open → the chat button can still be clicked.
 - [ ] A7 (DW8, F13). Home, a post page and a profile at 18 widths from 320 to 1920 px, and again with a wider font → no sideways overflow.
-- [ ] A8 (F10). The React error: 600 loads with six tabs → not more than 8. 40 loads with one new browser → 0.
-- [ ] A9 (DW9). The checks `shell`, `extra`, `account`, `a-live`, `a-lists`, `a-state` and `a-send` of the last task → all pass, or the check changed because of the Spec and Result names it (F17).
+- [x] A8 (F10). The React error: 600 loads with six tabs → not more than 8. 40 loads with one new browser → 0.
+- [x] A9 (DW9). The checks `shell`, `extra`, `account`, `a-live`, `a-lists`, `a-state` and `a-send` of the last task → all pass, or the check changed because of the Spec and Result names it (F17).
 - [ ] A10 (DW10). The steps of `verify.sh` and the parity test → all pass.
 
 **After part B**

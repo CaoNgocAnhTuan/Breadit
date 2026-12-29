@@ -2,6 +2,8 @@ import Link from "next/link";
 import { serverFetch } from "@/lib/session";
 import Image from "@/components/Image";
 import Search from "@/components/Search";
+import Avatar from "@/components/Avatar";
+import PageHeader from "@/components/PageHeader";
 
 type SearchUser = {
   id: string;
@@ -50,45 +52,27 @@ export default async function SearchPage({
 
   return (
     <div>
-      <div className="sticky top-0 bg-black/80 backdrop-blur-sm z-10 px-4 py-3 border-b border-borderGray">
-        <h1 className="font-bold text-xl break-words">
-          {query ? `Search results for "${query}"` : "Search"}
-        </h1>
-        {/* The right bar holds the search box from 988 px. */}
-        <div className="lg:hidden mt-2">
-          <Search />
-        </div>
+      <PageHeader title={query ? `Search results for "${query}"` : "Search"} back="/" />
+      {/* The right bar holds the search box from 988 px. */}
+      <div className="border-b border-borderGray px-4 py-2 lg:hidden">
+        <Search />
       </div>
 
-      {!query && (
-        <p className="text-center text-textGray py-10">Enter a query to search.</p>
-      )}
+      {!query && <p className="py-10 text-center text-body text-textGray">Enter a query to search.</p>}
 
       {query && !hasResults && (
-        <p className="text-center text-textGray py-10">No results for &ldquo;{query}&rdquo;</p>
+        <p className="py-10 text-center text-body text-textGray">No results for &ldquo;{query}&rdquo;</p>
       )}
 
       {results.users.length > 0 && (
         <section className="border-b border-borderGray">
-          <p className="px-4 pt-4 pb-2 font-bold text-sm text-textGray uppercase tracking-wide">People</p>
+          <h2 className="px-4 pb-1 pt-3 text-title font-bold">People</h2>
           {results.users.map((u) => (
-            <Link
-              key={u.id}
-              href={`/${u.username}`}
-              className="flex items-center gap-3 px-4 py-3 hover:bg-white/5"
-            >
-              <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-iconBlue/20">
-                <Image
-                  path={u.img || "general/noAvatar.png"}
-                  alt={u.username}
-                  fill
-                  className="object-cover object-center"
-                  tr
-                />
-              </div>
-              <div>
-                <p className="font-semibold leading-tight">{u.displayName ?? u.username}</p>
-                <p className="text-textGray text-sm">@{u.username}</p>
+            <Link key={u.id} href={`/${u.username}`} className="flex items-center gap-2 px-4 py-3 text-body hover:bg-white/5">
+              <Avatar img={u.img} size={40} alt={u.username} />
+              <div className="min-w-0">
+                <p className="truncate font-bold">{u.displayName ?? u.username}</p>
+                <p className="truncate text-textGray">@{u.username}</p>
               </div>
             </Link>
           ))}
@@ -97,13 +81,9 @@ export default async function SearchPage({
 
       {results.hashtags.length > 0 && (
         <section className="border-b border-borderGray">
-          <p className="px-4 pt-4 pb-2 font-bold text-sm text-textGray uppercase tracking-wide">Hashtags</p>
+          <h2 className="px-4 pb-1 pt-3 text-title font-bold">Hashtags</h2>
           {results.hashtags.map((h) => (
-            <Link
-              key={h.id}
-              href={`/hashtag/${h.tag}`}
-              className="block px-4 py-3 hover:bg-white/5 font-semibold"
-            >
+            <Link key={h.id} href={`/hashtag/${h.tag}`} className="block break-all px-4 py-3 text-body font-bold hover:bg-white/5">
               #{h.tag}
             </Link>
           ))}
@@ -112,25 +92,15 @@ export default async function SearchPage({
 
       {results.communities.length > 0 && (
         <section className="border-b border-borderGray">
-          <p className="px-4 pt-4 pb-2 font-bold text-sm text-textGray uppercase tracking-wide">Communities</p>
+          <h2 className="px-4 pb-1 pt-3 text-title font-bold">Communities</h2>
           {results.communities.map((c) => (
-            <Link
-              key={c.id}
-              href={`/c/${c.slug}`}
-              className="flex items-center gap-3 px-4 py-3 hover:bg-white/5"
-            >
-              <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-iconBlue/20">
-                <Image
-                  path={c.img || "general/noAvatar.png"}
-                  alt={c.name}
-                  fill
-                  className="object-cover object-center"
-                  tr
-                />
+            <Link key={c.id} href={`/c/${c.slug}`} className="flex items-center gap-2 px-4 py-3 text-body hover:bg-white/5">
+              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-iconBlue/20">
+                <Image path={c.img || "general/event.png"} alt={c.name} w={40} h={40} className="h-full w-full object-cover" tr />
               </div>
               <div className="min-w-0">
-                <p className="font-semibold leading-tight truncate">{c.name}</p>
-                <p className="text-textGray text-sm truncate">c/{c.slug}</p>
+                <p className="truncate font-bold">{c.name}</p>
+                <p className="truncate text-textGray">c/{c.slug}</p>
               </div>
             </Link>
           ))}
@@ -139,16 +109,16 @@ export default async function SearchPage({
 
       {results.posts.length > 0 && (
         <section>
-          <p className="px-4 pt-4 pb-2 font-bold text-sm text-textGray uppercase tracking-wide">Posts</p>
+          <h2 className="px-4 pb-1 pt-3 text-title font-bold">Posts</h2>
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
           {results.posts.map((p: any) => (
             <Link
               key={p.id}
               href={`/${p.user.username}/status/${p.id}`}
-              className="flex flex-col px-4 py-3 hover:bg-white/5 border-b border-borderGray"
+              className="flex flex-col border-b border-borderGray px-4 py-3 text-body hover:bg-white/5"
             >
-              <span className="text-textGray text-sm">@{p.user.username}</span>
-              <span className="line-clamp-2">{p.desc}</span>
+              <span className="truncate text-textGray">@{p.user.username}</span>
+              <span className="line-clamp-2 break-words">{p.desc}</span>
             </Link>
           ))}
         </section>

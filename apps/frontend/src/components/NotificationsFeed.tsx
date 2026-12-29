@@ -3,9 +3,10 @@
 import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { format } from "timeago.js";
-import Image from "./Image";
+import Avatar from "./Avatar";
 import InfiniteList from "./InfiniteList";
 import LoadError from "./LoadError";
+import PageHeader from "./PageHeader";
 import { api, jsonOrThrow } from "@/lib/api";
 import { UNREAD_NOTIFICATIONS_KEY } from "@/hooks/useUnread";
 import type { NotificationItem } from "@breadit/shared";
@@ -100,71 +101,74 @@ const NotificationsFeed = ({ initialData }: { initialData?: NotifPage }) => {
     router.push(notifLink(n));
   };
 
-  if (!data) {
-    return isError ? (
-      <LoadError onRetry={() => refetch()} />
-    ) : (
-      <p className="text-center text-textGray py-10">Loading…</p>
-    );
-  }
-
   // A live notification pushes the rows down, so one can come again on the next page.
-  const allItems = [...new Map(data.pages.flatMap((p) => p.items).map((n) => [n.id, n])).values()];
+  const allItems = data
+    ? [...new Map(data.pages.flatMap((p) => p.items).map((n) => [n.id, n])).values()]
+    : [];
 
   return (
     <div>
-      <div className="flex justify-end px-4 py-2 border-b border-borderGray">
-        <button
-          onClick={() => markAllRead.mutate()}
-          className="text-sm text-iconBlue hover:underline"
-        >
-          Mark all as read
-        </button>
-      </div>
-      {allItems.length === 0 && (
-        <p className="text-center text-textGray py-10">No notifications yet</p>
-      )}
-      <InfiniteList
-        hasMore={!!hasNextPage}
-        isLoading={isFetching}
-        isError={isFetchNextPageError}
-        onLoadMore={() => fetchNextPage()}
-        end={
-          allItems.length > 0 ? (
-            <p className="text-center text-textGray py-4">All caught up</p>
-          ) : null
-        }
-      >
-        {allItems.map((n) => (
-          <div
-            key={n.id}
-            onClick={() => handleClick(n)}
-            className={`flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-[#181818] border-b border-borderGray ${
-              !n.readAt ? "bg-[#0d1926]" : ""
-            }`}
+      <PageHeader title="Notifications" back="/">
+        {/* Under 500 px the title and these words do not both fit, so an icon stands for them. */}
+        {data && (
+          <button
+            onClick={() => markAllRead.mutate()}
+            title="Mark all as read"
+            className="flex h-9 min-w-9 items-center justify-center rounded-full text-body text-iconBlue hover:underline"
           >
-            <div className="w-10 h-10 relative rounded-full overflow-hidden flex-shrink-0">
-              <Image
-                path={n.actor.img || "general/noAvatar.png"}
-                alt={n.actor.username}
-                fill
-                className="object-cover object-center"
-                tr={true}
-              />
-            </div>
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <p className="text-sm">
-                <span className="font-bold">{n.actor.displayName ?? n.actor.username}</span>{" "}
-                <span className="text-textGray">{notifText(n.type)}</span>
-              </p>
-              <span className="text-xs text-textGray" suppressHydrationWarning>{format(n.createdAt)}</span>
-            </div>
-            {!n.readAt && (
-              <div className="w-2 h-2 bg-iconBlue rounded-full flex-shrink-0 mt-1 ml-auto" />
-            )}
-          </div>
-        ))}
-      </InfiniteList>
+            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="xsm:hidden">
+              <path d="M2 13l5 5L18 7M12 17l1 1L23 7" />
+            </svg>
+            <span className="sr-only xsm:not-sr-only">Mark all as read</span>
+          </button>
+        )}
+      </PageHeader>
+      {!data ? (
+        isError ? (
+          <LoadError onRetry={() => refetch()} />
+        ) : (
+          <p className="py-10 text-center text-body text-textGray">Loading…</p>
+        )
+      ) : (
+        <>
+          {allItems.length === 0 && (
+            <p className="py-10 text-center text-body text-textGray">No notifications yet</p>
+          )}
+          <InfiniteList
+            hasMore={!!hasNextPage}
+            isLoading={isFetching}
+            isError={isFetchNextPageError}
+            onLoadMore={() => fetchNextPage()}
+            end={
+              allItems.length > 0 ? (
+                <p className="py-4 text-center text-body text-textGray">All caught up</p>
+              ) : null
+            }
+          >
+            {allItems.map((n) => (
+              <div
+                key={n.id}
+                onClick={() => handleClick(n)}
+                className={`flex cursor-pointer items-start gap-2 border-b border-borderGray px-4 py-3 hover:bg-white/5 ${
+                  !n.readAt ? "bg-[#0d1926]" : ""
+                }`}
+              >
+                <Avatar img={n.actor.img} size={40} alt={n.actor.username} />
+                <div className="min-w-0 break-words">
+                  <p className="text-body">
+                    <span className="font-bold">{n.actor.displayName ?? n.actor.username}</span>{" "}
+                    <span className="text-textGray">{notifText(n.type)}</span>
+                  </p>
+                  <span className="text-meta text-textGray" suppressHydrationWarning>{format(n.createdAt)}</span>
+                </div>
+                {!n.readAt && (
+                  <div className="ml-auto mt-1 h-2 w-2 shrink-0 rounded-full bg-iconBlue" />
+                )}
+              </div>
+            ))}
+          </InfiniteList>
+        </>
+      )}
     </div>
   );
 };
