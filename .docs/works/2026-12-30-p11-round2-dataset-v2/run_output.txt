@@ -794,3 +794,10 @@ $ npm run results:manifest -w @breadit/eval -- --write   then the compare again
 equal: 603 files in 48 folders and 40 datasets
   old entries of the merged manifest (17 results, 9 datasets): all unchanged.
 $ npm run test -w @breadit/eval -> 524 of 524 pass; ranking 116 of 116; typecheck passes.
+
+=== Step 18: checks by Claude on the test results (separate Python from the CSV files; scripts h3_check.py and posthoc_test.py in the scratchpad) ===
+Every rank of base, B+boost and BL0 recomputed: bluesky2023 3,696 ranks, syn2-S1 37,611 ranks, 0 different from per_user.csv.
+H3 rows recomputed with another bootstrap (2,000 draws): bluesky2023 0-4 +0.251916 [+0.2026, +0.2995]; syn2-S1 0-4 +0.002309 [+0.0005, +0.0041], seeds -0.000271 +0.000524 +0.004156 +0.005329 +0.001712.
+Post hoc, found after the test was seen: B+boost-noengager (author part only) - BL0 on bluesky2023, NDCG@10: all 0.4505 vs 0.4377, +0.0128 [+0.0074, +0.0184]; 0-4 +0.0227 [+0.0097, +0.0373]; 5-19 +0.0192 [+0.0079, +0.0328]; 20+ +0.0029 [-0.0023, +0.0083].
+  Where it comes from: 88 users have no post by a followed author in the pool (author part only = Hacker News 0.2024, BL0 0.0185); 34 users are slightly lower (0.0397 vs 0.0526); 1,110 users have the same rank.
+  On validation: all +0.0090 [+0.0054, +0.0131]; 0-4 +0.0185 [+0.0118, +0.0265]; 20+ -0.0015 [-0.0045, +0.0007].

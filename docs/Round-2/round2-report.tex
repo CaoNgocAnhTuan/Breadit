@@ -8,6 +8,7 @@
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{booktabs,amsmath,array,tabularx,enumitem,caption,xcolor}
 \usepackage{pgfplots}
+\usetikzlibrary{positioning,arrows.meta}
 \pgfplotsset{compat=1.18}
 \usepackage[hidelinks]{hyperref}
 \definecolor{cA}{HTML}{0F766E}\definecolor{cB}{HTML}{475569}\definecolor{cC}{HTML}{C2410C}
@@ -15,18 +16,18 @@
 \setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
 \captionsetup{font=small,labelfont=bf}
 \renewcommand{\arraystretch}{1.15}
-\title{Breadit: báo cáo vòng 2\\[2pt]\large Vì sao Hybrid V1 chưa hiệu quả, và baseline nào đủ mạnh}
+\title{Breadit: báo cáo vòng 2\\[2pt]\large Vì sao Hybrid V1 chưa hiệu quả, và khi nào tín hiệu xã hội có ích}
 \author{Cao Ngọc Anh Tuấn}
-\date{Bản trước khi mở tập test, 31/12/2026}
+\date{31/12/2026}
 \begin{document}
 \maketitle
 
 \section*{Tóm tắt}
 \begin{itemize}
 \item \textbf{Vì sao V1 chưa hiệu quả trên Digg:} (1) Engagement gần như bỏ qua tuổi bài; (2) chỉ 9,8\% bài mục tiêu có tín hiệu xã hội; (3) phần social của V1 cộng quá ít so với khoảng cách engagement giữa bài mục tiêu và top 10.
-\item \textbf{Baseline mạnh:} chỉ cần đổi cách tính tuổi bài, NDCG@10 trên validation của Digg tăng từ 0,093 lên 0,249.
-\item \textbf{Dữ liệu thật mới:} Bluesky dùng được. Trên validation của Bluesky, bài mục tiêu có tín hiệu xã hội nhiều hơn hẳn, và V2 vượt baseline mạnh ở nhóm 0--4 (0,422 so với 0,156). Nhưng feed follow đơn giản, mới nhất trước, còn cao hơn V2 (0,487).
-\item \textbf{Trên Digg, V2 không thêm được gì:} trọng số tốt nhất của tín hiệu xã hội là 0. Các số của V2 đều từ validation, chưa có số nào từ tập test.
+\item \textbf{Giả thuyết xác nhận H3:} \emph{đạt} trên Bluesky (nhóm 0--4: NDCG@10 từ 0,138 lên 0,390), và \emph{không đạt} trên thế giới tổng hợp S1 (chỉ 4 trong 5 seed có mức tăng dương).
+\item \textbf{Nhưng trên Bluesky, V2 vẫn thua feed follow đơn giản} (BL0: bài của người mình follow lên trước, mới nhất lên trên): 0,242 so với 0,438 trên toàn bộ người dùng. V2 cũng làm kết quả kém đi ở nhóm có từ 20 tương tác trở lên.
+\item \textbf{Trên Digg, tín hiệu xã hội không thêm được gì} vào baseline mạnh: trọng số tốt nhất của nó là 0.
 \end{itemize}
 
 \section{Kết quả vòng 1 và phạm vi của báo cáo}
@@ -49,7 +50,7 @@ Hacker News (BL5) & 0,199 & 0,337 & 0,206 & 0,342\\
 \end{tabular}
 \end{table}
 
-Phần E9 dưới đây phân tích lại các tập test cũ, nên mang tính \textbf{khám phá}. E10 chỉ dùng tập validation. Chưa có phương pháp mới nào được chạy trên một tập test.
+Phần E9 dưới đây phân tích lại các tập test cũ, nên mang tính \textbf{khám phá}. E10 và việc chọn trọng số chỉ dùng tập validation. Giả thuyết, trọng số và quy tắc đạt được khóa trước khi mở tập test của dữ liệu mới.
 
 \section{Why: vì sao V1 chưa hiệu quả (E9)}
 
@@ -203,36 +204,35 @@ Cạnh follow & 137.068 & \quad nhóm 0--4 có bài mục tiêu trong pool & 337
 
 \textbf{Dữ liệu tổng hợp v2} có 5.000 người dùng và 20.000 bài cho mỗi seed, với 5 seed mới. Community không còn trùng với chủ đề: hai community chung một chủ đề chính, và mỗi community có ba chủ đề. Sáu thế giới tách riêng từng yếu tố: không có tín hiệu (N0), chỉ có sở thích chung (B0), chỉ có ảnh hưởng xã hội (S1, S2), chỉ có ảnh hưởng community (C1, C2). Mỗi nhóm followee có ít nhất 196 người dùng test cho mỗi seed.
 
-\section{Đặt tín hiệu xã hội lên baseline mạnh: kết quả validation (E11, E12)}
+\section{Công thức mới và lý do (How)}
 
-Điểm của V2 là tổng có trọng số của hạng theo baseline ($E$) và Social Boost ($S$), tổng trọng số bằng 1. Trọng số được chọn trên validation, tính trên toàn bộ người dùng.
+\[\text{Score}(u,p)=w_e\,E(p)+w_s\,S(u,p)+w_c\,C(u,p),\qquad w_e+w_s+w_c=1\]
+\[S(u,p)=0{,}5\,A(u,p)+0{,}5\,\frac{n(u,p)}{n(u,p)+1}\]
 
-\textbf{Digg:} trọng số tốt nhất của Social Boost là 0. Mọi mức lớn hơn đều làm điểm giảm (0,1 đã giảm từ 0,249 xuống 0,241), nên trên Digg V2 trùng với baseline.
+\begin{itemize}
+\item $E$ là vị trí phần trăm của bài trong pool theo baseline mạnh. Cách này đưa mọi baseline về thang 0--1, nên engagement lớn không còn lấn át phần social (nguyên nhân 3).
+\item $A=1$ khi người dùng follow tác giả, ngược lại $A=0$. $n$ là số followee đã tương tác với bài trước thời điểm dự đoán. $S$ không chia cho số followee, nên không bị nhỏ đi khi người dùng follow nhiều người.
+\item $C$ là phần community của V1. Khi dữ liệu không có community thì $w_c=0$.
+\end{itemize}
 
-\textbf{Bluesky:} trọng số tốt nhất của Social Boost là 1. V2 vượt baseline rõ ở nhóm 0--4 và 5--19, không hơn ở nhóm 20+. Nhưng BL0, tức feed xếp bài của người mình follow lên trước và bài mới lên trên, còn cao hơn V2 ở mọi nhóm (Bảng~\ref{tab:v2}).
+Khi cả pool không có tín hiệu nào, V2 giữ nguyên thứ tự của baseline. ``Baseline + Social Boost'' là công thức trên với $w_c=0$. ``Baseline + Original Trust'' thay $S$ bằng phần trust của V1. Hình~\ref{fig:code} cho thấy vị trí của V2 trong code.
 
-\begin{table}[h]\centering
-\caption{NDCG@10 trên tập \textbf{validation} của Bluesky. Nguồn: \texttt{p11-weights-bluesky/summary.csv}; V1 từ \texttt{p11-base-bluesky}; BL0 và dòng 1 giờ từ \texttt{run\_output.txt}.}\label{tab:v2}
-\begin{tabular}{lrrrr}
-\toprule
-Phương pháp & Tất cả & 0--4 & 5--19 & 20+\\
-\midrule
-Baseline mạnh (Hacker News) & 0,152 & 0,156 & 0,130 & 0,166\\
-Hybrid V1 & 0,187 & 0,262 & 0,174 & 0,076\\
-Baseline + Original Trust & 0,222 & 0,322 & 0,199 & 0,076\\
-Baseline + Social Boost (V2) & 0,317 & 0,422 & 0,305 & 0,156\\
-\quad V2, chỉ tính follow từ 1 giờ trở lên & 0,258 & 0,308 & 0,289 & 0,147\\
-\midrule
-Feed follow, mới nhất trước (BL0) & \textbf{0,463} & \textbf{0,487} & \textbf{0,468} & \textbf{0,419}\\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=5mm and 9mm,every node/.style={font=\small},b/.style={draw=cB,rounded corners=2pt,align=center,inner sep=5pt},n/.style={b,draw=cA,thick},->,>={Stealth}]
+\node[b](d){Dữ liệu CSV\\Digg, Bluesky, tổng hợp};
+\node[b,right=of d](p){Pool và đặc trưng\\tại thời điểm $t$};
+\node[b,right=of p](s){\texttt{scorers.ts}\\BL2, BL4, BL5, Time-decay};
+\node[n,below=of s](v){\texttt{pool-scorer.ts}\\$E,S,C$ và tổng có trọng số};
+\node[b,left=of v](r){Thứ hạng của\\bài mục tiêu};
+\node[b,left=of r](t){\texttt{pairs.csv}\\chênh lệch, khoảng tin cậy};
+\draw(d)--(p);\draw(p)--(s);\draw(s)--(v);\draw(v)--(r);\draw(r)--(t);
+\end{tikzpicture}
+\caption{Đường đi của một dự đoán. Khung xanh là phần mới. \texttt{scorers.ts} và \texttt{pool-scorer.ts} nằm trong \texttt{packages/ranking}, package mà backend cũng dùng. Ứng dụng hiện vẫn chạy V1; V2 mới chỉ được đánh giá offline.}\label{fig:code}
+\end{figure}
 
-\textbf{Vì sao BL0 mạnh ở đây.} Có 74,2\% bài mục tiêu là của người mà người dùng đang follow, trong khi pool trung vị chỉ có 19 bài như vậy. Tab Following của ứng dụng Bluesky bản beta xếp bài theo thời gian, nên có thể người dùng đã thấy các bài này trước. Dữ liệu không ghi lại bài nào được nhìn thấy, nên đây là cách giải thích, chưa phải kết quả. Khi lấy chính BL0 làm nền cho V2, trọng số Social Boost tốt nhất lại là 0. Trên Bluesky, phần có ích là \emph{đang follow tác giả và bài còn mới}, không phải số người mình follow đã like bài đó.
+\section{Trọng số và kế hoạch, khóa trước khi mở tập test}
 
-\textbf{Dữ liệu tổng hợp} (trung bình 5 seed, toàn bộ người dùng): khi ảnh hưởng xã hội mạnh (S2), V2 tăng từ 0,014 lên 0,024. Khi ảnh hưởng yếu (S1), mức tăng rất nhỏ, từ 0,0138 lên 0,0148. Khi ảnh hưởng đến từ community, phần community tăng điểm từ 0,012 lên 0,023 (C1) và từ 0,014 lên 0,047 (C2). Ở thế giới không có tín hiệu (N0), V2 không vượt baseline, đúng như mong đợi.
-
-\section{Kế hoạch test}
+\textbf{Trọng số} được chọn trên validation, tính trên toàn bộ người dùng. Trên Digg, trọng số tốt nhất của Social Boost là 0: mức 0,1 đã làm NDCG@10 giảm từ 0,249 xuống 0,241. Trên Bluesky, trọng số tốt nhất là 1, tức baseline chỉ còn được dùng cho người không có tín hiệu nào trong pool. Trên S1 là 0,6.
 
 \textbf{Giả thuyết H3.} Với người dùng có 0--4 tương tác trước đó, baseline mạnh cộng Social Boost có NDCG@10 cao hơn baseline đó. H3 đạt khi $p$ sau hiệu chỉnh Holm dưới 0,05 và khoảng tin cậy 95\% nằm trên 0. Riêng S1 còn cần mức tăng dương ở cả 5 seed.
 
@@ -252,6 +252,173 @@ Digg, W2M & V2 và baseline (tập test đã được xem ở vòng 1) & Khám p
 \end{tabularx}
 \end{table}
 
-\textbf{Dự đoán trước khi chạy.} Trên Bluesky, H3 có khả năng đạt. Trên S1, H3 có khả năng \emph{không} đạt: trên validation, nhóm 0--4 chỉ tăng 0,0003, khoảng tin cậy từ $-0{,}0007$ đến $0{,}0014$. H3 được giữ nguyên, không đổi sang S2 để dễ đạt hơn. Nếu V2 thua BL0 trên tập test của Bluesky, báo cáo sẽ nói rõ điều đó ngay cạnh kết quả H3.
+\section{Kết quả trên tập test (E11--E14)}
+
+\textbf{Kiểm tra lỗi:} ở thế giới N0, nơi follow không mang thông tin gì, V2 không vượt baseline (chênh lệch $-$0,00065, khoảng tin cậy [$-$0,00130; $-$0,00002]).
+
+\subsection{H3: đạt trên Bluesky, không đạt trên S1}
+
+\begin{table}[h]\centering\small
+\caption{Họ kiểm định F3: Baseline + Social Boost so với baseline mạnh, NDCG@10. Nguồn: \texttt{pairs.csv} của \texttt{p11-test-bluesky} và \texttt{p11-test-S1}.}\label{tab:h3}
+\begin{tabular}{lrrrlrr}
+\toprule
+Nhóm & $n$ & Baseline & + Social Boost & Chênh lệch [khoảng tin cậy 95\%] & $p$ (Holm) & $d_z$\\
+\midrule
+\multicolumn{7}{l}{\textbf{Bluesky} (baseline: Hacker News)}\\
+0--4 & 337 & 0,138 & 0,390 & +0,252 [0,202; 0,303] & 0,0003 & 0,53\\
+5--19 & 336 & 0,183 & 0,284 & +0,101 [0,053; 0,151] & 0,0003 & 0,23\\
+20+ & 559 & 0,213 & 0,127 & $-$0,086 [$-$0,116; $-$0,054] & 0,0003 & $-$0,22\\
+\midrule
+\multicolumn{7}{l}{\textbf{S1}, gộp 5 seed (baseline: Engagement)}\\
+0--4 & 4.268 & 0,0085 & 0,0108 & +0,0023 [0,0005; 0,0042] & 0,0248 & 0,04\\
+5--19 & 4.480 & 0,0107 & 0,0139 & +0,0032 [0,0014; 0,0052] & 0,0027 & 0,05\\
+20+ & 3.789 & 0,0092 & 0,0088 & $-$0,0004 [$-$0,0022; 0,0013] & 0,6709 & $-$0,01\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Bluesky: H3 đạt.} Nhưng ở nhóm 20+, Social Boost làm NDCG@10 \emph{giảm} 0,086, và mức giảm này cũng có ý nghĩa thống kê.
+
+\textbf{S1: H3 không đạt.} Khi gộp 5 seed, $p$ và khoảng tin cậy đều đạt, nhưng mức tăng của từng seed là $-$0,0003; +0,0005; +0,0042; +0,0053; +0,0017. Quy tắc đã khóa cần cả 5 seed dương, nên kết quả được ghi là không đạt.
+
+\subsection{V2 thua feed follow đơn giản trên Bluesky}
+
+Trên toàn bộ người dùng, V2 thấp hơn BL0 0,196 (khoảng tin cậy [$-$0,219; $-$0,173]). Ở nhóm 0--4, V2 cũng thấp hơn 0,056 ([$-$0,090; $-$0,022]).
+
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Bluesky, tập test, $K=10$. Dòng Baseline + Social Boost ở nhóm 0--4 là kết quả xác nhận, các dòng khác là khám phá. Khi không có community, Hybrid V2 trùng với Baseline + Social Boost.}\label{tab:bsky-final}
+\begin{tabular}{lrrrrrl}
+\toprule
+& \multicolumn{3}{c}{Toàn bộ (1.232 người)} & \multicolumn{3}{c}{Nhóm 0--4 (337 người)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Phương pháp & NDCG & Recall & Coverage & NDCG & Recall & So với baseline mạnh\\
+\midrule
+Engagement (BL2) & 0,057 & 0,119 & 0,9\% & 0,055 & 0,125 & $-$0,083 [$-$0,111; $-$0,057]\\
+Hybrid V1 & 0,143 & 0,242 & 15,7\% & 0,223 & 0,356 & +0,085 [0,040; 0,132]\\
+Reddit Hot (BL4) & 0,177 & 0,280 & 5,6\% & 0,138 & 0,223 & 0,000 [$-$0,008; 0,008]\\
+Hacker News (BL5) & 0,184 & 0,289 & 5,2\% & 0,138 & 0,237 & baseline mạnh\\
+Time-decay & 0,185 & 0,291 & 7,0\% & 0,132 & 0,214 & $-$0,006 [$-$0,014; 0,002]\\
+Baseline + Original Trust & 0,181 & 0,287 & 24,1\% & 0,304 & 0,454 & +0,165 [0,117; 0,214]\\
+Baseline + Social Boost & 0,242 & 0,407 & 25,2\% & 0,390 & 0,593 & +0,252 [0,202; 0,303]\\
+Hybrid V2 & 0,242 & 0,407 & 25,2\% & 0,390 & 0,593 & +0,252 [0,202; 0,303]\\
+\midrule
+Feed follow (BL0) & 0,438 & 0,613 & 40,1\% & 0,446 & 0,596 & +0,308 [0,253; 0,363]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phần nào của Social Boost có ích?} Bảng~\ref{tab:abl} tách $S$ thành hai phần. Chỉ giữ phần ``đang follow tác giả'' thì NDCG@10 cao gần gấp đôi V2. Chỉ giữ phần ``followee đã tương tác'' thì kém cả baseline. Lý do: với $w_s=1$, bài của các tác giả được follow được xếp theo số followee đã like chứ không theo độ mới, trong khi trên Bluesky độ mới quan trọng hơn.
+
+\begin{table}[h]\centering\small
+\caption{Tách Social Boost trên Bluesky, NDCG@10, tập test (khám phá).}\label{tab:abl}
+\begin{tabular}{lrrrr}
+\toprule
+Phương pháp & Tất cả & 0--4 & 5--19 & 20+\\
+\midrule
+Baseline mạnh (Hacker News) & 0,184 & 0,138 & 0,183 & 0,213\\
+Baseline + Social Boost (V2) & 0,242 & 0,390 & 0,284 & 0,127\\
+\quad chỉ phần follow tác giả & 0,451 & 0,469 & 0,485 & 0,419\\
+\quad chỉ phần followee tương tác & 0,075 & 0,091 & 0,080 & 0,063\\
+\midrule
+Feed follow (BL0) & 0,438 & 0,446 & 0,466 & 0,416\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Phần follow tác giả còn cao hơn BL0 một chút (0,451 so với 0,438). Mức hơn này đến từ 88 người không có bài nào của followee trong pool: với họ, công thức quay về Hacker News (0,202), còn BL0 chỉ xếp bài mới nhất (0,019). So sánh này được nghĩ ra \emph{sau khi} thấy kết quả test, nên chỉ là một ý tưởng cho lần sau.
+
+\subsection{Digg: tín hiệu xã hội không thêm được gì}
+
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Digg 2009, tập test, $K=10$ (khám phá). Trọng số social được chọn là 0, nên ba dòng dùng baseline mạnh trùng với Time-decay.}\label{tab:digg-final}
+\begin{tabular}{lrrrrrl}
+\toprule
+& \multicolumn{3}{c}{Toàn bộ (64.573 người)} & \multicolumn{3}{c}{Nhóm 0--4 (20.644 người)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Phương pháp & NDCG & Recall & Coverage & NDCG & Recall & So với baseline mạnh\\
+\midrule
+Engagement (BL2) & 0,024 & 0,050 & 14,4\% & 0,029 & 0,055 & $-$0,176 [$-$0,181; $-$0,172]\\
+Hybrid V1 & 0,024 & 0,050 & 14,4\% & 0,029 & 0,055 & $-$0,176 [$-$0,181; $-$0,172]\\
+Reddit Hot (BL4) & 0,197 & 0,333 & 21,8\% & 0,208 & 0,340 & +0,003 [0,001; 0,005]\\
+Hacker News (BL5) & 0,199 & 0,337 & 19,2\% & 0,206 & 0,342 & +0,001 [0,000; 0,001]\\
+Time-decay & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & baseline mạnh\\
+Baseline + Original Trust & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 0,000 [0,000; 0,000]\\
+Baseline + Social Boost & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 0,000 [0,000; 0,000]\\
+Hybrid V2 & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 0,000 [0,000; 0,000]\\
+\midrule
+Feed follow (BL0) & 0,026 & 0,050 & 83,5\% & 0,022 & 0,045 & $-$0,183 [$-$0,188; $-$0,179]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Baseline mạnh hơn V1 rất nhiều trên Digg, nhưng mức tăng đó đến từ cách tính tuổi bài, không đến từ tín hiệu xã hội.
+
+\subsection{Dữ liệu tổng hợp: tín hiệu giúp khi đúng cơ chế}
+
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Các thế giới tổng hợp, NDCG@10, toàn bộ người dùng, gộp 5 seed. Cột 4 và 5 là chênh lệch so với baseline mạnh. Topic-only biết chủ đề ẩn của bài, nên chỉ để tham chiếu, không phải phương pháp dùng được.}\label{tab:worlds}
+\begin{tabular}{llrllr}
+\toprule
+& Yếu tố & Baseline & + Social Boost & + Community & Topic-only\\
+\midrule
+B0 & chỉ sở thích & 0,0097 & +0,0004 [$-$0,0002; 0,0010] & +0,0022 [0,0006; 0,0038] & 0,0714\\
+S1 & xã hội, yếu & 0,0095 & +0,0018 [0,0008; 0,0029] & +0,0001 [$-$0,0004; 0,0006] & 0,0515\\
+S2 & xã hội, mạnh & 0,0100 & +0,0108 [0,0090; 0,0126] & +0,0014 [0,0005; 0,0023] & 0,0807\\
+C1 & community, yếu & 0,0088 & +0,0007 [0,0000; 0,0013] & +0,0118 [0,0097; 0,0140] & 0,0763\\
+C2 & community, mạnh & 0,0108 & +0,0004 [$-$0,0002; 0,0010] & +0,0350 [0,0319; 0,0380] & 0,0811\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Social Boost tăng rõ khi ảnh hưởng xã hội mạnh (S2). Phần community tăng rõ khi ảnh hưởng đến từ community (C1, C2). Trong các thế giới này, phần có ích của Social Boost là ``followee đã tương tác'', ngược với Bluesky, vì bộ sinh dữ liệu đặt ảnh hưởng đúng ở chỗ đó. Topic-only cao hơn nhiều, nên sở thích nội dung vẫn là tín hiệu mạnh nhất ở đây.
+
+Ở B0 không có ảnh hưởng xã hội, nhưng V2 vẫn tăng nhẹ ở nhóm 0--4 (+0,0014 [0,0001; 0,0028]). Vì vậy một mức tăng nhỏ có thể chỉ phản ánh sở thích chung giữa người follow và người được follow.
+
+Trên W2M (khám phá), Hybrid V2 đạt 0,054 và V1 đạt 0,054, đều vượt baseline mạnh (0,009). Mức tăng của V2 chủ yếu đến từ phần community: chỉ thêm community đã đạt 0,051.
+
+\section{Trả lời ba câu hỏi}
+
+\textbf{Why.} V1 đặt tín hiệu xã hội lên một nền yếu, tín hiệu ít khi chạm tới bài mục tiêu, và thang điểm không đủ để đổi thứ hạng.
+
+\textbf{How.} Đưa baseline về thang phần trăm và cộng một Social Boost không chia cho số followee. Cách này hơn Original Trust trên Bluesky ở nhóm 0--4 (0,390 so với 0,304), nhưng không hơn trên S1 (0,0108 so với 0,0125).
+
+\textbf{When.} Trong dữ liệu hiện có, mức tăng đi cùng ba điều sau. Đây là quan sát, chưa phải quy luật:
+\begin{enumerate}[nosep]
+\item Tín hiệu chạm tới bài mục tiêu: 9,8\% trên Digg, so với 86\% trên validation của Bluesky.
+\item Trên Bluesky, người dùng có ít lịch sử và ít followee (Hình~\ref{fig:when}). Trong S2 thì không thấy điều này: nhóm 20+ tương tác vẫn tăng 0,0099.
+\item Phần tín hiệu được dùng đúng với cách người dùng tìm thấy bài: tác giả được follow trên Bluesky, followee đã tương tác trong thế giới S2.
+\end{enumerate}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.46\textwidth,height=5cm,ybar,bar width=16pt,xmin=-0.6,xmax=2.6,axis lines=left,ylabel={Chênh lệch NDCG@10},xlabel={Số tương tác trước đó},xtick={0,1,2},xticklabels={0--4,5--19,20+},ymin=-0.2,ymax=0.5,scaled y ticks=false,yticklabel style={/pgf/number format/.cd,fixed,use comma},extra y ticks={0},extra y tick labels={},extra y tick style={grid=major,grid style={black!60}}]
+\addplot+[fill=cA,draw=cA,error bars/.cd,y dir=both,y explicit,error bar style={black}] coordinates {(0,0.2519) +- (0,0.0504) (1,0.1013) +- (0,0.0490) (2,-0.0858) +- (0,0.0310)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.46\textwidth,height=5cm,ybar,bar width=16pt,xmin=-0.6,xmax=3.6,axis lines=left,xlabel={Số followee},xtick={0,1,2,3},xticklabels={0,1--4,5--19,20+},ymin=-0.2,ymax=0.5,scaled y ticks=false,yticklabel style={/pgf/number format/.cd,fixed,use comma},extra y ticks={0},extra y tick labels={},extra y tick style={grid=major,grid style={black!60}}]
+\addplot+[fill=cB,draw=cB,error bars/.cd,y dir=both,y explicit,error bar style={black}] coordinates {(0,0.0000) +- (0,0.0000) (1,0.3609) +- (0,0.0734) (2,0.1137) +- (0,0.0445) (3,-0.0894) +- (0,0.0283)};
+\end{axis}
+\end{tikzpicture}
+\caption{Mức tăng của V2 so với baseline mạnh trên Bluesky, tập test. Vạch đen là khoảng tin cậy 95\%. Bên trái là các nhóm của H3, bên phải là khám phá.}\label{fig:when}
+\end{figure}
+
+\section{Giới hạn}
+
+\begin{itemize}
+\item \textbf{Không có dữ liệu hiển thị.} Tab Following của Bluesky bản beta xếp bài của người mình follow theo thời gian, nên người dùng có thể đã thấy đúng các bài mà BL0 đặt lên đầu. Kết quả nói về khả năng dự đoán, không chứng minh ảnh hưởng xã hội.
+\item \textbf{Follow ngay trước khi like.} Mức tăng ở nhóm 0--4 là 0,252. Khi chỉ tính follow từ 1 giờ trở lên, còn 0,155 ([0,110; 0,200]); từ 1 ngày trở lên, còn 0,122 ([0,083; 0,162]).
+\item \textbf{Bluesky còn nhỏ và còn sớm:} 1.232 người dùng test, giai đoạn mời thử nghiệm, đến 31/3/2023. Có 119 trong 1.351 bài mục tiêu nằm ngoài pool.
+\item \textbf{Độ phủ trên tập test của Bluesky đã được đếm trước khi viết H3.} Công thức đã có từ góp ý của giảng viên trước đó, và chưa phương pháp nào được chạy trên tập test này.
+\item \textbf{Dữ liệu tổng hợp} chứa sẵn cơ chế mà bộ sinh đặt vào, nên chỉ cho thấy phương pháp phản ứng đúng, không cho thấy đời thật như vậy.
+\end{itemize}
+
+\section{Đề xuất cho buổi họp}
+
+\begin{enumerate}[nosep]
+\item Kết luận đề nghị: tín hiệu follow giúp người dùng mới khi nó chạm được tới bài; Social Boost chưa hơn một feed follow đơn giản trên Bluesky.
+\item Ý tưởng tiếp theo: feed follow xếp theo độ mới, và quay về Hacker News khi không có bài của followee. Ý tưởng này cần một tập dữ liệu mới để kiểm chứng.
+\item Cần thống nhất: kết quả vòng 2 vào chương nào của Draft 3, và có nên tăng giới hạn số trang cho chương đó không.
+\end{enumerate}
 
 \end{document}
