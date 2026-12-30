@@ -1,0 +1,13 @@
+dataset,split,method,k,coverage
+digg2009,validation,TD,5,0.204937
+digg2009,validation,TD,10,0.337166
+digg2009,validation,TD,20,0.533311
+digg2009,validation,B+trust,5,0.204937
+digg2009,validation,B+trust,10,0.337166
+digg2009,validation,B+trust,20,0.533311
+digg2009,validation,B+boost,5,0.204937
+digg2009,validation,B+boost,10,0.337166
+digg2009,validation,B+boost,20,0.533311
+digg2009,validation,HV2,5,0.204937
+digg2009,validation,HV2,10,0.337166
+digg2009,validation,HV2,20,0.533311

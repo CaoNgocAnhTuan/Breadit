@@ -1,0 +1,78 @@
+{
+  "base": {
+    "syn2-C2-r1": {
+      "method": "BL5",
+      "params": {
+        "gravity": 0.6
+      }
+    },
+    "syn2-C2-r2": {
+      "method": "BL5",
+      "params": {
+        "gravity": 0.6
+      }
+    },
+    "syn2-C2-r3": {
+      "method": "BL5",
+      "params": {
+        "gravity": 0.6
+      }
+    },
+    "syn2-C2-r4": {
+      "method": "BL5",
+      "params": {
+        "gravity": 0.6
+      }
+    },
+    "syn2-C2-r5": {
+      "method": "BL5",
+      "params": {
+        "gravity": 0.6
+      }
+    }
+  },
+  "datasets": [
+    "syn2-C2-r1",
+    "syn2-C2-r2",
+    "syn2-C2-r3",
+    "syn2-C2-r4",
+    "syn2-C2-r5"
+  ],
+  "methods": [
+    "BL5",
+    "B+trust",
+    "B+boost",
+    "B+comm",
+    "B+topic",
+    "HV2"
+  ],
+  "mode": "fast",
+  "params": {
+    "B+boost": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "B+comm": {
+      "wc": "grid",
+      "we": "grid"
+    },
+    "B+topic": {
+      "we": "grid",
+      "wt": "grid"
+    },
+    "B+trust": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "BL5": {
+      "gravity": 0.6
+    },
+    "HV2": {
+      "wc": "grid",
+      "we": "grid",
+      "ws": "grid"
+    }
+  },
+  "pool": "normal",
+  "split": "validation"
+}

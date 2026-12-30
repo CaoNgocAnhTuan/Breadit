@@ -455,3 +455,234 @@ $ npm run test -w @breadit/eval -> 514 of 514 pass. results:manifest -> 42 diffe
 
 $ npm run test -w @breadit/eval -> 518 of 518 pass (4 new tests of TC18, and TC15 now covers the two follow-age configs). Typecheck passes.
 Without the key nothing changes: p11-base-w2m and p11-base-bluesky run again into a temporary folder give manifests equal to the committed ones.
+
+## Step 12, weights of round 2 on the validation split (E11, E12)
+
+$ npm run round2 -w @breadit/eval -- weights   -> wrote 8 configs p11-weights-{digg,w2m,bluesky,B0,S1,S2,C1,C2}.json (split validation; no N0 by design)
+$ npm run harness -w @breadit/eval -- p11-weights-<unit>   (/usr/bin/time -l; at most three at a time, Digg with small ones only)
+  first run -> .docs/results/p11-weights-<unit>/; second run -> a temporary folder (--out)
+  w2m      run 1: 6.25 s, 226 MB | run 2: 6.85 s, 231 MB | manifest sha256 a0e3456ce60a43eb...
+  bluesky  run 1: 14.56 s, 371 MB | run 2: 16.39 s, 366 MB | manifest sha256 a73e85e1dbb7d582...
+  digg     run 1: 386.42 s, 1499 MB | run 2: 388.28 s, 1624 MB | manifest sha256 0064837f3fa651a0...
+  B0       run 1: 220.73 s, 411 MB | run 2: 218.05 s, 406 MB | manifest sha256 0029a88c8d159f5e...
+  S1       run 1: 225.31 s, 399 MB | run 2: 221.21 s, 402 MB | manifest sha256 0cf3e69ba02aae8a...
+  S2       run 1: 231.70 s, 407 MB | run 2: 229.38 s, 418 MB | manifest sha256 b1d7faf939b6173b...
+  C1       run 1: 228.16 s, 403 MB | run 2: 228.16 s, 404 MB | manifest sha256 edba7b8859a25d46...
+  C2       run 1: 200.24 s, 410 MB | run 2: 204.33 s, 422 MB | manifest sha256 e12844f8e1a3e68e...
+  manifests of the two runs: equal for all eight (the "external" key left out); files on disk match the manifests. No edge warning printed.
+
+$ npm run round2 -w @breadit/eval -- test   (weights chosen; 11 configs, split test, NOT approved)
+digg  base TD (gamma 1, gravity 1.8)  B+trust (ws 0, we 10) 0.249170 | B+boost (ws 0, we 10) 0.249170 | HV2 (ws 0, wc 0, we 10) 0.249170
+w2m  base BL4 (divisor 720000)  B+trust (ws 9, we 1) 0.019911 | B+boost (ws 4, we 6) 0.018704 | B+comm (wc 9, we 1) 0.044790 | HV2 (ws 1, wc 8, we 1) 0.049503
+bluesky  base BL5 (gravity 0.9)  B+trust (ws 10, we 0) 0.221617 | B+boost (ws 10, we 0) 0.317090 | HV2 (ws 10, wc 0, we 0) 0.317090
+B0  base BL4 (divisor 720000)  B+trust (ws 4, we 6) 0.012502 | B+boost (ws 1, we 9) 0.012635 | B+comm (wc 7, we 3) 0.013412 | B+topic (wt 7, we 3) 0.064165 | HV2 (ws 1, wc 2, we 7) 0.013684
+S1  base BL2  B+trust (ws 9, we 1) 0.015495 | B+boost (ws 6, we 4) 0.014804 | B+comm (wc 1, we 9) 0.013960 | B+topic (wt 7, we 3) 0.048620 | HV2 (ws 4, wc 1, we 5) 0.015103
+S2  base TD (gamma 1, gravity 0.6)  B+trust (ws 9, we 1) 0.024658 | B+boost (ws 6, we 4) 0.024057 | B+comm (wc 2, we 8) 0.014220 | B+topic (wt 7, we 3) 0.070448 | HV2 (ws 5, wc 1, we 4) 0.024328
+C1  base TD (gamma 1, gravity 0.6)  B+trust (ws 2, we 8) 0.012214 | B+boost (ws 1, we 9) 0.012101 | B+comm (wc 9, we 1) 0.022798 | B+topic (wt 7, we 3) 0.065951 | HV2 (ws 0, wc 9, we 1) 0.022798
+C2  base BL5 (gravity 0.6)  B+trust (ws 4, we 6) 0.014523 | B+boost (ws 1, we 9) 0.014338 | B+comm (wc 9, we 1) 0.046966 | B+topic (wt 6, we 4) 0.070414 | HV2 (ws 0, wc 9, we 1) 0.046966
+wrote 11 configs to /Users/hung/Desktop/Breadit/eval/config/runs (not approved)
+
+$ npm run harness -w @breadit/eval -- p11-test-<name> --data-dir <missing folder> --out <temporary folder>   (refusal check)
+  all 11 configs: exit 1, 'split "test" needs "testApprovedBy" in the run config'; nothing was written.
+
+Check 4a, N0 gate (validation, temporary folder; B+boost ws 6 we 4 and base BL2 as chosen on S1; five seeds joined, NDCG@10, all users)
+N0 gate syn2-N0: pass  B+boost - BL2  ci_low -0.001822
+  joined: n 22784  B+boost 0.011437  BL2 0.012746  diff -0.001309  95% bootstrap [-0.001822, -0.000798]
+  time 212.74 s, 288 MB
+
+Check 4b, Bluesky follow age (validation, temporary folder; weights ws 10 we 0, base BL5 gravity 0.9; NDCG@10; diff = B+boost - base with 95% bootstrap)
+  age-0 (time 16.11 s, 355 MB)
+    all   BL5 0.152247  B+trust 0.221617  B+boost 0.317090  | diff 0.164843 [0.146156, 0.184357] n 2057
+    0-4   BL5 0.155702  B+trust 0.322236  B+boost 0.421683  | diff 0.265981 [0.236487, 0.295774] n 958
+    5-19  BL5 0.129773  B+trust 0.199254  B+boost 0.305447  | diff 0.175675 [0.140832, 0.210546] n 516
+    20+   BL5 0.166463  B+trust 0.076070  B+boost 0.155525  | diff -0.010937 [-0.039112, 0.016373] n 583
+  age-1h (time 15.80 s, 381 MB)
+    all   BL5 0.152247  B+trust 0.180970  B+boost 0.257553  | diff 0.105305 [0.087904, 0.123016] n 2057
+    0-4   BL5 0.155702  B+trust 0.237714  B+boost 0.307912  | diff 0.152210 [0.126599, 0.178710] n 958
+    5-19  BL5 0.129773  B+trust 0.194083  B+boost 0.289179  | diff 0.159406 [0.124558, 0.193983] n 516
+    20+   BL5 0.166463  B+trust 0.076123  B+boost 0.146809  | diff -0.019653 [-0.048002, 0.007615] n 583
+  age-1d (time 15.66 s, 376 MB)
+    all   BL5 0.152247  B+trust 0.162282  B+boost 0.227682  | diff 0.075434 [0.059643, 0.091436] n 2057
+    0-4   BL5 0.155702  B+trust 0.201348  B+boost 0.251999  | diff 0.096297 [0.074252, 0.118373] n 958
+    5-19  BL5 0.129773  B+trust 0.184830  B+boost 0.271445  | diff 0.141672 [0.108282, 0.174722] n 516
+    20+   BL5 0.166463  B+trust 0.078132  B+boost 0.148990  | diff -0.017473 [-0.045453, 0.009466] n 583
+
+Check 5, independent Python check (scratchpad check_boost_bluesky.py, python3 -I, reads the CSV files only)
+base BL5 gravity 0.9; B+boost ws 10 we 0; T 1679446798; left out 426
+BL5      all  python 0.152247 (n 2057)  harness 0.152247 (n 2057)  equal
+BL5      0-4  python 0.155702 (n 958)  harness 0.155702 (n 958)  equal
+B+boost  all  python 0.317090 (n 2057)  harness 0.317090 (n 2057)  equal
+B+boost  0-4  python 0.421683 (n 958)  harness 0.421683 (n 958)  equal
+check 5: pass
+  time 7.50 s, 161 MB
+
+Validation table (temporary folder, the chosen weights, table runs of p11-test configs moved to validation)
+  times: digg 756.36 s, 1176 MB; w2m 6.95 s, 144 MB; bluesky 17.04 s, 385 MB; B0 300.31 s, 386 MB; S1 299.03 s, 385 MB; S2 310.56 s, 267 MB; C1 305.65 s, 381 MB; C2 291.01 s, 407 MB;
+  base and H rows equal those of p11-base-* wherever the grid point is the same (594 rows); rows differ only where E10 reports a per-seed point and the world uses one point.
+== digg  (base = TD; datasets = 1)  methods: ['H', 'TD', 'B+trust', 'B+boost', 'HV2']
+  bucket all  n_users 124551
+    base     ndcg10 0.249170  recall10 0.364509
+    H        ndcg10 0.093384  recall10 0.130348
+    B+trust  ndcg10 0.249170  recall10 0.364509
+    B+boost  ndcg10 0.249170  recall10 0.364509
+    HV2      ndcg10 0.249170  recall10 0.364509
+  bucket 0-4  n_users 73740
+    base     ndcg10 0.256425  recall10 0.370613
+    H        ndcg10 0.094101  recall10 0.132235
+    B+trust  ndcg10 0.256425  recall10 0.370613
+    B+boost  ndcg10 0.256425  recall10 0.370613
+    HV2      ndcg10 0.256425  recall10 0.370613
+  bucket 5-19  n_users 28868
+    base     ndcg10 0.263847  recall10 0.379555
+    H        ndcg10 0.108616  recall10 0.148157
+    B+trust  ndcg10 0.263847  recall10 0.379555
+    B+boost  ndcg10 0.263847  recall10 0.379555
+    HV2      ndcg10 0.263847  recall10 0.379555
+  bucket 20+  n_users 21943
+    base     ndcg10 0.205482  recall10 0.324204
+    H        ndcg10 0.070937  recall10 0.100579
+    B+trust  ndcg10 0.205482  recall10 0.324204
+    B+boost  ndcg10 0.205482  recall10 0.324204
+    HV2      ndcg10 0.205482  recall10 0.324204
+== w2m  (base = BL4; datasets = 1)  methods: ['BL4', 'H', 'B+trust', 'B+boost', 'B+comm', 'HV2']
+  bucket all  n_users 903
+    base     ndcg10 0.011563  recall10 0.024363
+    H        ndcg10 0.048342  recall10 0.084164
+    B+trust  ndcg10 0.019911  recall10 0.038760
+    B+boost  ndcg10 0.018704  recall10 0.038760
+    B+comm   ndcg10 0.044790  recall10 0.081949
+    HV2      ndcg10 0.049503  recall10 0.089701
+  bucket 0-4  n_users 517
+    base     ndcg10 0.011447  recall10 0.027079
+    H        ndcg10 0.039280  recall10 0.065764
+    B+trust  ndcg10 0.022518  recall10 0.046422
+    B+boost  ndcg10 0.021902  recall10 0.044487
+    B+comm   ndcg10 0.030849  recall10 0.059961
+    HV2      ndcg10 0.037025  recall10 0.069632
+== bluesky  (base = BL5; datasets = 1)  methods: ['BL5', 'H', 'B+trust', 'B+boost', 'HV2']
+  bucket all  n_users 2057
+    base     ndcg10 0.152247  recall10 0.249392
+    H        ndcg10 0.187188  recall10 0.319397
+    B+trust  ndcg10 0.221617  recall10 0.346135
+    B+boost  ndcg10 0.317090  recall10 0.508021
+    HV2      ndcg10 0.317090  recall10 0.508021
+  bucket 0-4  n_users 958
+    base     ndcg10 0.155702  recall10 0.256785
+    H        ndcg10 0.261741  recall10 0.434238
+    B+trust  ndcg10 0.322236  recall10 0.481211
+    B+boost  ndcg10 0.421683  recall10 0.633612
+    HV2      ndcg10 0.421683  recall10 0.633612
+  bucket 5-19  n_users 516
+    base     ndcg10 0.129773  recall10 0.228682
+    H        ndcg10 0.173846  recall10 0.304264
+    B+trust  ndcg10 0.199254  recall10 0.315891
+    B+boost  ndcg10 0.305447  recall10 0.511628
+    HV2      ndcg10 0.305447  recall10 0.511628
+  bucket 20+  n_users 583
+    base     ndcg10 0.166463  recall10 0.255575
+    H        ndcg10 0.076489  recall10 0.144082
+    B+trust  ndcg10 0.076070  recall10 0.150943
+    B+boost  ndcg10 0.155525  recall10 0.298456
+    HV2      ndcg10 0.155525  recall10 0.298456
+== B0  (base = BL4; datasets = 5)  methods: ['BL4', 'H', 'B+trust', 'B+boost', 'B+comm', 'B+topic', 'HV2']
+  bucket all  n_users 4544..4566
+    base     ndcg10 0.012343  recall10 0.026511
+    H        ndcg10 0.011828  recall10 0.024624  seeds above base: ndcg 1/5, recall 1/5
+    B+trust  ndcg10 0.012502  recall10 0.026555  seeds above base: ndcg 3/5, recall 3/5
+    B+boost  ndcg10 0.012635  recall10 0.026906  seeds above base: ndcg 4/5, recall 4/5
+    B+comm   ndcg10 0.013412  recall10 0.026334  seeds above base: ndcg 4/5, recall 2/5
+    B+topic  ndcg10 0.064165  recall10 0.129174  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.013684  recall10 0.027870  seeds above base: ndcg 5/5, recall 4/5
+  bucket 0-4  n_users 2663..2741
+    base     ndcg10 0.014388  recall10 0.031037
+    H        ndcg10 0.014041  recall10 0.029026  seeds above base: ndcg 2/5, recall 1/5
+    B+trust  ndcg10 0.014476  recall10 0.030960  seeds above base: ndcg 3/5, recall 2/5
+    B+boost  ndcg10 0.014654  recall10 0.031478  seeds above base: ndcg 3/5, recall 3/5
+    B+comm   ndcg10 0.012768  recall10 0.025576  seeds above base: ndcg 1/5, recall 0/5
+    B+topic  ndcg10 0.045789  recall10 0.092841  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.015238  recall10 0.031710  seeds above base: ndcg 4/5, recall 3/5
+== S1  (base = BL2; datasets = 5)  methods: ['BL2', 'H', 'B+trust', 'B+boost', 'B+comm', 'B+topic', 'HV2']
+  bucket all  n_users 4544..4566
+    base     ndcg10 0.013848  recall10 0.028136
+    H        ndcg10 0.016281  recall10 0.032523  seeds above base: ndcg 5/5, recall 5/5
+    B+trust  ndcg10 0.015495  recall10 0.030724  seeds above base: ndcg 5/5, recall 5/5
+    B+boost  ndcg10 0.014804  recall10 0.030111  seeds above base: ndcg 5/5, recall 4/5
+    B+comm   ndcg10 0.013960  recall10 0.028400  seeds above base: ndcg 3/5, recall 4/5
+    B+topic  ndcg10 0.048620  recall10 0.092740  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.015103  recall10 0.030639  seeds above base: ndcg 5/5, recall 5/5
+  bucket 0-4  n_users 2663..2741
+    base     ndcg10 0.015845  recall10 0.031846
+    H        ndcg10 0.018252  recall10 0.036887  seeds above base: ndcg 5/5, recall 5/5
+    B+trust  ndcg10 0.017588  recall10 0.035117  seeds above base: ndcg 4/5, recall 5/5
+    B+boost  ndcg10 0.016165  recall10 0.033256  seeds above base: ndcg 3/5, recall 3/5
+    B+comm   ndcg10 0.015740  recall10 0.032218  seeds above base: ndcg 3/5, recall 3/5
+    B+topic  ndcg10 0.036425  recall10 0.069590  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.016397  recall10 0.034371  seeds above base: ndcg 4/5, recall 4/5
+== S2  (base = TD; datasets = 5)  methods: ['H', 'TD', 'B+trust', 'B+boost', 'B+comm', 'B+topic', 'HV2']
+  bucket all  n_users 4544..4566
+    base     ndcg10 0.014016  recall10 0.028970
+    H        ndcg10 0.024325  recall10 0.045608  seeds above base: ndcg 5/5, recall 5/5
+    B+trust  ndcg10 0.024658  recall10 0.044859  seeds above base: ndcg 5/5, recall 5/5
+    B+boost  ndcg10 0.024057  recall10 0.046400  seeds above base: ndcg 5/5, recall 5/5
+    B+comm   ndcg10 0.014220  recall10 0.029628  seeds above base: ndcg 4/5, recall 4/5
+    B+topic  ndcg10 0.070448  recall10 0.140692  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.024328  recall10 0.046750  seeds above base: ndcg 5/5, recall 5/5
+  bucket 0-4  n_users 2663..2741
+    base     ndcg10 0.016056  recall10 0.032373
+    H        ndcg10 0.026075  recall10 0.048805  seeds above base: ndcg 5/5, recall 5/5
+    B+trust  ndcg10 0.026460  recall10 0.048493  seeds above base: ndcg 5/5, recall 5/5
+    B+boost  ndcg10 0.025644  recall10 0.048490  seeds above base: ndcg 5/5, recall 5/5
+    B+comm   ndcg10 0.015419  recall10 0.032070  seeds above base: ndcg 0/5, recall 1/5
+    B+topic  ndcg10 0.051320  recall10 0.103967  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.025375  recall10 0.048263  seeds above base: ndcg 5/5, recall 5/5
+== C1  (base = TD; datasets = 5)  methods: ['H', 'TD', 'B+trust', 'B+boost', 'B+comm', 'B+topic', 'HV2']
+  bucket all  n_users 4544..4566
+    base     ndcg10 0.012068  recall10 0.026029
+    H        ndcg10 0.019992  recall10 0.039896  seeds above base: ndcg 5/5, recall 5/5
+    B+trust  ndcg10 0.012214  recall10 0.026117  seeds above base: ndcg 3/5, recall 3/5
+    B+boost  ndcg10 0.012101  recall10 0.025766  seeds above base: ndcg 3/5, recall 1/5
+    B+comm   ndcg10 0.022798  recall10 0.043144  seeds above base: ndcg 5/5, recall 5/5
+    B+topic  ndcg10 0.065951  recall10 0.133730  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.022798  recall10 0.043144  seeds above base: ndcg 5/5, recall 5/5
+  bucket 0-4  n_users 2663..2741
+    base     ndcg10 0.014500  recall10 0.031394
+    H        ndcg10 0.019324  recall10 0.038368  seeds above base: ndcg 5/5, recall 5/5
+    B+trust  ndcg10 0.014713  recall10 0.031547  seeds above base: ndcg 3/5, recall 3/5
+    B+boost  ndcg10 0.014631  recall10 0.031097  seeds above base: ndcg 3/5, recall 1/5
+    B+comm   ndcg10 0.021359  recall10 0.040974  seeds above base: ndcg 5/5, recall 5/5
+    B+topic  ndcg10 0.047694  recall10 0.096831  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.021359  recall10 0.040974  seeds above base: ndcg 5/5, recall 5/5
+== C2  (base = BL5; datasets = 5)  methods: ['BL5', 'H', 'B+trust', 'B+boost', 'B+comm', 'B+topic', 'HV2']
+  bucket all  n_users 4544..4566
+    base     ndcg10 0.014246  recall10 0.029493
+    H        ndcg10 0.040100  recall10 0.076803  seeds above base: ndcg 5/5, recall 5/5
+    B+trust  ndcg10 0.014523  recall10 0.030108  seeds above base: ndcg 3/5, recall 3/5
+    B+boost  ndcg10 0.014338  recall10 0.029800  seeds above base: ndcg 3/5, recall 3/5
+    B+comm   ndcg10 0.046966  recall10 0.085888  seeds above base: ndcg 5/5, recall 5/5
+    B+topic  ndcg10 0.070414  recall10 0.139567  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.046966  recall10 0.085888  seeds above base: ndcg 5/5, recall 5/5
+  bucket 0-4  n_users 2663..2741
+    base     ndcg10 0.015436  recall10 0.032352
+    H        ndcg10 0.036916  recall10 0.070484  seeds above base: ndcg 5/5, recall 5/5
+    B+trust  ndcg10 0.015534  recall10 0.032863  seeds above base: ndcg 2/5, recall 2/5
+    B+boost  ndcg10 0.015357  recall10 0.032643  seeds above base: ndcg 2/5, recall 3/5
+    B+comm   ndcg10 0.044478  recall10 0.081397  seeds above base: ndcg 5/5, recall 5/5
+    B+topic  ndcg10 0.049857  recall10 0.100282  seeds above base: ndcg 5/5, recall 5/5
+    HV2      ndcg10 0.044478  recall10 0.081397  seeds above base: ndcg 5/5, recall 5/5
+
+Diagnostic, NOT in the plan (validation only, temporary folder): the V1 baseline BL0 (followee posts first, newest first) on Bluesky
+  follow age  s (none = 0), time 15.77 s, 386 MB
+    all   BL0 0.463084  BL1 0.065530  BL5 0.152247  B+boost 0.317090  | B+boost - BL0 -0.145993 [-0.162976, -0.128818]
+    0-4   BL0 0.487015  BL1 0.063650  BL5 0.155702  B+boost 0.421683  | B+boost - BL0 -0.065332 [-0.087489, -0.043025]
+    5-19  BL0 0.468125  BL1 0.052171  BL5 0.129773  B+boost 0.305447  | B+boost - BL0 -0.162678 [-0.197987, -0.127743]
+    20+   BL0 0.419296  BL1 0.080443  BL5 0.166463  B+boost 0.155525  | B+boost - BL0 -0.263771 [-0.298880, -0.228923]
+  follow age 3600 s (none = 0), time 14.85 s, 372 MB
+    all   BL0 0.393408  BL5 0.152247  B+boost 0.257553  | B+boost - BL0 -0.135855 [-0.152505, -0.118580]
+    0-4   BL0 0.358379  BL5 0.155702  B+boost 0.307912  | B+boost - BL0 -0.050466 [-0.072915, -0.028682]
+    5-19  BL0 0.437723  BL5 0.129773  B+boost 0.289179  | B+boost - BL0 -0.148544 [-0.182455, -0.114554]
+    20+   BL0 0.411746  BL5 0.166463  B+boost 0.146809  | B+boost - BL0 -0.264937 [-0.299246, -0.230645]
+  follow age 86400 s (none = 0), time 14.89 s, 372 MB
+    all   BL0 0.341045  BL5 0.152247  B+boost 0.227682  | B+boost - BL0 -0.113363 [-0.130108, -0.096340]
+    0-4   BL0 0.268610  BL5 0.155702  B+boost 0.251999  | B+boost - BL0 -0.016611 [-0.038713, 0.005130]
+    5-19  BL0 0.395144  BL5 0.129773  B+boost 0.271445  | B+boost - BL0 -0.123699 [-0.155684, -0.091685]
+    20+   BL0 0.412190  BL5 0.166463  B+boost 0.148990  | B+boost - BL0 -0.263200 [-0.297907, -0.228827]

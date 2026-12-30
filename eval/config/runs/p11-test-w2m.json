@@ -1,0 +1,133 @@
+{
+  "base": {
+    "syn-W2M-M": {
+      "method": "BL4",
+      "params": {
+        "divisor": 720000
+      }
+    }
+  },
+  "datasets": [
+    "syn-W2M-M"
+  ],
+  "methods": [
+    "BL2",
+    "BL4",
+    "BL5",
+    "H",
+    "TD",
+    "B+trust",
+    "B+boost",
+    "B+boost-noauthor",
+    "B+boost-noengager",
+    "B+comm",
+    "HV2"
+  ],
+  "mode": "fast",
+  "pairs": [
+    {
+      "method": "B+boost",
+      "ref": "base"
+    },
+    {
+      "method": "BL2",
+      "ref": "base"
+    },
+    {
+      "method": "BL5",
+      "ref": "base"
+    },
+    {
+      "method": "H",
+      "ref": "base"
+    },
+    {
+      "method": "TD",
+      "ref": "base"
+    },
+    {
+      "method": "B+trust",
+      "ref": "base"
+    },
+    {
+      "method": "B+boost-noauthor",
+      "ref": "base"
+    },
+    {
+      "method": "B+boost-noengager",
+      "ref": "base"
+    },
+    {
+      "method": "B+comm",
+      "ref": "base"
+    },
+    {
+      "method": "HV2",
+      "ref": "base"
+    },
+    {
+      "method": "HV2",
+      "ref": "B+boost"
+    },
+    {
+      "method": "B+trust",
+      "ref": "B+boost"
+    },
+    {
+      "method": "B+boost-noauthor",
+      "ref": "B+boost"
+    },
+    {
+      "method": "B+boost-noengager",
+      "ref": "B+boost"
+    },
+    {
+      "method": "H",
+      "ref": "BL2"
+    }
+  ],
+  "params": {
+    "B+boost": {
+      "we": 6,
+      "ws": 4
+    },
+    "B+boost-noauthor": {
+      "we": 6,
+      "ws": 4
+    },
+    "B+boost-noengager": {
+      "we": 6,
+      "ws": 4
+    },
+    "B+comm": {
+      "wc": 9,
+      "we": 1
+    },
+    "B+trust": {
+      "we": 1,
+      "ws": 9
+    },
+    "BL4": {
+      "divisor": 720000
+    },
+    "BL5": {
+      "gravity": 0.6
+    },
+    "H": {
+      "alpha": 1024,
+      "beta": 1024,
+      "m": "frozen"
+    },
+    "HV2": {
+      "wc": 8,
+      "we": 1,
+      "ws": 1
+    },
+    "TD": {
+      "gamma": 1,
+      "gravity": 0.6
+    }
+  },
+  "pool": "normal",
+  "split": "test"
+}

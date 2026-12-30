@@ -1,0 +1,125 @@
+{
+  "base": {
+    "digg2009": {
+      "method": "TD",
+      "params": {
+        "gamma": 1,
+        "gravity": 1.8
+      }
+    }
+  },
+  "datasets": [
+    "digg2009"
+  ],
+  "methods": [
+    "BL2",
+    "BL4",
+    "BL5",
+    "H",
+    "TD",
+    "B+trust",
+    "B+boost",
+    "B+boost-noauthor",
+    "B+boost-noengager",
+    "HV2"
+  ],
+  "mode": "fast",
+  "pairs": [
+    {
+      "method": "B+boost",
+      "ref": "base"
+    },
+    {
+      "method": "BL2",
+      "ref": "base"
+    },
+    {
+      "method": "BL4",
+      "ref": "base"
+    },
+    {
+      "method": "BL5",
+      "ref": "base"
+    },
+    {
+      "method": "H",
+      "ref": "base"
+    },
+    {
+      "method": "B+trust",
+      "ref": "base"
+    },
+    {
+      "method": "B+boost-noauthor",
+      "ref": "base"
+    },
+    {
+      "method": "B+boost-noengager",
+      "ref": "base"
+    },
+    {
+      "method": "HV2",
+      "ref": "base"
+    },
+    {
+      "method": "HV2",
+      "ref": "B+boost"
+    },
+    {
+      "method": "B+trust",
+      "ref": "B+boost"
+    },
+    {
+      "method": "B+boost-noauthor",
+      "ref": "B+boost"
+    },
+    {
+      "method": "B+boost-noengager",
+      "ref": "B+boost"
+    },
+    {
+      "method": "H",
+      "ref": "BL2"
+    }
+  ],
+  "params": {
+    "B+boost": {
+      "we": 10,
+      "ws": 0
+    },
+    "B+boost-noauthor": {
+      "we": 10,
+      "ws": 0
+    },
+    "B+boost-noengager": {
+      "we": 10,
+      "ws": 0
+    },
+    "B+trust": {
+      "we": 10,
+      "ws": 0
+    },
+    "BL4": {
+      "divisor": 45000
+    },
+    "BL5": {
+      "gravity": 1.5
+    },
+    "H": {
+      "alpha": 1024,
+      "beta": 0,
+      "m": "frozen"
+    },
+    "HV2": {
+      "wc": 0,
+      "we": 10,
+      "ws": 0
+    },
+    "TD": {
+      "gamma": 1,
+      "gravity": 1.8
+    }
+  },
+  "pool": "normal",
+  "split": "test"
+}

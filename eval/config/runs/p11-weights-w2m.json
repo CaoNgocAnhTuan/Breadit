@@ -1,0 +1,45 @@
+{
+  "base": {
+    "syn-W2M-M": {
+      "method": "BL4",
+      "params": {
+        "divisor": 720000
+      }
+    }
+  },
+  "datasets": [
+    "syn-W2M-M"
+  ],
+  "methods": [
+    "BL4",
+    "B+trust",
+    "B+boost",
+    "B+comm",
+    "HV2"
+  ],
+  "mode": "fast",
+  "params": {
+    "B+boost": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "B+comm": {
+      "wc": "grid",
+      "we": "grid"
+    },
+    "B+trust": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "BL4": {
+      "divisor": 720000
+    },
+    "HV2": {
+      "wc": "grid",
+      "we": "grid",
+      "ws": "grid"
+    }
+  },
+  "pool": "normal",
+  "split": "validation"
+}

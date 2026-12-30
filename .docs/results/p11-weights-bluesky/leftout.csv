@@ -1,0 +1,7 @@
+dataset,split,bucket,n_test_users,n_left_out
+bluesky2023,validation,0,477,110
+bluesky2023,validation,1-4,760,169
+bluesky2023,validation,0-4,1237,279
+bluesky2023,validation,5-19,625,109
+bluesky2023,validation,20+,621,38
+bluesky2023,validation,all,2483,426

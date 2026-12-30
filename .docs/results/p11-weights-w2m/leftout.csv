@@ -1,0 +1,7 @@
+dataset,split,bucket,n_test_users,n_left_out
+syn-W2M-M,validation,0,265,0
+syn-W2M-M,validation,1-4,252,0
+syn-W2M-M,validation,0-4,517,0
+syn-W2M-M,validation,5-19,220,0
+syn-W2M-M,validation,20+,166,0
+syn-W2M-M,validation,all,903,0

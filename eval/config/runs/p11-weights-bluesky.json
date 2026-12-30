@@ -1,0 +1,40 @@
+{
+  "base": {
+    "bluesky2023": {
+      "method": "BL5",
+      "params": {
+        "gravity": 0.9
+      }
+    }
+  },
+  "datasets": [
+    "bluesky2023"
+  ],
+  "methods": [
+    "BL5",
+    "B+trust",
+    "B+boost",
+    "HV2"
+  ],
+  "mode": "fast",
+  "params": {
+    "B+boost": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "B+trust": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "BL5": {
+      "gravity": 0.9
+    },
+    "HV2": {
+      "wc": 0,
+      "we": "grid",
+      "ws": "grid"
+    }
+  },
+  "pool": "normal",
+  "split": "validation"
+}

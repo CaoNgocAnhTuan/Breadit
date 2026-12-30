@@ -1,0 +1,78 @@
+{
+  "base": {
+    "syn2-B0-r1": {
+      "method": "BL4",
+      "params": {
+        "divisor": 720000
+      }
+    },
+    "syn2-B0-r2": {
+      "method": "BL4",
+      "params": {
+        "divisor": 720000
+      }
+    },
+    "syn2-B0-r3": {
+      "method": "BL4",
+      "params": {
+        "divisor": 720000
+      }
+    },
+    "syn2-B0-r4": {
+      "method": "BL4",
+      "params": {
+        "divisor": 720000
+      }
+    },
+    "syn2-B0-r5": {
+      "method": "BL4",
+      "params": {
+        "divisor": 720000
+      }
+    }
+  },
+  "datasets": [
+    "syn2-B0-r1",
+    "syn2-B0-r2",
+    "syn2-B0-r3",
+    "syn2-B0-r4",
+    "syn2-B0-r5"
+  ],
+  "methods": [
+    "BL4",
+    "B+trust",
+    "B+boost",
+    "B+comm",
+    "B+topic",
+    "HV2"
+  ],
+  "mode": "fast",
+  "params": {
+    "B+boost": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "B+comm": {
+      "wc": "grid",
+      "we": "grid"
+    },
+    "B+topic": {
+      "we": "grid",
+      "wt": "grid"
+    },
+    "B+trust": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "BL4": {
+      "divisor": 720000
+    },
+    "HV2": {
+      "wc": "grid",
+      "we": "grid",
+      "ws": "grid"
+    }
+  },
+  "pool": "normal",
+  "split": "validation"
+}

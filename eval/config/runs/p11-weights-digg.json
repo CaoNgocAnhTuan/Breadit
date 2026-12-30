@@ -1,0 +1,42 @@
+{
+  "base": {
+    "digg2009": {
+      "method": "TD",
+      "params": {
+        "gamma": 1,
+        "gravity": 1.8
+      }
+    }
+  },
+  "datasets": [
+    "digg2009"
+  ],
+  "methods": [
+    "TD",
+    "B+trust",
+    "B+boost",
+    "HV2"
+  ],
+  "mode": "fast",
+  "params": {
+    "B+boost": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "B+trust": {
+      "we": "grid",
+      "ws": "grid"
+    },
+    "HV2": {
+      "wc": 0,
+      "we": "grid",
+      "ws": "grid"
+    },
+    "TD": {
+      "gamma": 1,
+      "gravity": 1.8
+    }
+  },
+  "pool": "normal",
+  "split": "validation"
+}

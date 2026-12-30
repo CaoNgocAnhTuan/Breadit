@@ -1,0 +1,157 @@
+{
+  "base": {
+    "syn2-S1-r1": {
+      "method": "BL2",
+      "params": {}
+    },
+    "syn2-S1-r2": {
+      "method": "BL2",
+      "params": {}
+    },
+    "syn2-S1-r3": {
+      "method": "BL2",
+      "params": {}
+    },
+    "syn2-S1-r4": {
+      "method": "BL2",
+      "params": {}
+    },
+    "syn2-S1-r5": {
+      "method": "BL2",
+      "params": {}
+    }
+  },
+  "datasets": [
+    "syn2-S1-r1",
+    "syn2-S1-r2",
+    "syn2-S1-r3",
+    "syn2-S1-r4",
+    "syn2-S1-r5"
+  ],
+  "methods": [
+    "BL2",
+    "BL4",
+    "BL5",
+    "H",
+    "TD",
+    "B+trust",
+    "B+boost",
+    "B+boost-noauthor",
+    "B+boost-noengager",
+    "B+comm",
+    "B+topic",
+    "HV2"
+  ],
+  "mode": "fast",
+  "pairs": [
+    {
+      "family": "F3",
+      "method": "B+boost",
+      "ref": "base"
+    },
+    {
+      "method": "BL4",
+      "ref": "base"
+    },
+    {
+      "method": "BL5",
+      "ref": "base"
+    },
+    {
+      "method": "H",
+      "ref": "base"
+    },
+    {
+      "method": "TD",
+      "ref": "base"
+    },
+    {
+      "method": "B+trust",
+      "ref": "base"
+    },
+    {
+      "method": "B+boost-noauthor",
+      "ref": "base"
+    },
+    {
+      "method": "B+boost-noengager",
+      "ref": "base"
+    },
+    {
+      "method": "B+comm",
+      "ref": "base"
+    },
+    {
+      "method": "B+topic",
+      "ref": "base"
+    },
+    {
+      "method": "HV2",
+      "ref": "base"
+    },
+    {
+      "method": "HV2",
+      "ref": "B+boost"
+    },
+    {
+      "method": "B+trust",
+      "ref": "B+boost"
+    },
+    {
+      "method": "B+boost-noauthor",
+      "ref": "B+boost"
+    },
+    {
+      "method": "B+boost-noengager",
+      "ref": "B+boost"
+    }
+  ],
+  "params": {
+    "B+boost": {
+      "we": 4,
+      "ws": 6
+    },
+    "B+boost-noauthor": {
+      "we": 4,
+      "ws": 6
+    },
+    "B+boost-noengager": {
+      "we": 4,
+      "ws": 6
+    },
+    "B+comm": {
+      "wc": 1,
+      "we": 9
+    },
+    "B+topic": {
+      "we": 3,
+      "wt": 7
+    },
+    "B+trust": {
+      "we": 1,
+      "ws": 9
+    },
+    "BL4": {
+      "divisor": 720000
+    },
+    "BL5": {
+      "gravity": 0.6
+    },
+    "H": {
+      "alpha": 1024,
+      "beta": 16,
+      "m": "frozen"
+    },
+    "HV2": {
+      "wc": 1,
+      "we": 5,
+      "ws": 4
+    },
+    "TD": {
+      "gamma": 1,
+      "gravity": 0.6
+    }
+  },
+  "pool": "normal",
+  "split": "test"
+}

@@ -1,0 +1,49 @@
+{
+  "base": {
+    "bluesky2023": {
+      "method": "BL5",
+      "params": {
+        "gravity": 0.9
+      }
+    }
+  },
+  "datasets": [
+    "bluesky2023"
+  ],
+  "methods": [
+    "BL5",
+    "B+trust",
+    "B+boost"
+  ],
+  "minFollowAgeSec": 3600,
+  "mode": "fast",
+  "pairs": [
+    {
+      "method": "B+boost",
+      "ref": "base"
+    },
+    {
+      "method": "B+trust",
+      "ref": "base"
+    },
+    {
+      "method": "B+trust",
+      "ref": "B+boost"
+    }
+  ],
+  "params": {
+    "B+boost": {
+      "we": 0,
+      "ws": 10
+    },
+    "B+trust": {
+      "we": 0,
+      "ws": 10
+    },
+    "BL5": {
+      "gravity": 0.9
+    }
+  },
+  "pool": "normal",
+  "split": "test"
+}

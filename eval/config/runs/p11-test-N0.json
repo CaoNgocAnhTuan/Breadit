@@ -1,0 +1,51 @@
+{
+  "base": {
+    "syn2-N0-r1": {
+      "method": "BL2",
+      "params": {}
+    },
+    "syn2-N0-r2": {
+      "method": "BL2",
+      "params": {}
+    },
+    "syn2-N0-r3": {
+      "method": "BL2",
+      "params": {}
+    },
+    "syn2-N0-r4": {
+      "method": "BL2",
+      "params": {}
+    },
+    "syn2-N0-r5": {
+      "method": "BL2",
+      "params": {}
+    }
+  },
+  "datasets": [
+    "syn2-N0-r1",
+    "syn2-N0-r2",
+    "syn2-N0-r3",
+    "syn2-N0-r4",
+    "syn2-N0-r5"
+  ],
+  "methods": [
+    "BL2",
+    "B+boost"
+  ],
+  "mode": "fast",
+  "pairs": [
+    {
+      "family": "gate",
+      "method": "B+boost",
+      "ref": "base"
+    }
+  ],
+  "params": {
+    "B+boost": {
+      "we": 4,
+      "ws": 6
+    }
+  },
+  "pool": "normal",
+  "split": "test"
+}
