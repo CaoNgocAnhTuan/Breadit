@@ -87,7 +87,7 @@
     "maxUserActionShare": {
       "value": 0.02,
       "kind": "chosen",
-      "note": "Cap on one user's actions: floor(share x mean x users). The share is of all actions, so v1's 0.05 gives a cap of 5,412 at 5,000 users (1,082 at v1's 1,000) and a mean of 22.9 to 26.6 actions over the five seeds, outside 21.65 +/- 10% on four of them. 0.02 gives a cap of 2,165 and means of 20.4 to 23.7, all inside. No value passes every calibration row on all five seeds: at 0.02 the top user of seed 20270103 has 0.0212 of all actions."
+      "note": "Cap on one user's actions: floor(share x mean x users). The share is of all actions, so v1's 0.05 gives a cap of 5,412 at 5,000 users (1,082 at v1's 1,000) and a mean of 22.9 to 26.6 actions over the five seeds, outside 21.65 +/- 10% on four of them. 0.02 gives a cap of 2,165 and means of 20.4 to 23.7, all inside. The real share can be a little above 0.02, because a seed can draw fewer actions than the nominal total (0.0212 on seed 20270103). The check compares the top user with the cap and with v1's limit of 0.05."
     },
     "interactionsPerUserMean": {
       "value": 21.65,

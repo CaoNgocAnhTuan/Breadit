@@ -1,6 +1,6 @@
 # Breadit Thesis Super Plan
 
-Version 0.40 · 2026-12-23 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
+Version 0.41 · 2026-12-30 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
 
 This is the blueprint for the whole thesis phase: code, datasets, benchmarks, statistics and writing. It is organized by phase, in the order the work depends on. The supervisor checks progress on **2026-11-30** (2026-11-20 was only the author's own target); the submission and defense dates are not known yet. If time runs short, §8 says what to drop first. The main rule is simple: **every number in the thesis must come from a command that gives the same result every time.**
 
@@ -94,6 +94,7 @@ The phases are in dependency order. Each phase becomes one or more tasks (column
 | ✅ 11-19 (tag proposed) | P8 Repro package and freeze | `npm run thesis:repro`, tag | One command rebuilds everything | `p8-repro` ✅ |
 | ▶ next | P9 Writing ★ | Thesis chapters | Every number comes from a CSV | `p9-report-macros` ✅, `p9-figure-data` ✅, `p9-bug-quick-wins`; the diagrams are drawn by hand (no task); the chapters are drafted outside tasks (`.docs/implementation-plan.md` §5, rows 12–27) |
 | ⬜ | P10 Defense package | Slides, demo script, final checks | Slides and demo are ready, checks are clean | `p10-demo-sweep`, `p10-demo-script`, `p10-final-checks`, `p10-security-fixes` (shared server only), `p10-defense-package` (rows 21–31) |
+| ▶ | P11 Round 2 ★ | Why V1 fails (E9), a strong base (E10), Hybrid V2 (E11, E12), when it helps (E13), a fresh test (E14) | The confirmatory test runs once after lock 2, two runs give the same hashes, the supervisor has the report | `p11-round2-dataset-v2` |
 
 The Tasks column comes from the P2 blueprint. Its task list (`.docs/implementation-plan.md` §5) gives the order, the dependencies, a day budget per task and a trigger date for each cut of §8.
 
@@ -301,6 +302,25 @@ Nine chapters, decided by the author on 2026-11-19: the system analysis and desi
 
 **Done when.** The slides and the demo are ready, and the final checks are clean.
 
+### P11: Round 2 ★
+
+Added on 2026-12-30, after the supervisor's feedback of 2026-12-29 on Report Draft 2. The question is: when do social signals add something to a base that is strong enough? Design: `.docs/works/2026-12-30-p11-round2-dataset-v2/design.md`.
+
+**What stays.** The results of round 1, H1, H2 and every frozen value of section 7 above the round-2 rows. Hybrid V2 on `digg2009` and `syn-W2M-M` is exploratory, because their test splits were seen before V2 was designed.
+
+| ID | Question | Data |
+|---|---|---|
+| E9 | Why does V1 fail? Age, likes, reach of the social signal, candidate recall | `digg2009`, `syn-W2M-M` |
+| E10 | Which base is strong? BL2, BL4, BL5, Time-decay, chosen on validation | all |
+| E11 | What does the trust of V1 add to that base? | all |
+| E12 | What do the Social Boost and Hybrid V2 add to that base? | all |
+| E13 | When do they help? Ablations, history groups, followee groups, Topic-only | all |
+| E14 | Does it hold on data that was never ranked? | `bluesky2023`, synthetic v2 |
+
+**Data.** `bluesky2023` (real, 2022-11-17 to 2023-03-31, `.docs/datasets.md`) and synthetic v2: six worlds with five seeds each, where a community is not a topic and only one influence changes at a time.
+
+**Two locks.** Lock 1, before any base or weight is tuned: the data, the seeds, the grids and T. Lock 2, before any test split of the new data: the hypothesis, the groups, the weights and the pass rule.
+
 ---
 
 ## 5. Evaluation protocol
@@ -381,6 +401,12 @@ One source of truth. A change needs a new config version and a line in the chang
 | Synthetic world parameters | in `eval/config/synthetic-v1.json` (SHA-256 `70341fd94eb40d549e8217fb8c39bcb105277afd25cd39d6b178273e5ff48007`, frozen 2026-11-02), calibrated to `.docs/datasets.md` where possible; W2 has three cells: low, middle and high influence at the middle homophily | P3 |
 | Primary W2 cell for H1 | the middle cell | P3 |
 | k6 runs / load profile | 5 runs, first dropped / one virtual user, 100 requests per run (page 1 of one `algo` for the 100 pairs of `.docs/results/p6-parity/pairs.csv`, in file order, no sleep), page cache off, seed 20261014 (the parity sample's); set 2026-11-12 (task `p7-cost-benchmark`) | P7 |
+| Score unit of the new methods | integer, 1/1,000,000 | P11 |
+| Time-decay grid | γ 0.5, 1.0 · g 0.6, 1.0, 1.5, 1.8, 2.4 | P11 |
+| Weight grid | 0 to 1 in steps of 0.1, sum 1 | P11 |
+| Seeds and size of synthetic v2 | 20270101 to 20270105 · 5,000 users, 20,000 posts | P11 |
+| World parameters of v2 | in `eval/config/synthetic-v2.json` (SHA-256 `d083d9b88b096dedb9784677f1c31db469ed968db7778afba92118ee32bee3fc`) | P11 |
+| T of the new datasets | `q` = 0.8. `syn2-*-r1` 21423654, `syn2-*-r2` 21462843, `syn2-*-r3` 21394121, `syn2-*-r4` 21446498, `syn2-*-r5` 21419593 (seconds from the base epoch); `bluesky2023` 1679446798 (Unix seconds) | P11 |
 
 ---
 
@@ -529,3 +555,4 @@ The thesis results do not need the schema migration: generated data has no dupli
 - 0.38 · 2026-11-25 · An exploratory analysis is added to P7/P9: the group comparison of the supervisor's Orientation (step 5: Recall@10 for 5 or fewer against more than 20 earlier interactions, with NDCG@10), H against BL2 with a paired bootstrap interval and no p-value (`npm run orient`, `.docs/results/p9-orient-groups/`; Chapter 6, Table "E2 with the groups of the Orientation"), and Recall@K and Coverage@K at every K in Appendix B. The bounds are not the frozen history buckets (§7), which stay as they are; H1 and its decision are unchanged.
 - 0.39 · 2026-12-23 · §11 item 2: the whole report has 80–95 pages and fewer than 30 references (author's decision); `npm run thesis:check` checks both, and a word limit for each chapter. §10 stays the full record of the sources. No frozen value changed; §5, §6 and §7 are byte-identical.
 - 0.40 · 2026-12-23 · §10 [23], §4 (E5) and §8: the timestamp shuffle is no longer called "our own test". Anagnostopoulos, Kumar and Mahdian (2008) propose the shuffle test (their §3.2); ours shuffles inside each post. The experiment and its result do not change. No frozen value changed; §5, §6 and §7 are byte-identical.
+- 0.41 · 2026-12-30 · New phase P11 (round 2), after the supervisor's feedback of 2026-12-29, approved by the author in task `p11-round2-dataset-v2`. §7 gets six new rows (score unit, Time-decay grid, weight grid, seeds and size, world parameters, T of the new datasets): lock 1. They are in `eval/config/frozen-v2.json`. No old row changed, and H1, H2 and the results of round 1 stay. The hypothesis of round 2 is written at lock 2.

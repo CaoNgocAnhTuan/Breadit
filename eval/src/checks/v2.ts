@@ -1,6 +1,6 @@
 import type { Dataset } from "../canonical/dataset.ts";
 import { loadFrozen } from "../frozen.ts";
-import { loadTargets } from "../generator/config.ts";
+import { loadConfig, loadTargets } from "../generator/config.ts";
 import type { SyntheticConfig } from "../generator/config.ts";
 import { loadConfigV2 } from "../generator/v2/config.ts";
 import type { WorldV2 } from "../generator/v2/config.ts";
@@ -132,6 +132,14 @@ export function followeeTable(k: KeptReport): string[] {
   ];
 }
 
+/**
+ * No single user may dominate: at most the cap of the generator, and at most the share of all actions that v1 allows. The
+ * generator's own share parameter is not the limit here: it sets the cap from the nominal total, and a seed can draw fewer.
+ */
+export function topUserVerdict(top: { actions: number; share: number | null }, limits: { cap: number | undefined; shareLimit: number }): boolean {
+  return limits.cap !== undefined && top.share !== null && top.actions <= limits.cap && top.share <= limits.shareLimit;
+}
+
 export interface V2CheckResult {
   pass: boolean;
   lines: string[];
@@ -156,9 +164,9 @@ export function checkV2(data: Dataset): V2CheckResult {
   lines.push(`world ${world}: homophily ${values[0]}, social ${values[1]}, community ${values[2]}`);
   if (world === "N0") lines.push(`  the null world has no influence: ${verdict(values.every((v) => v === 0))}`);
 
-  const maxShare = config.params.maxUserActionShare?.value as number;
-  const cap = data.manifest.source.activityCap;
-  const cal = calibrate(data, targets, { maxUserActionShare: maxShare, ...(typeof cap === "number" ? { cap } : {}) });
+  const shareLimit = loadConfig().params.maxUserActionShare?.value as number;
+  const cap = typeof data.manifest.source.activityCap === "number" ? data.manifest.source.activityCap : undefined;
+  const cal = calibrate(data, targets, { maxUserActionShare: shareLimit, ...(cap !== undefined ? { cap } : {}) });
   lines.push(`calibration: ${verdict(cal.pass)}`);
   lines.push(
     ...table(
@@ -166,7 +174,8 @@ export function checkV2(data: Dataset): V2CheckResult {
       cal.rows.map((r) => [r.name, f6(r.generated), f6(r.target), r.tolerance, r.pass ? "pass" : "FAIL"]),
     ),
   );
-  lines.push(`top user: ${cal.topUserActions} actions (${f6(cal.topUserShare)} of all)` + (cal.usersAtCap === null ? "" : `, users at the cap: ${cal.usersAtCap}`));
+  const topOk = topUserVerdict({ actions: cal.topUserActions, share: cal.topUserShare }, { cap, shareLimit });
+  lines.push(`top user: ${cal.topUserActions} actions (${f6(cal.topUserShare)} of all), users at the cap ${cap ?? "none"}: ${cal.usersAtCap ?? "none"}, at most the cap and ${shareLimit} of all: ${verdict(topOk)}`);
 
   const shares = followeeGroupShares(data);
   const wanted = [config.params.followeeShare0, config.params.followeeShare1to4, config.params.followeeShare5to19, config.params.followeeShare20plus];

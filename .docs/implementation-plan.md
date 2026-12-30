@@ -47,6 +47,8 @@ One folder per dataset, `eval/data/<datasetId>/`. It is not in git: it is rebuil
 
 Dataset ids: `syn-<world>-<size>` with world `W0`, `W1`, `W2L`, `W2M` or `W2H`, and size `S` or `M` (§7, row "Dataset sizes"); and `digg2009`.
 
+**Round 2 (P11, 2026-12-30).** `syn2-<world>-r<n>` with world `N0`, `B0`, `S1`, `S2`, `C1` or `C2` and n 1 to 5 (one seed each), and `bluesky2023`. A synthetic v2 dataset has a seventh file, `post_topics.csv` (`post_id, topic`, sorted by `post_id`): the hidden topic of each post, read only by the Topic-only baseline and the checks. `bluesky2023` has header-only `communities.csv` and `memberships.csv`, and no text or account id of the source.
+
 ### 2.3 Manifest
 
 `manifest.json` in each output folder, keys sorted, two-space JSON, LF:
@@ -123,6 +125,19 @@ function ageHours(createdAt: Sec, asOf: AsOf): number;
   Follows and memberships count when `t < asOf.t` (they have no event id). Positives use the `AsOf` rule above.
 - **Params per method** (task 5). `scorer` throws on a missing param: BL2t `ageWeight`; BL4 `divisor`; BL5 `gravity`; BL6 `alpha`; H, H-noauthor and H-noengager `alpha`, `beta`, `m`; H-follow `alpha`, `m`; H-comm `beta`, `m`. Extra params are ignored. BL5 is the natural log of the HN score (task 5 Open question 1); a post with no like gets `−2^31`.
 
+- **Round 2 (P11, 2026-12-30).** Time-decay is a normal method, `TD` (params `gamma`, `gravity`). The other new methods need the whole pool and have their own ids and functions. `scorer`, `rankPool` and `buildPool` did not change, and the live feed does not use the new ones.
+
+```ts
+type PoolMethodId = 'B+trust'|'B+boost'|'B+boost-noauthor'|'B+boost-noengager'|'B+comm'|'B+topic'|'HV2';
+interface BaseSpec { method: MethodId; params: Readonly<Record<string, number>> }
+interface TopicInfo { postTopic: ReadonlyMap<PostId, number>; nByTopic: ReadonlyMap<number, number> }
+function poolScorer(method: PoolMethodId): (ctx: ScoreContext, pool: readonly Post[],
+  feats: ReadonlyMap<PostId, PostFeatures>, base: BaseSpec, topics?: TopicInfo) => Int32Array;   // one integer per post, in pool order
+function poolParts(ctx, pool, feats, base, topics?): PoolParts;      // E, S, T, C, K in 1/1,000,000
+function combine(method, parts, weights): Int32Array;                // weights in tenths, sum 10
+function rankOf(pool, scores, target, tieBreak?): number;            // the rank of one post, without sorting
+```
+
 ### 2.7 Results files (H-d)
 
 Written by the harness into `.docs/results/<runId>/`. Class D (super-plan §2). Metrics have 6 decimals. A `per_user.csv` over 5 MB goes to `eval/results/<runId>/` (git-ignored) instead, and its SHA-256 stays in the committed run manifest (task 6, 2026-11-02). In `compare.csv` every comparison is on NDCG@K per user.
@@ -137,6 +152,8 @@ Written by the harness into `.docs/results/<runId>/`. Class D (super-plan §2). 
 | `compare.csv` | `dataset, family, method, ref, k, bucket, n, mean_diff, ci_low, ci_high, p_raw, p_holm` | comparison (section 3.3) |
 | `density.csv` | `dataset, density_bin, method, ref, n, mean_diff, ci_low, ci_high` | density bin (E3) |
 | `groups.csv` (run `p9-orient-groups`) | `dataset, group, metric, k, n, h, bl2, mean_diff, ci_low, ci_high` | dataset, Orientation group (`0-5`, `21+`) and metric (`recall`, `ndcg`) at K 10; written by `npm run orient` from `p7-main/per_user.csv` after its hash check; exploratory, no p-value |
+
+**Round 2 (P11).** `pairs.csv` (runs `p11-test-*`): `dataset, family, method, ref, vs_base, metric, group_by, group, n, mean_method, mean_ref, mean_diff, ci_low, ci_high, d_z, p_raw, p_holm, label`, one row per pair, metric (NDCG@10, Recall@10) and group; a world id such as `syn2-S1` holds its five seeds joined. The audit (`p11-e9-*`) writes `reach.csv`, `dist.csv`, `rank_shift.csv`, `checks.csv` and `foryou.csv`.
 
 E7 timing goes to `latency.csv` with the same row rules. It is Class R: its hash is recorded and never compared.
 
@@ -378,3 +395,4 @@ The supervisor checkpoints (★) are sends, not stops. The next task starts, and
 - 1.31 · 2026-12-23 · §2.8: the report also writes the comparison of H with today's For You feed (BL0): 32 macros and the table `for-you` (248 macros, 13 tables). The rows are family F2 of `p7-main`, computed on 2026-11-12: no new run, no frozen value changed, H1 unchanged. Done at the author's request without the task workflow; the text goes into Chapters 6 and 7 in their refactor (`.docs/Thesis-Report/thesis-plan.md`).
 - 1.32 · 2026-12-30 · §5 new row 29b ✅: task `p10-frontend-fixes`. 37 of the 39 findings of the new Frontend Bugs Report are fixed (round 1 before the task, rounds 2 and 3 in it). Two stay open: FE-F15 (a rare React error) and FE-F18 (deep replies are not shown). The integration tests go from 182 to 188. The feed order did not change (`test:parity` 102 of 102). No contract, rule or frozen value changed.
 - 1.33 · 2026-12-30 · §5 new row 29c: task `p10-x-layout`. The board pages of the frontend follow the proportions of X. One backend change: a post stores the size of its pictures in columns that exist already, with no migration. The integration tests go from 188 to 195. The feed order did not change (`test:parity` 102 of 102). No contract, rule or frozen value changed. The task closes when the author accepts the look.
+- 1.34 · 2026-12-30 · Round 2 (P11, task `p11-round2-dataset-v2`): §2.2 the new dataset ids and `post_topics.csv`, §2.6 the pool scorer and Time-decay, §2.7 `pairs.csv` and the audit files. All additions; the old contracts are as before.

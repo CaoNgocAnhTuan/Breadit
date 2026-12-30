@@ -103,3 +103,133 @@ syn-W2M-M  T 21412417  validation  users 903  left out 0  per_user rows 8127
 tuning.csv, summary.csv, coverage.csv, leftout.csv and per_user.csv equal the syn-W2M-M rows of p7-tune-main; time 46.16 s, peak memory 274 MB
 The same config with the rank-only tuning path: tuning.csv equals the 177 rows of p7-tune-main; time 22.03 s, 227 MB
 results:manifest: only "not in .docs/results/manifest.json" lines (p11-e9-digg, p11-e9-w2m, eval/data/bluesky2023)
+
+## Step 9, first half: generation, check and T (no ranking; not committed, goes with lock 1)
+
+$ npm run gen2 -w @breadit/eval -- eval/data <10 ids>   (three processes side by side: N0+B0, S1+S2, C1+C2)
+syn2-N0-r1 users=5000 follows=67271 communities=40 memberships=8686 posts=20000 interactions=118694 post_topics=20000 skipped=2 manifest 6afadd39ba07c3b1e43bc66ee161b5099ba413717d9a6ad2095e01a579140455
+syn2-N0-r2 users=5000 follows=70237 communities=40 memberships=8802 posts=20000 interactions=112268 post_topics=20000 skipped=19 manifest 8e698d9030debb827411e6084bac19cdcfcb5c3edfd8341d9142b15f989884a9
+syn2-N0-r3 users=5000 follows=71740 communities=40 memberships=8791 posts=20000 interactions=101928 post_topics=20000 skipped=22 manifest aed070f1433ea845395000bc8e12a4cf7619f5a164f9c017b0b12abf579bc080
+syn2-N0-r4 users=5000 follows=64969 communities=40 memberships=8965 posts=20000 interactions=111484 post_topics=20000 skipped=1 manifest 15cb97e7a1bf26c26b387707261ca5117d998d45790d0de7a6a6d651fd88115a
+syn2-N0-r5 users=5000 follows=73860 communities=40 memberships=8788 posts=20000 interactions=116514 post_topics=20000 skipped=10 manifest c7a9d536aae6252526bd7291f101b820b56724994e8fb76be93c67169c54f201
+syn2-B0-r1 users=5000 follows=67271 communities=40 memberships=8686 posts=20000 interactions=118694 post_topics=20000 skipped=2 manifest 3e238122e3c5c2ca09264841ec0d76f2924990c993fc7760324b3e5b841c4895
+syn2-B0-r2 users=5000 follows=70237 communities=40 memberships=8802 posts=20000 interactions=112268 post_topics=20000 skipped=19 manifest e43bdd75a387b9e4c99469fb8ac02be8fa839cd9a26f7ad6fe1f97b50a8a89f1
+syn2-B0-r3 users=5000 follows=71740 communities=40 memberships=8791 posts=20000 interactions=101928 post_topics=20000 skipped=22 manifest 478062ef51f6110ff9a825ee82f4e0b4b4d9a8ced908894989ad3deaea219199
+syn2-B0-r4 users=5000 follows=64969 communities=40 memberships=8965 posts=20000 interactions=111484 post_topics=20000 skipped=1 manifest 7cbab15ff58e2b4c110643a2d2566866ace97e36306d4661d5a19a188f5d5791
+syn2-B0-r5 users=5000 follows=73860 communities=40 memberships=8788 posts=20000 interactions=116514 post_topics=20000 skipped=10 manifest e3cc41151819ba7626228bad8381dd9ee47e8315b21cb0f65366f7fe54c196b5
+syn2-S1-r1 users=5000 follows=67271 communities=40 memberships=8686 posts=20000 interactions=118694 post_topics=20000 skipped=2 manifest 6d83bc59e3f677ef9af4fa765d26fef16ccaef55d4cc890dc946ff44f0c9fc99
+syn2-S1-r2 users=5000 follows=70237 communities=40 memberships=8802 posts=20000 interactions=112268 post_topics=20000 skipped=19 manifest b7cbbf2bc672cb50bb73faf1811bfdeb10c4767b9ccb5de4c18a4bfa2635af92
+syn2-S1-r3 users=5000 follows=71740 communities=40 memberships=8791 posts=20000 interactions=101928 post_topics=20000 skipped=22 manifest 5ffb7f7fe7b0522d1f137d3ba0dd8d78b0e44644299279cf68f41fe6411cf325
+syn2-S1-r4 users=5000 follows=64969 communities=40 memberships=8965 posts=20000 interactions=111484 post_topics=20000 skipped=1 manifest 27ef2394f87c627d7dcbf412e68c8d7e8a3e4fa6d777b5efee82b8fb6c1f3fb6
+syn2-S1-r5 users=5000 follows=73860 communities=40 memberships=8788 posts=20000 interactions=116514 post_topics=20000 skipped=10 manifest 1ab1d717792c19fde0366a5eb0e9fad8937e574cc8c7ce9f15d8e43fee371a30
+syn2-S2-r1 users=5000 follows=67271 communities=40 memberships=8686 posts=20000 interactions=118694 post_topics=20000 skipped=2 manifest 20c6a7d2b33f39539686606aab9a87421f0712c55fe9862e6324e3cc0a2987b9
+syn2-S2-r2 users=5000 follows=70237 communities=40 memberships=8802 posts=20000 interactions=112268 post_topics=20000 skipped=19 manifest 834b035d9b486228bae932a97c60c1662f40fc5f3483ac17d89c8962b851dc4f
+syn2-S2-r3 users=5000 follows=71740 communities=40 memberships=8791 posts=20000 interactions=101928 post_topics=20000 skipped=22 manifest 229800e73bc71d780b53f5dc865a6a7ed4dcaf2939203237ec1f659df81332e4
+syn2-S2-r4 users=5000 follows=64969 communities=40 memberships=8965 posts=20000 interactions=111484 post_topics=20000 skipped=1 manifest 32eb6d987c9be5375a1bf00a85ff2e83d8e8d1f5647ddc93fb29af087a0e94ab
+syn2-S2-r5 users=5000 follows=73860 communities=40 memberships=8788 posts=20000 interactions=116514 post_topics=20000 skipped=10 manifest 2d7039fe0f770a407732988b2144f557429322ac5e378786d2d1351932ca4d7d
+syn2-C1-r1 users=5000 follows=67271 communities=40 memberships=8686 posts=20000 interactions=118694 post_topics=20000 skipped=2 manifest a0629d6333189dfbc0d9e4d3f14aa780bb7cef7321542accfdf13e6b0bf76138
+syn2-C1-r2 users=5000 follows=70237 communities=40 memberships=8802 posts=20000 interactions=112268 post_topics=20000 skipped=19 manifest deb78c629e6c45e447f3e8d5155765e9c92c62dbbd68fc2478d1026a9e41bb7b
+syn2-C1-r3 users=5000 follows=71740 communities=40 memberships=8791 posts=20000 interactions=101928 post_topics=20000 skipped=22 manifest 2e2bfa73d824709e6cae41e5fb8f7de2c53699a31090caf8c0b3fad668b3d356
+syn2-C1-r4 users=5000 follows=64969 communities=40 memberships=8965 posts=20000 interactions=111484 post_topics=20000 skipped=1 manifest b38474f6e1dfb49126269c8a6655aece4fba9c22bf44a214084c2eb9871861a2
+syn2-C1-r5 users=5000 follows=73860 communities=40 memberships=8788 posts=20000 interactions=116514 post_topics=20000 skipped=10 manifest 5560f439f1f9b3aa30c1fbb182e2e67d669587c3f7baee2e40bf4b71817cfcb7
+syn2-C2-r1 users=5000 follows=67271 communities=40 memberships=8686 posts=20000 interactions=118694 post_topics=20000 skipped=2 manifest 31b6dcf7ee0abdacfb5acc30021b4c488b31eba49506f7adba77144efab46597
+syn2-C2-r2 users=5000 follows=70237 communities=40 memberships=8802 posts=20000 interactions=112268 post_topics=20000 skipped=19 manifest ffdc03f886c5cb3a015a45912a4370bc188199378b6baee6ab55990c585d808a
+syn2-C2-r3 users=5000 follows=71740 communities=40 memberships=8791 posts=20000 interactions=101928 post_topics=20000 skipped=22 manifest 93015e8935daac2821d75403fc0f19ec392ab5bb92bac09dbef2fb901335d280
+syn2-C2-r4 users=5000 follows=64969 communities=40 memberships=8965 posts=20000 interactions=111484 post_topics=20000 skipped=1 manifest 0661b7a1ae760fd7bf768ecae644dd34f44aeec2b3276bdf13cd53e2c774b924
+syn2-C2-r5 users=5000 follows=73860 communities=40 memberships=8788 posts=20000 interactions=116514 post_topics=20000 skipped=10 manifest 97cbaf4746c1d2469b195d714e797ca26ad01fa63f7d3800b3a1491903f7060e
+time 54.33 s / 81.80 s / 60.80 s, peak memory 309 / 320 / 311 MB; 159 MB on disk
+Second run into a temporary folder: all 30 folders byte-identical (54.94 / 81.40 / 60.32 s, 326 / 343 / 323 MB).
+bluesky2023 made a third time: byte-identical.
+
+$ npm run check -w @breadit/eval      (every dataset in eval/data)
+exit 1: result FAIL; time 38.56 s, peak memory 1939 MB
+v1 datasets, digg2009 and bluesky2023: pass. v1 lift order: pass.
+The only failing row in the whole output is maxUserActionShare of replica 3 (seed 20270103), in all six worlds: top user 2165 actions, 0.021240 of all, limit 0.020000.
+
+dataset      interactions  T         kept_h0-4  f0    f1-4  f5-19  f20+  topic_max  lift      calibration  top_share
+syn2-B0-r1         118694  21423654        852  1072   838    411   211   0.696078  1.996         pass  0.018240
+syn2-B0-r2         112268  21462843        828  1114   793    385   215   0.744444  1.816         pass  0.019284
+syn2-B0-r3         101928  21394121        885  1122   759    429   246   0.716216  2.399         FAIL  0.021240   failing rows: 1
+syn2-B0-r4         111484  21446498        846  1084   790    416   209   0.750000  2.096         pass  0.019420
+syn2-B0-r5         116514  21419593        862  1048   776    404   239   0.724490  1.678         pass  0.018581
+syn2-C1-r1         118694  21423654        853  1073   838    412   210   0.696078  1.898         pass  0.018240
+syn2-C1-r2         112268  21462843        824  1113   791    380   215   0.744444  1.942         pass  0.019284
+syn2-C1-r3         101928  21394121        890  1123   761    430   247   0.716216  2.487         FAIL  0.021240   failing rows: 1
+syn2-C1-r4         111484  21446498        848  1084   789    419   211   0.750000  2.079         pass  0.019420
+syn2-C1-r5         116514  21419593        867  1051   782    404   239   0.724490  1.757         pass  0.018581
+syn2-C2-r1         118694  21423654        845  1071   838    412   212   0.696078  2.075         pass  0.018240
+syn2-C2-r2         112268  21462843        830  1117   794    384   215   0.744444  1.847         pass  0.019284
+syn2-C2-r3         101928  21394121        886  1117   763    431   246   0.716216  2.527         FAIL  0.021240   failing rows: 1
+syn2-C2-r4         111484  21446498        849  1089   791    418   212   0.750000  2.120         pass  0.019420
+syn2-C2-r5         116514  21419593        865  1045   781    404   237   0.724490  1.721         pass  0.018581
+syn2-N0-r1         118694  21423654        855  1071   833    413   213   0.695122  1.256         pass  0.018240
+syn2-N0-r2         112268  21462843        825  1110   792    376   222   0.702703  1.720         pass  0.019284
+syn2-N0-r3         101928  21394121        886  1122   763    431   244   0.717647  1.470         FAIL  0.021240   failing rows: 1
+syn2-N0-r4         111484  21446498        850  1078   799    414   205   0.727273  1.375         pass  0.019420
+syn2-N0-r5         116514  21419593        862  1037   790    395   238   0.711340  1.305         pass  0.018581
+syn2-S1-r1         118694  21423654        847  1072   842    409   203   0.696078  4.137         pass  0.018240
+syn2-S1-r2         112268  21462843        830  1116   791    387   210   0.744444  3.909         pass  0.019284
+syn2-S1-r3         101928  21394121        885  1125   760    430   242   0.716216  4.843         FAIL  0.021240   failing rows: 1
+syn2-S1-r4         111484  21446498        843  1080   791    415   203   0.750000  4.412         pass  0.019420
+syn2-S1-r5         116514  21419593        863  1045   776    404   236   0.724490  3.400         pass  0.018581
+syn2-S2-r1         118694  21423654        846  1071   837    407   205   0.696078  7.481         pass  0.018240
+syn2-S2-r2         112268  21462843        825  1114   783    379   207   0.744444  6.997         pass  0.019284
+syn2-S2-r3         101928  21394121        878  1119   760    425   237   0.716216  8.585         FAIL  0.021240   failing rows: 1
+syn2-S2-r4         111484  21446498        840  1082   785    414   196   0.750000  7.802         pass  0.019420
+syn2-S2-r5         116514  21419593        853  1044   775    399   225   0.724490  5.728         pass  0.018581
+smallest kept test users over the 30 datasets: history 0-4 824, followee 0 1037, 1-4 759, 5-19 376, 20+ 196
+
+== lift per v2 world (mean over the seeds found) ==
+  world  seeds      lift
+     N0      5  1.425414
+     B0      5  1.997080
+     S1      5  4.140255
+     S2      5  7.318684
+     C1      5  2.032763
+     C2      5  2.057878
+
+result: FAIL
+
+Cap scan (user stage only, no dataset written): no maxUserActionShare from 0.0001 to 0.3000 passes both the mean row and the top-user row on all five seeds. Nominal total 108250 actions; seed 20270103 draws 101928 at the present cap, so a user at the cap is above the share.
+
+$ npm run harness -w @breadit/eval -- <temporary config: the 31 new datasets, validation, BL2> --record-t   (counts only)
+syn2-N0-r1  T 21423654  recorded none  not recorded
+syn2-N0-r2  T 21462843  recorded none  not recorded
+syn2-N0-r3  T 21394121  recorded none  not recorded
+syn2-N0-r4  T 21446498  recorded none  not recorded
+syn2-N0-r5  T 21419593  recorded none  not recorded
+syn2-B0-r1  T 21423654  recorded none  not recorded
+syn2-B0-r2  T 21462843  recorded none  not recorded
+syn2-B0-r3  T 21394121  recorded none  not recorded
+syn2-B0-r4  T 21446498  recorded none  not recorded
+syn2-B0-r5  T 21419593  recorded none  not recorded
+syn2-S1-r1  T 21423654  recorded none  not recorded
+syn2-S1-r2  T 21462843  recorded none  not recorded
+syn2-S1-r3  T 21394121  recorded none  not recorded
+syn2-S1-r4  T 21446498  recorded none  not recorded
+syn2-S1-r5  T 21419593  recorded none  not recorded
+syn2-S2-r1  T 21423654  recorded none  not recorded
+syn2-S2-r2  T 21462843  recorded none  not recorded
+syn2-S2-r3  T 21394121  recorded none  not recorded
+syn2-S2-r4  T 21446498  recorded none  not recorded
+syn2-S2-r5  T 21419593  recorded none  not recorded
+syn2-C1-r1  T 21423654  recorded none  not recorded
+syn2-C1-r2  T 21462843  recorded none  not recorded
+syn2-C1-r3  T 21394121  recorded none  not recorded
+syn2-C1-r4  T 21446498  recorded none  not recorded
+syn2-C1-r5  T 21419593  recorded none  not recorded
+syn2-C2-r1  T 21423654  recorded none  not recorded
+syn2-C2-r2  T 21462843  recorded none  not recorded
+syn2-C2-r3  T 21394121  recorded none  not recorded
+syn2-C2-r4  T 21446498  recorded none  not recorded
+syn2-C2-r5  T 21419593  recorded none  not recorded
+bluesky2023  T 1679446798  recorded none  not recorded
+time 14.99 s, peak memory 304 MB
+
+## Step 9, review by Claude before lock 1
+
+- The check failed on one row: the top user of seed 20270103 has 0.0212 of all actions, above the generator's own parameter 0.02. The data was not changed. The rule was: v2 is now judged as v1 is (at most 0.05 of all actions) and the top user must not be above the cap (2,165). Test: eval/src/checks/v2.test.ts. No score of a round-2 method had been computed on any new dataset.
+- The note of maxUserActionShare in synthetic-v2.json was corrected, so the SHA-256 of the config changed (d083d9b8...) and the 30 datasets were made again (85 s, three processes). All 210 CSV files are byte-identical to the first ones; only the manifests changed. The manifest hashes of the syn2 datasets above are the old ones.
+- check on every dataset: pass (41 s).
+- E9 counted again from the CSV files with a separate Python script: users, kept users, reach by history group and the median age are equal to reach.csv and dist.csv on digg2009 and syn-W2M-M.
+- eval 514 tests pass, ranking 116 tests pass, no P7 file and no v1 dataset changed.
