@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { POST_LIST_KEYS, removePostFromCaches } from "@/lib/postCache";
 import { useSession } from "@/providers/SessionProvider";
 import Image from "./Image";
+import Menu, { type MenuItem } from "./Menu";
 import EditPostModal from "./EditPostModal";
 import Window from "./Window";
 import Field from "./Field";
@@ -23,21 +24,10 @@ const PostInfo = ({
   postDesc: string | null;
   postMedia: { id: number; url: string; type: string }[];
 }) => {
-  const [open, setOpen] = useState(false);
   const [reported, setReported] = useState(false);
   const [reportError, setReportError] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // A click outside closes the menu, as in Logout.
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
 
   const session = useSession();
   const isOwner = session?.user?.id === postUserId;
@@ -72,13 +62,6 @@ const PostInfo = ({
     },
   });
 
-  const handleReportClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setOpen(false);
-    setShowReportModal(true);
-  };
-
   const submitReport = () => {
     if (!reportReason.trim()) return;
     reportMutation.mutate(reportReason);
@@ -111,16 +94,14 @@ const PostInfo = ({
   });
 
   // 24 px to press, in a header line of 20 px.
-  const dots = (
-    <button
-      type="button"
-      aria-label="Post menu"
-      aria-expanded={open}
-      className="-my-0.5 -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((v) => !v); }}
-    >
-      <Image path="icons/infoMore.svg" alt="" w={16} h={16} />
-    </button>
+  const menu = (items: MenuItem[], note?: React.ReactNode) => (
+    <Menu
+      buttonLabel="Post menu"
+      buttonClassName="-my-0.5 -mr-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+      button={<Image path="icons/infoMore.svg" alt="" w={16} h={16} />}
+      items={items}
+      note={note}
+    />
   );
 
   if (!isOwner) {
@@ -133,24 +114,20 @@ const PostInfo = ({
     }
 
     return (
-      <div ref={menuRef} className="relative">
-        {dots}
-        {open && (
-          <div className="absolute right-0 top-7 bg-black border border-borderGray rounded-xl shadow-lg z-20 min-w-[160px]">
-            {reported ? (
-              <p className="px-4 py-3 text-body text-green-400 font-semibold">Reported ✓</p>
-            ) : reportError ? (
-              <p className="px-4 py-3 text-body text-red-400">Failed to report</p>
-            ) : (
-              <button
-                onClick={handleReportClick}
-                disabled={reportMutation.isPending}
-                className="w-full text-left px-4 py-3 text-textGray hover:bg-white/10 rounded-xl text-body font-semibold disabled:opacity-50"
-              >
-                {reportMutation.isPending ? "Reporting…" : "Report post"}
-              </button>
-            )}
-          </div>
+      <div className="relative">
+        {menu(
+          [
+            {
+              label: reportMutation.isPending ? "Reporting…" : "Report post",
+              disabled: reportMutation.isPending,
+              onSelect: () => setShowReportModal(true),
+            },
+          ],
+          reported ? (
+            <p className="px-4 py-3 text-body text-green-400 font-semibold">Reported ✓</p>
+          ) : reportError ? (
+            <p className="px-4 py-3 text-body text-red-400">Failed to report</p>
+          ) : undefined,
         )}
         {showReportModal && (
           <Window title="Report post" size="sm" onClose={() => setShowReportModal(false)} closeOnBackdrop>
@@ -191,35 +168,16 @@ const PostInfo = ({
   }
 
   return (
-    <div ref={menuRef} className="relative">
-      {dots}
-      {open && (
-        <div className="absolute right-0 top-7 bg-black border border-borderGray rounded-xl shadow-lg z-20 min-w-[160px]">
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setOpen(false);
-              setShowEditModal(true);
-            }}
-            className="w-full text-left px-4 py-3 text-textGray hover:bg-white/10 rounded-xl text-body font-semibold"
-          >
-            Edit post
-          </button>
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setOpen(false);
-              deleteMutation.mutate();
-            }}
-            disabled={deleteMutation.isPending}
-            className="w-full text-left px-4 py-3 text-red-400 hover:bg-white/10 rounded-xl text-body font-semibold disabled:opacity-50"
-          >
-            {deleteMutation.isPending ? "Deleting…" : "Delete post"}
-          </button>
-        </div>
-      )}
+    <div className="relative">
+      {menu([
+        { label: "Edit post", onSelect: () => setShowEditModal(true) },
+        {
+          label: deleteMutation.isPending ? "Deleting…" : "Delete post",
+          danger: true,
+          disabled: deleteMutation.isPending,
+          onSelect: () => deleteMutation.mutate(),
+        },
+      ])}
       {showEditModal && (
         <EditPostModal
           postId={postId}

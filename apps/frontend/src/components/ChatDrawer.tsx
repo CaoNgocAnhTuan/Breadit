@@ -49,7 +49,8 @@ export default function ChatDrawer({ open, onClose }: Props) {
 
     // While the "New message" window is open, Esc is for that window.
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !showModal) onClose();
+      // Esc closes only what is on top: an open menu comes first.
+      if (e.key === "Escape" && !showModal && !document.querySelector(":popover-open")) onClose();
     };
 
     document.addEventListener("keydown", onEsc);

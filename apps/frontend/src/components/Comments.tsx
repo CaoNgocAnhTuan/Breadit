@@ -6,6 +6,7 @@ import Image from "./Image";
 import Avatar from "./Avatar";
 import LoadError from "./LoadError";
 import RichText from "./RichText";
+import Menu from "./Menu";
 import MentionInput, { type MentionInputHandle } from "./MentionInput";
 import { Comment as CommentType } from "@breadit/shared";
 import { useEffect, useRef, useState } from "react";
@@ -503,10 +504,10 @@ function CommentNode({
 
 type SortMode = "relevant" | "recent" | "top";
 
-const SORT_OPTIONS: { value: SortMode; label: string; desc: string }[] = [
-  { value: "relevant", label: "Relevant", desc: "Replies you're likely to care about most" },
-  { value: "recent", label: "Recent", desc: "The latest replies" },
-  { value: "top", label: "Top", desc: "Replies with the most likes" },
+const SORT_OPTIONS: { value: SortMode; label: string }[] = [
+  { value: "relevant", label: "Relevant" },
+  { value: "recent", label: "Recent" },
+  { value: "top", label: "Top" },
 ];
 
 function SortDropdown({
@@ -516,57 +517,22 @@ function SortDropdown({
   sort: SortMode;
   onSort: (s: SortMode) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const current = SORT_OPTIONS.find((o) => o.value === sort)!;
-
   return (
     <div className="flex items-center justify-between px-4 py-3 border-b border-borderGray">
       <span className="text-body text-textGray">Replies</span>
-      <div className="relative">
-        <button
-          onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-1.5 text-body font-bold text-iconBlue hover:underline"
-        >
-          {current.label}
-          <svg width="14" height="14" viewBox="0 0 24 24" className="fill-iconBlue">
-            <path d="M3.543 8.96l1.414-1.42L12 14.59l7.043-7.05 1.414 1.42L12 17.41 3.543 8.96z" />
-          </svg>
-        </button>
-
-        {open && (
+      <Menu
+        label="Sort replies"
+        buttonClassName="flex items-center gap-1.5 text-body font-bold text-iconBlue hover:underline"
+        button={
           <>
-            <div
-              className="fixed inset-0 z-40"
-              onClick={() => setOpen(false)}
-            />
-            <div className="absolute right-0 top-8 z-50 bg-black border border-borderGray rounded-2xl shadow-lg w-72 py-1 overflow-hidden">
-              <div className="px-4 py-3 border-b border-borderGray">
-                <h4 className="text-body font-bold">Sort replies</h4>
-              </div>
-              {SORT_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  onClick={() => {
-                    onSort(opt.value);
-                    setOpen(false);
-                  }}
-                  className="w-full text-left px-4 py-3 hover:bg-white/5 transition-colors flex items-start gap-3"
-                >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-body font-bold">{opt.label}</p>
-                    <p className="mt-0.5 text-meta text-textGray">{opt.desc}</p>
-                  </div>
-                  {sort === opt.value && (
-                    <svg width="20" height="20" viewBox="0 0 24 24" className="fill-iconBlue flex-shrink-0 mt-0.5">
-                      <path d="M9.64 18.952l-5.55-4.861 1.317-1.504 3.951 3.459 8.459-10.948L19.4 6.32 9.64 18.952z" />
-                    </svg>
-                  )}
-                </button>
-              ))}
-            </div>
+            {SORT_OPTIONS.find((o) => o.value === sort)!.label}
+            <svg width="14" height="14" viewBox="0 0 24 24" className="fill-iconBlue">
+              <path d="M3.543 8.96l1.414-1.42L12 14.59l7.043-7.05 1.414 1.42L12 17.41 3.543 8.96z" />
+            </svg>
           </>
-        )}
-      </div>
+        }
+        items={SORT_OPTIONS.map((o) => ({ label: o.label, active: o.value === sort, onSelect: () => onSort(o.value) }))}
+      />
     </div>
   );
 }

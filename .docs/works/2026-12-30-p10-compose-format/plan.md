@@ -19,7 +19,7 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 - [x] 3. **The two groups of communities (backend).** Write TC6 and see it fail. Then `GET /api/users/me/communities` with `joined` and `suggested` (Design: D, Code files). Commit: `feat(communities): the joined and the suggested communities of a user`.
 
-- [ ] 4. **Menus.** `Popover` and `Menu`, used by the sort of the replies, the "…" of a post and the "…" of a profile. `MentionList` out of `MentionInput`, on `Popover` (Design: A; F7, F14, F15). Commit: `fix(frontend): a menu does not make the page longer`.
+- [x] 4. **Menus.** `Popover` and `Menu`, used by the sort of the replies, the "…" of a post and the "…" of a profile. `MentionList` out of `MentionInput`, on `Popover` (Design: A; F7, F14, F15). Commit: `fix(frontend): a menu does not make the page longer`.
 
 - [ ] 5. **The viewer and videos.** `MediaViewer` with slides, arrows, keys and the counter. `PostMediaGrid` opens it for pictures and videos. `FeedVideo` plays without sound while it is in view. The thread and the chat popup give a list with one file (Design: B; F16 to F20, F30). Commit: `feat(frontend): the viewer goes through all pictures and videos of a post`.
 

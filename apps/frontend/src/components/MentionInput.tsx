@@ -1,15 +1,7 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback, forwardRef, useImperativeHandle } from "react";
-import Avatar from "./Avatar";
-import { api } from "@/lib/api";
-
-type FollowingUser = {
-  id: string;
-  username: string;
-  displayName: string | null;
-  img: string | null;
-};
+import { useRef, useState, useCallback, forwardRef, useImperativeHandle } from "react";
+import MentionList, { type MentionListHandle } from "./MentionList";
 
 export type MentionInputHandle = {
   getValue: () => string;
@@ -28,11 +20,8 @@ type MentionInputProps = {
 const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(
   ({ placeholder, className, rows = 1, variant = "textarea", autoFocus }, ref) => {
     const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement>(null);
-    const dropdownRef = useRef<HTMLDivElement>(null);
-    const [suggestions, setSuggestions] = useState<FollowingUser[]>([]);
-    const [showDropdown, setShowDropdown] = useState(false);
-    const [selectedIdx, setSelectedIdx] = useState(0);
-    const [mentionQuery, setMentionQuery] = useState<{ query: string; startPos: number } | null>(null);
+    const listRef = useRef<MentionListHandle>(null);
+    const [mention, setMention] = useState<{ query: string; startPos: number } | null>(null);
 
     useImperativeHandle(ref, () => ({
       getValue: () => inputRef.current?.value ?? "",
@@ -60,91 +49,26 @@ const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(
       return { query, startPos: atIdx };
     }, []);
 
-    const handleInput = useCallback(() => {
-      const result = findMentionQuery();
-      if (result) {
-        setMentionQuery(result);
-        setSelectedIdx(0);
-      } else {
-        setMentionQuery(null);
-        setShowDropdown(false);
-        setSuggestions([]);
-      }
-    }, [findMentionQuery]);
-
-    useEffect(() => {
-      if (!mentionQuery) return;
-
-      const timer = setTimeout(async () => {
-        try {
-          const res = await api(
-            `/api/users/me/following/search?q=${encodeURIComponent(mentionQuery.query)}`
-          );
-          if (res.ok) {
-            const data: FollowingUser[] = await res.json();
-            setSuggestions(data);
-            setShowDropdown(data.length > 0);
-          }
-        } catch {
-          /* ignore */
-        }
-      }, 200);
-
-      return () => clearTimeout(timer);
-    }, [mentionQuery]);
+    const handleInput = useCallback(() => setMention(findMentionQuery()), [findMentionQuery]);
 
     const insertMention = useCallback(
-      (user: FollowingUser) => {
+      (username: string) => {
         const el = inputRef.current;
-        if (!el || !mentionQuery) return;
+        if (!el || !mention) return;
 
-        const before = el.value.slice(0, mentionQuery.startPos);
-        const after = el.value.slice((el.selectionStart ?? 0));
-        const newValue = `${before}@${user.username} ${after}`;
-        el.value = newValue;
+        const before = el.value.slice(0, mention.startPos);
+        const after = el.value.slice(el.selectionStart ?? 0);
+        el.value = `${before}@${username} ${after}`;
 
-        const newCursorPos = mentionQuery.startPos + user.username.length + 2;
+        const newCursorPos = mention.startPos + username.length + 2;
         el.setSelectionRange(newCursorPos, newCursorPos);
         el.focus();
-
-        setShowDropdown(false);
-        setMentionQuery(null);
-        setSuggestions([]);
+        setMention(null);
       },
-      [mentionQuery]
+      [mention]
     );
 
-    const handleKeyDown = useCallback(
-      (e: React.KeyboardEvent) => {
-        if (!showDropdown || suggestions.length === 0) return;
-
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          setSelectedIdx((prev) => (prev + 1) % suggestions.length);
-        } else if (e.key === "ArrowUp") {
-          e.preventDefault();
-          setSelectedIdx((prev) => (prev - 1 + suggestions.length) % suggestions.length);
-        } else if (e.key === "Enter" || e.key === "Tab") {
-          e.preventDefault();
-          insertMention(suggestions[selectedIdx]);
-        } else if (e.key === "Escape") {
-          // Without this the window around the box closes too.
-          e.preventDefault();
-          setShowDropdown(false);
-        }
-      },
-      [showDropdown, suggestions, selectedIdx, insertMention]
-    );
-
-    useEffect(() => {
-      const handler = (e: MouseEvent) => {
-        if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-          setShowDropdown(false);
-        }
-      };
-      document.addEventListener("mousedown", handler);
-      return () => document.removeEventListener("mousedown", handler);
-    }, []);
+    const handleKeyDown = useCallback((e: React.KeyboardEvent) => listRef.current?.onKeyDown(e), []);
 
     const sharedProps = {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -164,35 +88,7 @@ const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(
         ) : (
           <textarea rows={rows} {...sharedProps} />
         )}
-
-        {showDropdown && suggestions.length > 0 && (
-          <div
-            ref={dropdownRef}
-            className="absolute z-50 left-0 right-0 mt-1 bg-black border border-borderGray rounded-xl shadow-xl overflow-hidden max-h-48 overflow-y-auto"
-          >
-            <p className="px-3 pt-2 pb-1 text-meta text-textGray font-semibold uppercase tracking-wide">
-              Following
-            </p>
-            {suggestions.map((user, idx) => (
-              <button
-                key={user.id}
-                onClick={() => insertMention(user)}
-                onMouseEnter={() => setSelectedIdx(idx)}
-                className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors ${
-                  idx === selectedIdx ? "bg-white/10" : "hover:bg-white/5"
-                }`}
-              >
-                <Avatar img={user.img} size={32} alt={user.username} />
-                <div className="min-w-0">
-                  <p className="truncate text-body font-bold">
-                    {user.displayName ?? user.username}
-                  </p>
-                  <p className="truncate text-meta text-textGray">@{user.username}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
+        <MentionList ref={listRef} mention={mention} anchor={inputRef} onPick={insertMention} />
       </div>
     );
   }

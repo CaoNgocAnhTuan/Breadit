@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import FollowButton from "./FollowButton";
 import Image from "./Image";
+import Menu from "./Menu";
 import { api } from "@/lib/api";
 
 const UserActions = ({
@@ -21,7 +22,6 @@ const UserActions = ({
   username: string;
 }) => {
   const [youBlocked, setYouBlocked] = useState(youBlockedThem);
-  const [menuOpen, setMenuOpen] = useState(false);
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -43,28 +43,20 @@ const UserActions = ({
 
   return (
     <div className="flex items-center gap-2">
-      <div className="relative">
-        <div
-          className="w-9 h-9 flex items-center justify-center rounded-full border border-white/30 cursor-pointer hover:bg-white/10"
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          <Image path="icons/more.svg" alt="more" w={20} h={20} />
-        </div>
-        {menuOpen && (
-          <div className="absolute right-0 top-10 bg-black border border-borderGray rounded-xl shadow-lg z-10 min-w-[180px]">
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                blockMutation.mutate();
-              }}
-              disabled={blockMutation.isPending}
-              className="w-full text-left px-4 py-3 text-red-400 hover:bg-white/10 rounded-xl text-body font-bold disabled:opacity-50"
-            >
-              {youBlocked ? `Unblock @${username}` : `Block @${username}`}
-            </button>
-          </div>
-        )}
-      </div>
+      <Menu
+        buttonLabel="More"
+        buttonClassName="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 hover:bg-white/10"
+        button={<Image path="icons/more.svg" alt="" w={20} h={20} />}
+        width="min-w-[180px]"
+        items={[
+          {
+            label: youBlocked ? `Unblock @${username}` : `Block @${username}`,
+            danger: true,
+            disabled: blockMutation.isPending,
+            onSelect: () => blockMutation.mutate(),
+          },
+        ]}
+      />
       {!youBlocked && (
         <FollowButton
           userId={userId}
