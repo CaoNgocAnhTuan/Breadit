@@ -58,6 +58,7 @@ export const REQUIRED_PARAMS: Readonly<Record<MethodId, readonly string[]>> = {
   "H-comm": ["beta", "m"],
   "H-noauthor": ["alpha", "beta", "m"],
   "H-noengager": ["alpha", "beta", "m"],
+  TD: ["gamma", "gravity"],
 };
 
 const KEYS = ["datasets", "split", "methods", "params", "pool", "mode", "testApprovedBy", "datasetParams", "tieBreak", "shuffle", "compare", "density", "h0Gate"];

@@ -68,7 +68,8 @@ export type MethodId =
   | 'H-follow'
   | 'H-comm'
   | 'H-noauthor'
-  | 'H-noengager';
+  | 'H-noengager'
+  | 'TD';
 
 export interface ScoreContext {
   user: UserId;

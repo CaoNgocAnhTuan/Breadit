@@ -15,3 +15,25 @@ export function rankPool(pool: readonly Post[], score: (p: Post) => number, tieB
   scored.sort((a, b) => (a.s < b.s ? 1 : a.s > b.s ? -1 : idOrder * (a.id - b.id)));
   return scored.map((x) => x.id);
 }
+
+/**
+ * The rank (1 = first) that `target` has in the order of `rankPool`, found without sorting: 1 + the number of posts that
+ * come before it. `scores` is aligned with `pool`. Tuning needs only this rank, for many weights of the same pool.
+ */
+export function rankOf(pool: readonly Post[], scores: ArrayLike<number>, target: PostId, tieBreak: TieBreak = 'id-desc'): number {
+  if (scores.length !== pool.length) throw new Error(`rankOf: ${scores.length} scores for ${pool.length} posts`);
+  let at = -1;
+  for (let i = 0; i < pool.length; i++) {
+    if (Number.isNaN(scores[i])) throw new Error(`score of post ${pool[i].id} is NaN`);
+    if (pool[i].id === target) at = i;
+  }
+  if (at < 0) throw new Error(`rankOf: post ${target} is not in the pool`);
+  const own = scores[at] as number;
+  let rank = 1;
+  for (let i = 0; i < pool.length; i++) {
+    const s = scores[i] as number;
+    if (s > own) rank++;
+    else if (s === own && i !== at && (tieBreak === 'id-asc' ? pool[i].id < target : pool[i].id > target)) rank++;
+  }
+  return rank;
+}

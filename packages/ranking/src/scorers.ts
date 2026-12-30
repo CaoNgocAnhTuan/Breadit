@@ -19,6 +19,12 @@ function fixed(x: number): number {
   return Math.floor(x * 100);
 }
 
+/** F6(x), the score unit of the methods of round 2: 1/1,000,000. Also a finite number or an error. */
+function millionths(x: number): number {
+  if (!Number.isFinite(x)) throw new Error(`score is not finite (${x}); check the params`);
+  return Math.floor(x * 1_000_000);
+}
+
 /** A required param. A missing one throws, so a typo cannot fall back to a default (design F8). */
 function param(ctx: ScoreContext, name: string): number {
   const v = ctx.params[name];
@@ -67,7 +73,7 @@ export function trust(uf: UserFeatures, f: UserId, m: number): number {
  * community(c) = (nByCommunity[c] + m [c in M_u] / |M_u|) / (nTotal + m); 0 for a post with no community.
  * With nTotal + m = 0 the term is 0. A member community always has |M_u| >= 1.
  */
-function communityTerm(uf: UserFeatures, c: number | null, m: number): number {
+export function communityTerm(uf: UserFeatures, c: number | null, m: number): number {
   if (c === null) return 0;
   const denom = uf.nTotal + m;
   if (denom === 0) return 0;
@@ -161,6 +167,15 @@ export function scorer(method: MethodId): Scorer {
         let count = followees.has(post.authorId) ? 1 : 0;
         for (const f of pf.engagedBy) if (followees.has(f)) count++;
         return fixed(engagement(pf, ageHours(pf.createdAt, ctx.asOf), ENGAGEMENT_AGE_WEIGHT) + alpha * count);
+      };
+    case 'TD':
+      // Time-decay, a strong base of round 2: the ln of (1 + L + 2C + 3R)^gamma / (age + 2)^gravity, so the same order
+      // and no overflow. Unlike BL5 a post with no interaction keeps a finite score.
+      return (ctx, _post, pf) => {
+        const gamma = param(ctx, 'gamma');
+        const gravity = param(ctx, 'gravity');
+        const counts = 1 + pf.likes + pf.comments * 2 + pf.reposts * 3;
+        return millionths(gamma * Math.log(counts) - gravity * Math.log(ageHours(pf.createdAt, ctx.asOf) + 2));
       };
     case 'H':
       return hybrid({ social: true, community: true, author: true, engagers: true });

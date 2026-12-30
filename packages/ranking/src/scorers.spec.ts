@@ -464,3 +464,49 @@ describe('scorers on random fixtures', () => {
     }
   });
 });
+
+describe('TD (time-decay, the strong base of round 2)', () => {
+  // TD = floor((gamma ln(1 + L + 2C + 3R) - gravity ln(age + 2)) * 10^6).
+  // 1 + L + 2C + 3R of posts 1 to 5: 5, 10, 1, 2, 3. age + 2 in hours: 6, 10, 4, 4, 26.
+  // ln 2 = 0.69314718, ln 3 = 1.09861229, ln 4 = 1.38629436, ln 5 = 1.60943791, ln 6 = 1.79175947, ln 10 = 2.30258509,
+  // ln 26 = 3.25809654.
+
+  it('gamma 1, gravity 1.8', () => {
+    // 1: 1.60943791 - 3.22516704 = -1.61572913 -> -1615730     2: 2.30258509 - 4.14465317 = -1.84206807 -> -1842069
+    // 3: 0 - 2.49532985 = -2.49532985 -> -2495330              4: 0.69314718 - 2.49532985 = -1.80218267 -> -1802183
+    // 5: 1.09861229 - 5.86457377 = -4.76596148 -> -4765962
+    expect(scores('TD', { gamma: 1, gravity: 1.8 })).toEqual([-1615730, -1842069, -2495330, -1802183, -4765962]);
+    expect(order('TD', { gamma: 1, gravity: 1.8 })).toEqual([1, 4, 2, 3, 5]);
+  });
+
+  it('a smaller gamma makes the counts count less and changes the order', () => {
+    // 1: 0.80471896 - 3.22516704 -> -2420449    2: 1.15129255 - 4.14465317 -> -2993361    3: -2495330
+    // 4: 0.34657359 - 2.49532985 -> -2148757    5: 0.54930614 - 5.86457377 -> -5315268
+    expect(scores('TD', { gamma: 0.5, gravity: 1.8 })).toEqual([-2420449, -2993361, -2495330, -2148757, -5315268]);
+    expect(order('TD', { gamma: 0.5, gravity: 1.8 })).toEqual([4, 1, 3, 2, 5]);
+  });
+
+  it('a smaller gravity makes age count less and changes the order', () => {
+    // 1: 1.60943791 - 1.07505568 -> 534382     2: 2.30258509 - 1.38155106 -> 921034    3: 0 - 0.83177662 -> -831777
+    // 4: 0.69314718 - 0.83177662 -> -138630    5: 1.09861229 - 1.95485792 -> -856246
+    expect(scores('TD', { gamma: 1, gravity: 0.6 })).toEqual([534382, 921034, -831777, -138630, -856246]);
+    expect(order('TD', { gamma: 1, gravity: 0.6 })).toEqual([2, 1, 4, 3, 5]);
+  });
+
+  it('a post with no interaction has a finite score, also at age 0', () => {
+    const s = scorer('TD');
+    const ctx = ctxOf({ gamma: 1, gravity: 1.8 });
+    const fresh = mkPost(9, U9, null, 0);
+    // 0 - 1.8 ln 2 = -1.24766492 -> -1247665
+    expect(s(ctx, fresh, mkFeatures(fresh, 0, 0, 0, []))).toBe(-1247665);
+  });
+
+  it('reads no follow and no community: the same scores for any user', () => {
+    expect(scores('TD', { gamma: 1, gravity: 1.8 }, ufEmpty)).toEqual(scores('TD', { gamma: 1, gravity: 1.8 }));
+  });
+
+  it('throws on a missing param, and names it', () => {
+    expect(() => scorer('TD')(ctxOf({ gravity: 1.8 }), posts[0], features[0])).toThrow(/gamma/);
+    expect(() => scorer('TD')(ctxOf({ gamma: 1 }), posts[0], features[0])).toThrow(/gravity/);
+  });
+});
