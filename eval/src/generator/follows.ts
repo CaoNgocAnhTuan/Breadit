@@ -6,7 +6,7 @@ import { homophilyWeight, userSimilarity } from "./interest.ts";
 import type { UserInfo } from "./users.ts";
 
 // Time of a link: after both users joined. Most links are dated before the activity span.
-function linkTime(r: Rng, p: GenParams, a: UserInfo, b: UserInfo): number {
+export function linkTime(r: Rng, p: GenParams, a: UserInfo, b: UserInfo): number {
   const joined = Math.max(a.joinedAt, b.joinedAt);
   const inSpan = r.float() < p.followInSpanShare || joined >= p.spanStart;
   const lo = inSpan ? Math.max(joined, p.spanStart) : joined;

@@ -29,7 +29,7 @@ export function activityCap(p: GenParams): number {
 }
 
 // Count k in [lo, hi] with weight 1/k, from one uniform draw. Only + and / are used.
-function harmonicCount(draw: number, lo: number, hi: number): number {
+export function harmonicCount(draw: number, lo: number, hi: number): number {
   let total = 0;
   for (let k = lo; k <= hi; k++) total += 1 / k;
   const x = draw * total;

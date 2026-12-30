@@ -6,12 +6,15 @@ import { sha256Hex } from "../canonical/csv.ts";
 import { loadFrozen } from "../frozen.ts";
 import { configSha256, loadConfig, loadTargets } from "../generator/config.ts";
 import { datasetIds } from "../generator/generate.ts";
+import { WORLDS_V2, configV2Sha256 } from "../generator/v2/config.ts";
 import { bucketReport, KEPT_THRESHOLD } from "./buckets.ts";
 import type { BucketReport } from "./buckets.ts";
 import { calibrate } from "./calibration.ts";
 import type { CalibrationLimits } from "./calibration.ts";
 import { checkFormat } from "./format.ts";
 import { computeLift } from "./lift.ts";
+import { f6, table } from "./text.ts";
+import { checkV2 } from "./v2.ts";
 
 const DAY = 86400;
 /** One q for every dataset (blueprint section 3.1). */
@@ -24,10 +27,6 @@ export interface CheckAllResult {
   text: string;
 }
 
-function f6(x: number | null): string {
-  return x === null ? "n/a" : x.toFixed(6);
-}
-
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -38,12 +37,6 @@ function folders(dataDir: string): string[] {
   const known = datasetIds().filter((id) => names.includes(id)) as string[];
   const other = names.filter((n) => !known.includes(n)).sort(compare);
   return [...known, ...other];
-}
-
-function table(header: string[], rows: string[][]): string[] {
-  const width = header.map((h, i) => Math.max(h.length, ...rows.map((r) => (r[i] as string).length)));
-  const line = (cells: string[]): string => "  " + cells.map((c, i) => c.padStart(width[i] as number)).join("  ");
-  return [line(header), ...rows.map(line)];
 }
 
 function sizeM(data: Dataset): boolean {
@@ -92,6 +85,8 @@ export function checkAll(dataDir: string): CheckAllResult {
   }
 
   const lifts = new Map<string, number | null>();
+  const liftsV2 = new Map<string, number[]>();
+  let v2Sha: string | null = null;
   for (const id of ids) {
     const dir = join(dataDir, id);
     lines.push("", `== ${id} ==`);
@@ -119,6 +114,21 @@ export function checkAll(dataDir: string): CheckAllResult {
       lines.push("config: FAIL (the manifest was made with another synthetic-v1.json; generate again)");
     }
     lines.push("format: pass");
+
+    if (data.manifest.source.kind === "synthetic-v2") {
+      v2Sha ??= configV2Sha256();
+      lines.push(`synthetic-v2.json sha256 ${v2Sha}`);
+      if (data.manifest.source.configSha256 !== v2Sha) {
+        pass = false;
+        lines.push("config: FAIL (the manifest was made with another synthetic-v2.json; generate again)");
+      }
+      const v2 = checkV2(data);
+      lines.push(...v2.lines);
+      if (!v2.pass) pass = false;
+      const world = String(data.manifest.source.world);
+      if (v2.lift !== null) liftsV2.set(world, [...(liftsV2.get(world) ?? []), v2.lift]);
+      continue;
+    }
 
     const bucketTable = (): void => {
       if (!BUCKET_TABLE_IDS.includes(id)) return;
@@ -177,6 +187,19 @@ export function checkAll(dataDir: string): CheckAllResult {
     } else {
       lines.push("lift order: not checked (needs W0, W2L, W2M and W2H of size M)");
     }
+  }
+
+  if (liftsV2.size > 0) {
+    lines.push("", "== lift per v2 world (mean over the seeds found) ==");
+    lines.push(
+      ...table(
+        ["world", "seeds", "lift"],
+        WORLDS_V2.filter((w) => liftsV2.has(w)).map((w) => {
+          const l = liftsV2.get(w) as number[];
+          return [w, String(l.length), f6(l.reduce((a, b) => a + b, 0) / l.length)];
+        }),
+      ),
+    );
   }
 
   lines.push("", `result: ${pass ? "pass" : "FAIL"}`);

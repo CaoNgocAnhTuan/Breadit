@@ -38,6 +38,8 @@ export function genInteractions(
   follows: readonly Follow[],
   memberships: readonly Membership[],
   posts: readonly GenPost[],
+  /** The number of communities. v1 has one per topic. */
+  nCommunities: number = p.topics,
 ): { interactions: Interaction[]; skipped: number } {
   const n = users.length;
   const nPosts = posts.length;
@@ -74,7 +76,7 @@ export function genInteractions(
   for (const m of memberships) {
     let a = memberSince.get(m.userId);
     if (!a) {
-      a = new Int32Array(p.topics + 1).fill(-1);
+      a = new Int32Array(nCommunities + 1).fill(-1);
       memberSince.set(m.userId, a);
     }
     a[m.communityId] = m.joinedAt;

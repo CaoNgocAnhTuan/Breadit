@@ -9,6 +9,7 @@ export interface Community { communityId: number; createdAt: number }
 export interface Membership { userId: number; communityId: number; joinedAt: number }
 export interface Post { postId: number; authorId: number; communityId: number | null; createdAt: number }
 export interface Interaction { eventId: number; userId: number; postId: number; type: InteractionType; createdAt: number }
+export interface PostTopic { postId: number; topic: number }
 
 export interface Dataset {
   manifest: Manifest;
@@ -18,13 +19,18 @@ export interface Dataset {
   memberships: Membership[];
   posts: Post[];
   interactions: Interaction[];
+  /** Only datasets with a post_topics table (synthetic v2). */
+  postTopics?: PostTopic[];
 }
 
 // Reads a dataset folder with the strict readers. The checks read only this, never the generator's memory.
 export function loadDataset(dir: string): Dataset {
   const n = (v: unknown): number => v as number;
+  const manifest = readManifest(dir);
+  const topics = manifest.files["post_topics.csv"] === undefined ? {} : { postTopics: readTable(dir, "post_topics").map((r) => ({ postId: n(r.post_id), topic: n(r.topic) })) };
   return {
-    manifest: readManifest(dir),
+    manifest,
+    ...topics,
     users: readTable(dir, "users").map((r) => ({ userId: n(r.user_id), joinedAt: n(r.joined_at) })),
     follows: readTable(dir, "follows").map((r) => ({
       followerId: n(r.follower_id),

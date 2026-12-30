@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { sha256Hex } from "../canonical/csv.ts";
 import { readManifest } from "../canonical/manifest.ts";
 import type { Manifest } from "../canonical/manifest.ts";
-import { INTERACTION_TYPES, SCHEMAS, TABLES } from "../canonical/schema.ts";
-import type { TableName } from "../canonical/schema.ts";
+import { INTERACTION_TYPES, OPTIONAL_TABLES, SCHEMAS, TABLES } from "../canonical/schema.ts";
+import type { AnyTableName } from "../canonical/schema.ts";
 
 // Format check (DW4): the rules of blueprint section 2.2, the manifest, and the D1 rule.
 // It reads only the files in the folder.
@@ -42,7 +42,7 @@ class Collector {
   }
 }
 
-function parseTable(dir: string, table: TableName, manifest: Manifest, out: Collector): ParsedRow[] | null {
+function parseTable(dir: string, table: AnyTableName, manifest: Manifest, out: Collector): ParsedRow[] | null {
   const schema = SCHEMAS[table];
   const path = join(dir, schema.file);
   const entry = manifest.files[schema.file];
@@ -105,7 +105,7 @@ function parseTable(dir: string, table: TableName, manifest: Manifest, out: Coll
   return rows;
 }
 
-function checkOrder(table: TableName, rows: ParsedRow[], out: Collector): void {
+function checkOrder(table: AnyTableName, rows: ParsedRow[], out: Collector): void {
   const schema = SCHEMAS[table];
   for (let i = 1; i < rows.length; i++) {
     const a = rows[i - 1] as ParsedRow;
@@ -139,7 +139,7 @@ export function checkFormat(dir: string): FormatResult {
     return { datasetId: "?", pass: false, problems: out.list() };
   }
 
-  const known = new Set<string>(TABLES.map((t) => SCHEMAS[t].file));
+  const known = new Set<string>([...TABLES, ...OPTIONAL_TABLES].map((t) => SCHEMAS[t].file));
   const names = readdirSync(dir).sort(compare);
   for (const name of names) {
     if (name === "manifest.json") continue;
@@ -149,8 +149,9 @@ export function checkFormat(dir: string): FormatResult {
     if (!known.has(name)) out.add("manifest-unknown-file", name);
   }
 
-  const t: Partial<Record<TableName, ParsedRow[]>> = {};
-  for (const table of TABLES) {
+  const t: Partial<Record<AnyTableName, ParsedRow[]>> = {};
+  const listed = OPTIONAL_TABLES.filter((o) => manifest.files[SCHEMAS[o].file] !== undefined);
+  for (const table of [...TABLES, ...listed]) {
     const rows = parseTable(dir, table, manifest, out);
     if (rows) {
       t[table] = rows;
@@ -180,6 +181,15 @@ export function checkFormat(dir: string): FormatResult {
     if (since === undefined || since > (p.created_at as number)) {
       out.add("community-non-member", `post ${String(p.post_id)}: author ${String(p.author_id)} in community ${cid}`);
     }
+  }
+
+  if (t.post_topics !== undefined) {
+    const withTopic = new Set<number>();
+    for (const r of t.post_topics) {
+      withTopic.add(r.post_id as number);
+      if (!postById.has(r.post_id as number)) out.add("topic-of-unknown-post", `post ${String(r.post_id)}`);
+    }
+    for (const id of postById.keys()) if (!withTopic.has(id)) out.add("post-without-topic", `post ${id}`);
   }
 
   for (const e of t.interactions ?? []) {

@@ -3,6 +3,11 @@
 export const TABLES = ["users", "follows", "communities", "memberships", "posts", "interactions"] as const;
 export type TableName = (typeof TABLES)[number];
 
+/** Tables that only some datasets have. post_topics: the hidden topic of each post of synthetic v2. */
+export const OPTIONAL_TABLES = ["post_topics"] as const;
+export type OptionalTableName = (typeof OPTIONAL_TABLES)[number];
+export type AnyTableName = TableName | OptionalTableName;
+
 export const INTERACTION_TYPES = ["like", "comment", "repost"] as const;
 export type InteractionType = (typeof INTERACTION_TYPES)[number];
 
@@ -16,7 +21,7 @@ export interface TableSchema {
   readonly text: readonly string[];
 }
 
-export const SCHEMAS: Readonly<Record<TableName, TableSchema>> = {
+export const SCHEMAS: Readonly<Record<AnyTableName, TableSchema>> = {
   users: {
     file: "users.csv",
     columns: ["user_id", "joined_at"],
@@ -59,8 +64,15 @@ export const SCHEMAS: Readonly<Record<TableName, TableSchema>> = {
     nullable: [],
     text: ["type"],
   },
+  post_topics: {
+    file: "post_topics.csv",
+    columns: ["post_id", "topic"],
+    sortKeys: ["post_id"],
+    nullable: [],
+    text: [],
+  },
 };
 
-export function isTableName(name: string): name is TableName {
-  return (TABLES as readonly string[]).includes(name);
+export function isTableName(name: string): name is AnyTableName {
+  return (TABLES as readonly string[]).includes(name) || (OPTIONAL_TABLES as readonly string[]).includes(name);
 }

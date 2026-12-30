@@ -5,17 +5,17 @@ import { writeTable, sha256Hex } from "../canonical/csv.ts";
 import type { Row } from "../canonical/csv.ts";
 import { writeManifest } from "../canonical/manifest.ts";
 import type { Manifest } from "../canonical/manifest.ts";
-import { SCHEMAS, TABLES } from "../canonical/schema.ts";
-import type { TableName } from "../canonical/schema.ts";
+import { OPTIONAL_TABLES, SCHEMAS, TABLES } from "../canonical/schema.ts";
+import type { AnyTableName } from "../canonical/schema.ts";
 
 // Test helper: writes a small dataset folder with the Step 4 writer. Not used by production code.
 
-export type FixtureTables = Partial<Record<TableName, Row[]>>;
+export type FixtureTables = Partial<Record<AnyTableName, Row[]>>;
 
 export interface FixtureOptions {
   datasetId?: string;
   /** Change the text of a table file after it was written. The manifest then matches the changed file. */
-  mutate?: Partial<Record<TableName, (text: string) => string>>;
+  mutate?: Partial<Record<AnyTableName, (text: string) => string>>;
   /** Change the manifest after it was built. */
   manifest?: (m: Manifest) => Manifest;
   /** Extra files in the folder (name to text). */
@@ -36,7 +36,8 @@ export function tempDir(prefix = "eval-fixture-"): string {
 export function writeFixture(tables: FixtureTables, opts: FixtureOptions = {}): string {
   const dir = tempDir();
   const files: Manifest["files"] = {};
-  for (const t of TABLES) {
+  // An optional table is written only when the fixture has it.
+  for (const t of [...TABLES, ...OPTIONAL_TABLES.filter((o) => tables[o] !== undefined)]) {
     writeTable(dir, t, tables[t] ?? []);
     const path = join(dir, SCHEMAS[t].file);
     let text = readFileSync(path, "utf8");

@@ -39,6 +39,20 @@ export function loadFrozen(): Frozen {
   return JSON.parse(text) as Frozen;
 }
 
+/** The frozen values of round 2 (task p11-round2-dataset-v2). Round 1 keeps frozen-v1.json unchanged. */
+export interface Frozen2 {
+  version: number;
+  /** Master seeds of synthetic v2, one per replica. */
+  seeds: number[];
+  /** Users and posts of one synthetic v2 dataset. */
+  size: { users: number; posts: number };
+}
+
+export function loadFrozen2(): Frozen2 {
+  const text = readFileSync(new URL("../config/frozen-v2.json", import.meta.url), "utf8");
+  return JSON.parse(text) as Frozen2;
+}
+
 export function pinnedNodeVersion(): string {
   return readFileSync(new URL("../../.nvmrc", import.meta.url), "utf8").trim();
 }

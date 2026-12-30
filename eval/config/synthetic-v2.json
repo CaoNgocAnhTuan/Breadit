@@ -1,0 +1,348 @@
+{
+  "version": 2,
+  "params": {
+    "activityTailAlpha": {
+      "value": 1.12,
+      "kind": "calibrated",
+      "note": "Tail of the action count in the bin 20 or more: floor(20 x Pareto(alpha)), capped. Amendment 1 start value 1.06 gave a mean of 24.25 and a 99th percentile of 389. Calibration round 1 moved it to 1.12 (mean 22.26, 99th percentile 332, top user under 5%).",
+      "targets": [
+        {
+          "key": "votesPerUserP90",
+          "value": 45,
+          "row": "Votes per voter (90th percentile)",
+          "file": "digg_votes1.csv"
+        },
+        {
+          "key": "votesPerUserP99",
+          "value": 287,
+          "row": "Votes per voter (99th percentile)",
+          "file": "digg_votes1.csv"
+        },
+        {
+          "key": "activitySkewTop20",
+          "value": 0.8364,
+          "row": "Activity skew (share of votes by the top 20% of voters)",
+          "file": "digg_votes1.csv"
+        }
+      ]
+    },
+    "activityBinShare1": {
+      "value": 0.278,
+      "kind": "calibrated",
+      "note": "Share of users with exactly 1 action.",
+      "targets": [
+        {
+          "key": "shareUsers1",
+          "value": 0.278,
+          "row": "Share of voters by number of votes (1 vote)",
+          "file": "digg_votes1.csv"
+        }
+      ]
+    },
+    "activityBinShare2to4": {
+      "value": 0.2562,
+      "kind": "calibrated",
+      "note": "Share of users with 2 to 4 actions. Inside the bin, count k has weight 1/k (chosen).",
+      "targets": [
+        {
+          "key": "shareUsers2to4",
+          "value": 0.2562,
+          "row": "Share of voters by number of votes (2-4)",
+          "file": "digg_votes1.csv"
+        },
+        {
+          "key": "votesPerUserMedian",
+          "value": 4,
+          "row": "Votes per voter (median)",
+          "file": "digg_votes1.csv"
+        }
+      ]
+    },
+    "activityBinShare5to19": {
+      "value": 0.2686,
+      "kind": "calibrated",
+      "note": "Share of users with 5 to 19 actions. Inside the bin, count k has weight 1/k (chosen).",
+      "targets": [
+        {
+          "key": "shareUsers5to19",
+          "value": 0.2686,
+          "row": "Share of voters by number of votes (5-19)",
+          "file": "digg_votes1.csv"
+        }
+      ]
+    },
+    "activityBinShare20plus": {
+      "value": 0.1972,
+      "kind": "calibrated",
+      "note": "Share of users with 20 or more actions.",
+      "targets": [
+        {
+          "key": "shareUsers20plus",
+          "value": 0.1972,
+          "row": "Share of voters by number of votes (20 or more)",
+          "file": "digg_votes1.csv"
+        }
+      ]
+    },
+    "maxUserActionShare": {
+      "value": 0.02,
+      "kind": "chosen",
+      "note": "Cap on one user's actions: floor(share x mean x users). The share is of all actions, so v1's 0.05 gives a cap of 5,412 at 5,000 users (1,082 at v1's 1,000) and a mean of 22.9 to 26.6 actions over the five seeds, outside 21.65 +/- 10% on four of them. 0.02 gives a cap of 2,165 and means of 20.4 to 23.7, all inside. No value passes every calibration row on all five seeds: at 0.02 the top user of seed 20270103 has 0.0212 of all actions."
+    },
+    "interactionsPerUserMean": {
+      "value": 21.65,
+      "kind": "calibrated",
+      "note": "Target of the overall mean. The mean is met within the tolerance, not by construction. Also sets the cap with maxUserActionShare.",
+      "targets": [
+        {
+          "key": "votesPerUserMean",
+          "value": 21.65,
+          "row": "Votes per voter (mean)",
+          "file": "digg_votes1.csv"
+        }
+      ]
+    },
+    "followeesMean": {
+      "value": 24.26,
+      "kind": "calibrated",
+      "note": "Target only: the mean list of users with a list (Digg, .docs/datasets.md section 6a). The generator draws lengths from the group shares and the tail.",
+      "targets": [
+        {
+          "key": "followeesMean",
+          "value": 24.26,
+          "row": "Followees per user (users with at least 1 followee)",
+          "file": "digg_friends.csv"
+        }
+      ]
+    },
+    "followListShare": {
+      "value": 0.569,
+      "kind": "calibrated",
+      "note": "1 minus the share of Digg's ranked test users with no followee (43.1%).",
+      "targets": [
+        {
+          "key": "followListShare",
+          "value": 0.569,
+          "row": "Users with at least 1 followee among the ranked test users",
+          "file": ".docs/results/p7-main/density.csv"
+        }
+      ]
+    },
+    "followeeShare0": {
+      "value": 0.431,
+      "kind": "calibrated",
+      "note": "Followee group 0: 27,824 of Digg's 64,573 ranked test users (.docs/results/p7-main/density.csv)."
+    },
+    "followeeShare1to4": {
+      "value": 0.314,
+      "kind": "calibrated",
+      "note": "Followee group 1-4: 20,292 of 64,573. Inside the group, length k has weight 1/k (chosen)."
+    },
+    "followeeShare5to19": {
+      "value": 0.164,
+      "kind": "calibrated",
+      "note": "Followee group 5-19: 10,563 of 64,573. Inside the group, length k has weight 1/k (chosen)."
+    },
+    "followeeShare20plus": {
+      "value": 0.091,
+      "kind": "calibrated",
+      "note": "Followee group 20 or more: 5,894 of 64,573."
+    },
+    "followTailAlpha": {
+      "value": 0.85,
+      "kind": "calibrated",
+      "note": "Length in the group 20 or more: floor(20 x (1 - q)^(-1/alpha)), capped, with q = (k + 0.5) / n over those users in a random order. Set so that the mean list of users with a list is near 24.26 (0.85 gives 24.13 at 455 users)."
+    },
+    "followeesCap": {
+      "value": 995,
+      "kind": "calibrated",
+      "note": "The longest followee list of Digg (.docs/datasets.md section 6a)."
+    },
+    "twoWayShare": {
+      "value": 0,
+      "kind": "chosen",
+      "note": "v1 returned half of the links. v2 does not: a returned link moves a user out of its group, and no score reads mutual links."
+    },
+    "followInSpanShare": {
+      "value": 0.2,
+      "kind": "chosen",
+      "note": "Share of links dated inside the activity span. The rest are dated before it."
+    },
+    "secondaryParetoAlpha": {
+      "value": 2,
+      "kind": "chosen",
+      "note": "Tail of list length, popularity and posting weights."
+    },
+    "topics": {
+      "value": 20,
+      "kind": "chosen",
+      "note": "Hidden topics. In v2 they are not the communities."
+    },
+    "interestSpread": {
+      "value": 0.3,
+      "kind": "chosen",
+      "note": "Share of a user's interest that is spread over all topics. The rest sits on the main topic."
+    },
+    "communities": {
+      "value": 40,
+      "kind": "chosen",
+      "note": "Two communities for each main topic."
+    },
+    "mainTopicShare": {
+      "value": 0.6,
+      "kind": "chosen",
+      "note": "Share of a community's posts on its main topic."
+    },
+    "sideTopicShare": {
+      "value": 0.2,
+      "kind": "chosen",
+      "note": "Share of each of the two side topics of a community."
+    },
+    "noMembershipShare": {
+      "value": 0.3,
+      "kind": "chosen",
+      "note": "Users with no community."
+    },
+    "maxMembershipsPerUser": {
+      "value": 4,
+      "kind": "chosen",
+      "note": "Other users have 1 to this many memberships."
+    },
+    "communityPostShare": {
+      "value": 0.3,
+      "kind": "chosen",
+      "note": "Share of posts that go to a community of the author."
+    },
+    "spanDays": {
+      "value": 80,
+      "kind": "chosen",
+      "note": "Activity span. Amendment 1: 80 days, so the 7-day window has about 2,000 posts or fewer and the cap N_max does not bind."
+    },
+    "beforeDays": {
+      "value": 180,
+      "kind": "chosen",
+      "note": "Time before the span, for joins and early links."
+    },
+    "lateJoinerShare": {
+      "value": 0.2,
+      "kind": "chosen",
+      "note": "Users who join inside the span (real cold-start users)."
+    },
+    "candidateWindowDays": {
+      "value": 7,
+      "kind": "chosen",
+      "note": "W_gen: a user picks a post created in this window."
+    },
+    "freshnessTauHours": {
+      "value": 24,
+      "kind": "chosen",
+      "note": "fresh(p, t) = 1 / (1 + age hours / tau)."
+    },
+    "popularityPi": {
+      "value": 1,
+      "kind": "chosen",
+      "note": "Weight (1 + pi x actions on the post so far). In every world."
+    },
+    "typeShareLike": {
+      "value": 0.75,
+      "kind": "chosen",
+      "note": "Type mix of actions."
+    },
+    "typeShareComment": {
+      "value": 0.15,
+      "kind": "chosen",
+      "note": "Type mix of actions."
+    },
+    "typeShareRepost": {
+      "value": 0.1,
+      "kind": "chosen",
+      "note": "Type mix of actions."
+    }
+  },
+  "worlds": {
+    "N0": {
+      "homophily": {
+        "value": 0,
+        "kind": "chosen"
+      },
+      "influenceSocial": {
+        "value": 0,
+        "kind": "chosen"
+      },
+      "influenceCommunity": {
+        "value": 0,
+        "kind": "chosen"
+      }
+    },
+    "B0": {
+      "homophily": {
+        "value": 0.7,
+        "kind": "chosen"
+      },
+      "influenceSocial": {
+        "value": 0,
+        "kind": "chosen"
+      },
+      "influenceCommunity": {
+        "value": 0,
+        "kind": "chosen"
+      }
+    },
+    "S1": {
+      "homophily": {
+        "value": 0.7,
+        "kind": "chosen"
+      },
+      "influenceSocial": {
+        "value": 2,
+        "kind": "chosen"
+      },
+      "influenceCommunity": {
+        "value": 0,
+        "kind": "chosen"
+      }
+    },
+    "S2": {
+      "homophily": {
+        "value": 0.7,
+        "kind": "chosen"
+      },
+      "influenceSocial": {
+        "value": 8,
+        "kind": "chosen"
+      },
+      "influenceCommunity": {
+        "value": 0,
+        "kind": "chosen"
+      }
+    },
+    "C1": {
+      "homophily": {
+        "value": 0.7,
+        "kind": "chosen"
+      },
+      "influenceSocial": {
+        "value": 0,
+        "kind": "chosen"
+      },
+      "influenceCommunity": {
+        "value": 2,
+        "kind": "chosen"
+      }
+    },
+    "C2": {
+      "homophily": {
+        "value": 0.7,
+        "kind": "chosen"
+      },
+      "influenceSocial": {
+        "value": 0,
+        "kind": "chosen"
+      },
+      "influenceCommunity": {
+        "value": 8,
+        "kind": "chosen"
+      }
+    }
+  }
+}

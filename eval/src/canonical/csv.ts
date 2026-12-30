@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { INTERACTION_TYPES, SCHEMAS, isTableName } from "./schema.ts";
-import type { TableName, TableSchema } from "./schema.ts";
+import type { AnyTableName, TableSchema } from "./schema.ts";
 
 export type Row = Record<string, number | string | null>;
 export interface FileEntry {
@@ -45,7 +45,7 @@ export function sha256Hex(data: Uint8Array | string): string {
 }
 
 // Sorts by the keys of blueprint section 2.2 and writes <dir>/<table>.csv (UTF-8, LF, header row).
-export function writeTable(dir: string, table: TableName, rows: readonly Row[]): FileEntry {
+export function writeTable(dir: string, table: AnyTableName, rows: readonly Row[]): FileEntry {
   const schema = schemaOf(table);
   rows.forEach((r, i) => checkRow(table, schema, r, i));
   const sorted = [...rows].sort((a, b) => {
@@ -64,7 +64,7 @@ export function writeTable(dir: string, table: TableName, rows: readonly Row[]):
 }
 
 // Strict reader: throws on CR, a wrong header, a wrong column count or a bad cell.
-export function readTable(dir: string, table: TableName): Row[] {
+export function readTable(dir: string, table: AnyTableName): Row[] {
   const schema = schemaOf(table);
   const text = readFileSync(join(dir, schema.file), "utf8");
   if (text.includes("\r")) throw new Error(`${schema.file}: contains CR`);
