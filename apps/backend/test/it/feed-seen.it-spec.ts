@@ -5,6 +5,7 @@ import { client, createTestApp, type Res } from './helpers/app';
 import { closePrisma, createUser, createUserWithCookie, prisma, uniq } from './helpers/factory';
 
 // TC1 to TC5 (task p10-compose-format): the option `seen` leaves posts out of a feed, after the ranking.
+// TC6 is at the end: the joined and the suggested communities of a user.
 // The page cache is on for this file (the other IT files turn it off), so TC4 and TC5 see what a user sees.
 process.env.REDIS_HTTP_CACHE_ENABLED = 'true';
 
@@ -34,7 +35,7 @@ function follow(followerId: string, followingId: string, createdSec: number) {
   return prisma().follow.create({ data: { followerId, followingId, createdAt: sec(createdSec) } });
 }
 
-describe('TC1 to TC5: the option seen', () => {
+describe('TC1 to TC6: the option seen and the communities of a user', () => {
   let app: NestFastifyApplication;
   const as = (u: U) => client(app, u.cookie, IP);
   const guest = () => client(app, undefined, IP);
@@ -237,6 +238,90 @@ describe('TC1 to TC5: the option seen', () => {
       // And that answer did not replace the cached page.
       expect((await as(x).get(url)).body).toEqual(first.body);
       expect(await pageKeys(x.user.id)).toEqual([key]);
+    });
+  });
+
+  describe('TC6: the communities of a user, in two groups', () => {
+    /** A new community with these members. */
+    async function community(memberIds: string[], name = uniq('club')) {
+      const k = await prisma().community.create({ data: { name, slug: name } });
+      await prisma().communityMember.createMany({ data: memberIds.map((userId) => ({ userId, communityId: k.id })) });
+      return k.id;
+    }
+    const users = async (prefix: string, n: number) =>
+      (await Promise.all(Array.from({ length: n }, (_, i) => createUser({ username: uniq(`${prefix}${i}`) })))).map((u) => u.id);
+    const idsOf = (list: { id: number }[]) => list.map((c) => c.id);
+
+    let me: U;
+    let joinedIds: { member: number; owner: number };
+    let banned: number;
+    let order: number[]; // the first six suggested communities, in order
+
+    beforeAll(async () => {
+      me = await createUserWithCookie({ username: uniq('mine') });
+      const [f1, f2, f3] = await users('t6f', 3);
+      for (const f of [f1, f2, f3]) await follow(me.user.id, f, nowSec() - DAY);
+      // Follow has no unique key yet (bug T6), so a followee must not count twice.
+      await follow(me.user.id, f1, nowSec() - HOUR);
+
+      const others = await users('t6o', 30);
+      const member = await community([me.user.id, f1, others[0]], uniq('b_joined'));
+      const owner = await community([others[1]], uniq('a_owned'));
+      await prisma().communityMember.create({ data: { userId: me.user.id, communityId: owner, role: 'OWNER' } });
+      joinedIds = { member, owner };
+
+      banned = await community([f1, f2, f3, ...others.slice(0, 27)]);
+      await prisma().communityBannedUser.create({ data: { userId: me.user.id, communityId: banned } });
+
+      const twoFollowees = await community([f1, f2]);
+      const oneFollowee5 = await community([f1, ...others.slice(0, 4)]);
+      const oneFollowee3 = await community([f2, ...others.slice(0, 2)]);
+      const oneFollowee3Later = await community([f3, ...others.slice(2, 4)]);
+      const noFollowee30 = await community(others);
+      const noFollowee29 = await community(others.slice(0, 29));
+      order = [twoFollowees, oneFollowee5, oneFollowee3, oneFollowee3Later, noFollowee30, noFollowee29];
+
+      for (let i = 0; i < 20; i++) await community([others[0]]);
+    });
+
+    it('joined holds the communities of the user with the role, by name', async () => {
+      const res = await as(me).get('/api/users/me/communities');
+      expect(res.status).toBe(200);
+      expect(res.body.joined).toEqual([
+        expect.objectContaining({ id: joinedIds.owner, role: 'OWNER', membersCount: 2, followees: 0 }),
+        expect.objectContaining({ id: joinedIds.member, role: 'MEMBER', membersCount: 3, followees: 1 }),
+      ]);
+      expect(Object.keys(res.body.joined[0]).sort()).toEqual(
+        ['description', 'followees', 'id', 'img', 'membersCount', 'name', 'role', 'slug'],
+      );
+    });
+
+    it('suggested has no joined and no banned community, at most 20: followees inside, then members, then id', async () => {
+      const res = await as(me).get('/api/users/me/communities');
+      const suggested: { id: number; role: null; membersCount: number; followees: number }[] = res.body.suggested;
+      expect(suggested).toHaveLength(20);
+      for (const gone of [joinedIds.member, joinedIds.owner, banned]) expect(idsOf(suggested)).not.toContain(gone);
+      expect(suggested.every((c) => c.role === null)).toBe(true);
+      expect(idsOf(suggested).slice(0, 6)).toEqual(order);
+      expect(suggested.slice(0, 6).map((c) => [c.followees, c.membersCount])).toEqual([
+        [2, 2], [1, 5], [1, 3], [1, 3], [0, 30], [0, 29],
+      ]);
+      const sorted = [...suggested].sort((a, b) => b.followees - a.followees || b.membersCount - a.membersCount || a.id - b.id);
+      expect(idsOf(suggested)).toEqual(idsOf(sorted));
+    });
+
+    it('a user with no community and no followee gets an empty joined and the largest ones', async () => {
+      const lone = await createUserWithCookie({ username: uniq('lone') });
+      const res = await as(lone).get('/api/users/me/communities');
+      expect(res.status).toBe(200);
+      expect(res.body.joined).toEqual([]);
+      const sizes: number[] = res.body.suggested.map((c: { membersCount: number }) => c.membersCount);
+      expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+      expect(res.body.suggested.every((c: { followees: number }) => c.followees === 0)).toBe(true);
+    });
+
+    it('a guest gets 401', async () => {
+      expect((await guest().get('/api/users/me/communities')).status).toBe(401);
     });
   });
 });

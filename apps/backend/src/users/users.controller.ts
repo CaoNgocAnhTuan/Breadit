@@ -20,6 +20,7 @@ import { OptionalJwtAuthGuard } from '../auth/optional-jwt.guard';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Cursor } from '../common/decorators/cursor.decorator';
+import { CommunitiesService } from '../communities/communities.service';
 
 class ToggleFollowDto {
   @IsOptional()
@@ -33,7 +34,10 @@ type AuthedRequest = FastifyRequest & {
 
 @Controller('api/users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly communitiesService: CommunitiesService,
+  ) {}
 
   @Post(':id/block')
   @HttpCode(HttpStatus.OK)
@@ -81,6 +85,12 @@ export class UsersController {
     @Cursor(1) cursor: number,
   ) {
     return this.usersService.getConnectUsers(req.user!.id, cursor);
+  }
+
+  @Get('me/communities')
+  @UseGuards(JwtAuthGuard)
+  getMyCommunities(@Req() req: AuthedRequest) {
+    return this.communitiesService.findMine(req.user!.id);
   }
 
   @Get('me/blocked')

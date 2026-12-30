@@ -17,7 +17,7 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 - [x] 2. **The option `seen` (backend).** Write TC1 to TC5 and see them fail. Then read and check the option in `feed.options.ts`, next to `algo` and `asOf`, and pass it from `posts.controller.ts`. In `posts.service.ts`, `algoPage` leaves the ids out after `feedService.rank`, and the feeds in time order leave them out in the query. A request with `seen` neither reads nor writes the page cache (Design: D; F23 to F26). `packages/ranking` and `feed.service.ts` do not change. Run the parity test. Commit: `feat(feed): a request can leave out the posts that were seen`.
 
-- [ ] 3. **The two groups of communities (backend).** Write TC6 and see it fail. Then `GET /api/users/me/communities` with `joined` and `suggested` (Design: D, Code files). Commit: `feat(communities): the joined and the suggested communities of a user`.
+- [x] 3. **The two groups of communities (backend).** Write TC6 and see it fail. Then `GET /api/users/me/communities` with `joined` and `suggested` (Design: D, Code files). Commit: `feat(communities): the joined and the suggested communities of a user`.
 
 - [ ] 4. **Menus.** `Popover` and `Menu`, used by the sort of the replies, the "…" of a post and the "…" of a profile. `MentionList` out of `MentionInput`, on `Popover` (Design: A; F7, F14, F15). Commit: `fix(frontend): a menu does not make the page longer`.
 

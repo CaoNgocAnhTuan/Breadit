@@ -12,6 +12,19 @@ import { CacheService } from '../cache/cache.service';
 import { CreateCommunityDto, UpdateCommunityDto } from './dto/community.dto';
 import { CommunityRole } from '@prisma/client';
 
+// At most this many communities in the list of suggested ones.
+const SUGGESTED_MAX = 20;
+
+// What a row of the list of communities needs.
+const LIST_SELECT = {
+  id: true,
+  name: true,
+  slug: true,
+  img: true,
+  description: true,
+  _count: { select: { members: true } },
+} as const;
+
 @Injectable()
 export class CommunitiesService {
   constructor(
@@ -65,6 +78,62 @@ export class CommunitiesService {
       },
       take: 20,
     });
+  }
+
+  /**
+   * The communities of a user in two groups (task p10-compose-format). `suggested` is a plain sort for a list: not
+   * joined and not banned, first the ones with most people that the user follows, then the ones with most members, then
+   * the smaller id. It is not part of the ranking of the thesis.
+   */
+  async findMine(userId: string) {
+    const [memberships, bans, follows] = await Promise.all([
+      this.prisma.communityMember.findMany({ where: { userId }, select: { communityId: true, role: true } }),
+      this.prisma.communityBannedUser.findMany({ where: { userId }, select: { communityId: true } }),
+      // A block removes the follows between the two, so a blocked user is not counted.
+      this.prisma.follow.findMany({ where: { followerId: userId }, select: { followingId: true } }),
+    ]);
+    const roles = new Map(memberships.map((m) => [m.communityId, m.role]));
+    const excluded = [...roles.keys(), ...bans.map((b) => b.communityId)];
+
+    // How many of the people that the user follows are in each community. A member is stored once, so a follow that is
+    // stored twice does not count twice.
+    const followeeCounts = await this.prisma.communityMember.groupBy({
+      by: ['communityId'],
+      where: { userId: { in: follows.map((f) => f.followingId) } },
+      _count: { _all: true },
+    });
+    const followees = new Map(followeeCounts.map((r) => [r.communityId, r._count._all]));
+
+    // The best ones are among those with a followee and the largest ones, so the rest are never loaded.
+    const [joined, withFollowees, largest] = await Promise.all([
+      this.prisma.community.findMany({
+        where: { id: { in: [...roles.keys()] } },
+        select: LIST_SELECT,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      }),
+      this.prisma.community.findMany({
+        where: { id: { in: [...followees.keys()], notIn: excluded } },
+        select: LIST_SELECT,
+      }),
+      this.prisma.community.findMany({
+        where: { id: { notIn: excluded } },
+        select: LIST_SELECT,
+        orderBy: [{ members: { _count: 'desc' } }, { id: 'asc' }],
+        take: SUGGESTED_MAX,
+      }),
+    ]);
+
+    const row = ({ _count, ...c }: (typeof joined)[number]) => ({
+      ...c,
+      role: roles.get(c.id) ?? null,
+      membersCount: _count.members,
+      followees: followees.get(c.id) ?? 0,
+    });
+    const suggested = [...new Map([...withFollowees, ...largest].map((c) => [c.id, row(c)])).values()]
+      .sort((a, b) => b.followees - a.followees || b.membersCount - a.membersCount || a.id - b.id)
+      .slice(0, SUGGESTED_MAX);
+
+    return { joined: joined.map(row), suggested };
   }
 
   async findBySlug(slug: string, userId?: string) {
