@@ -27,7 +27,7 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 - [x] 7. **Load again.** `seenPosts.ts`, `FeedTabs` and `InfiniteFeed`: the posts on the screen are noted, a second click and a reload leave them out, and the seen ones follow at the end. The cookie for the server, and the clean-up at sign-out and ban (Design: D; F27, F31 to F34). Commit: `feat(frontend): a second click on a tab loads posts that were not seen`.
 
-- [ ] **Stop A.** Sonnet reports. Opus does A1 to A13. The author tries the app. Part 2 starts when the checks pass and the author says go on.
+- [x] **Stop A.** Sonnet reports. Opus does A1 to A13. The author tries the app. Part 2 starts when the checks pass and the author says go on.
 
 ### Part 2: the compose window
 
@@ -107,7 +107,7 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 
 ## Result
 
-**Stop A, 2026-12-30.** Part 1 is built (`9a2cf5f` to `58c3b14`) and checked by Opus. A1 to A11 and A13 pass. A12 passes in part, and the author accepted it as it is.
+**Stop A, 2026-12-30.** The author tried the app and said go on. Part 1 is built (`9a2cf5f` to `58c3b14`) and checked by Opus. A1 to A11 and A13 pass. A12 passes in part, and the author accepted it as it is.
 
 - **Tests:** 245 unit, 225 IT, 85 ranking, 102 parity, 22 demo, and the eval checks pass. Lint has 0 errors and 18 warnings.
 - **A12:** 4 errors in 600 loads with six tabs (the limit is 8). With one new browser it is 2 in 100 loads, and the plan asks for 0 in 40. The build before this task gave 0 in 60 in the same way, so the two are too close to say that it got worse. React starts before the whole HTML is there, and the error names the left or the right bar. The page was right after each error. **Decision of the author, 2026-12-30:** this level is accepted. A24 measures it again after part 2, and a clear rise goes back to the author.
