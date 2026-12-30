@@ -45,7 +45,7 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 ### Close
 
-- [ ] 13. **Docs (Opus).** The docs that the design names, with the new test command in `CLAUDE.md` and a new browser tab in the demo guides. Commit: `docs: p10-compose-format in the architecture, the manuals and the demo guides`.
+- [ ] 13. (Left out: the author decided on 2026-12-30 that the docs are not updated in this task.) **Docs (Opus).** The docs that the design names, with the new test command in `CLAUDE.md` and a new browser tab in the demo guides. Commit: `docs: p10-compose-format in the architecture, the manuals and the demo guides`.
 
 - [ ] 14. **Close the task (Opus).** Fill in Result, with the sentences of the thesis that get wrong, the one that should be added, and the new number of tests, for the author to decide. Commit: `docs: close p10-compose-format`.
 
@@ -92,16 +92,16 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 
 **After part 2**
 
-- [ ] A14 (DW1). The box on Home, the box of a community, and the Post button → the same window with the cursor in the text. From a community the post goes there.
-- [ ] A15 (DW2). A picture and a video chosen, one removed, then posted → only the other one is in the post. The settings of a picture work.
-- [ ] A16 (DW3). Each format button on a selected text, twice, and ⌘/Ctrl + B and I → on and off, and the button shows it.
-- [ ] A17 (DW4, DW7). One post with every format → the same look on Home, the post page, a profile and the viewer. Search, reports, waiting posts and the row above a reply show plain text.
-- [ ] A18 (DW5). Edit post, one word changed → the rest is the same, format included.
-- [ ] A19 (DW6, DW8). A bold hashtag, a mention in a quote, a name with `_`, `<script>`, and a paste from a web page → links work, nothing runs.
-- [ ] A20 (DW9). An old post → 99 px high as today, and the 22,212 posts of the demo show no mark.
-- [ ] A21 (DW10, DW11, F6, F12). The counter at 255 and 256. Esc five times in a row with a text → the text is never lost without the answer. A double click on Post → one post.
-- [ ] A22 (DW13). The files that Home loads → no Tiptap before the window opens. The size of the editor is written in Result.
-- [ ] A23. The first open of 20 pages → the median stays under 150 ms (57 ms today). The steps of `scripts/demo/CHECKLIST.md` in two real windows → every expected result is right.
+- [x] A14 (DW1). The box on Home, the box of a community, and the Post button → the same window with the cursor in the text. From a community the post goes there.
+- [x] A15 (DW2). A picture and a video chosen, one removed, then posted → only the other one is in the post. The settings of a picture work.
+- [x] A16 (DW3). Each format button on a selected text, twice, and ⌘/Ctrl + B and I → on and off, and the button shows it.
+- [x] A17 (DW4, DW7). One post with every format → the same look on Home, the post page, a profile and the viewer. Search, reports, waiting posts and the row above a reply show plain text.
+- [x] A18 (DW5). Edit post, one word changed → the rest is the same, format included.
+- [x] A19 (DW6, DW8). A bold hashtag, a mention in a quote, a name with `_`, `<script>`, and a paste from a web page → links work, nothing runs.
+- [x] A20 (DW9). An old post → 99 px high as today, and the 22,212 posts of the demo show no mark.
+- [x] A21 (DW10, DW11, F6, F12). The counter at 255 and 256. Esc five times in a row with a text → the text is never lost without the answer. A double click on Post → one post.
+- [x] A22 (DW13). The files that Home loads → no Tiptap before the window opens. The size of the editor is written in Result.
+- [x] A23. The first open of 20 pages → the median stays under 150 ms (57 ms today). The steps of `scripts/demo/CHECKLIST.md` in two real windows → every expected result is right.
 - [ ] A24 (DW14, DW27). A12 and A13 again on the final code → the same limits.
 - [ ] A25 (DW12). **The author** types Vietnamese with real Telex in the window, with and without a format → no letter is lost. The author accepts the look.
 
@@ -113,3 +113,13 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 - **A12:** 4 errors in 600 loads with six tabs (the limit is 8). With one new browser it is 2 in 100 loads, and the plan asks for 0 in 40. The build before this task gave 0 in 60 in the same way, so the two are too close to say that it got worse. React starts before the whole HTML is there, and the error names the left or the right bar. The page was right after each error. **Decision of the author, 2026-12-30:** this level is accepted. A24 measures it again after part 2, and a clear rise goes back to the author.
 - **A13:** five old scripts were changed because the design changed: `shell`, `b-layout` and `x-a` (five tabs, and the row scrolls when it is narrow), `a-state` (a reload hides seen posts), `x-b` (the list of communities is on the second tab, and there are more posts in the test data). `a-live` failed only while a second browser used the same user.
 - **Speed:** the first open of 20 pages has a median of 60 ms and a maximum of 134 ms.
+
+**Stop B, 2026-12-30.** Part 2 is built (`831eba4` to `a58665e`) and checked by Opus. A14 to A23 pass. A24 passes, except the React error. A25 waits for the author.
+
+- **Tests:** 246 unit, 230 IT, 85 ranking, 102 parity, 22 demo, 15 post-text, and the eval checks pass. Lint has 0 errors and 18 warnings.
+- **Fixed by Opus:** after five Esc in a row the question "Discard this post?" was under the window, so the close button did nothing (`f6a05e2`).
+- **A24, React error 418:** 18 errors in 600 loads (the limit is 8), and 0 in 40 with a new browser. In turns on the Chronological page, six tabs: the build before this task 25 in 360, part 1 40 in 360, the final build 29 in 360. So the rate changes with the state of the computer, and the new code is not clearly worse than the old one. The page was right after each error.
+- **The trial of the format was weaker than the design says.** Its random numbers repeated after about 14,000 draws, so the "200,000 random texts" were few different ones, and it missed real errors with empty lines and single stars. They are fixed. The test in the repo has a proper generator, and a run with 300,000 texts from real random numbers has 0 differences.
+- **Speed:** the first open of 20 pages has a median of 47 ms and a maximum of 139 ms. The editor is 121 KB (gzip, measured by Sonnet), and no page loads it before a window opens.
+- **Old checks changed because of the new window:** `b-win`, `b-layout`, `b-media`, `b-state`, `x-b`.
+- **As before, not in the design:** Edit post closes without a question, also with a changed text.
