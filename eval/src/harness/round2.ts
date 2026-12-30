@@ -37,6 +37,9 @@ interface Unit {
   confirmatory: boolean;
 }
 
+/** The production "For You" (followed authors first, newest first): in every test run but the gate, outside every family (Amendment 2). */
+const REFERENCE = "BL0";
+
 /** The world whose confirmatory test is the synthetic one, and whose base and weights the null world takes. */
 const H3_WORLD = "S1";
 const NULL_WORLD = "N0";
@@ -289,12 +292,13 @@ function hParams(dirs: Dirs, unit: Unit, choice: BaseChoice): Record<string, Par
   return { alpha: h.alpha, beta: h.beta, m: "frozen" };
 }
 
-/** The comparisons of a test run: every method against the base, H against BL2, HV2 and the ablations against B+boost. */
+/** The comparisons of a test run: every method against the base, H against BL2, HV2 and the ablations against B+boost, B+boost against BL0. */
 function testPairs(unit: Unit, methods: readonly string[], base: string): PairConfig[] {
   const pairs: PairConfig[] = [{ method: "B+boost", ref: "base", ...(unit.confirmatory ? { family: "F3" as const } : {}) }];
   for (const m of methods) if (m !== "B+boost" && m !== base) pairs.push({ method: m, ref: "base" });
   for (const m of ["HV2", "B+trust", "B+boost-noauthor", "B+boost-noengager"]) if (methods.includes(m)) pairs.push({ method: m, ref: "B+boost" });
   if (base !== "BL2") pairs.push({ method: "H", ref: "BL2" });
+  pairs.push({ method: "B+boost", ref: REFERENCE });
   return pairs;
 }
 
@@ -318,7 +322,7 @@ function testConfig(dirs: Dirs, unit: Unit, choice: BaseChoice, weights: Readonl
     ...(unit.topics ? { "B+topic": w("B+topic") } : {}),
     HV2: w("HV2"),
   };
-  const methods = inOrder(["BL2", ...Object.keys(params)]);
+  const methods = inOrder([REFERENCE, "BL2", ...Object.keys(params)]);
   return {
     datasets: unit.datasets,
     split: "test",
@@ -356,13 +360,16 @@ const FOLLOW_AGE_UNIT = "bluesky";
 function followAgeConfig(main: RunConfig, choice: BaseChoice, minFollowAgeSec: number): RunConfig {
   return {
     ...main,
-    methods: inOrder([choice.base.method, "B+trust", "B+boost"]),
+    methods: inOrder([REFERENCE, choice.base.method, "B+trust", "B+boost"]),
     params: {
       ...baseParams(choice.base),
       "B+trust": main.params["B+trust"] as Record<string, ParamValue>,
       "B+boost": main.params["B+boost"] as Record<string, ParamValue>,
     },
-    pairs: [{ method: "B+boost", ref: "base" }, { method: "B+trust", ref: "base" }, { method: "B+trust", ref: "B+boost" }],
+    pairs: [
+      { method: "B+boost", ref: "base" }, { method: "B+trust", ref: "base" }, { method: "B+trust", ref: "B+boost" },
+      { method: REFERENCE, ref: "base" }, { method: "B+boost", ref: REFERENCE },
+    ],
     minFollowAgeSec,
   };
 }

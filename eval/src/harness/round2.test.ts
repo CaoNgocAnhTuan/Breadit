@@ -166,7 +166,7 @@ test("round2 test writes test configs with the chosen weights and no approval", 
   }
 
   const digg = raw("p11-test-digg");
-  assert.deepEqual(digg.methods, ["BL2", "BL4", "BL5", "H", "TD", "B+trust", "B+boost", "B+boost-noauthor", "B+boost-noengager", "HV2"]);
+  assert.deepEqual(digg.methods, ["BL0", "BL2", "BL4", "BL5", "H", "TD", "B+trust", "B+boost", "B+boost-noauthor", "B+boost-noengager", "HV2"]);
   assert.deepEqual(digg.params.BL5, { gravity: 1.5 });
   assert.deepEqual(digg.params.BL4, { divisor: 45000 });
   assert.deepEqual(digg.params.TD, { gamma: 0.5, gravity: 1 });
@@ -183,7 +183,7 @@ test("round2 test writes test configs with the chosen weights and no approval", 
   assert.deepEqual(s1.params["B+comm"], { wc: 1, we: 9 });
   assert.deepEqual(s1.params["B+topic"], { wt: 10, we: 0 });
   assert.deepEqual(s1.params.H, { alpha: 1024, beta: 0, m: "frozen" }); // tuned in p11-base
-  assert.deepEqual(s1.methods, ["BL2", "BL4", "BL5", "H", "TD", "B+trust", "B+boost", "B+boost-noauthor", "B+boost-noengager", "B+comm", "B+topic", "HV2"]);
+  assert.deepEqual(s1.methods, ["BL0", "BL2", "BL4", "BL5", "H", "TD", "B+trust", "B+boost", "B+boost-noauthor", "B+boost-noengager", "B+comm", "B+topic", "HV2"]);
 
   const has = (u: string, method: string, ref: string, family?: string): boolean =>
     (raw(`p11-test-${u}`).pairs ?? []).some((p) => p.method === method && p.ref === ref && p.family === family);
@@ -192,6 +192,11 @@ test("round2 test writes test configs with the chosen weights and no approval", 
   for (const u of ["digg", "w2m", "B0", "S2", "C1", "C2"]) assert.ok(has(u, "B+boost", "base", undefined), u);
   for (const [method, ref] of [["B+trust", "base"], ["HV2", "base"], ["HV2", "B+boost"], ["B+boost-noauthor", "B+boost"], ["B+boost-noengager", "B+boost"], ["TD", "base"], ["H", "BL2"], ["H", "base"]] as const) {
     assert.ok(has("S1", method, ref), `${method} ${ref}`);
+  }
+  // Amendment 2: BL0 is a reference in every run but the gate, and never in a family.
+  for (const u of WEIGHT_UNITS) {
+    assert.ok(has(u, "BL0", "base") && has(u, "B+boost", "BL0"), u);
+    assert.equal(raw(`p11-test-${u}`).params.BL0, undefined, u);
   }
   // The base is not compared with itself.
   assert.ok(!has("S1", "BL4", "base") && !has("bluesky", "BL2", "base"));
@@ -203,7 +208,8 @@ test("round2 test writes test configs with the chosen weights and no approval", 
   assert.deepEqual(n0.params, { BL4: { divisor: 90000 }, "B+boost": { ws: 4, we: 6 } });
   assert.deepEqual(n0.pairs, [{ method: "B+boost", ref: "base", family: "gate" }]);
 
-  // The two follow-age checks of Amendment 1: the base, B+trust and B+boost with the weights of the main run, no family.
+  // The two follow-age checks of Amendment 1: the base, B+trust and B+boost with the weights of the main run, and BL0 as a
+  // reference (Amendment 2), no family.
   const main = raw("p11-test-bluesky");
   assert.equal(main.minFollowAgeSec, undefined);
   for (const [id, age] of FOLLOW_AGE_RUNS) {
@@ -212,10 +218,13 @@ test("round2 test writes test configs with the chosen weights and no approval", 
     assert.equal(c.split, "test", id);
     assert.throws(() => config(id), /testApprovedBy/, id);
     assert.deepEqual(c.datasets, ["bluesky2023"], id);
-    assert.deepEqual(c.methods, ["BL2", "B+trust", "B+boost"], id);
+    assert.deepEqual(c.methods, ["BL0", "BL2", "B+trust", "B+boost"], id);
     assert.deepEqual(c.params, { "B+trust": main.params["B+trust"], "B+boost": main.params["B+boost"] }, id);
     assert.deepEqual(c.base, main.base, id);
-    assert.deepEqual(c.pairs, [{ method: "B+boost", ref: "base" }, { method: "B+trust", ref: "base" }, { method: "B+trust", ref: "B+boost" }], id);
+    assert.deepEqual(c.pairs, [
+      { method: "B+boost", ref: "base" }, { method: "B+trust", ref: "base" }, { method: "B+trust", ref: "B+boost" },
+      { method: "BL0", ref: "base" }, { method: "B+boost", ref: "BL0" },
+    ], id);
   }
 });
 
