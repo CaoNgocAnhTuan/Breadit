@@ -444,3 +444,9 @@ validation items 2483 | author followed before the positive 1784 (0.718)
   follow made at most 1 day before: 570 (0.320 of them, 0.230 of all items)
 
 $ npm run test -w @breadit/eval -> 514 of 514 pass. results:manifest -> 42 differences, all "not in manifest.json" (p11 folders and new datasets).
+
+## Step 11, checks by Claude for Stop A (validation split or old results only)
+
+- Every number of the tables and charts of docs/Round-2/round2-report.tex was compared with its CSV file by a script: 0 differences.
+- Weaker time decay on synthetic v2 (seeds r1 to r3, Time-decay with gamma 1), mean NDCG@10 at gravity 0 / 0.1 / 0.3 / 0.45 / 0.6: S1 .0122 .0124 .0129 .0138 .0145; C1 .0117 .0117 .0122 .0121 .0124; B0 .0098 .0099 .0109 .0114 .0117. A weaker decay than the edge of the grid is not better, so the grid stays.
+- Bluesky, share of validation items with a social signal, by the smallest age of the follows that count (any / over 1 minute / over 1 hour / over 1 day): all 86.1 / 80.2 / 72.2 / 62.2 %; history 0-4 81.1 / 71.1 / 57.1 / 41.6 %; 5-19 90.1 / 87.5 / 83.8 / 76.3 %; 20+ 92.1 / 90.8 / 90.5 / 88.9 %.

@@ -32,7 +32,7 @@ Design: [design.md](design.md) · Folder: `.docs/works/2026-12-30-p11-round2-dat
 - [x] 8. (S) **Statistics and the `round2` command.** TC13 to TC15 first. `pairs.ts` and `round2.ts` (Design: Approach 2, 6 and 7; F5, F11, F13, F14). Commit: `feat(eval): pairs.csv, the H3 rule and the round2 command`
 - [x] 9. **Lock 1.** (S) Make the 30 synthetic datasets and `bluesky2023`, twice, and run `check` on all of them. Print T for each new dataset, with no ranking. (C) Read the check output, fix a chosen parameter only if a check fails, then write phase P11 and the new rows of super-plan section 7, contracts 2.2, 2.6 and 2.7, and `frozen2.test.ts` passes. Commit: `feat(eval): lock 1, the data and the grids of round 2`
 - [x] 10. (S) **E10.** The `p11-base-*` configs and runs on the validation split, then `round2 base`. BL4 and BL5 on Digg and `syn-W2M-M` must give the values of `p7-tune-main/tuning.csv`. Commit: `docs: E10 results, the strong base of each dataset`
-- [ ] 11. (C) **Stop A.** Write the first half of the report for the supervisor: the table of V1 and the baselines, the charts of E9, the causes with their evidence, the chosen bases, the note on the two real datasets. Commit: `docs: round-2 report, why V1 fails`. **Stop. The author says go on, or changes the formula with a written reason.**
+- [x] 11. (C) **Stop A.** Write the first half of the report for the supervisor: the table of V1 and the baselines, the charts of E9, the causes with their evidence, the chosen bases, the note on the two real datasets. Commit: `docs: round-2 report, why V1 fails`. **Stop. The author says go on, or changes the formula with a written reason.**
 
 ### Part 2: the weights (until Stop B)
 
