@@ -350,3 +350,16 @@ LaTeX macros for round 2 are not made here. They come with Draft 3, when it is c
 | H3, family F3, the N0 gate | part 7 above, at Stop B |
 
 - The master seed 20261014 stays the seed of the bootstrap and of the randomization test. K, the buckets, `m`, the window and the pool cap do not change.
+
+### Amendment 1 (Stop A, 2026-12-31, agreed by the author)
+
+**The V2 formula stays as designed.** E9 and E10 gave no reason to change it. From here on it does not change.
+
+**New check: how old must a follow be to count? (Bluesky, exploratory)** On the validation split, 81.1% of the test posts of group 0–4 have a social signal. When only follows older than 1 hour count, it is 57.1%, and for 1 day 41.6% (`run_output.txt`, Step 11). A user may see a post, follow its author and like it in one visit. The as-of rule allows this, but then the follow does not predict the like.
+
+- H3 is tested as designed, with the as-of rule.
+- Two more test runs on `bluesky2023`: `p11-test-bluesky-f1h` and `p11-test-bluesky-f1d`. They use the same users, pool, base and weight, and ignore every follow younger than 1 hour (3,600 s) or 1 day (86,400 s) at the test time, for the author part and for the engager part. Methods: the base, `B+trust`, `B+boost`. The groups stay those of the main run. They have intervals and no p-value.
+- Rule for the text, fixed now: if the interval of `B+boost` − base in group 0–4 is not above 0 at 1 hour, the report says that the gain comes mostly from follows made just before the like.
+- Code: an optional config key `minFollowAgeSec`, applied where the harness builds the followees for the scores (`run.ts`). Without the key, nothing changes. `round2 test` writes the two configs.
+
+**Two checks on the validation split before Stop B,** so that a bug is found before the test: the N0 gate (`B+boost` with the base and weight of S1 on N0), and the two follow ages on Bluesky.
