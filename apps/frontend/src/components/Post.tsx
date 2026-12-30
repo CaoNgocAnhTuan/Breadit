@@ -62,7 +62,8 @@ const Post = ({
   // On the page of its community: the name of the community is at the top already.
   inCommunity?: boolean;
 }) => {
-  const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
+  // The file of the post that the viewer opens on.
+  const [opened, setOpened] = useState<{ index: number; second?: number } | null>(null);
   const originalPost = post.rePost || post;
   const router = useRouter();
   const statusHref = `/${originalPost.user.username}/status/${originalPost.id}`;
@@ -127,7 +128,11 @@ const Post = ({
       )}
       {!inViewer && originalPost.media && originalPost.media.length > 0 && (
         <div className="mt-3">
-          <PostMediaGrid media={originalPost.media} blur={originalPost.isSensitive} onOpen={setSelectedMedia} />
+          <PostMediaGrid
+            media={originalPost.media}
+            blur={originalPost.isSensitive}
+            onOpen={(index, second) => setOpened({ index, second })}
+          />
         </div>
       )}
       {isStatus && (
@@ -213,13 +218,14 @@ const Post = ({
           </div>
         </div>
       )}
-      {selectedMedia && (
+      {opened && (
         <MediaViewer
-          url={selectedMedia}
-          type="image"
+          items={originalPost.media}
+          start={opened.index}
+          second={opened.second}
           post={originalPost as PostWithDetails}
           onClose={() => {
-            setSelectedMedia(null);
+            setOpened(null);
             // The page of a post is drawn on the server: a like or a reply in the viewer is not in it yet.
             if (isStatus) router.refresh();
           }}

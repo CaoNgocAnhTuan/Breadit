@@ -21,7 +21,7 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 - [x] 4. **Menus.** `Popover` and `Menu`, used by the sort of the replies, the "…" of a post and the "…" of a profile. `MentionList` out of `MentionInput`, on `Popover` (Design: A; F7, F14, F15). Commit: `fix(frontend): a menu does not make the page longer`.
 
-- [ ] 5. **The viewer and videos.** `MediaViewer` with slides, arrows, keys and the counter. `PostMediaGrid` opens it for pictures and videos. `FeedVideo` plays without sound while it is in view. The thread and the chat popup give a list with one file (Design: B; F16 to F20, F30). Commit: `feat(frontend): the viewer goes through all pictures and videos of a post`.
+- [x] 5. **The viewer and videos.** `MediaViewer` with slides, arrows, keys and the counter. `PostMediaGrid` opens it for pictures and videos. `FeedVideo` plays without sound while it is in view. The thread and the chat popup give a list with one file (Design: B; F16 to F20, F30). Commit: `feat(frontend): the viewer goes through all pictures and videos of a post`.
 
 - [ ] 6. **The tabs of Home, and Communities.** Five tabs in one row, a header on Explore, and the old address of the community feed leads to `/communities`. That page gets the posts and the list in two groups, with `CommunityRow` (Design: D; F22, F28, F29). Commit: `feat(frontend): one row of feed tabs, and Communities with its posts`.
 

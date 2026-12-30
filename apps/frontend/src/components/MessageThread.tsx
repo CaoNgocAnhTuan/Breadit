@@ -30,10 +30,8 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
   const queryClient = useQueryClient();
 
   const [dragging, setDragging] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState<{
-    url: string;
-    type: "image" | "video";
-  } | null>(null);
+  // The picture the viewer shows.
+  const [picture, setPicture] = useState<string | null>(null);
 
   const [partnerReadAt, setPartnerReadAt] = useState<Date | null>(() =>
     otherUser.lastReadAt ? new Date(otherUser.lastReadAt) : null
@@ -247,7 +245,7 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
                         }
                         alt="media"
                         className="w-full max-h-64 object-cover cursor-pointer hover:opacity-90"
-                        onClick={() => setSelectedMedia({ url: msg.mediaUrl!, type: "image" })}
+                        onClick={() => setPicture(msg.mediaUrl!)}
                       />
                     )}
                   </div>
@@ -291,11 +289,11 @@ const MessageThread = ({ conversationId, initialData, otherUser }: Props) => {
         onSent={onSent}
       />
 
-      {selectedMedia && (
+      {picture && (
         <MediaViewer
-          url={selectedMedia.url}
-          type={selectedMedia.type}
-          onClose={() => setSelectedMedia(null)}
+          items={[{ url: picture, type: "IMAGE" }]}
+          start={0}
+          onClose={() => setPicture(null)}
         />
       )}
     </div>

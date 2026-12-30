@@ -61,10 +61,8 @@ export default function ChatPopup({
   const messages = data?.pages.slice().reverse().flatMap((p) => p.items) ?? [];
   const lastId = messages[messages.length - 1]?.id;
 
-  const [selectedMedia, setSelectedMedia] = useState<{
-    url: string;
-    type: "image" | "video";
-  } | null>(null);
+  // The picture the viewer shows.
+  const [picture, setPicture] = useState<string | null>(null);
   const [partnerReadAt, setPartnerReadAt] = useState<Date | null>(() =>
     popup.otherUser.lastReadAt ? new Date(popup.otherUser.lastReadAt) : null
   );
@@ -231,7 +229,7 @@ export default function ChatPopup({
                           src={resolveMedia(msg.mediaUrl)}
                           alt="media"
                           className="w-full max-h-40 object-cover cursor-pointer hover:opacity-90"
-                          onClick={() => setSelectedMedia({ url: msg.mediaUrl!, type: "image" })}
+                          onClick={() => setPicture(msg.mediaUrl!)}
                         />
                       )}
                     </div>
@@ -278,11 +276,11 @@ export default function ChatPopup({
           onSent={onSent}
         />
       </div>
-      {selectedMedia && (
+      {picture && (
         <MediaViewer
-          url={selectedMedia.url}
-          type={selectedMedia.type}
-          onClose={() => setSelectedMedia(null)}
+          items={[{ url: picture, type: "IMAGE" }]}
+          start={0}
+          onClose={() => setPicture(null)}
         />
       )}
     </div>

@@ -2,7 +2,7 @@
 
 import type { PostMedia } from "@breadit/shared";
 import Image from "./Image";
-import Video from "./Video";
+import FeedVideo from "./FeedVideo";
 
 // The height a single picture or video stops at.
 const MAX_HEIGHT = 510;
@@ -19,8 +19,9 @@ const PostMediaGrid = ({
 }: {
   media: PostMedia[];
   blur: boolean;
-  // eslint-disable-next-line no-unused-vars -- a name in a type, not a variable
-  onOpen: (url: string) => void;
+  // Opens the viewer on this file. A video also gives the second it is at.
+  // eslint-disable-next-line no-unused-vars -- names in a type, not variables
+  onOpen: (index: number, second?: number) => void;
 }) => {
   const blurred = blur ? "blur-3xl" : "";
   const picture = (m: PostMedia, className: string) => {
@@ -43,17 +44,19 @@ const PostMediaGrid = ({
     const image = m.type === "IMAGE";
     return (
       <div
-        className={`relative overflow-hidden rounded-2xl border border-borderGray ${size ? "" : "aspect-video"} ${
-          image ? "cursor-pointer transition-opacity hover:opacity-90" : ""
+        className={`relative cursor-pointer overflow-hidden rounded-2xl border border-borderGray ${size ? "" : "aspect-video"} ${
+          image ? "transition-opacity hover:opacity-90" : ""
         }`}
         style={size ? { aspectRatio: `${size.w} / ${size.h}`, width: `min(100%, ${(MAX_HEIGHT * size.w) / size.h}px)` } : undefined}
-        onClick={image ? () => onOpen(m.url) : undefined}
+        onClick={image ? () => onOpen(0) : undefined}
       >
         {image ? (
           picture(m, "absolute inset-0 h-full w-full")
         ) : (
-          <Video
+          <FeedVideo
             path={m.url}
+            auto={!blur}
+            onOpen={(second) => onOpen(0, second)}
             className={`absolute inset-0 h-full w-full ${size ? "object-cover" : "bg-black object-contain"} ${blurred}`}
           />
         )}
@@ -69,15 +72,20 @@ const PostMediaGrid = ({
       {media.map((m, i) => (
         <div
           key={m.id}
-          className={`relative ${m.type === "IMAGE" ? "cursor-pointer transition-opacity hover:opacity-90" : ""} ${
+          className={`relative cursor-pointer ${m.type === "IMAGE" ? "transition-opacity hover:opacity-90" : ""} ${
             media.length === 3 && i === 0 ? "row-span-2" : ""
           }`}
-          onClick={m.type === "IMAGE" ? () => onOpen(m.url) : undefined}
+          onClick={m.type === "IMAGE" ? () => onOpen(i) : undefined}
         >
           {m.type === "IMAGE" ? (
             picture(m, `h-full w-full ${cap}`)
           ) : (
-            <Video path={m.url} className={`h-full w-full object-cover ${cap} ${blurred}`} />
+            <FeedVideo
+              path={m.url}
+              auto={!blur}
+              onOpen={(second) => onOpen(i, second)}
+              className={`h-full w-full object-cover ${cap} ${blurred}`}
+            />
           )}
         </div>
       ))}
