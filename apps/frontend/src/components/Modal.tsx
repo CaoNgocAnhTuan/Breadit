@@ -44,7 +44,9 @@ export default function Modal({ label, onClose, children, className = "" }: Prop
       aria-label={label}
       // A file input inside also fires "cancel", when its picker is left. That one is not ours.
       onCancel={(e) => {
-        if (e.target !== e.currentTarget) return;
+        // One that cannot be stopped is followed by "close". Asked here, a question would open now, and the
+        // window that opens again after it would cover it.
+        if (e.target !== e.currentTarget || !e.cancelable) return;
         e.preventDefault();
         close();
       }}
