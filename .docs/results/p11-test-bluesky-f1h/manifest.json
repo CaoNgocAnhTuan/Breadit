@@ -1,0 +1,34 @@
+{
+  "files": {
+    "coverage.csv": {
+      "rows": 12,
+      "sha256": "60d46f0bfe3b533837fa34d55e23b5bf21e5dcc05effb3fd53d132b4413e7e00"
+    },
+    "leftout.csv": {
+      "rows": 6,
+      "sha256": "754789cd2a31c0a863a313bb93529da59ca2c37bd7e7bb5d9d8ff3479bad86fa"
+    },
+    "pairs.csv": {
+      "rows": 140,
+      "sha256": "b3d031ddc330eb2e3f9516eb6e13018f3c3b3b6ac8c581c949fc1fab20bf5dbf"
+    },
+    "per_user.csv": {
+      "rows": 4928,
+      "sha256": "9551c3251da94a3cf8bbac5fe375a7cc37cea19e2a054cfb02dd035def6f0766"
+    },
+    "summary.csv": {
+      "rows": 72,
+      "sha256": "c7ad3cb79808f73b6707cf9e75f5f992b689eb9b2fc6885296ab110f5630678f"
+    }
+  },
+  "masterSeed": 20261014,
+  "node": "v22.23.4",
+  "runId": "p11-test-bluesky-f1h",
+  "schemaVersion": 1,
+  "source": {
+    "configSha256": "4959aef49415f692d28b29e8b50ca3c476438bf0725596763033c322c8e60650",
+    "datasets": {
+      "bluesky2023": "58ff01a0ef5684bf4a0303ad4650c52846aa9845d5c5a3f7e181e7b1904c3b3c"
+    }
+  }
+}

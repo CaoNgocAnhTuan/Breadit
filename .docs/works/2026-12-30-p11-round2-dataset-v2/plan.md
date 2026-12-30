@@ -42,8 +42,8 @@ Design: [design.md](design.md) · Folder: `.docs/works/2026-12-30-p11-round2-dat
 
 ### Part 3: the test, the report and the docs
 
-- [ ] 14. (S) **The gate.** Run `p11-test-N0`. If the gate fails, stop and report. Nothing else runs.
-- [ ] 15. (S) **E12 to E14.** Run every other `p11-test-*` once. Then run each one a second time into a temporary folder and compare the manifests. Commit: `docs: round-2 test results`
+- [x] 14. (S) **The gate.** Run `p11-test-N0`. If the gate fails, stop and report. Nothing else runs.
+- [x] 15. (S) **E12 to E14.** Run every other `p11-test-*` once. Then run each one a second time into a temporary folder and compare the manifests. Commit: `docs: round-2 test results`
 - [ ] 16. (S) **Final table and figure data.** TC16 first. `report2.ts` and its command. Commit: `feat(eval): report of round 2`, with the files it writes
 - [ ] 17. (S) **Repro.** TC17 first. The round-2 steps and the check of the Bluesky files in `thesis-repro.mjs`. Then write the merged manifest again. Commit: `feat(eval): round 2 in thesis:repro`
 - [ ] 18. (C) **The report for the supervisor**, second half: the formula and its reason, the diagram of the code, the experiment plan, the final table, the answers to Why, How and When, the limits. Build the PDF and look at every page. Every number is checked against its CSV file. Commit: `docs: round-2 report for the supervisor`

@@ -1,0 +1,13 @@
+dataset,split,method,k,coverage
+bluesky2023,test,BL0,5,0.252550
+bluesky2023,test,BL0,10,0.403461
+bluesky2023,test,BL0,20,0.591439
+bluesky2023,test,BL5,5,0.027049
+bluesky2023,test,BL5,10,0.051821
+bluesky2023,test,BL5,20,0.096903
+bluesky2023,test,B+trust,5,0.134882
+bluesky2023,test,B+trust,10,0.222495
+bluesky2023,test,B+trust,20,0.346266
+bluesky2023,test,B+boost,5,0.132514
+bluesky2023,test,B+boost,10,0.229417
+bluesky2023,test,B+boost,20,0.377413

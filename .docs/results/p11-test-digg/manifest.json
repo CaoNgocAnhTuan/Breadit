@@ -1,0 +1,37 @@
+{
+  "external": [
+    "per_user.csv"
+  ],
+  "files": {
+    "coverage.csv": {
+      "rows": 33,
+      "sha256": "3e2520fd012e4ca210eef5b857d83402b80de30a28131a7cd6008adcf48fa511"
+    },
+    "leftout.csv": {
+      "rows": 6,
+      "sha256": "f3e9b60ed613b0e0ce4caf2a41a4c03dca3cb4a0bc75268a0dd998990688b936"
+    },
+    "pairs.csv": {
+      "rows": 448,
+      "sha256": "95d1b07032d78f47fdc3c9b8aa8bbeac20c5213535178cd37b0fde33d59c4918"
+    },
+    "per_user.csv": {
+      "rows": 710303,
+      "sha256": "114b8bfd9cc0ddbd21ffe112940a90c9fd3c2bf5da2c2cbf5c830bc7e4169ac7"
+    },
+    "summary.csv": {
+      "rows": 198,
+      "sha256": "3c7509bc99c19166bde9e11c02e7f1210048e83e7f271d8e2ef72a5362dafaf7"
+    }
+  },
+  "masterSeed": 20261014,
+  "node": "v22.23.4",
+  "runId": "p11-test-digg",
+  "schemaVersion": 1,
+  "source": {
+    "configSha256": "ed72c961049e1cb03a8287fc50b78fcc1f4a3ced999cbaf6a4c18bdd5192eba5",
+    "datasets": {
+      "digg2009": "923e45e17c40b7fa3ae7356153d7f8813c93fbf24c2ee75e63ed36f89bcc4a85"
+    }
+  }
+}

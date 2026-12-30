@@ -698,3 +698,69 @@ V2 formula with BL0 as the base, bluesky2023, NDCG@10 by ws 0..10
   0-4  .4870 .4159 .4098 .4090 .4074 .4061 .4042 .4059 .4038 .4040 .4040
   5-19 .4681 .3321 .3243 .3182 .3135 .3090 .3077 .3054 .3054 .3055 .3042
   20+  .4193 .2575 .2250 .2058 .1935 .1827 .1752 .1695 .1644 .1610 .1566
+
+## Step 14, the gate (test split; configs approved by the author at Stop B, commit 03d7e61)
+
+$ npm run harness -w @breadit/eval -- p11-test-N0        (/usr/bin/time -l; alone)
+syn2-N0-r1  T 21423654  test  users 2875  left out 345  per_user rows 5060
+syn2-N0-r2  T 21462843  test  users 2863  left out 363  per_user rows 5000
+syn2-N0-r3  T 21394121  test  users 2826  left out 266  per_user rows 5120
+syn2-N0-r4  T 21446498  test  users 2858  left out 362  per_user rows 4992
+syn2-N0-r5  T 21419593  test  users 2857  left out 397  per_user rows 4920
+N0 gate syn2-N0: pass  B+boost - BL2  ci_low -0.001297
+manifest sha256 5d9436e45173aa3fb8eccb0089288556e9e34a7bf9fe737416252455221aa5f7
+time 109.31 s, 306 MB
+$ npm run round2 -w @breadit/eval -- gate
+N0 gate syn2-N0: pass  B+boost - BL2  ci_low -0.001297
+joined: n 12546  B+boost 0.007783  BL2 0.008435  diff -0.000652  95% bootstrap [-0.001297, -0.000015]
+
+## Step 15, E12 to E14 (test split)
+
+$ npm run harness -w @breadit/eval -- p11-test-<name>   (at most three at a time: the worlds side by side, then Digg with the small runs only)
+  first run -> .docs/results/p11-test-<name>/; second run (all 11, N0 included) -> a temporary folder (--out)
+  N0           run 1: 109.31 s, 306 MB | run 2: 117.95 s, 320 MB | manifest sha256 5d9436e45173aa3f...
+  bluesky      run 1: 16.15 s, 378 MB | run 2: 16.62 s, 381 MB | manifest sha256 29b5d58ea8000eda...
+  bluesky-f1h  run 1: 11.10 s, 352 MB | run 2: 11.04 s, 355 MB | manifest sha256 5c9a13042b34213b...
+  bluesky-f1d  run 1: 10.35 s, 356 MB | run 2: 11.05 s, 368 MB | manifest sha256 a27ab674e8c29816...
+  S1           run 1: 251.67 s, 445 MB | run 2: 248.41 s, 417 MB | manifest sha256 d55bc748be2f594a...
+  S2           run 1: 259.25 s, 317 MB | run 2: 252.09 s, 432 MB | manifest sha256 3f1f86a0663f380c...
+  B0           run 1: 250.00 s, 414 MB | run 2: 249.79 s, 426 MB | manifest sha256 bd2b0bd980c1d4b2...
+  C1           run 1: 250.56 s, 389 MB | run 2: 246.13 s, 471 MB | manifest sha256 27554160e81c708a...
+  C2           run 1: 247.50 s, 381 MB | run 2: 248.60 s, 439 MB | manifest sha256 fb5bfcc2a620bc16...
+  w2m          run 1: 7.42 s, 208 MB | run 2: 7.34 s, 177 MB | manifest sha256 7bb26823cb2cd307...
+  digg         run 1: 569.68 s, 1171 MB | run 2: 567.59 s, 1147 MB | manifest sha256 8fdc24c81468b654...
+  manifests of the two runs: equal for all eleven (the "external" key left out); files on disk match the manifests.
+  users and users left out (test item not in the pool), printed lines:
+    bluesky2023  T 1679446798  test  users 1351  left out 119  per_user rows 13552
+    syn2-S1-r1  T 21423654  test  users 2875  left out 349  per_user rows 32838
+    syn2-S1-r2  T 21462843  test  users 2863  left out 359  per_user rows 32552
+    syn2-S1-r3  T 21394121  test  users 2826  left out 269  per_user rows 33241
+    syn2-S1-r4  T 21446498  test  users 2858  left out 369  per_user rows 32357
+    syn2-S1-r5  T 21419593  test  users 2857  left out 396  per_user rows 31993
+    syn2-S2-r1  T 21423654  test  users 2875  left out 355  per_user rows 32760
+    syn2-S2-r2  T 21462843  test  users 2863  left out 380  per_user rows 32279
+    syn2-S2-r3  T 21394121  test  users 2826  left out 285  per_user rows 33033
+    syn2-S2-r4  T 21446498  test  users 2858  left out 381  per_user rows 32201
+    syn2-S2-r5  T 21419593  test  users 2857  left out 414  per_user rows 31759
+    syn2-B0-r1  T 21423654  test  users 2875  left out 343  per_user rows 32916
+    syn2-B0-r2  T 21462843  test  users 2863  left out 356  per_user rows 32591
+    syn2-B0-r3  T 21394121  test  users 2826  left out 270  per_user rows 33228
+    syn2-B0-r4  T 21446498  test  users 2858  left out 359  per_user rows 32487
+    syn2-B0-r5  T 21419593  test  users 2857  left out 390  per_user rows 32071
+    syn2-C1-r1  T 21423654  test  users 2875  left out 342  per_user rows 32929
+    syn2-C1-r2  T 21462843  test  users 2863  left out 364  per_user rows 32487
+    syn2-C1-r3  T 21394121  test  users 2826  left out 265  per_user rows 33293
+    syn2-C1-r4  T 21446498  test  users 2858  left out 355  per_user rows 32539
+    syn2-C1-r5  T 21419593  test  users 2857  left out 381  per_user rows 32188
+    syn2-C2-r1  T 21423654  test  users 2875  left out 342  per_user rows 32929
+    syn2-C2-r2  T 21462843  test  users 2863  left out 353  per_user rows 32630
+    syn2-C2-r3  T 21394121  test  users 2826  left out 269  per_user rows 33241
+    syn2-C2-r4  T 21446498  test  users 2858  left out 348  per_user rows 32630
+    syn2-C2-r5  T 21419593  test  users 2857  left out 390  per_user rows 32071
+    syn-W2M-M  T 21412417  test  users 590  left out 49  per_user rows 6492
+    digg2009  T 1246068297  test  users 68120  left out 3547  per_user rows 710303
+  verdict lines (the same in both runs):
+    N0 gate syn2-N0: pass  B+boost - BL2  ci_low -0.001297
+    H3 bluesky2023: pass  mean_diff 0.251916  p_holm 0.000300  ci_low 0.202143
+    H3 syn2-S1: fail  mean_diff 0.002309  p_holm 0.024798  ci_low 0.000504  seeds above 0: 4/5
+  V1 methods on the same test split: all 90 rows of BL0, BL2, BL4, BL5 and H of digg2009 and all 90 of syn-W2M-M equal p7-main/summary.csv.
