@@ -33,3 +33,64 @@ time 97.26 s, peak memory 1736 MB
 second run (--out a temporary folder): same bytes, time 105.17 s, peak memory 1561 MB
 
 Candidate recall equals leftout.csv of p7-main: Digg 64,573 of 68,120, syn-W2M-M 541 of 590 (also in each history group).
+
+## Step 6, Bluesky adapter (real run; no ranking)
+
+Raw files: 135 files, 177,975,933 bytes, in datasets/raw/bluesky2023/ (git-ignored), checked against the sizes and hashes of the Hugging Face API.
+
+$ npm run adapt:bluesky -w @breadit/eval
+bluesky2023 written to eval/data/bluesky2023
+  lines read                           485021
+  other events (profiles, blocks)       11344
+  events outside the file dates             1
+  events with a repeated uri                0
+  root posts (the items)                53755
+  reply posts                           54667
+  replies with no parent                    1
+  likes, reposts and replies           282159
+  dropped: post not in the files        44784
+  dropped: not a root post              79828
+  dropped: own post                      3333
+  dropped: at or before the post          196
+  dropped: repeated (user, post)        20448
+  positives written                    133570
+    likes                              122227
+    comments (direct replies)            8267
+    reposts                              3076
+  follow events                        137761
+  self-follows dropped                     18
+  repeated follow pairs dropped           675
+  follows written                      137068
+  users written                          5661
+manifest sha256 58ff01a0ef5684bf4a0303ad4650c52846aa9845d5c5a3f7e181e7b1904c3b3c
+time 1.94 s, peak memory 605 MB (max resident); second run same manifest bytes, 1.87 s, 615 MB
+
+$ npm run check -w @breadit/eval -- <temporary folder with bluesky2023 only>
+== bluesky2023 ==
+manifest sha256 58ff01a0ef5684bf4a0303ad4650c52846aa9845d5c5a3f7e181e7b1904c3b3c
+rows communities=0 follows=137068 interactions=133570 memberships=0 posts=53755 users=5661
+format: pass
+buckets (q 0.8): positives 133570, T 1679446798 (2023-03-22T00:59:58.000Z), test users 1351
+  pool at T: 2000 (window only: 8980), median pool over kept test users 2000.000000
+  bucket  test_users  kept  left_out  kept_with_followee
+       0         117    98        19                  75
+     1-4         271   239        32                 225
+     0-4         388   337        51                 300
+    5-19         377   336        41                 331
+     20+         586   559        27                 555
+  kept test users in bucket 0-4: 337 (threshold 100): pass
+  kept test users in bucket 0: 98 (at least 1): pass
+followee groups at the time of the test item:
+  group  test_users  kept
+      0          52    46
+    1-4         245   205
+    0-4         297   251
+   5-19         468   417
+    20+         586   564
+    all        1351  1232
+
+result: pass
+time 0.72 s, peak memory 222 MB
+
+Compared with the table of design.md ("What we checked"): T, test users 1,351, history groups 117/271/377/586, followee groups 52/245/468/586, kept 337 of 388, users with a positive 2,872 are equal.
+Differences: root posts 53,755 (table 53,756): one post written 2023-03-31T21:16:09-07:00 is on 2023-04-01 in UTC. Follow pairs 137,068 (table 137,082): 14 self-follow pairs are dropped.

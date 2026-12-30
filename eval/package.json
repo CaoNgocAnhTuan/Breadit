@@ -10,6 +10,7 @@
     "gen": "node src/cli/generate.ts",
     "gen2": "node --max-old-space-size=4096 src/cli/generate2.ts",
     "adapt:digg": "node --max-old-space-size=4096 src/cli/adapt-digg.ts",
+    "adapt:bluesky": "node --max-old-space-size=4096 src/cli/adapt-bluesky.ts",
     "check": "node --max-old-space-size=4096 src/cli/check.ts",
     "harness": "node --max-old-space-size=4096 src/cli/harness.ts",
     "freeze": "node src/cli/freeze.ts",

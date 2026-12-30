@@ -121,6 +121,17 @@ export function keptByGroups(data: Dataset, windowSec: number, maxPosts: number)
   return { cutTime: cut, testUsers: tests.size, history, followees };
 }
 
+/** The test users and kept test users of each followee group, as a table. */
+export function followeeTable(k: KeptReport): string[] {
+  return [
+    "followee groups at the time of the test item:",
+    ...table(
+      ["group", "test_users", "kept"],
+      GROUPS.map((g) => [g, String(k.followees.test.get(g)), String(k.followees.kept.get(g))]),
+    ),
+  ];
+}
+
 export interface V2CheckResult {
   pass: boolean;
   lines: string[];

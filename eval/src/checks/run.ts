@@ -14,13 +14,13 @@ import type { CalibrationLimits } from "./calibration.ts";
 import { checkFormat } from "./format.ts";
 import { computeLift } from "./lift.ts";
 import { f6, table } from "./text.ts";
-import { checkV2 } from "./v2.ts";
+import { checkV2, followeeTable, keptByGroups } from "./v2.ts";
 
 const DAY = 86400;
 /** One q for every dataset (blueprint section 3.1). */
 const Q = "0.8";
-/** The datasets that get the bucket table: size M world W2M, and the real set digg2009 (task p4-digg-adapter). */
-const BUCKET_TABLE_IDS: readonly string[] = ["syn-W2M-M", "digg2009"];
+/** The datasets that get the bucket table: size M world W2M, and the real sets digg2009 and bluesky2023. */
+const BUCKET_TABLE_IDS: readonly string[] = ["syn-W2M-M", "digg2009", "bluesky2023"];
 
 export interface CheckAllResult {
   pass: boolean;
@@ -136,6 +136,7 @@ export function checkAll(dataDir: string): CheckAllResult {
       const v = bucketVerdict(b, data.manifest.epoch.seconds);
       lines.push(...v.lines);
       if (!v.pass) pass = false;
+      if (id === "bluesky2023") lines.push(...followeeTable(keptByGroups(data, windowSec, frozen.poolCap)));
     };
 
     // Calibration and lift are synthetic checks (targets, worlds). The real set gets the bucket table only.
