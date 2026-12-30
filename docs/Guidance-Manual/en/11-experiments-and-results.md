@@ -263,7 +263,37 @@ eTwoWTwoMNdcgTenZeroFourGain,0.023,p7-main/compare.csv,syn-W2M-M|F1|H|BL2|10|0-4
 
 **So the default feed stays as it is.** The rule was set before the test split: "For You" switches to `social` only if H1 passes on both tests and the H0 gate passes (super-plan P7). H1 failed, so `FEED_DEFAULT_ALGO` stays empty, and `social` is an option.
 
-## 14. Check yourself
+## 14. Round 2: E9 to E14 (P11)
+
+The numbers are from `.docs/results/p11-report/` and the `p11-*` run folders, copied on 2026-12-31. NDCG@10, test split, unless stated. The report for the supervisor is `docs/Round-2/round2-report.pdf`.
+
+**Why V1 failed on Digg (E9).** The top 10 of BL2 has a median age of 97.4 hours, but the posts people voted for have 17.9. Only 9.8% of the test posts have a social signal. The most V1 can add (2,048 points) does not reach the top 10.
+
+**A strong base (E10, validation).** Changing only how age counts lifts Digg from 0.093 (BL2) to 0.249 (Time-decay).
+
+**H3.** It passes on Bluesky and fails on S1.
+
+| Group | Bluesky: base → `B+boost` | gain [95% interval] | S1: base → `B+boost` | gain [95% interval] |
+|---|---|---|---|---|
+| 0–4 | 0.138 → 0.390 | +0.252 [0.202, 0.303] | 0.0085 → 0.0108 | +0.0023 [0.0005, 0.0042] |
+| 5–19 | 0.183 → 0.284 | +0.101 [0.053, 0.151] | 0.0107 → 0.0139 | +0.0032 [0.0014, 0.0052] |
+| 20+ | 0.213 → 0.127 | −0.086 [−0.116, −0.054] | 0.0092 → 0.0088 | −0.0004 [−0.0022, 0.0013] |
+
+On S1 the Holm p is 0.025 and the interval is above 0, but one of the five seeds is below 0 (−0.0003). The locked rule asks for all five, so it is a fail.
+
+**The plain following feed is better than V2 on Bluesky.** Over all users BL0 has 0.438 and V2 0.242, a difference of −0.196 [−0.219, −0.173]. Say this every time you say that H3 passed.
+
+**Which part helps?** On Bluesky the author part alone gives 0.451, and the part with the engaged followees alone gives 0.075. With `w_s` = 1, V2 sorts the posts of followed authors by how many followees liked them and not by time, and that costs a lot. In the worlds S1 and S2 it is the other way round, because the generator puts the influence in the engaged followees. The author part is a little above BL0 only because it falls back to Hacker News for the 88 users with no followee post in the pool. That comparison was made after the test was seen, so it is an idea for later.
+
+**Digg.** The best social weight on validation is 0, so V2 equals its base (0.199). The social signal adds nothing there.
+
+**The worlds.** Social Boost adds 0.0108 in S2 (strong social influence). The community term adds 0.0118 in C1 and 0.0350 in C2. In N0, V2 does not beat its base, so the gate passes. In B0, with shared taste and no influence, V2 still gains 0.0014 in group 0–4: a small gain is not proof of influence.
+
+**Follow age.** On Bluesky the gain of group 0–4 is 0.252. It is 0.155 when only follows of at least 1 hour count, and 0.122 for 1 day. Over all users the gain at 1 day is no longer clear: +0.013 [−0.009, 0.035].
+
+**What round 2 lets the thesis say.** Follow data helps new users when it reaches the posts they like (Bluesky), and adds nothing when it does not (Digg). The Social Boost is not better than a plain following feed on Bluesky. H1 and H2 keep their failed results.
+
+## 15. Check yourself
 
 1. Which run folder and file hold the H1 numbers, and which row?
 2. Read the row `syn-W2M-M,F1,H,BL2,10,0-4,174,0.023061,-0.002358,0.051290,0.097190,0.680332`: what is each cell?

@@ -126,7 +126,29 @@ A follow counts for a test only if it is dated before that test's time, so no la
 - The follow lists of the synthetic data do not have Digg's shape. In `syn-W2M-M` a user follows nobody or at least 10 accounts; on Digg, 58.1% of the users with a list follow 1–4. So the synthetic data cannot test H2 at low follow counts ([00 §2.3](00-core-in-one-file.md)). Found on 2026-11-28; the thesis says it since that day.
 - No dataset found has follows, interactions and communities together, so community evidence is synthetic only. Hive was the one real candidate. Task `p7-hive-check` (2026-11-12) could not get its data. The SoChainDB copy on BigQuery refused access. HiveSQL is paid and keeps community joins and follows with no time. So Hive is future work.
 
-## 11. Check yourself
+## 11. Round 2: Bluesky and synthetic v2 (P11)
+
+The test splits of Digg and `syn-W2M-M` were seen in round 1. A fair test of a new method needs data that was never ranked, so round 2 adds two sources.
+
+**Bluesky (`bluesky2023`, real).** The public "Bluesky User Events Stream" on Hugging Face (Apache-2.0): 135 daily files, 2022-11-17 to 2023-03-31. After the conversion: 53,755 root posts, 133,570 positives, 137,068 dated follows, and 1,351 test users, 388 of them with 0–4 earlier interactions. It has no communities. The adapter (`eval/src/adapters/bluesky.ts`) checks the SHA-256 of every file, keeps ids and times only, turns account ids into numbers, and never writes the text of a post. The raw files stay out of git.
+
+**Synthetic v2 (`syn2-*`).** Six worlds with five new seeds each, 5,000 users and 20,000 posts per dataset. Each world changes one influence only:
+
+| World | What moves the users |
+|---|---|
+| N0 | nothing that the follow graph shows: the null world and the gate |
+| B0 | shared taste between a user and the accounts they follow |
+| S1, S2 | what their followees engaged with, weak and strong |
+| C1, C2 | their communities, weak and strong |
+
+In v1 a community was a topic, so the community term could win by knowing the topic. In v2 a community has three topics, and two communities share each main topic. The follow counts now have Digg's shape, so the groups of 1–4 and 5–19 followees are no longer empty.
+
+**New limits.**
+- Bluesky has no record of what a user saw. Its Following tab was a timeline by time, so users probably saw the posts of followed accounts first. A gain there is a better prediction, not proof of influence.
+- Some users follow an account and like its post in the same visit. Two extra runs ignore follows younger than 1 hour and 1 day ([05 §13](05-evaluation-protocol.md)).
+- Bluesky was small and by invitation then: 1,232 test users are kept in the pool.
+
+## 12. Check yourself
 
 1. Why can the live Breadit database not be used for evaluation?
 2. What is the difference between W1 and W2M, and why do we need both?

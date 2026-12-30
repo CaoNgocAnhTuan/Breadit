@@ -1,6 +1,6 @@
 # Breadit Thesis Super Plan
 
-Version 0.42 · 2026-12-31 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
+Version 0.43 · 2026-12-31 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
 
 This is the blueprint for the whole thesis phase: code, datasets, benchmarks, statistics and writing. It is organized by phase, in the order the work depends on. The supervisor checks progress on **2026-11-30** (2026-11-20 was only the author's own target); the submission and defense dates are not known yet. If time runs short, §8 says what to drop first. The main rule is simple: **every number in the thesis must come from a command that gives the same result every time.**
 
@@ -96,7 +96,7 @@ The phases are in dependency order. Each phase becomes one or more tasks (column
 | ✅ 11-19 (tag proposed) | P8 Repro package and freeze | `npm run thesis:repro`, tag | One command rebuilds everything | `p8-repro` ✅ |
 | ▶ next | P9 Writing ★ | Thesis chapters | Every number comes from a CSV | `p9-report-macros` ✅, `p9-figure-data` ✅, `p9-bug-quick-wins`; the diagrams are drawn by hand (no task); the chapters are drafted outside tasks (`.docs/implementation-plan.md` §5, rows 12–27) |
 | ⬜ | P10 Defense package | Slides, demo script, final checks | Slides and demo are ready, checks are clean | `p10-demo-sweep`, `p10-demo-script`, `p10-final-checks`, `p10-security-fixes` (shared server only), `p10-defense-package` (rows 21–31) |
-| ▶ | P11 Round 2 ★ | Why V1 fails (E9), a strong base (E10), Hybrid V2 (E11, E12), when it helps (E13), a fresh test (E14) | The confirmatory test runs once after lock 2, two runs give the same hashes, the supervisor has the report | `p11-round2-dataset-v2` |
+| ✅ | P11 Round 2 ★ | Why V1 fails (E9), a strong base (E10), Hybrid V2 (E11, E12), when it helps (E13), a fresh test (E14) | The confirmatory test runs once after lock 2, two runs give the same hashes, the supervisor has the report | `p11-round2-dataset-v2` |
 
 The Tasks column comes from the P2 blueprint. Its task list (`.docs/implementation-plan.md` §5) gives the order, the dependencies, a day budget per task and a trigger date for each cut of §8.
 
@@ -320,6 +320,8 @@ Added on 2026-12-30, after the supervisor's feedback of 2026-12-29 on Report Dra
 | E14 | Does it hold on data that was never ranked? | `bluesky2023`, synthetic v2 |
 
 **Data.** `bluesky2023` (real, 2022-11-17 to 2023-03-31, `.docs/datasets.md`) and synthetic v2: six worlds with five seeds each, where a community is not a topic and only one influence changes at a time.
+
+**Status (2026-12-31, done).** Task `p11-round2-dataset-v2`; the report for the supervisor is `docs/Round-2/round2-report.pdf`, the tables are in `.docs/results/p11-report/`. The N0 gate passes. **H3 passes on `bluesky2023`** (group 0–4: 0.138 → 0.390, gain +0.252, 95% interval 0.202 to 0.303, Holm p 0.0003) **and fails on S1** (gain +0.0023, interval 0.0005 to 0.0042, Holm p 0.025, but only four of the five seeds are above 0). On `bluesky2023` the plain following feed BL0 is better than `B+boost` over all users (0.438 against 0.242), and `B+boost` is worse than its base in group 20+ (−0.086). The gain comes from following the author, not from the followees who engaged. On `digg2009` the chosen social weight is 0. The test splits are used now, so a later change to V2 is exploratory. The text of Draft 3 waits for the supervisor.
 
 **Two locks.** Lock 1, before any base or weight is tuned: the data, the seeds, the grids and T. Lock 2, before any test split of the new data: the hypothesis, the groups, the weights and the pass rule.
 
@@ -565,3 +567,4 @@ The thesis results do not need the schema migration: generated data has no dupli
 - 0.40 · 2026-12-23 · §10 [23], §4 (E5) and §8: the timestamp shuffle is no longer called "our own test". Anagnostopoulos, Kumar and Mahdian (2008) propose the shuffle test (their §3.2); ours shuffles inside each post. The experiment and its result do not change. No frozen value changed; §5, §6 and §7 are byte-identical.
 - 0.41 · 2026-12-30 · New phase P11 (round 2), after the supervisor's feedback of 2026-12-29, approved by the author in task `p11-round2-dataset-v2`. §7 gets six new rows (score unit, Time-decay grid, weight grid, seeds and size, world parameters, T of the new datasets): lock 1. They are in `eval/config/frozen-v2.json`. No old row changed, and H1, H2 and the results of round 1 stay. The hypothesis of round 2 is written at lock 2.
 - 0.42 · 2026-12-31 · Lock 2 of round 2 (task `p11-round2-dataset-v2`, Step 13): H3 in §1, and six new §7 rows (strong bases, weights, family F3, BL0 as a reference, the gate, the follow age), approved by the author. All were chosen on validation, before any test split of `bluesky2023` or synthetic v2 was run. Seen on validation before this lock: S1 will probably fail (gain of group 0–4 +0.0003, interval from −0.0007 to +0.0014), and on `bluesky2023` BL0 is above `B+boost`. H3 was not changed because of either. No old row changed.
+- 0.43 · 2026-12-31 · P11 done: the status paragraph in §4 with the result of H3 (passes on `bluesky2023`, fails on S1). No frozen value changed.

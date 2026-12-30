@@ -6,7 +6,7 @@ This document describes the system the thesis proposes: the Breadit platform fro
 
 Sources: [super-plan.md](../.docs/super-plan.md) (phases, protocol, the hybrid score, frozen values) and [implementation-plan.md](../.docs/implementation-plan.md) (module map, data contracts, task list). When this document and those two disagree, those two are right.
 
-**Status marks.** ✅ built and tested. 🔜 planned, with the task that builds it. Status on 2026-11-18.
+**Status marks.** ✅ built and tested. 🔜 planned, with the task that builds it. Status on 2026-12-31.
 
 ---
 
@@ -218,6 +218,8 @@ CommonJS, built with `tsc` to `dist/`, tested with Jest (82 unit tests). Build i
 | H-noauthor | H without the author part of the social term | `alpha`, `beta`, `m` |
 | H-noengager | H without the engaged-followees part | `alpha`, `beta`, `m` |
 
+**Round 2 (P11) ✅, offline only.** `TD` (Time-decay) is one more scorer. Hybrid V2 is in `pool-scorer.ts`: it takes the whole pool, turns the score of a strong base into a percentile, and adds the Social Boost and the community term with weights that add up to 1. Its methods are `B+trust`, `B+boost`, `B+boost-noauthor`, `B+boost-noengager`, `B+comm`, `B+topic` and `HV2`. The live feed does not call them: `algo=social` is still H (V1). The formula is in the [Guidance Manual 03 §8](Guidance-Manual/en/03-hybrid-score.md).
+
 A missing parameter throws an error. It never falls back to a default.
 
 ### 4.4 Offline evaluation (`eval/`, `@breadit/eval`)
@@ -232,6 +234,8 @@ ESM. The `.ts` files run directly on the pinned Node 22 (type stripping), tests 
 - **Postgres loader** ✅ (task 7, `src/loader/`). `npm run load` writes a synthetic canonical dataset into its own Postgres schema `eval_load` (never `public`) with explicit ids, so the live app can run on it (parity test, E7). It empties the schema and writes every row in one transaction. A like and a comment keep their `event_id`, and a repost becomes a `Post` row with `rePostId`. `npm run load:check` reads the rows back and checks that the six CSV files equal the manifest. It is the only part of `eval/` that imports `@prisma/client`. A demo-only `--rebase-to <time>` shifts all times by one constant so the last event lands on that time. Experiments never use it. The demo (`npm run demo:start`, task `p10-demo-script`) loads with `--schema eval_demo --rebase-to <now>` into its own schema `eval_demo`, so the parity test and `thesis:repro` keep `eval_load` as they need it.
 - **`freeze` command** ✅ (task 9, `src/harness/freeze.ts`). Reads the committed tuning results, checks the tuning rule, and writes the ten P7 test configs with the chosen numbers. `--approve author` adds the author's approval of the test split, and `--check` proves that the configs still equal the tuning.
 - **Report** ✅ (task 9, `src/report/`). `npm run report` reads the P7 results folders (each file checked against its run manifest) and writes `.docs/results/p7-report/`: `macros.csv`, `results-macros.tex`, ten LaTeX tables, `results.md` (the same tables in Markdown) and the figure data of E2, E3 and E5 (`fig-e2-history.csv`, `fig-e3-density.csv`, `fig-e5-worlds.csv`). Every macro traces to one CSV cell, so the thesis text never contains a typed number.
+
+- **Round 2** ✅ (P11, task `p11-round2-dataset-v2`). New data: six synthetic worlds with five seeds each (`src/generator/v2/`, `npm run gen2`) and Bluesky (`src/adapters/bluesky.ts`, `npm run adapt:bluesky`, ids and times only). `npm run audit` writes E9 (age, reach of the social signal, candidate recall). `npm run round2` writes the base, weight and test configs from the validation results, adds the author's approval, and checks the N0 gate. `pairs.csv` holds the comparisons, with the verdict of H3. `npm run report2` writes `.docs/results/p11-report/`. The results are in the [Guidance Manual 11 §14](Guidance-Manual/en/11-experiments-and-results.md).
 
 ### 4.5 Data stores and files
 
@@ -249,6 +253,7 @@ ESM. The `.ts` files run directly on the pinned Node 22 (type stripping), tests 
 | `.docs/results/<runId>/` | committed results CSVs and run manifest | thesis, report |
 | `datasets/breadit-demo.sql` | dump of the schema `eval_demo` (`syn-W2M-M` plus `demo_admin`, no real user data); loading it with `psql` replaces `eval_demo` and moves all times to now | demo on Windows |
 | `datasets/raw/digg2009/` | the Digg zips (git-ignored, downloaded by hand) | Digg adapter |
+| `datasets/raw/bluesky2023/` | the 135 daily Bluesky files (git-ignored, downloaded by hand; SHA-256 in `eval/config/bluesky2023.json`) | Bluesky adapter |
 
 **Canonical dataset.** Six CSV tables per dataset: `users`, `follows`, `communities`, `memberships`, `posts`, `interactions` (implementation-plan §2.2). UTF-8, LF, sorted rows, integer ids and integer seconds. A user id becomes `u` plus 10 digits (`u0000000042`) both in `@breadit/ranking` and in the loaded `User.id`, so the app and the harness sort users the same way.
 
@@ -363,7 +368,7 @@ flowchart LR
     PG --> App["live app<br/>parity test · demo"]
 ```
 
-The nine datasets are the eight synthetic ones (five worlds at size M, three at size S) and `digg2009`.
+The nine datasets of round 1 are the eight synthetic ones (five worlds at size M, three at size S) and `digg2009`. Round 2 adds 30 synthetic ones (`syn2-<world>-r<seed>`) and `bluesky2023`.
 
 ### 6.3.1 One command for every Class D result ✅ (P8)
 
@@ -376,9 +381,11 @@ The nine datasets are the eight synthetic ones (five worlds at size M, three at 
 5. **Parity:** `parity` with α and β read from `p7-main.json`, `load` and `load:check` of `syn-W2M-M`, then `npm run test:parity -w @breadit/backend`.
 6. **Report and compare:** `report`, then `npm run results:manifest -w @breadit/eval`. It fails on any difference and names the file.
 
+**Round 2 is part of it** (64 steps in all): the 135 Bluesky files are checked by SHA-256 before anything is deleted, then `gen2`, `adapt:bluesky`, E9, and the base, weight and test runs with the N0 gate first, then `report2`. The whole command with round 2 has not been run yet. Round 1 takes about 3 hours, and we estimate about 5 with round 2.
+
 Each step writes its output to `eval/results/repro/<nn>-<name>.log` (git-ignored). The terminal shows one line per step. The first failing step stops the command, prints the last 30 lines of its log and exits 1.
 
-**The merged manifest** `.docs/results/manifest.json` holds the SHA-256 of the manifest of each of the 16 results folders and of the 9 dataset manifests (`eval/data/<id>/manifest.json`). Each of those manifests lists its files with their SHA-256, so the compare also checks every file, including the git-ignored ones (`per_user.csv`, `orders.csv`). It also finds a file that a manifest does not list. `p7-e7` is marked Class R: latency is repeatable but never byte-equal, so it is a report input and is not compared. The code is `eval/src/repro/merged.ts`. `npm run results:manifest -w @breadit/eval -- --write` makes the file; without `--write` it checks the tree.
+**The merged manifest** `.docs/results/manifest.json` holds the SHA-256 of the manifest of each results folder (48 since round 2) and of the 40 dataset manifests (`eval/data/<id>/manifest.json`). Each of those manifests lists its files with their SHA-256, so the compare also checks every file, including the git-ignored ones (`per_user.csv`, `orders.csv`). It also finds a file that a manifest does not list. `p7-e7` is marked Class R: latency is repeatable but never byte-equal, so it is a report input and is not compared. The code is `eval/src/repro/merged.ts`. `npm run results:manifest -w @breadit/eval -- --write` makes the file; without `--write` it checks the tree.
 
 ### 6.4 Parity test ✅ (task 8)
 
@@ -510,14 +517,17 @@ Breadit/
 │   ├── config/
 │   │   ├── frozen-v1.json            # the frozen values of super-plan §7 (seed, K, grids, T, pool sizes)
 │   │   ├── synthetic-v1.json         # generator parameters (SHA-256 frozen 2026-11-02)
+│   │   ├── synthetic-v2.json         # P11 · generator parameters of round 2 · frozen-v2.json: its grids, seeds and T
+│   │   ├── bluesky2023.json          # P11 · the 135 Bluesky files with SHA-256
 │   │   ├── digg2009.json             # Digg zip URLs and SHA-256
-│   │   └── runs/                     # one JSON per harness run · p5-baseline, p7-tune-*, the ten P7 test configs
+│   │   └── runs/                     # one JSON per harness run · p5-baseline, p7-tune-*, the ten P7 test configs, p11-base-*, p11-weights-*, p11-test-*
 │   ├── src/
 │   │   ├── rng.ts                    # rng(masterSeed, stage): seeded sfc32 streams
 │   │   ├── frozen.ts                 # loads frozen-v1.json, checks the Node version
 │   │   ├── canonical/                # schema of the 6 tables, CSV writer and strict reader, manifest
 │   │   ├── generator/                # users, follows, communities, posts, interactions (+ interest, alloc helpers)
-│   │   ├── adapters/                 # zip.ts (ZipCrypto reader), digg-parse.ts, digg.ts
+│   │   ├── adapters/                 # zip.ts (ZipCrypto reader), digg-parse.ts, digg.ts, bluesky.ts (P11)
+│   │   ├── audit.ts · report2.ts     # P11 · E9, and the tables and figure data of round 2
 │   │   ├── checks/                   # format, calibration, social lift, cut time T and bucket table
 │   │   ├── harness/                  # split, index-data, post-features, run, tuning, write, config, commands, compare, shuffle, freeze
 │   │   ├── metrics.ts                # Recall@K, NDCG@K, coverage
@@ -536,7 +546,7 @@ Breadit/
 ├── datasets/
 │   ├── humans_v1.sql                 # pre-thesis demo users human01–human50 (frozen)
 │   ├── breadit-demo.sql              # dump of `eval_demo` for the demo on Windows (docs/slides/demo-workflow.md); loading it moves all times to now
-│   └── raw/digg2009/                 # git-ignored · the two Digg 2009 zips, downloaded by hand
+│   └── raw/                          # git-ignored, downloaded by hand · digg2009/ (two zips), bluesky2023/ (135 files)
 │
 ├── .docs/                            # thesis-phase documents
 │   ├── super-plan.md                 # the thesis plan: RQs, phases, protocol, hybrid score, frozen values
@@ -580,5 +590,6 @@ Breadit/
 | Cost benchmark E7 | P7 · task 10 | ✅ |
 | `npm run thesis:repro`, merged manifest, tuned α and β in the app | P8 · task 11 | ✅ |
 | Default `algo`: For You stays as it is (H1 failed on both main tests) | P8 · task 11 | ✅ no code change |
+| Round 2: E9–E14, Hybrid V2, Bluesky, synthetic v2 (offline only) | P11 · `p11-round2-dataset-v2` | ✅ |
 | Demo script (`npm run demo:start`, checklist) | P10 · `p10-demo-script` | ✅ |
 | Slides | P10 · task 13 | 🔜 |

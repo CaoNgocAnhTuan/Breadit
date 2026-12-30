@@ -136,7 +136,34 @@ Mỗi ablation tắt một phần và hỏi "phần đó đóng góp bao nhiêu?
 - Trên Digg, 55% user cold-start được giữ lại không follow ai. Với họ H bằng BL2, nên mọi mức cải thiện phải đến từ 45% còn lại (implementation-plan §3.7).
 - Trust chỉ đếm positive. Nó không thấy được dislike, ẩn bài hay thời gian xem.
 
-## 8. Tự kiểm tra
+## 8. Vòng 2: Hybrid V2 (P11)
+
+Vòng 2 (task `p11-round2-dataset-v2`, 2026-12-30) giữ H và gọi nó là "V1", rồi thêm một công thức mới. V1 có hai vấn đề. Phần engagement gần như bỏ qua tuổi bài. Phần social quá nhỏ so với engagement: nhiều nhất 2.048 điểm trên Digg, trong khi 90% số bài trong top 10 của BL2 có từ 4.488 điểm trở lên.
+
+**Trước hết cần một nền (base) mạnh.** Base của mỗi dataset là phương pháp tốt nhất trong BL2, BL4, BL5 và Time-decay trên split validation. Time-decay (`TD`) là `(1 + L + 2C + 3R)^γ / (age + 2)^g`; code dùng log tự nhiên của nó, thứ tự vẫn như nhau.
+
+**Sau đó mới cộng tín hiệu, trên cùng một thang.** `Score = w_e·E + w_s·S + w_c·C`, trọng số theo bước 0,1 và có tổng bằng 1.
+
+| Phần | Ý nghĩa |
+|---|---|
+| E | vị trí phần trăm của điểm base trong pool của user, từ 0 đến 1 |
+| S | Social Boost: `0,5·A + 0,5·n/(n + 1)`. A = 1 khi user follow tác giả; n = số followee đã tương tác trước thời điểm test |
+| C | community term của V1 |
+
+Nếu không bài nào trong pool có tín hiệu thì điểm chỉ là E, nên thứ tự giống hệt base.
+
+| Phương pháp | Là gì |
+|---|---|
+| `B+boost` | E và S. Đây là phương pháp của giả thuyết H3 |
+| `B+trust` | E và phần trust của V1, để so sánh hai cách tính social |
+| `B+comm` | E và C |
+| `HV2` | E, S và C |
+| `B+boost-noauthor`, `B+boost-noengager` | `B+boost` bỏ phần tác giả, hoặc bỏ phần followee đã tương tác |
+| `B+topic` | E và topic ẩn của dữ liệu synthetic. Chỉ để tham chiếu: app thật không biết topic này |
+
+Code ở `packages/ranking/src/pool-scorer.ts`. Các phương pháp này cần cả pool cùng lúc (để tính phần trăm), nên chúng không phải là một `Scorer` như các phương pháp khác. App chưa dùng chúng: `algo=social` vẫn là V1. Kết quả ở [11 §14](11-experiments-and-results.md).
+
+## 9. Tự kiểm tra
 
 1. Vì sao trust của user mới không thành 0/0?
 2. Trọng số prior của một user có N_u = 15 và m = 5 là bao nhiêu? *(5/20 = 0,25)*

@@ -136,7 +136,34 @@ Each ablation switches one part off and asks "how much did that part add?" (expe
 - On Digg, 55% of kept cold-start users follow nobody. For them H equals BL2, so any gain must come from the other 45% (implementation-plan §3.7).
 - Trust counts only positives. It cannot see dislikes, hides or time spent.
 
-## 8. Check yourself
+## 8. Round 2: Hybrid V2 (P11)
+
+Round 2 (task `p11-round2-dataset-v2`, 2026-12-30) keeps H as "V1" and adds a new formula. V1 has two problems. Its engagement part almost ignores the age of a post. Its social part is too small next to engagement: at most 2,048 points on Digg, where 90% of the posts in the top 10 of BL2 have 4,488 points or more.
+
+**A strong base first.** The base of each dataset is the best of BL2, BL4, BL5 and Time-decay on the validation split. Time-decay (`TD`) is `(1 + L + 2C + 3R)^γ / (age + 2)^g`; the code uses its natural log, which gives the same order.
+
+**Then the signals, on one scale.** `Score = w_e·E + w_s·S + w_c·C`, with weights in steps of 0.1 that add up to 1.
+
+| Part | Meaning |
+|---|---|
+| E | the percentile of the base score in the user's pool, 0 to 1 |
+| S | Social Boost: `0.5·A + 0.5·n/(n + 1)`. A = 1 when the user follows the author; n = the number of followees who engaged before the test time |
+| C | the community term of V1 |
+
+If no post of the pool has a signal, the score is E alone, so the order is the one of the base.
+
+| Method | What it is |
+|---|---|
+| `B+boost` | E and S. The method of hypothesis H3 |
+| `B+trust` | E and the trust part of V1, to compare the two social parts |
+| `B+comm` | E and C |
+| `HV2` | E, S and C |
+| `B+boost-noauthor`, `B+boost-noengager` | `B+boost` without the author part, or without the followees who engaged |
+| `B+topic` | E and the hidden topic of the synthetic data. A reference only: a real app does not know it |
+
+The code is in `packages/ranking/src/pool-scorer.ts`. These methods need the whole pool at once (for the percentile), so they are not a `Scorer` like the others. The app does not use them: `algo=social` is still V1. The results are in [11 §14](11-experiments-and-results.md).
+
+## 9. Check yourself
 
 1. Why does a new user's trust not become 0/0?
 2. What is the weight of the prior for a user with N_u = 15 and m = 5? *(5/20 = 0.25)*

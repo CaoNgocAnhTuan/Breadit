@@ -47,7 +47,7 @@ Design: [design.md](design.md) · Folder: `.docs/works/2026-12-30-p11-round2-dat
 - [x] 16. (S) **Final table and figure data.** TC16 first. `report2.ts` and its command. Commit: `feat(eval): report of round 2`, with the files it writes
 - [x] 17. (S) **Repro.** TC17 first. The round-2 steps and the check of the Bluesky files in `thesis-repro.mjs`. Then write the merged manifest again. Commit: `feat(eval): round 2 in thesis:repro`
 - [x] 18. (C) **The report for the supervisor**, second half: the formula and its reason, the diagram of the code, the experiment plan, the final table, the answers to Why, How and When, the limits. Build the PDF and look at every page. Every number is checked against its CSV file. Commit: `docs: round-2 report for the supervisor`
-- [ ] 19. (C) **Project docs.** `System_Architecture.md`, Guidance Manual 03, 04, 05 and 11 (en, then vi), `datasets.md`, `CLAUDE.md`, the P11 status in super-plan and implementation-plan. Commit: `docs: round 2 in the architecture and the guides`
+- [x] 19. (C) **Project docs.** `System_Architecture.md`, Guidance Manual 03, 04, 05 and 11 (en, then vi), `datasets.md`, `CLAUDE.md`, the P11 status in super-plan and implementation-plan. Commit: `docs: round 2 in the architecture and the guides`
 - [ ] 20. (C) **Close.** `verify.sh`, the parity test, `results:manifest`, the Acceptance list and Result. Commit: `docs: close p11-round2-dataset-v2`
 
 If time runs short, the cut order is the one of the Spec, and only the author cuts.

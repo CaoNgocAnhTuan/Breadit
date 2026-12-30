@@ -266,3 +266,19 @@ Hive was the one real candidate with community posts, dated votes and dated comm
 - **SoChainDB** (Nguyen et al., SIGIR '22, CC BY-SA 4.0), BigQuery project `steemit-307308`, dataset `hive_zurich`. From a sandbox project of the author, the table list (`__TABLES__`) and a data table (`block_data_48000001_50000000_33`) both gave `Access Denied` (`bigquery.tables.getData`). The project could not be starred. So the dataset is no longer readable from outside. Billing would not change a missing grant.
 - **HiveSQL** (hivesql.io, MS SQL Server). Paid: registration 1 HBD, then 5 HBD a day or 50 HBD a month (the page's button says 40), paid from a Hive account. `CommunitiesSubscribers` and `Followers` hold the current state only, with no join or follow time. `TxCustoms` holds the operations, but its docs page lists no time column. The history range and any rule on publishing extracted data are not stated.
 - **Kept for later.** The SQL of the first query, the transform to the canonical format and the gate script, with 26 tests, are in `.docs/works/2026-11-12-p7-hive-check/`. The details and the error texts are in its `gate.md`.
+
+## 10. Bluesky and synthetic v2 (task `p11-round2-dataset-v2`, 2026-12-30)
+
+Round 2 needs data whose test split was never ranked. The two sources, with their use, are in super-plan P11.
+
+**Bluesky User Events Stream** → `bluesky2023`. Source: https://huggingface.co/datasets/hallofstairs/bluesky, revision `d576588c8293bc91097c08ba7e3a3115cfe64dba`, license Apache-2.0. 135 daily files, 2022-11-17 to 2023-03-31 (the card says "to July 2023", but the files stop earlier). Against section 2: it passes rule 1 (dated follows on the same clock) and rule 2 (dated positives, known author), and fails rule 3 (no communities).
+
+- **Download.** Put the 135 files in `datasets/raw/bluesky2023/` (git-ignored). `eval/config/bluesky2023.json` lists each file with its size and SHA-256, and `npm run adapt:bluesky -w @breadit/eval` stops on the first difference.
+- **Rules.** Only root posts are items. A like, a repost or a direct reply is a positive. One positive for each user and post (the earliest), none on an own post, none at or before the time of the post, no event outside the dates of the files.
+- **After the conversion.** 53,755 root posts, 133,570 positives, 137,068 follows. 1,351 test users, 388 with 0–4 earlier interactions; the post of 1,232 (337) is in the pool.
+- **Privacy.** The posts are public but come from real people. The dataset holds numbers and times only: no text, no handle, no account id of Bluesky.
+- **Limits.** Deleted posts and accounts are probably missing (not checked). Times are written by the client. There is no record of what a user saw, and the Following tab of the beta app was a timeline by time.
+
+**BlueTempNet** was looked at and not used: it has links between users and between users and feeds, but no posts and no likes on posts.
+
+**Synthetic v2** → `syn2-<world>-r<seed>`. Six worlds (N0, B0, S1, S2, C1, C2) with seeds 20270101 to 20270105, 5,000 users and 20,000 posts each. The parameters, each with its source or the word "chosen", are in `eval/config/synthetic-v2.json`. A community is not a topic any more, and the follow counts have Digg's shape.

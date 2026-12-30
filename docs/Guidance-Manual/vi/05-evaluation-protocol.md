@@ -145,7 +145,20 @@ Chi tiết, kèm ví dụ tính tay, nằm trong [06 Thống kê](06-statistics.
 | "kết quả đã được cài sẵn vào dữ liệu" | W0, W1, ba ô W2, xáo thời gian (E5), và dữ liệu Digg thật |
 | kết quả bị trôi | Class D: file giống hệt từng byte và manifest SHA-256, double-run test |
 
-## 13. Tự kiểm tra
+## 13. Vòng 2: hai lần khóa và H3 (P11)
+
+Các bước ở trên giữ nguyên trong vòng 2: T, pool, các nhóm, metric, luật as-of. Có bốn điểm mới.
+
+1. **Hai lần khóa.** Khóa 1 cố định dữ liệu, seed, grid và T trước khi tune. Khóa 2 cố định giả thuyết, base, trọng số và quy tắc đạt trước khi chạy split test. Cả hai là commit, nên git cho thấy thứ tự.
+2. **H3.** Với user có 0–4 tương tác trước đó, base mạnh cộng Social Boost có NDCG@10 cao hơn chính base đó. Có hai phép kiểm, mỗi phép được kết luận riêng: `bluesky2023`, và thế giới S1 với 5 seed gộp lại. Family F3 có ba dòng (nhóm 0–4, 5–19 và 20+). H3 đạt khi p Holm của nhóm 0–4 dưới 0,05 và khoảng tin cậy nằm trên 0. Trên S1, mức tăng còn phải trên 0 ở cả 5 seed.
+3. **Cổng kiểm tra.** N0 chạy đầu tiên. `B+boost` không được thắng base ở đó, nếu không thì dừng tất cả.
+4. **Xác nhận hay khám phá.** Chỉ các dòng của F3 mang tính xác nhận. Mọi so sánh khác có khoảng tin cậy và không có p-value. V2 trên Digg và `syn-W2M-M` mang tính khám phá, vì split test của chúng đã được xem trước khi có V2.
+
+`pairs.csv` chứa các so sánh: hai giá trị trung bình, chênh lệch, khoảng tin cậy, effect size `d_z` và nhãn. BL0 có mặt trong mọi run test trừ N0 để tham chiếu, vì trên validation của Bluesky nó là phương pháp đơn giản tốt nhất. Hai run `p11-test-bluesky-f1h` và `-f1d` chỉ tính các follow đã có ít nhất 1 giờ hoặc 1 ngày.
+
+Các lệnh, theo thứ tự: `gen2`, `adapt:bluesky`, `check`, `audit` (E9), `round2 base --configs`, `round2 weights`, `round2 test`, `round2 gate`, `report2`. Harness chạy từng config.
+
+## 14. Tự kiểm tra
 
 1. T = ngày 80. Một user có positive trên bốn bài khác nhau, vào các ngày 30, 70, 85 và 92. Cái nào là item validation, cái nào là item test, và lịch sử lúc test dài bao nhiêu? *(Validation: ngày 70, cái cuối cùng tại hoặc trước T. Test: ngày 92, cái cuối cùng sau T. Lịch sử: 3, tức nhóm 1–4. Positive ngày 85 nằm sau T nhưng trước t_u, nên được tính.)*
 2. Rank 2, 2, 11 với K = 10: Recall và NDCG bằng bao nhiêu? *(Recall 2/3 = 0,667; NDCG (0,631 + 0,631 + 0) / 3 = 0,421.)*

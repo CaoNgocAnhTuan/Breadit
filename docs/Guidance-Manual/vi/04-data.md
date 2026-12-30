@@ -126,7 +126,29 @@ Một follow chỉ được tính cho một lần test nếu ngày của nó tr�
 - Danh sách follow của dữ liệu synthetic không có hình dạng như Digg. Trong `syn-W2M-M`, một user hoặc không follow ai, hoặc follow ít nhất 10 tài khoản; trên Digg, 58.1% user có danh sách chỉ follow 1–4. Vì vậy dữ liệu synthetic không kiểm tra được H2 ở mức follow thấp ([00 §2.3](00-core-in-one-file.md)). Phát hiện ngày 2026-11-28; thesis đã viết điều này từ ngày đó.
 - Không tìm được dataset nào có cùng lúc follow, tương tác và community, nên bằng chứng về community chỉ từ synthetic. Hive là ứng viên thật duy nhất. Task `p7-hive-check` (2026-11-12) không lấy được dữ liệu của nó. Bản SoChainDB trên BigQuery từ chối truy cập. HiveSQL phải trả phí và lưu việc join community và follow mà không có thời gian. Vì vậy Hive là hướng phát triển sau (future work).
 
-## 11. Tự kiểm tra
+## 11. Vòng 2: Bluesky và synthetic v2 (P11)
+
+Split test của Digg và `syn-W2M-M` đã được xem ở vòng 1. Muốn kiểm công bằng một phương pháp mới thì cần dữ liệu chưa từng được xếp hạng, nên vòng 2 thêm hai nguồn.
+
+**Bluesky (`bluesky2023`, dữ liệu thật).** Bộ công khai "Bluesky User Events Stream" trên Hugging Face (Apache-2.0): 135 file theo ngày, từ 2022-11-17 đến 2023-03-31. Sau khi chuyển đổi: 53.755 bài gốc, 133.570 positive, 137.068 follow có thời gian, và 1.351 user test, trong đó 388 người có 0–4 tương tác trước đó. Bộ này không có community. Adapter (`eval/src/adapters/bluesky.ts`) kiểm SHA-256 của từng file, chỉ giữ id và thời gian, đổi id tài khoản thành số, và không bao giờ ghi nội dung bài viết. File gốc không nằm trong git.
+
+**Synthetic v2 (`syn2-*`).** Sáu thế giới, mỗi thế giới 5 seed mới, mỗi dataset có 5.000 user và 20.000 bài. Mỗi thế giới chỉ đổi một loại ảnh hưởng:
+
+| Thế giới | Điều tác động đến user |
+|---|---|
+| N0 | không có gì mà đồ thị follow cho thấy: đây là thế giới null và cũng là cổng kiểm tra |
+| B0 | sở thích chung giữa user và các tài khoản họ follow |
+| S1, S2 | những bài followee đã tương tác, yếu và mạnh |
+| C1, C2 | community của họ, yếu và mạnh |
+
+Ở v1, một community chính là một topic, nên community term có thể thắng chỉ nhờ biết topic. Ở v2, một community có ba topic, và mỗi topic chính thuộc hai community. Số followee giờ có hình dạng giống Digg, nên nhóm 1–4 và nhóm 5–19 followee không còn trống.
+
+**Các giới hạn mới.**
+- Bluesky không ghi lại user đã nhìn thấy bài nào. Tab Following của nó là timeline theo thời gian, nên có thể user đã thấy bài của người mình follow trước. Một mức tăng ở đây là dự đoán tốt hơn, không phải bằng chứng về ảnh hưởng.
+- Có user follow một tài khoản rồi like bài của tài khoản đó ngay trong cùng một lần xem. Hai run phụ bỏ qua các follow mới hơn 1 giờ và 1 ngày ([05 §13](05-evaluation-protocol.md)).
+- Lúc đó Bluesky còn nhỏ và chỉ mở theo lời mời: còn 1.232 user test có bài mục tiêu trong pool.
+
+## 12. Tự kiểm tra
 
 1. Vì sao không dùng được database Breadit đang chạy để đánh giá?
 2. W1 khác W2M ở đâu, và vì sao cần cả hai?

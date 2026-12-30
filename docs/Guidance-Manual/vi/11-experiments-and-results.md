@@ -263,7 +263,37 @@ eTwoWTwoMNdcgTenZeroFourGain,0.023,p7-main/compare.csv,syn-W2M-M|F1|H|BL2|10|0-4
 
 **Vì vậy feed mặc định giữ nguyên.** Luật được đặt trước test split: "For You" chỉ chuyển sang `social` nếu H1 pass trên cả hai test và H0 gate pass (super-plan P7). H1 fail, nên `FEED_DEFAULT_ALGO` để trống, và `social` là một lựa chọn.
 
-## 14. Tự kiểm tra
+## 14. Vòng 2: E9 đến E14 (P11)
+
+Các con số lấy từ `.docs/results/p11-report/` và các thư mục run `p11-*`, chép ngày 2026-12-31. Là NDCG@10 trên split test, trừ khi có ghi khác. Báo cáo cho supervisor là `docs/Round-2/round2-report.pdf`.
+
+**Vì sao V1 thất bại trên Digg (E9).** Top 10 của BL2 có tuổi trung vị 97,4 giờ, trong khi bài mà mọi người vote chỉ 17,9 giờ. Chỉ 9,8% bài test có tín hiệu xã hội. Mức cộng lớn nhất của V1 (2.048 điểm) không đủ để vào top 10.
+
+**Một base mạnh (E10, validation).** Chỉ đổi cách tính tuổi bài đã đưa Digg từ 0,093 (BL2) lên 0,249 (Time-decay).
+
+**H3.** Đạt trên Bluesky và không đạt trên S1.
+
+| Nhóm | Bluesky: base → `B+boost` | mức tăng [khoảng 95%] | S1: base → `B+boost` | mức tăng [khoảng 95%] |
+|---|---|---|---|---|
+| 0–4 | 0,138 → 0,390 | +0,252 [0,202; 0,303] | 0,0085 → 0,0108 | +0,0023 [0,0005; 0,0042] |
+| 5–19 | 0,183 → 0,284 | +0,101 [0,053; 0,151] | 0,0107 → 0,0139 | +0,0032 [0,0014; 0,0052] |
+| 20+ | 0,213 → 0,127 | −0,086 [−0,116; −0,054] | 0,0092 → 0,0088 | −0,0004 [−0,0022; 0,0013] |
+
+Trên S1, p Holm là 0,025 và khoảng tin cậy nằm trên 0, nhưng một trong 5 seed dưới 0 (−0,0003). Quy tắc đã khóa cần cả 5 seed, nên kết quả là không đạt.
+
+**Trên Bluesky, feed follow đơn giản tốt hơn V2.** Trên toàn bộ user, BL0 đạt 0,438 và V2 đạt 0,242, chênh −0,196 [−0,219; −0,173]. Mỗi lần nói H3 đạt, hãy nói kèm điều này.
+
+**Phần nào có ích?** Trên Bluesky, chỉ giữ phần tác giả thì được 0,451, còn chỉ giữ phần followee đã tương tác thì được 0,075. Với `w_s` = 1, V2 xếp bài của tác giả được follow theo số followee đã like chứ không theo thời gian, và điều đó làm mất nhiều điểm. Ở thế giới S1 và S2 thì ngược lại, vì generator đặt ảnh hưởng ở phần followee đã tương tác. Phần tác giả cao hơn BL0 một chút chỉ vì nó quay về Hacker News cho 88 user không có bài nào của followee trong pool. So sánh này được làm sau khi đã thấy kết quả test, nên chỉ là ý tưởng cho sau này.
+
+**Digg.** Trọng số social tốt nhất trên validation là 0, nên V2 bằng đúng base (0,199). Tín hiệu xã hội không thêm được gì ở đây.
+
+**Các thế giới.** Social Boost tăng 0,0108 ở S2 (ảnh hưởng xã hội mạnh). Community term tăng 0,0118 ở C1 và 0,0350 ở C2. Ở N0, V2 không thắng base, nên cổng kiểm tra đạt. Ở B0, chỉ có sở thích chung và không có ảnh hưởng, V2 vẫn tăng 0,0014 ở nhóm 0–4: một mức tăng nhỏ không phải là bằng chứng về ảnh hưởng.
+
+**Tuổi của follow.** Trên Bluesky, mức tăng của nhóm 0–4 là 0,252. Khi chỉ tính follow từ 1 giờ trở lên, còn 0,155; từ 1 ngày trở lên, còn 0,122. Trên toàn bộ user, mức tăng ở mốc 1 ngày không còn rõ: +0,013 [−0,009; 0,035].
+
+**Vòng 2 cho phép thesis nói gì.** Dữ liệu follow giúp user mới khi nó chạm tới bài họ thích (Bluesky), và không thêm gì khi không chạm tới (Digg). Social Boost chưa tốt hơn một feed follow đơn giản trên Bluesky. H1 và H2 giữ nguyên kết quả không đạt.
+
+## 15. Tự kiểm tra
 
 1. Thư mục run và file nào chứa các con số của H1, và ở dòng nào?
 2. Đọc dòng `syn-W2M-M,F1,H,BL2,10,0-4,174,0.023061,-0.002358,0.051290,0.097190,0.680332`: mỗi ô là gì?

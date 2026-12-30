@@ -145,7 +145,20 @@ The details, with worked examples, are in [06 Statistics](06-statistics.md).
 | "the result is built into the data" | W0, W1, three W2 cells, timestamp shuffle (E5), and real Digg data |
 | results that drift | Class D: byte-identical files and SHA-256 manifests, double-run test |
 
-## 13. Check yourself
+## 13. Round 2: two locks and H3 (P11)
+
+The steps above stay the same in round 2: T, the pool, the groups, the metrics, the as-of rule. Four things are new.
+
+1. **Two locks.** Lock 1 fixes the data, the seeds, the grids and T before any tuning. Lock 2 fixes the hypothesis, the base, the weights and the pass rule before any test split. Both are commits, so git shows the order.
+2. **H3.** For users with 0–4 earlier interactions, the strong base with the Social Boost has higher NDCG@10 than the strong base alone. Two tests, each judged alone: `bluesky2023`, and world S1 with its five seeds joined. Family F3 has three rows (groups 0–4, 5–19 and 20+). H3 passes when the Holm p of group 0–4 is below 0.05 and its interval is above 0. On S1 the gain must also be above 0 in each of the five seeds.
+3. **The gate.** N0 runs first. `B+boost` must not beat its base there, or everything stops.
+4. **Confirmatory or exploratory.** Only the F3 rows are confirmatory. Everything else has an interval and no p-value. V2 on Digg and `syn-W2M-M` is exploratory, because their test splits were seen before V2 existed.
+
+`pairs.csv` holds the comparisons: both means, the difference, its interval, the effect size `d_z` and the label. BL0 is in every test run except N0 as a reference, because on Bluesky it was the best simple method on validation. The runs `p11-test-bluesky-f1h` and `-f1d` count only follows that are at least 1 hour or 1 day old.
+
+Commands, in order: `gen2`, `adapt:bluesky`, `check`, `audit` (E9), `round2 base --configs`, `round2 weights`, `round2 test`, `round2 gate`, `report2`. The harness runs each config.
+
+## 14. Check yourself
 
 1. T = day 80. A user has positives on four different posts, on days 30, 70, 85 and 92. Which is the validation item, which is the test item, and how long is the history at test time? *(Validation: day 70, the last one at or before T. Test: day 92, the last one after T. History: 3, so group 1–4. The day-85 positive is after T but before t_u, so it counts.)*
 2. Ranks 2, 2, 11 at K = 10: what are Recall and NDCG? *(Recall 2/3 = 0.667; NDCG (0.631 + 0.631 + 0) / 3 = 0.421.)*
