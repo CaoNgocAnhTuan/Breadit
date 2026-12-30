@@ -233,3 +233,214 @@ time 14.99 s, peak memory 304 MB
 - check on every dataset: pass (41 s).
 - E9 counted again from the CSV files with a separate Python script: users, kept users, reach by history group and the median age are equal to reach.csv and dist.csv on digg2009 and syn-W2M-M.
 - eval 514 tests pass, ranking 116 tests pass, no P7 file and no v1 dataset changed.
+
+## Step 10, E10: the strong base (validation split only)
+
+$ npm run round2 -w @breadit/eval -- base --configs
+wrote 9 configs to eval/config/runs (p11-base-*, all "split": "validation")
+
+Order: syn-W2M-M and bluesky2023 first, to time them. Estimate for Digg before its run: 3 to 6 minutes. Then Digg and the six worlds, three processes at a time (Digg ran beside two worlds).
+
+$ npm run harness -w @breadit/eval -- p11-base-w2m
+tuning: 24 grid points, 3 chosen
+syn-W2M-M  T 21412417  validation  users 903  left out 0  per_user rows 3612
+manifest sha256 123ba09a2b6278daa1e17d25a097544b023967e231d33b809c7acbc19cb5296e
+time 3.66 s, peak memory 155 MB
+
+$ npm run harness -w @breadit/eval -- p11-base-bluesky
+tuning: 168 grid points, 4 chosen
+bluesky2023  T 1679446798  validation  users 2483  left out 426  per_user rows 10285
+manifest sha256 7347632ca5aeab271da896ee3b3003aa0a8b810cc1695748adf6f37294fb50ad
+time 67.68 s, peak memory 383 MB
+
+$ npm run harness -w @breadit/eval -- p11-base-digg
+tuning: 24 grid points, 3 chosen
+digg2009  T 1246068297  validation  users 127654  left out 3103  per_user rows 498204
+not committed (over the limit): per_user.csv in eval/results/p11-base-digg
+manifest sha256 0331a14c5ca1f87679120980f8fe95e4109c4be27220f690330d3aecded0b5c0
+time 338.13 s, peak memory 1542 MB
+
+$ npm run harness -w @breadit/eval -- p11-base-N0
+tuning: 840 grid points, 20 chosen
+syn2-N0-r1  T 21423654  validation  users 4566  left out 0  per_user rows 22830
+syn2-N0-r2  T 21462843  validation  users 4558  left out 7  per_user rows 22755
+syn2-N0-r3  T 21394121  validation  users 4559  left out 0  per_user rows 22795
+syn2-N0-r4  T 21446498  validation  users 4564  left out 0  per_user rows 22820
+syn2-N0-r5  T 21419593  validation  users 4544  left out 0  per_user rows 22720
+not committed (over the limit): per_user.csv in eval/results/p11-base-N0
+manifest sha256 0781135afe8ec4a91222f1ef44a167d9f62ee92eab0626c4f3bacf60b3465da0
+time 633.65 s, peak memory 458 MB
+
+$ npm run harness -w @breadit/eval -- p11-base-B0
+tuning: 840 grid points, 20 chosen
+syn2-B0-r1  T 21423654  validation  users 4566  left out 0  per_user rows 22830
+syn2-B0-r2  T 21462843  validation  users 4558  left out 8  per_user rows 22750
+syn2-B0-r3  T 21394121  validation  users 4559  left out 0  per_user rows 22795
+syn2-B0-r4  T 21446498  validation  users 4564  left out 0  per_user rows 22820
+syn2-B0-r5  T 21419593  validation  users 4544  left out 0  per_user rows 22720
+not committed (over the limit): per_user.csv in eval/results/p11-base-B0
+manifest sha256 929ecc6e1b7fb2bf667040e7b77898aa7083f843aea2c2c0114c593180e606c6
+time 601.29 s, peak memory 474 MB
+
+$ npm run harness -w @breadit/eval -- p11-base-S1
+tuning: 840 grid points, 20 chosen
+syn2-S1-r1  T 21423654  validation  users 4566  left out 0  per_user rows 22830
+syn2-S1-r2  T 21462843  validation  users 4558  left out 8  per_user rows 22750
+syn2-S1-r3  T 21394121  validation  users 4559  left out 0  per_user rows 22795
+syn2-S1-r4  T 21446498  validation  users 4564  left out 0  per_user rows 22820
+syn2-S1-r5  T 21419593  validation  users 4544  left out 0  per_user rows 22720
+not committed (over the limit): per_user.csv in eval/results/p11-base-S1
+manifest sha256 cc082ff1b43a7a90c013e4bd3aa17f18a91a1bfaf7c8113782a19a674ed86cb6
+time 632.85 s, peak memory 472 MB
+
+$ npm run harness -w @breadit/eval -- p11-base-S2
+tuning: 840 grid points, 20 chosen
+syn2-S2-r1  T 21423654  validation  users 4566  left out 0  per_user rows 22830
+syn2-S2-r2  T 21462843  validation  users 4558  left out 10  per_user rows 22740
+syn2-S2-r3  T 21394121  validation  users 4559  left out 0  per_user rows 22795
+syn2-S2-r4  T 21446498  validation  users 4564  left out 0  per_user rows 22820
+syn2-S2-r5  T 21419593  validation  users 4544  left out 0  per_user rows 22720
+not committed (over the limit): per_user.csv in eval/results/p11-base-S2
+manifest sha256 74f05b809473ef47de19b6ad29473e4281e874f6249da86ab8cacf790cd9ec60
+time 603.96 s, peak memory 445 MB
+
+$ npm run harness -w @breadit/eval -- p11-base-C1
+tuning: 840 grid points, 20 chosen
+syn2-C1-r1  T 21423654  validation  users 4566  left out 0  per_user rows 22830
+syn2-C1-r2  T 21462843  validation  users 4558  left out 7  per_user rows 22755
+syn2-C1-r3  T 21394121  validation  users 4559  left out 0  per_user rows 22795
+syn2-C1-r4  T 21446498  validation  users 4564  left out 0  per_user rows 22820
+syn2-C1-r5  T 21419593  validation  users 4544  left out 0  per_user rows 22720
+not committed (over the limit): per_user.csv in eval/results/p11-base-C1
+manifest sha256 989512f2b3d379612b3ba92f681aa849b0fecf72ab9e9a51597bf12b05380817
+time 604.16 s, peak memory 456 MB
+
+$ npm run harness -w @breadit/eval -- p11-base-C2
+tuning: 840 grid points, 20 chosen
+syn2-C2-r1  T 21423654  validation  users 4566  left out 0  per_user rows 22830
+syn2-C2-r2  T 21462843  validation  users 4558  left out 8  per_user rows 22750
+syn2-C2-r3  T 21394121  validation  users 4559  left out 0  per_user rows 22795
+syn2-C2-r4  T 21446498  validation  users 4564  left out 0  per_user rows 22820
+syn2-C2-r5  T 21419593  validation  users 4544  left out 0  per_user rows 22720
+not committed (over the limit): per_user.csv in eval/results/p11-base-C2
+manifest sha256 c947c88e1bd939571f7aa76aac7f5cc4c9806b85c74d4145e9018678f314824b
+time 591.78 s, peak memory 439 MB
+
+BL4 and BL5 against .docs/results/p7-tune-main/tuning.csv: digg2009 14 of 14 rows equal, syn-W2M-M 14 of 14 rows equal.
+
+$ the nine runs again with --out <temporary folder>
+digg manifests equal | files on disk match: yes | external in run 1: ['per_user.csv']
+w2m manifests equal | files on disk match: yes | external in run 1: none
+bluesky manifests equal | files on disk match: yes | external in run 1: none
+N0 manifests equal | files on disk match: yes | external in run 1: ['per_user.csv']
+B0 manifests equal | files on disk match: yes | external in run 1: ['per_user.csv']
+S1 manifests equal | files on disk match: yes | external in run 1: ['per_user.csv']
+S2 manifests equal | files on disk match: yes | external in run 1: ['per_user.csv']
+C1 manifests equal | files on disk match: yes | external in run 1: ['per_user.csv']
+C2 manifests equal | files on disk match: yes | external in run 1: ['per_user.csv']
+(`external` is the only manifest field left out of the compare: with --out the large per_user.csv stays in the folder.)
+digg second run: time 314.18 s, peak memory 1614 MB
+w2m second run: time 4.10 s, peak memory 158 MB
+bluesky second run: time 73.25 s, peak memory 429 MB
+N0 second run: time 629.80 s, peak memory 467 MB
+B0 second run: time 627.62 s, peak memory 430 MB
+S1 second run: time 648.68 s, peak memory 447 MB
+S2 second run: time 628.81 s, peak memory 432 MB
+C1 second run: time 628.38 s, peak memory 439 MB
+C2 second run: time 578.55 s, peak memory 464 MB
+
+$ npm run round2 -w @breadit/eval -- base
+digg  BL2 0.093128 | BL4 (divisor 45000) 0.243904 | BL5 (gravity 1.5) 0.248865 | TD (gamma 1, gravity 1.8) 0.249170  base TD (gamma 1, gravity 1.8)
+w2m  BL2 0.007996 | BL4 (divisor 720000) 0.011563 | BL5 (gravity 0.6) 0.010120 | TD (gamma 1, gravity 0.6) 0.010732  base BL4 (divisor 720000)
+bluesky  BL2 0.096143 | BL4 (divisor 45000) 0.136024 | BL5 (gravity 0.9) 0.152247 | TD (gamma 0.5, gravity 0.6) 0.152176  base BL5 (gravity 0.9)
+bluesky  H (alpha 1024, beta 0) 0.187188
+N0  BL2 0.012746 | BL4 (divisor 720000) 0.012372 | BL5 (gravity 0.6) 0.012021 | TD (gamma 1, gravity 0.6) 0.012478  base BL2
+N0  H (alpha 8, beta 1) 0.012798
+B0  BL2 0.011752 | BL4 (divisor 720000) 0.012343 | BL5 (gravity 0.6) 0.011611 | TD (gamma 1, gravity 0.6) 0.011410  base BL4 (divisor 720000)
+B0  H (alpha 32, beta 1) 0.011828
+S1  BL2 0.013848 | BL4 (divisor 720000) 0.013217 | BL5 (gravity 0.6) 0.013290 | TD (gamma 1, gravity 0.6) 0.013758  base BL2
+S1  H (alpha 1024, beta 16) 0.016281
+S2  BL2 0.013721 | BL4 (divisor 720000) 0.013290 | BL5 (gravity 0.6) 0.013168 | TD (gamma 1, gravity 0.6) 0.014016  base TD (gamma 1, gravity 0.6)
+S2  H (alpha 1024, beta 2) 0.024325
+C1  BL2 0.011948 | BL4 (divisor 720000) 0.011335 | BL5 (gravity 0.6) 0.011598 | TD (gamma 1, gravity 0.6) 0.012068  base TD (gamma 1, gravity 0.6)
+C1  H (alpha 16, beta 512) 0.019992
+C2  BL2 0.013741 | BL4 (divisor 720000) 0.013506 | BL5 (gravity 0.6) 0.014246 | TD (gamma 1, gravity 0.6) 0.014057  base BL5 (gravity 0.6)
+C2  H (alpha 128, beta 512) 0.040100
+warning: digg TD gamma 1 is at the edge of its grid
+warning: w2m BL4 divisor 720000 is at the edge of its grid
+warning: w2m BL5 gravity 0.6 is at the edge of its grid
+warning: w2m TD gamma 1 is at the edge of its grid
+warning: w2m TD gravity 0.6 is at the edge of its grid
+warning: bluesky TD gamma 0.5 is at the edge of its grid
+warning: bluesky TD gravity 0.6 is at the edge of its grid
+warning: bluesky H alpha 1024 is at the edge of its grid
+warning: bluesky H beta 0 is at the edge of its grid
+warning: N0 BL4 divisor 720000 is at the edge of its grid
+warning: N0 BL5 gravity 0.6 is at the edge of its grid
+warning: N0 TD gamma 1 is at the edge of its grid
+warning: N0 TD gravity 0.6 is at the edge of its grid
+warning: B0 BL4 divisor 720000 is at the edge of its grid
+warning: B0 BL5 gravity 0.6 is at the edge of its grid
+warning: B0 TD gamma 1 is at the edge of its grid
+warning: B0 TD gravity 0.6 is at the edge of its grid
+warning: S1 BL4 divisor 720000 is at the edge of its grid
+warning: S1 BL5 gravity 0.6 is at the edge of its grid
+warning: S1 TD gamma 1 is at the edge of its grid
+warning: S1 TD gravity 0.6 is at the edge of its grid
+warning: S1 H alpha 1024 is at the edge of its grid
+warning: S2 BL4 divisor 720000 is at the edge of its grid
+warning: S2 BL5 gravity 0.6 is at the edge of its grid
+warning: S2 TD gamma 1 is at the edge of its grid
+warning: S2 TD gravity 0.6 is at the edge of its grid
+warning: S2 H alpha 1024 is at the edge of its grid
+warning: C1 BL4 divisor 720000 is at the edge of its grid
+warning: C1 BL5 gravity 0.6 is at the edge of its grid
+warning: C1 TD gamma 1 is at the edge of its grid
+warning: C1 TD gravity 0.6 is at the edge of its grid
+warning: C2 BL4 divisor 720000 is at the edge of its grid
+warning: C2 BL5 gravity 0.6 is at the edge of its grid
+warning: C2 TD gamma 1 is at the edge of its grid
+warning: C2 TD gravity 0.6 is at the edge of its grid
+
+The same choice and second place from a separate script that reads tuning.csv and summary.csv only.
+
+Diagnostic 1 (not a plan step; outputs in a temporary folder, nothing committed): summary.csv of a world run has each seed at its own best point, so the five seeds of each world were run once more on validation at the one point of the world (BL2, BL4, BL5, H, TD only). Their NDCG@10 (all) equals tuning.csv in all 120 values. Times 44 to 46 s, peak memory 283 to 363 MB. NDCG@10 and Recall@10 in millionths, mean (seeds r1..r5):
+N0 BL2 | ndcg 12746 (11889 13115 13948 11959 12820) | rec 26379 (23434 28345 28296 26293 25528) | ndcg04 13648 (12952 14963 12476 13163 14684) | rec04 28446 (25737 32536 26268 26898 30792)
+N0 BL4 | ndcg 12372 (12069 11909 13564 12512 11806) | rec 24929 (23434 25049 27418 25635 23107) | ndcg04 13538 (13441 12621 14368 14936 12326) | rec04 27452 (26110 28048 27727 30214 25160)
+N0 BL5 | ndcg 12021 (12754 10614 13199 11239 12299) | rec 24447 (24310 22852 26980 23006 25088) | ndcg04 13046 (14648 11197 14607 13115 11662) | rec04 26479 (26856 24308 29551 26898 24784)
+N0 TD  | ndcg 12478 (12103 11624 14442 11657 12563) | rec 26160 (23215 26368 30050 24978 26188) | ndcg04 13567 (13113 12201 14039 13651 14831) | rec04 29243 (26483 27674 30646 28740 32670)
+N0 H   | ndcg 12798 (11889 13388 13865 11979 12869) | rec 26467 (23434 28785 28076 26293 25748) | ndcg04 13706 (12952 15437 12329 13142 14672) | rec04 28523 (25737 33283 25903 26898 30792)
+B0 BL2 | ndcg 11752 (11482 11450 13280 10928 11620) | rec 24493 (23215 24396 25883 24321 24648) | ndcg04 13899 (14878 12654 14992 12139 14833) | rec04 28731 (29467 28048 28457 27266 30417)
+B0 BL4 | ndcg 12343 (12690 12339 12455 12502 11730) | rec 26511 (24748 28132 25005 28484 26188) | ndcg04 14388 (16597 13536 14156 13179 14471) | rec04 31037 (32451 31040 28457 31319 31919)
+B0 BL5 | ndcg 11611 (13029 11198 12296 10449 11081) | rec 24885 (27376 23956 26102 23225 23768) | ndcg04 14071 (17379 13079 13366 11922 14610) | rec04 29927 (35062 29544 28457 26529 30041)
+B0 TD  | ndcg 11410 (10726 10747 13564 11070 10944) | rec 23965 (22996 23077 26980 23663 23107) | ndcg04 13541 (13780 11754 14976 12658 14536) | rec04 28500 (29467 26926 29551 27266 29290)
+B0 H   | ndcg 11828 (11556 11610 13354 10890 11728) | rec 24624 (23434 24396 26102 24540 24648) | ndcg04 14041 (15057 12857 15146 12194 14951) | rec04 29026 (29840 28048 28822 28003 30417)
+S1 BL2 | ndcg 13848 (14884 14636 13864 12347 13507) | rec 28136 (29128 31429 28076 24540 27509) | ndcg04 15845 (16857 14700 15872 15020 16774) | rec04 31846 (32824 31788 32470 29477 32670)
+S1 BL4 | ndcg 13217 (13330 14924 13155 11674 13001) | rec 27216 (26938 29890 26980 23883 28389) | ndcg04 14453 (15314 14265 14766 13082 14838) | rec04 30590 (31332 30666 30646 27634 32670)
+S1 BL5 | ndcg 13290 (14156 14807 14057 11411 12018) | rec 26863 (28252 28352 27199 23444 27069) | ndcg04 14673 (16504 14160 15634 12446 14621) | rec04 30508 (32824 28796 32470 26529 31919)
+S1 TD  | ndcg 13758 (14513 13480 15545 12195 13055) | rec 28354 (27814 29670 32463 25855 25968) | ndcg04 15678 (15687 14569 16936 15241 15955) | rec04 32272 (30586 32162 35389 32056 31168)
+S1 H   | ndcg 16281 (18512 16442 14464 15828 16158) | rec 32523 (34385 32967 31147 32647 31470) | ndcg04 18252 (20279 16606 16258 19138 18981) | rec04 36887 (39164 33283 35389 39425 37176)
+S2 BL2 | ndcg 13721 (14715 15257 12898 12540 13196) | rec 28534 (29347 32102 26980 26293 27949) | ndcg04 15390 (17995 16252 13689 14201 14812) | rec04 31570 (35808 34044 27362 29845 30792)
+S2 BL4 | ndcg 13290 (13130 13984 11330 14675 13333) | rec 28182 (27814 30783 24786 30237 27289) | ndcg04 15744 (16839 16051 13319 17511 15001) | rec04 33114 (35435 33670 28457 37214 30792)
+S2 BL5 | ndcg 13168 (14121 12938 12070 13975 12738) | rec 27828 (30442 28144 26102 28265 26188) | ndcg04 15458 (17894 15065 13606 17158 13565) | rec04 31997 (38419 31051 28092 34635 27788)
+S2 TD  | ndcg 14016 (15777 14989 13941 12742 12630) | rec 28970 (31318 31442 28954 27169 25968) | ndcg04 16056 (18924 16729 15286 15251 14092) | rec04 32373 (37673 34044 29916 31319 28915)
+S2 H   | ndcg 24325 (27194 26389 23057 23128 21859) | rec 45608 (49715 49472 41237 43602 44014) | ndcg04 26075 (30629 27619 22471 25110 24547) | rec04 48805 (56322 50505 41226 47531 48442)
+C1 BL2 | ndcg 11948 (11689 12640 11857 11871 11684) | rec 25500 (24310 27686 25005 26512 23988) | ndcg04 14399 (15278 14511 13181 14828 14196) | rec04 30432 (29840 31788 28457 33161 28915)
+C1 BL4 | ndcg 11335 (11237 10764 11306 10655 12713) | rec 24800 (24967 24171 24128 23883 26849) | ndcg04 13141 (13687 12555 11647 12647 15170) | rec04 28522 (30213 27300 25173 28003 31919)
+C1 BL5 | ndcg 11598 (12043 12193 11981 9639 12132) | rec 24887 (25186 25269 27199 20815 25968) | ndcg04 13540 (14451 13300 12868 11712 15367) | rec04 28812 (29467 28796 29186 24318 32294)
+C1 TD  | ndcg 12068 (11779 12473 12952 10446 12688) | rec 26029 (23872 27027 29392 23225 26629) | ndcg04 14500 (14385 14582 13985 13642 15906) | rec04 31394 (28348 31414 33200 30214 33796)
+C1 H   | ndcg 19992 (19803 19845 20982 19638 19690) | rec 39896 (37889 41529 41018 41411 37632) | ndcg04 19324 (18468 19294 18904 19643 20311) | rec04 38368 (35808 38893 38307 40531 38303)
+C2 BL2 | ndcg 13741 (17194 10817 13117 14401 13175) | rec 28920 (35042 24396 26322 31113 27729) | ndcg04 14424 (16284 10678 14062 16194 14900) | rec04 30501 (34316 23934 27727 36109 30417)
+C2 BL4 | ndcg 13506 (15759 10951 11863 14543 14413) | rec 27956 (30880 23516 25225 31332 28829) | ndcg04 14976 (16981 13361 13823 16136 14581) | rec04 31169 (33197 28422 28092 36846 29290)
+C2 BL5 | ndcg 14246 (16246 12209 14318 13658 14800) | rec 29493 (31975 26154 30270 29579 29489) | ndcg04 15436 (16858 14080 16512 14547 15185) | rec04 32352 (32824 31040 33929 32424 31543)
+C2 TD  | ndcg 14057 (17324 11388 14648 13418 13509) | rec 29755 (35480 25495 29173 30018 28609) | ndcg04 15093 (17071 12075 15718 15001 15602) | rec04 32359 (35808 27674 31375 34267 32670)
+C2 H   | ndcg 40100 (43057 35416 37870 45036 39121) | rec 76803 (81253 69670 73042 86766 73283) | ndcg04 36916 (39869 31536 35398 42702 35077) | rec04 70484 (74972 62079 67858 81798 65715)
+
+Diagnostic 2 (count only, no ranking): $ python3 -I bsky_follow_gap.py   (validation items of bluesky2023, the last positive of a user before T)
+validation items 2483 | author followed before the positive 1784 (0.718)
+  follow made at most 1 minute before: 190 (0.107 of them, 0.077 of all items)
+  follow made at most 10 minutes before: 285 (0.160 of them, 0.115 of all items)
+  follow made at most 1 hour before: 355 (0.199 of them, 0.143 of all items)
+  follow made at most 1 day before: 570 (0.320 of them, 0.230 of all items)
+
+$ npm run test -w @breadit/eval -> 514 of 514 pass. results:manifest -> 42 differences, all "not in manifest.json" (p11 folders and new datasets).

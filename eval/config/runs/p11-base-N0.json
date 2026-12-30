@@ -1,0 +1,36 @@
+{
+  "datasets": [
+    "syn2-N0-r1",
+    "syn2-N0-r2",
+    "syn2-N0-r3",
+    "syn2-N0-r4",
+    "syn2-N0-r5"
+  ],
+  "methods": [
+    "BL2",
+    "BL4",
+    "BL5",
+    "H",
+    "TD"
+  ],
+  "mode": "fast",
+  "params": {
+    "BL4": {
+      "divisor": "grid"
+    },
+    "BL5": {
+      "gravity": "grid"
+    },
+    "H": {
+      "alpha": "grid",
+      "beta": "grid",
+      "m": "frozen"
+    },
+    "TD": {
+      "gamma": "grid",
+      "gravity": "grid"
+    }
+  },
+  "pool": "normal",
+  "split": "validation"
+}

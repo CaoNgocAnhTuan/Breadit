@@ -1,0 +1,34 @@
+{
+  "files": {
+    "coverage.csv": {
+      "rows": 12,
+      "sha256": "7d83019ed5455a47ba8b002e6ff8c91732e744ef79c1110ee31bf597705af5cd"
+    },
+    "leftout.csv": {
+      "rows": 6,
+      "sha256": "d7347e693d14ade3cb6badaf3961b2c2e80947a88748e2cd3682d3be4dbf0135"
+    },
+    "per_user.csv": {
+      "rows": 3612,
+      "sha256": "7ff165f98ab5674fc09866d8deb8984078da35cbb5a502a544ebea90aa4b71da"
+    },
+    "summary.csv": {
+      "rows": 72,
+      "sha256": "3249be242a50e7bbe1ba4d5a63b7af6b5f2bd3b2e85b521079896cfb2497a067"
+    },
+    "tuning.csv": {
+      "rows": 24,
+      "sha256": "3d2b1c9aefb86d05c29ecb006d42d0df5c1f1a89c5d3cc18233739b8a5160edf"
+    }
+  },
+  "masterSeed": 20261014,
+  "node": "v22.23.4",
+  "runId": "p11-base-w2m",
+  "schemaVersion": 1,
+  "source": {
+    "configSha256": "6a89bde0274cf0804656a0c05da7add83ff430f48cd56696c1abc55584dd6e8d",
+    "datasets": {
+      "syn-W2M-M": "a144074779cbd1187c825a8c872c9d9e196a90da5061067d8488ae63224962ed"
+    }
+  }
+}

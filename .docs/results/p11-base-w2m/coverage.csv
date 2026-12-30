@@ -1,0 +1,13 @@
+dataset,split,method,k,coverage
+syn-W2M-M,validation,BL2,5,0.107412
+syn-W2M-M,validation,BL2,10,0.263245
+syn-W2M-M,validation,BL2,20,0.467814
+syn-W2M-M,validation,BL4,5,0.018229
+syn-W2M-M,validation,BL4,10,0.033610
+syn-W2M-M,validation,BL4,20,0.057978
+syn-W2M-M,validation,BL5,5,0.045762
+syn-W2M-M,validation,BL5,10,0.068106
+syn-W2M-M,validation,BL5,20,0.101146
+syn-W2M-M,validation,TD,5,0.042788
+syn-W2M-M,validation,TD,10,0.067663
+syn-W2M-M,validation,TD,20,0.180201

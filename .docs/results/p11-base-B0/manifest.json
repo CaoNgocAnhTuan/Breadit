@@ -1,0 +1,41 @@
+{
+  "external": [
+    "per_user.csv"
+  ],
+  "files": {
+    "coverage.csv": {
+      "rows": 75,
+      "sha256": "79a8958d94b6cda471315e39d92bd9f76c85c95edebc1780c0325f3c30723547"
+    },
+    "leftout.csv": {
+      "rows": 30,
+      "sha256": "89fde1f8580c28998d52b8e6bdc6792ba242b96c27d61cf58a207e93d2c15bf2"
+    },
+    "per_user.csv": {
+      "rows": 113915,
+      "sha256": "62361c3d6dafaee7a3b345fd1b5ad34f2c1a0543b358ca17ef90f078ab6ec559"
+    },
+    "summary.csv": {
+      "rows": 450,
+      "sha256": "8b0c1d47884a4c374d5dae722f5ab8e9f3afd565e45e5873bce98928d343c5f7"
+    },
+    "tuning.csv": {
+      "rows": 840,
+      "sha256": "5de677802b0e162eb9469e24ee7e0347c5886fad9cf64945ea54f4de985fd057"
+    }
+  },
+  "masterSeed": 20261014,
+  "node": "v22.23.4",
+  "runId": "p11-base-B0",
+  "schemaVersion": 1,
+  "source": {
+    "configSha256": "731ee30e8af2c63e7a83c1243ad740a7d4448bbab9842d6ebaf3a6a460020116",
+    "datasets": {
+      "syn2-B0-r1": "da9b6e89e9c052f23a289097515b22a4b778615e61449be12b8b02d5ddb64979",
+      "syn2-B0-r2": "982a2a03bc29831e64ca12c176672420ff3e91b07f50e9b8a3fa3cf6ed606dcb",
+      "syn2-B0-r3": "97a715b87603b6c1f8cd211846b3d06117eb4dfcce43152d990a87c816fa0547",
+      "syn2-B0-r4": "f737c00d3245b6596d2506b8d2424a5c47ac843601d5b542b8fc70fbf49c9cb2",
+      "syn2-B0-r5": "ef0eeca54a005e770d2a0e629ff932694317aa5596f137d200e4afddb578fd7b"
+    }
+  }
+}

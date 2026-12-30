@@ -1,0 +1,26 @@
+{
+  "datasets": [
+    "syn-W2M-M"
+  ],
+  "methods": [
+    "BL2",
+    "BL4",
+    "BL5",
+    "TD"
+  ],
+  "mode": "fast",
+  "params": {
+    "BL4": {
+      "divisor": "grid"
+    },
+    "BL5": {
+      "gravity": "grid"
+    },
+    "TD": {
+      "gamma": "grid",
+      "gravity": "grid"
+    }
+  },
+  "pool": "normal",
+  "split": "validation"
+}
