@@ -1,0 +1,9 @@
+# Run log of p11-round2-dataset-v2
+
+Times and memory are Class R: they are never compared.
+
+## Step 1, before any code change (2026-12-30)
+
+- results:manifest: equal, 167 files in 17 folders and 9 datasets
+- ranking tests: 85 passed
+- eval: typecheck ok, 444 tests passed

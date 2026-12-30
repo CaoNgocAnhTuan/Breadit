@@ -1,0 +1,94 @@
+# Plan: Round 2 of the experiment, with dataset v2
+
+Status: approved · 2026-12-30
+Design: [design.md](design.md) · Folder: `.docs/works/2026-12-30-p11-round2-dataset-v2/`
+
+## How to read this plan
+
+- **Who does what.** Sonnet does the steps marked (S), Claude the steps marked (C). There are three parts, with a stop for the author after Part 1 (Stop A) and after Part 2 (Stop B). Sonnet is started again for each part.
+- **Files.** Only the files of design "Code files", this `plan.md` (ticks) and `run_output.txt` in this folder. Sonnet does not touch `apps/`, `docs/`, `.docs/super-plan.md`, `.docs/implementation-plan.md`, `.docs/Thesis-Report/`, `design.md`, `frozen-v1.json`, `synthetic-v1.json` or any P7 config or result.
+- **Needs.** The pinned Node (`nvm use`), and `@breadit/ranking` built again after each change in it. No new dependency. Docker db and redis only for the final checks (Step 20).
+- **Rules for every step.**
+  - *Tests first.* Write the test, see it fail for the right reason, then write the code.
+  - *Test split.* Until the approval commit of Step 13, nothing runs the test split of `bluesky2023` or of a `syn2-…` dataset, and no V2 method runs on any test split. Unit tests use small hand-made data. The audit of Step 2 (V1 only, on `digg2009` and `syn-W2M-M`) is the one exception.
+  - *Lock 1.* After Step 9, `synthetic-v2.json` and the v2 values do not change.
+  - *Determinism* (`.claude/rules/determinism.md`): no clock, no `Math.random`, every sort has a compare function.
+  - *Ranking logic* stays in `@breadit/ranking`.
+  - *When stuck:* stop and report. Do not work around it, and do not drop an experiment.
+- **Runs.** Datasets that do not depend on each other run side by side, at most three at a time, and Digg only with small ones. Time the smallest dataset first and write the estimate for the others. `run_output.txt` gets the command, the printed lines, the time and the peak memory of every real run.
+- **Commits** go on `test-app`, staged by path, never pushed. Never stage `eval/data/`, `eval/results/`, `datasets/` or `docs/Supervisor's Feedback/`. Approving this plan approves the commits below.
+
+## Steps
+
+### Part 1: why V1 fails, and the strong base (until Stop A)
+
+- [x] 1. (C) **Safety net.** Check that `results:manifest` says equal, and that the ranking tests and the eval tests pass, before any code change. Commit: `docs: spec, design and plan of p11-round2-dataset-v2`
+- [ ] 2. (S) **E9.** TC1 first. Then `eval/src/audit.ts`, its command and the script `audit` (Design: Approach 5; F5). It reuses `prepareItem`, the as-of features and the V1 weights of `p7-main.json`. Commit: `feat(eval): audit of the V1 features by user group (E9)`. Then run it on `digg2009` and `syn-W2M-M`, twice each. Commit: `docs: E9 results on digg2009 and syn-W2M-M`
+- [ ] 3. (S) **Time-decay and `rankOf`.** TC2 and TC3 first. `types.ts`, `scorers.ts`, `rank.ts`, `index.ts` (Design: Approach 1 and 8). Export the two V1 terms; do not edit a V1 case. Commit: `feat(ranking): time-decay score and rank of one post`
+- [ ] 4. (S) **The pool scorer.** TC4 to TC6 first. `pool-scorer.ts`: percentiles, `poolParts`, `combine`, `poolScorer` (Design: Approach 1, the table of method ids). Commit: `feat(ranking): Hybrid V2, a score that sees the whole pool`
+- [ ] 5. (S) **Synthetic v2.** TC7 and TC8 first. `synthetic-v2.json`, `generator/v2/`, the community count in `interactions.ts`, the optional `post_topics.csv`, `checks/v2.ts` and the command `gen2` (Design: Approach 3; F1, F7). The v1 datasets, made again into a temporary folder, must have the same hashes. Commit: `feat(eval): synthetic data v2, topics apart from communities`
+- [ ] 6. (S) **Bluesky.** TC9 first, on a small hand-made file with invented accounts. Put the 135 public files in `datasets/raw/bluesky2023/` (download them again if needed), write `bluesky2023.json` with their SHA-256, then the adapter and the command `adapt:bluesky` (Design: Approach 4; F8, F9). Commit: `feat(eval): Bluesky adapter`
+- [ ] 7. (S) **Harness.** TC10 to TC12 first. `frozen.ts` and `frozen-v2.json` (grids, unit, seeds, sizes), `config.ts`, `run.ts`, `tuning.ts`, `metrics.ts` (Design: Approach 1, 2 and 8). Commit: `feat(eval): harness runs the round-2 methods`
+- [ ] 8. (S) **Statistics and the `round2` command.** TC13 to TC15 first. `pairs.ts` and `round2.ts` (Design: Approach 2, 6 and 7; F5, F11, F13, F14). Commit: `feat(eval): pairs.csv, the H3 rule and the round2 command`
+- [ ] 9. **Lock 1.** (S) Make the 30 synthetic datasets and `bluesky2023`, twice, and run `check` on all of them. Print T for each new dataset, with no ranking. (C) Read the check output, fix a chosen parameter only if a check fails, then write phase P11 and the new rows of super-plan section 7, contracts 2.2, 2.6 and 2.7, and `frozen2.test.ts` passes. Commit: `feat(eval): lock 1, the data and the grids of round 2`
+- [ ] 10. (S) **E10.** The `p11-base-*` configs and runs on the validation split, then `round2 base`. BL4 and BL5 on Digg and `syn-W2M-M` must give the values of `p7-tune-main/tuning.csv`. Commit: `docs: E10 results, the strong base of each dataset`
+- [ ] 11. (C) **Stop A.** Write the first half of the report for the supervisor: the table of V1 and the baselines, the charts of E9, the causes with their evidence, the chosen bases, the note on the two real datasets. Commit: `docs: round-2 report, why V1 fails`. **Stop. The author says go on, or changes the formula with a written reason.**
+
+### Part 2: the weights (until Stop B)
+
+- [ ] 12. (S) **E11 and E12 on validation.** `round2 weights` writes the configs. Run every `p11-weights-*`, then `round2 test` writes the test configs without an approval. Commit: `docs: weights of round 2, chosen on validation`
+- [ ] 13. (C) **Stop B.** Write H3, family F3, the pass rule and the N0 gate into super-plan sections 1 and 7, and mark each planned result as confirmatory or exploratory in the report. **Stop. The author approves the test.** Then write the approval into the test configs with `round2 --approve`. Commit: `feat(eval): lock 2, H3 and the approved test configs`
+
+### Part 3: the test, the report and the docs
+
+- [ ] 14. (S) **The gate.** Run `p11-test-N0`. If the gate fails, stop and report. Nothing else runs.
+- [ ] 15. (S) **E12 to E14.** Run every other `p11-test-*` once. Then run each one a second time into a temporary folder and compare the manifests. Commit: `docs: round-2 test results`
+- [ ] 16. (S) **Final table and figure data.** TC16 first. `report2.ts` and its command. Commit: `feat(eval): report of round 2`, with the files it writes
+- [ ] 17. (S) **Repro.** TC17 first. The round-2 steps and the check of the Bluesky files in `thesis-repro.mjs`. Then write the merged manifest again. Commit: `feat(eval): round 2 in thesis:repro`
+- [ ] 18. (C) **The report for the supervisor**, second half: the formula and its reason, the diagram of the code, the experiment plan, the final table, the answers to Why, How and When, the limits. Build the PDF and look at every page. Every number is checked against its CSV file. Commit: `docs: round-2 report for the supervisor`
+- [ ] 19. (C) **Project docs.** `System_Architecture.md`, Guidance Manual 03, 04, 05 and 11 (en, then vi), `datasets.md`, `CLAUDE.md`, the P11 status in super-plan and implementation-plan. Commit: `docs: round 2 in the architecture and the guides`
+- [ ] 20. (C) **Close.** `verify.sh`, the parity test, `results:manifest`, the Acceptance list and Result. Commit: `docs: close p11-round2-dataset-v2`
+
+If time runs short, the cut order is the one of the Spec, and only the author cuts.
+
+## Tests
+
+Ranking tests are `packages/ranking/src/*.spec.ts`, eval tests are `eval/src/**/*.test.ts`. None needs Docker.
+
+| ID | Covers | What it checks |
+|---|---|---|
+| TC1 | DW2, F5 | On a hand-made dataset, every column of the five E9 files equals the value worked out by hand. Two runs give the same bytes. The test split of a new dataset is refused while its config is not approved |
+| TC2 | DW3 | `TD`: γ and g change the order as the formula says, a post with no interaction has a finite score, a missing param throws. `H` and BL0 to BL6 keep their golden scores |
+| TC3 | F4 | `rankOf` equals the position in `rankPool` on random pools with many equal scores, for both tie-breaks |
+| TC4 | DW3, F3 | Percentiles: equal scores get one value, a pool with one score gives one value, one post gives 0, and 4,000 different scores give 4,000 different values |
+| TC5 | DW3 | Social Boost: follows and does not follow the author; n = 0; n = 100,000 stays below 1; a followee with several interactions counts once; A = 1 and n = 3 gives 0.875. The trust part is half of the V1 social term |
+| TC6 | DW3 | All social, community and topic parts 0 gives the exact order of the base, also at `w_e` = 0. `HV2` with `wc` = 0 equals `B+boost`. Weights that do not add up to 10 throw |
+| TC7 | DW1, DW4 | The eight v1 datasets keep their hashes after the generator change. `H` gives the same order as before on a sample of `syn-W2M-M` |
+| TC8 | DW6, F7 | v2 on a small size: two communities for each main topic, a community has several topics, each world changes one influence only, N0 has none, follow groups match their shares, two runs give the same bytes. The check fails on a dataset where a community equals a topic |
+| TC9 | DW7, F8, F9 | Each drop rule with its count; a reply counts only on a root post; the earliest interaction of a pair wins; a changed file stops the adapter; no output holds post text or `did:` |
+| TC10 | DW5, F2 | Leakage: changing or deleting every event after `t_u` leaves the order of each new method unchanged, topics included. Fast mode equals reference mode |
+| TC11 | DW8, F5 | A test config without approval is refused for every new method. A base or a weight outside the grid is refused. P7 configs are read as before |
+| TC12 | DW9 | Tuning with the rank-only path gives the same table as tuning with full lists. Equal values go to the smaller weight |
+| TC13 | DW10 | `pairs.csv`: means, difference, interval and `d_z` against values worked out by hand; the special groups; joined seeds keep each user once |
+| TC14 | DW8 | H3 verdict: passes only when Holm p, the interval and (for S1) all five seeds agree. Holm uses three rows |
+| TC15 | DW8, F6, F11, F13, F14 | `round2`: picks the base and the weights by the rule, warns at an edge, refuses a changed tuning file, stops after a failed N0 gate, accepts a weight of 0 |
+| TC16 | DW10 | The final table has the eight methods, both groups and all columns, and each row has its label |
+| TC17 | DW12 | The repro steps hold every round-2 dataset and run in a working order, and a missing Bluesky file is named before anything is deleted |
+
+## Acceptance
+
+Claude does these.
+
+- [ ] A1 (DW1). `results:manifest` right after Step 8, before any new result is listed → no difference in a P7 folder or a v1 dataset. After Step 17 → "equal".
+- [ ] A2 (DW2). E9 → candidate recall equals `leftout.csv` of `p7-main` (Digg 64,573 of 68,120, W2M 541 of 590). Five users picked by hand have the same reach when counted straight from the CSV files.
+- [ ] A3 (DW3, DW4, DW5, DW11). All ranking and eval tests, `verify.sh` and the parity test → pass.
+- [ ] A4 (DW6). The check output of the 30 datasets → pass, with the size of each group read by Claude.
+- [ ] A5 (DW7). The counts of the Bluesky adapter against the table in the Spec → equal, or each difference is explained in Result. A search for post text and `did:` in every new committed file → nothing.
+- [ ] A6 (DW8). `git log` → lock 1 is older than the first base result, and lock 2 is older than the first test result.
+- [ ] A7 (DW9). The two runs of each test config → the same manifests. Every test config has `testApprovedBy`.
+- [ ] A8 (DW10). The final table → complete. One row for Bluesky and one for S1 computed again with a separate script from `per_user.csv` → the same to 6 decimals.
+- [ ] A9 (DW12). The step list of `thesis:repro` → complete. The full run is not done here: it is long, and it is offered to the author.
+- [ ] A10 (DW13). The report → answers Why, How and When, each number traces to a file, V2 on Digg and `syn-W2M-M` is called exploratory, the failed H1 and H2 are stated, and no sentence says that influence was proved.
+
+## Result
+
