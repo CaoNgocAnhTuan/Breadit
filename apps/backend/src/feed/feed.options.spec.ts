@@ -110,4 +110,44 @@ describe('resolveFeedOptions (TC5)', () => {
       expect(() => resolveFeedOptions({ asOf: '100' }, undefined, ON_SOCIAL)).toThrow(BadRequestException);
     });
   });
+
+  describe('8. seen is a list of at most 500 post ids, for For You, Following and Communities (TC3)', () => {
+    const list = (n: number) => Array.from({ length: n }, (_, i) => i + 1).join(',');
+
+    it('is read as numbers', () => {
+      expect(resolveFeedOptions({ seen: '19479,19445' }, ME, OFF).seen).toEqual([19479, 19445]);
+      expect(resolveFeedOptions({ seen: '2147483647' }, ME, OFF).seen).toEqual([2147483647]);
+      expect(resolveFeedOptions({ seen: list(500) }, ME, OFF).seen).toHaveLength(500);
+    });
+
+    it('is absent when the request has none', () => {
+      expect(resolveFeedOptions({}, ME, OFF).seen).toBeUndefined();
+      expect(resolveFeedOptions({ algo: 'social' }, ME, OFF).seen).toBeUndefined();
+    });
+
+    it('works with For You, each algo, the default algo, Following and Communities', () => {
+      expect(resolveFeedOptions({ seen: '1' }, ME, OFF)).toEqual({ algo: null, asOfSec: null, seen: [1] });
+      expect(resolveFeedOptions({ seen: '1', algo: 'chrono' }, ME, OFF)).toEqual({ algo: 'chrono', asOfSec: null, seen: [1] });
+      expect(resolveFeedOptions({ seen: '1' }, ME, ON_SOCIAL)).toEqual({ algo: 'social', asOfSec: null, seen: [1] });
+      expect(resolveFeedOptions({ seen: '1', feed: 'following' }, ME, OFF).seen).toEqual([1]);
+      expect(resolveFeedOptions({ seen: '1', feed: 'communities' }, ME, OFF).seen).toEqual([1]);
+    });
+
+    it('anything that is not such a list is 400', () => {
+      const bad = ['', 'abc', '1,,2', '1,', ',1', '-1', '1.5', '1 ,2', '1e3', '2147483648', '99999999999999999999', list(501)];
+      for (const seen of [...bad, ['1', '2']]) {
+        expect(() => resolveFeedOptions({ seen }, ME, OFF)).toThrow(BadRequestException);
+      }
+    });
+
+    it('seen with Explore, a profile, a community or an unknown feed is 400', () => {
+      for (const raw of [{ feed: 'explore' }, { feed: 'bogus' }, { user: 'x' }, { communityId: 3 }, { feed: 'following', user: 'x' }]) {
+        expect(() => resolveFeedOptions({ seen: '1', ...raw }, ME, OFF)).toThrow(BadRequestException);
+      }
+    });
+
+    it('seen from a guest is 401', () => {
+      expect(() => resolveFeedOptions({ seen: '1' }, undefined, OFF)).toThrow(UnauthorizedException);
+    });
+  });
 });

@@ -58,6 +58,7 @@ export class PostsController {
     @Query('communityId') communityId: string | undefined,
     @Query('algo') algo: string | undefined,
     @Query('asOf') asOf: string | undefined,
+    @Query('seen') seen: string | undefined,
     @Req() req: AuthedRequest,
   ) {
     return this.postsService.findAll(
@@ -66,7 +67,7 @@ export class PostsController {
       req.user?.id,
       feed,
       communityId ? Number(communityId) : undefined,
-      { algo, asOf },
+      { algo, asOf, seen },
     );
   }
 

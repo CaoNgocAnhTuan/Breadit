@@ -152,6 +152,8 @@ export class PostsService {
   /**
    * One page of an `algo` feed (design: Approach, "Paging pins the time"). The pool is ranked at t, which is `asOf`,
    * the time inside the cursor, or `nowSec` for the first page. The page is the items after the cursor's (score, id).
+   * The posts in `seen` are left out after the ranking, so the pool, the scores and the order of the rest do not
+   * change (task p10-compose-format, F23).
    */
   private async algoPage(
     userId: string,
@@ -159,9 +161,14 @@ export class PostsService {
     cursorRaw: string,
     asOfSec: number | null,
     nowSec: number,
+    seen?: number[],
   ): Promise<CursorFeedPage> {
     const { t, after } = parseAlgoCursor(cursorRaw, nowSec, asOfSec);
-    const ranked = await this.feedService.rank(userId, algo, t);
+    let ranked = await this.feedService.rank(userId, algo, t);
+    if (seen) {
+      const skip = new Set(seen);
+      ranked = ranked.filter((x) => !skip.has(x.id));
+    }
     const { items, hasMore } = pageAfter(ranked, after, LIMIT);
     if (items.length === 0) return { posts: [], hasMore: false, nextCursor: null };
 
@@ -190,10 +197,10 @@ export class PostsService {
     userId?: string,
     feed?: string,
     communityId?: number,
-    raw: { algo?: string; asOf?: string } = {},
+    raw: { algo?: string; asOf?: string; seen?: string } = {},
   ) {
-    const { algo, asOfSec } = resolveFeedOptions(
-      { algo: raw.algo, asOf: raw.asOf, feed, user: userParam, communityId },
+    const { algo, asOfSec, seen } = resolveFeedOptions(
+      { algo: raw.algo, asOf: raw.asOf, seen: raw.seen, feed, user: userParam, communityId },
       userId,
       this.feedConfig,
     );
@@ -214,14 +221,17 @@ export class PostsService {
 
     // Cache key includes raw cursor to support both legacy page cursor and token cursor, and `asOf` (empty when absent).
     const cacheParts = [viewerKey, modeKey, userParam ?? '', communityId ?? 0, cursorRaw, version, asOfSec ?? ''];
-    const cached = await this.cache.getJson<LegacyFeedPage | CursorFeedPage>('feed', cacheParts);
+    // A request with `seen` asks for what is new, so it neither reads nor writes the page cache (F25, F26).
+    const cached = seen ? null : await this.cache.getJson<LegacyFeedPage | CursorFeedPage>('feed', cacheParts);
     if (cached) return cached;
+    const remember = async <T extends LegacyFeedPage | CursorFeedPage>(result: T): Promise<T> => {
+      if (!seen) await this.cache.setJson('feed', cacheParts, result, ttlSeconds);
+      return result;
+    };
 
     // The `algo` feeds: rank the shared pool with @breadit/ranking (the feed module), then page over the result.
     if (algo && userId) {
-      const result = await this.algoPage(userId, algo, cursorRaw, asOfSec, nowSec);
-      await this.cache.setJson('feed', cacheParts, result, ttlSeconds);
-      return result;
+      return remember(await this.algoPage(userId, algo, cursorRaw, asOfSec, nowSec, seen));
     }
 
     const blockedIds = userId ? [...(await this.blockService.getAllBlockedPeerIds(userId))] : [];
@@ -292,6 +302,9 @@ export class PostsService {
       };
     }
 
+    // `seen` is only allowed on For You, Following and Communities, the feeds in time order (see `resolveFeedOptions`).
+    if (seen) whereCondition = { ...whereCondition, id: { notIn: seen } };
+
     const include = this.postInclude(userId);
 
     // Explore (Phase D): time-decay + diversity + deterministic cursor.
@@ -315,9 +328,7 @@ export class PostsService {
         const hasMore = cursor * LIMIT < totalPosts;
         const nextCursor = hasMore ? cursor + 1 : null;
 
-        const result: LegacyFeedPage = { posts, hasMore, nextCursor };
-        await this.cache.setJson('feed', cacheParts, result, ttlSeconds);
-        return result;
+        return remember<LegacyFeedPage>({ posts, hasMore, nextCursor });
       }
 
       const exploreCursor = parseExploreCursor(cursorRaw);
@@ -366,9 +377,7 @@ export class PostsService {
       const posts = items.map((x) => x.post);
       const nextCursor = hasMore && items.length > 0 ? makeExploreCursor(items[items.length - 1]) : null;
 
-      const result: CursorFeedPage = { posts, hasMore, nextCursor };
-      await this.cache.setJson('feed', cacheParts, result, ttlSeconds);
-      return result;
+      return remember<CursorFeedPage>({ posts, hasMore, nextCursor });
     }
 
     // Legacy support (page-number cursor) for clients still sending cursor=2,3,...
@@ -390,9 +399,7 @@ export class PostsService {
       const hasMore = cursor * LIMIT < totalPosts;
       const nextCursor = hasMore ? cursor + 1 : null;
 
-      const result: LegacyFeedPage = { posts, hasMore, nextCursor };
-      await this.cache.setJson('feed', cacheParts, result, ttlSeconds);
-      return result;
+      return remember<LegacyFeedPage>({ posts, hasMore, nextCursor });
     }
 
     // Cursor-based pagination for time-ordered feeds (non-explore).
@@ -427,9 +434,7 @@ export class PostsService {
           })
         : null;
 
-    const result: CursorFeedPage = { posts, hasMore, nextCursor };
-    await this.cache.setJson('feed', cacheParts, result, ttlSeconds);
-    return result;
+    return remember<CursorFeedPage>({ posts, hasMore, nextCursor });
   }
 
   async findOne(postId: number, userId?: string) {

@@ -8,6 +8,9 @@ export function isFeedAlgo(v: unknown): v is FeedAlgo {
   return typeof v === 'string' && (FEED_ALGOS as readonly string[]).includes(v);
 }
 
+/** At most this many post ids in `seen`, the option that leaves posts out of a feed (task p10-compose-format). */
+export const SEEN_MAX = 500;
+
 export interface FeedConfig {
   /** The algo of the logged-in For You when the request has none. `null` is today's For You. */
   defaultAlgo: FeedAlgo | null;

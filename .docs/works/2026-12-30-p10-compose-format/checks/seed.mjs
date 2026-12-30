@@ -1,0 +1,10 @@
+import fs from 'node:fs'; import { DIR, login, call } from './lib.mjs';
+const [long, little, admin] = await Promise.all(['long', 'little', 'admin'].map(login)); fs.writeFileSync(`${DIR}/cookies.json`, JSON.stringify({ long, little, admin }));
+const u = await call(long, 'GET', '/api/users/u0000000787'), me = await call(long, 'GET', '/api/auth/me'), o = await call(long, 'GET', '/api/users/u0000000134');
+const conv = await call(long, 'POST', '/api/conversations', { targetUserId: u.id }), conv2 = await call(long, 'POST', '/api/conversations', { targetUserId: o.id });
+for (let i = 1; i <= 70; i++) await call(i % 3 ? long : little, 'POST', `/api/conversations/${conv.id}/messages`, { body: `msg-${i}` });
+await call(long, 'POST', `/api/conversations/${conv2.id}/messages`, { body: 'second conversation' });
+const fd = new FormData(); fd.append('desc', 'A reported post with a text that is long enough to be cut in the table of the admin page'); fd.append('imgType', 'original'); const post = await call(long, 'POST', '/api/posts', fd);
+await call(little, 'POST', `/api/posts/${post.id}/report`, { reason: 'Test report' });
+await call(little, 'POST', `/api/posts/${post.id}/like`);
+fs.writeFileSync(`${DIR}/seed.json`, JSON.stringify({ cid: conv.id, cid2: conv2.id, post: post.id, longId: me.id, littleId: u.id })); console.log(fs.readFileSync(`${DIR}/seed.json`, 'utf8'));
