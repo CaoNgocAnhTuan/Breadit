@@ -5,7 +5,8 @@ import { useScrollLock } from "@/hooks/useScrollLock";
 
 type Props = {
   label: string;
-  onClose: () => void;
+  // `false` keeps the window, which can then ask to close again: before a text is lost, for example.
+  onClose: () => boolean | void;
   children: React.ReactNode;
   className?: string;
 };
@@ -27,11 +28,14 @@ export default function Modal({ label, onClose, children, className = "" }: Prop
   }, []);
 
   // Esc fires "cancel". Chrome also closes a dialog itself when Esc is pressed again and
-  // again, and then only "close" fires. Both ask to close, and onClose runs once.
+  // again, and then only "close" fires. Both ask to close, and onClose runs once, unless it says no.
   const close = () => {
     if (asked.current) return;
     asked.current = true;
-    onClose();
+    if (onClose() !== false) return;
+    asked.current = false;
+    // Chrome has closed it already in the second case above.
+    if (!ref.current!.open) ref.current!.showModal();
   };
 
   return (

@@ -1,21 +1,16 @@
 "use client";
 
-import Share from "@/components/Share";
-import Window from "@/components/Window";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+
+// The Post button of the menu is on every page, and Next loads this route ahead. The editor in the window
+// must not come with it, so the window is loaded when it opens.
+const ComposeWindow = dynamic(() => import("@/components/ComposeWindow"), { ssr: false });
 
 const PostModal = () => {
   const router = useRouter();
-  const close = () => router.back();
 
-  return (
-    <Window title="New post" onClose={close}>
-      {/* Room for the @mention list under the text. */}
-      <div className="min-h-[280px]">
-        <Share onDone={close} />
-      </div>
-    </Window>
-  );
+  return <ComposeWindow onClose={() => router.back()} />;
 };
 
 export default PostModal;

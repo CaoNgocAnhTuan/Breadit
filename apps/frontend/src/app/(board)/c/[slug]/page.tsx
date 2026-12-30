@@ -1,5 +1,5 @@
 import InfiniteFeed from "@/components/InfiniteFeed";
-import Share from "@/components/Share";
+import ComposeBox from "@/components/ComposeBox";
 import CommunityHeader from "./CommunityHeader";
 import PendingPostsBanner from "./PendingPostsBanner";
 import { notFound } from "next/navigation";
@@ -70,7 +70,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
     <div className="">
       <CommunityHeader community={community} tab="feed" />
       {isStaff && <PendingPostsBanner communityId={community.id} />}
-      {community.membership && <Share communityId={community.id} />}
+      {community.membership && <ComposeBox community={{ id: community.id, name: community.name }} />}
       <InfiniteFeed communityId={community.id} initialData={initialPosts} />
     </div>
   );

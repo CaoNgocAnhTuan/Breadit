@@ -70,7 +70,7 @@ const EXTENSIONS = [
 
 // The same look as PostText on the page of a post.
 const CONTENT_CLASS =
-  "post-editor break-words text-read outline-none [&_h1]:text-title [&_h1]:font-bold " +
+  "post-editor min-h-[120px] break-words text-read outline-none [&_h1]:text-title [&_h1]:font-bold " +
   "[&_blockquote]:my-1 [&_blockquote]:border-l-2 [&_blockquote]:border-textGray [&_blockquote]:pl-3 " +
   "[&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5";
 

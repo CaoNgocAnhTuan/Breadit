@@ -9,14 +9,18 @@ export default function Window({
   onClose,
   size = "md",
   action,
+  footer,
   closeOnBackdrop = false,
   children,
 }: {
   title: string;
-  onClose: () => void;
+  // `false` keeps the window (see Modal).
+  onClose: () => boolean | void;
   // md is 600 px wide, and the whole screen under 500 px. sm is 400 px, for Report and Repost.
   size?: "md" | "sm";
   action?: React.ReactNode;
+  // Stays at the bottom while the inside scrolls.
+  footer?: React.ReactNode;
   // Closes on a click beside the box. Off where a stray click would lose a text.
   closeOnBackdrop?: boolean;
   children: React.ReactNode;
@@ -50,6 +54,7 @@ export default function Window({
             {action}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+          {footer && <div className="shrink-0 border-t border-borderGray px-4 py-2">{footer}</div>}
         </div>
       </div>
     </Modal>

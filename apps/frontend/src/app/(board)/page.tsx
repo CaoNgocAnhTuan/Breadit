@@ -1,6 +1,6 @@
 import Feed from "@/components/Feed";
 import PageHeader from "@/components/PageHeader";
-import Share from "@/components/Share";
+import ComposeBox from "@/components/ComposeBox";
 import Search from "@/components/Search";
 import FeedTabs from "@/components/FeedTabs";
 import { feedName } from "@/lib/seenPosts";
@@ -50,7 +50,7 @@ const Homepage = async ({
           />
         </div>
       )}
-      <Share />
+      <ComposeBox />
       <Feed feed={feed} algo={algo} />
     </div>
   );

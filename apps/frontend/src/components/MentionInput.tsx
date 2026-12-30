@@ -13,13 +13,12 @@ type MentionInputProps = {
   placeholder?: string;
   className?: string;
   rows?: number;
-  variant?: "input" | "textarea";
   autoFocus?: boolean;
 };
 
 const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(
-  ({ placeholder, className, rows = 1, variant = "textarea", autoFocus }, ref) => {
-    const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement>(null);
+  ({ placeholder, className, rows = 1, autoFocus }, ref) => {
+    const inputRef = useRef<HTMLTextAreaElement>(null);
     const listRef = useRef<MentionListHandle>(null);
     const [mention, setMention] = useState<{ query: string; startPos: number } | null>(null);
 
@@ -70,24 +69,18 @@ const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(
 
     const handleKeyDown = useCallback((e: React.KeyboardEvent) => listRef.current?.onKeyDown(e), []);
 
-    const sharedProps = {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ref: inputRef as any,
-      placeholder,
-      className: className ?? "w-full bg-transparent outline-none",
-      autoFocus,
-      onInput: handleInput,
-      onKeyDown: handleKeyDown,
-      onClick: handleInput,
-    };
-
     return (
       <div className="relative">
-        {variant === "input" ? (
-          <input type="text" {...sharedProps} />
-        ) : (
-          <textarea rows={rows} {...sharedProps} />
-        )}
+        <textarea
+          ref={inputRef}
+          rows={rows}
+          placeholder={placeholder}
+          className={className ?? "w-full bg-transparent outline-none"}
+          autoFocus={autoFocus}
+          onInput={handleInput}
+          onKeyDown={handleKeyDown}
+          onClick={handleInput}
+        />
         <MentionList ref={listRef} mention={mention} anchor={inputRef} onPick={insertMention} />
       </div>
     );
