@@ -1,0 +1,4 @@
+dataset,split,method,k,coverage
+bluesky2023,validation,BL6,5,0.047328
+bluesky2023,validation,BL6,10,0.080722
+bluesky2023,validation,BL6,20,0.131161

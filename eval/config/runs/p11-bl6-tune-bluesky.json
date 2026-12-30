@@ -1,0 +1,16 @@
+{
+  "datasets": [
+    "bluesky2023"
+  ],
+  "methods": [
+    "BL6"
+  ],
+  "mode": "fast",
+  "params": {
+    "BL6": {
+      "alpha": "grid"
+    }
+  },
+  "pool": "normal",
+  "split": "validation"
+}

@@ -1,0 +1,40 @@
+{
+  "datasets": [
+    "syn2-B0-r1",
+    "syn2-B0-r2",
+    "syn2-B0-r3",
+    "syn2-B0-r4",
+    "syn2-B0-r5",
+    "syn2-S1-r1",
+    "syn2-S1-r2",
+    "syn2-S1-r3",
+    "syn2-S1-r4",
+    "syn2-S1-r5",
+    "syn2-S2-r1",
+    "syn2-S2-r2",
+    "syn2-S2-r3",
+    "syn2-S2-r4",
+    "syn2-S2-r5",
+    "syn2-C1-r1",
+    "syn2-C1-r2",
+    "syn2-C1-r3",
+    "syn2-C1-r4",
+    "syn2-C1-r5",
+    "syn2-C2-r1",
+    "syn2-C2-r2",
+    "syn2-C2-r3",
+    "syn2-C2-r4",
+    "syn2-C2-r5"
+  ],
+  "methods": [
+    "BL6"
+  ],
+  "mode": "fast",
+  "params": {
+    "BL6": {
+      "alpha": "grid"
+    }
+  },
+  "pool": "normal",
+  "split": "validation"
+}

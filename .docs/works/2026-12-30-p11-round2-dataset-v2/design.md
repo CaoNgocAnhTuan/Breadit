@@ -372,3 +372,13 @@ LaTeX macros for round 2 are not made here. They come with Draft 3, when it is c
 - Rule for the text, fixed now: when the interval of `B+boost` − BL0 over all users of `bluesky2023` lies below 0, the report says next to the result of H3, and in the summary, that the plain following feed is better than V2 there.
 - Why BL0 is strong there (validation): 74.2% of the test posts are by a followed author, and the median pool holds only 19 posts of followed authors. The Following tab of Bluesky's beta app was a timeline by time (PopSci review of the beta), so users probably saw these posts first. The data has no record of what was seen, so this is a reading and not a result.
 - With BL0 as the base of the unchanged V2 formula, the best `ws` on validation is 0 and every other weight is lower, in all three groups (`run_output.txt`, Step 13). So the count of followees who liked a post adds nothing to "followed and new" on this data.
+
+### Amendment 3 (after the close, 2026-12-31, agreed by the author)
+
+**Compare the Social Boost with BL6.** The supervisor's feedback asks for it (section 3.2 and the E12 slide), and this design left it out by mistake. BL6 is the engagement score of V1 plus α times the number of followees involved, with no trust weights.
+
+- **Exploratory only.** The test splits of round 2 were already used when this was planned. Nothing of H3 changes.
+- α from the frozen grid, chosen on validation: NDCG@10 over all users, the mean of the five seeds for a world, a tie goes to the smaller value. Chosen: `bluesky2023` 256, B0 8, S1 32, S2 512, C1 16, C2 8. On `bluesky2023` the values from 256 up are equal.
+- Runs: `p11-bl6-tune-bluesky`, `p11-bl6-tune-worlds` (validation), `p11-bl6-test-bluesky`, `p11-bl6-test-worlds` (test). The base and the weights of `B+trust` and `B+boost` are those of the main runs, so their numbers must be the same again.
+- The report also gets what the feedback asks for and it did not have: the percentiles of the engagement and the social score, the number of followees by history group, and the two papers the supervisor named (Hodas and Lerman 2014; Shalizi and Thomas 2011).
+

@@ -1,0 +1,13 @@
+dataset,method,param,value,val_ndcg10,chosen
+bluesky2023,BL6,alpha,0,0.096143,0
+bluesky2023,BL6,alpha,1,0.098464,0
+bluesky2023,BL6,alpha,2,0.100159,0
+bluesky2023,BL6,alpha,4,0.101738,0
+bluesky2023,BL6,alpha,8,0.106542,0
+bluesky2023,BL6,alpha,16,0.115187,0
+bluesky2023,BL6,alpha,32,0.139102,0
+bluesky2023,BL6,alpha,64,0.160035,0
+bluesky2023,BL6,alpha,128,0.168714,0
+bluesky2023,BL6,alpha,256,0.173282,1
+bluesky2023,BL6,alpha,512,0.173282,0
+bluesky2023,BL6,alpha,1024,0.173282,0
