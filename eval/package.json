@@ -16,6 +16,7 @@
     "freeze": "node src/cli/freeze.ts",
     "round2": "node src/cli/round2.ts",
     "report": "node src/cli/report.ts",
+    "report2": "node src/cli/report2.ts",
     "orient": "node --max-old-space-size=4096 src/cli/orient.ts",
     "audit": "node --max-old-space-size=4096 src/cli/audit.ts",
     "results:manifest": "node src/cli/results-manifest.ts",

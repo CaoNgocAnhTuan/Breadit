@@ -1,0 +1,54 @@
+{
+  "files": {
+    "ablations.csv": {
+      "rows": 448,
+      "sha256": "268e227e94160c4a87b10447360ae4351aa5928e879482030d3ba5afbd27c467"
+    },
+    "candidate-recall.csv": {
+      "rows": 234,
+      "sha256": "9209b39f6462101da61ec8329ccc3e0741111f37726cff95c82c51100c46384b"
+    },
+    "final-table.csv": {
+      "rows": 144,
+      "sha256": "ad9c283802952f47eee968b3da0149a78d9625bfa1e7fcd6f4298f595a32d5a0"
+    },
+    "follow-age.csv": {
+      "rows": 180,
+      "sha256": "d5c5ed93c4c0dcd41b9bf6eebb6c8e3eaf92d5020df32e7c5911670d619fc47d"
+    },
+    "gain.csv": {
+      "rows": 224,
+      "sha256": "8b61e0e193a0a8a75abb5b838e4e50ed2368eb3f40bf8fbcbef64d5f894150eb"
+    },
+    "gate.csv": {
+      "rows": 12,
+      "sha256": "97d38de874a68bd23bd5420434027477752e86bb3981239e2d8fceadb25737ef"
+    },
+    "h3.csv": {
+      "rows": 11,
+      "sha256": "b731f88516f9289887566652a8e8821c20206ff52af20db6be1978f78ad51aea"
+    },
+    "signals.csv": {
+      "rows": 44,
+      "sha256": "050b21b790c19500ea83c0588956434b02d3a2baa53a3fd8ae0918ea5ff86f57"
+    }
+  },
+  "node": "v22.23.4",
+  "runId": "p11-report",
+  "schemaVersion": 1,
+  "source": {
+    "inputs": {
+      "p11-test-B0": "bd2b0bd980c1d4b293705d188a5601988700a8dd6d5850cf6b3ff4a56c0ba672",
+      "p11-test-C1": "27554160e81c708a69adc4906e4135c2af7f4fbeda868b0ddd14c24014a1ead3",
+      "p11-test-C2": "fb5bfcc2a620bc16450e1162e888194864ef50e0c17b442c9562008533bc4648",
+      "p11-test-N0": "5d9436e45173aa3fb8eccb0089288556e9e34a7bf9fe737416252455221aa5f7",
+      "p11-test-S1": "d55bc748be2f594a8342964a73bc24019bd6478eda856f4df3af7647e418acc9",
+      "p11-test-S2": "3f1f86a0663f380cf739d0c652bfadc2748382de71b8934f72767c6b210f3424",
+      "p11-test-bluesky": "29b5d58ea8000eda4df57e960b633968beec66b09dde41dbec70b11d7d1508cf",
+      "p11-test-bluesky-f1d": "a27ab674e8c29816308fe5b78f5160fbdeb7353f2a033c53b7ef9ae60bf5696e",
+      "p11-test-bluesky-f1h": "5c9a13042b34213ba39ad7c1705422229d81f4970521bf6352fc62d4abe98e67",
+      "p11-test-digg": "8fdc24c81468b654f33c06ff479c25b587923b2cb87824a44ae2418b8b205647",
+      "p11-test-w2m": "7bb26823cb2cd307e35d77fc5a14209b9200ff8ea0495e7bedb444ebd0b4e3cf"
+    }
+  }
+}

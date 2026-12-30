@@ -764,3 +764,21 @@ $ npm run harness -w @breadit/eval -- p11-test-<name>   (at most three at a time
     H3 bluesky2023: pass  mean_diff 0.251916  p_holm 0.000300  ci_low 0.202143
     H3 syn2-S1: fail  mean_diff 0.002309  p_holm 0.024798  ci_low 0.000504  seeds above 0: 4/5
   V1 methods on the same test split: all 90 rows of BL0, BL2, BL4, BL5 and H of digg2009 and all 90 of syn-W2M-M equal p7-main/summary.csv.
+
+## Step 16, the final table and the figure data
+
+$ npm run report2 -w @breadit/eval
+report2: 8 files from 11 runs
+  ablations.csv: 448 rows
+  candidate-recall.csv: 234 rows
+  final-table.csv: 144 rows
+  follow-age.csv: 180 rows
+  gain.csv: 224 rows
+  gate.csv: 12 rows
+  h3.csv: 11 rows
+  signals.csv: 44 rows
+results: .docs/results/p11-report
+manifest sha256 02c1b85af18d2dc23ef3fa3e97b7bee1fa2e94d6301e5e150e1eca081f374e5c
+time 0.27 s, peak memory 136 MB
+A second run into a temporary folder: same bytes. `report2 --check`: 9 files equal
+Coverage@10 is empty for group 0-4: the harness computes it over all kept users of a run, so no results file has it by group.
