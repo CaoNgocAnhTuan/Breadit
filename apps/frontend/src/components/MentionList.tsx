@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import Avatar from "./Avatar";
-import Popover from "./Popover";
+import Popover, { type Anchor } from "./Popover";
 import { api } from "@/lib/api";
 
 type FollowingUser = {
@@ -17,7 +17,7 @@ export type MentionListHandle = {
   onKeyDown: React.Dispatch<Pick<KeyboardEvent, "key" | "preventDefault">>;
 };
 
-// The list of people to mention, next to the field that has the name in it. It is in the top layer,
+// The list of people to mention, next to the field or line that has the name in it. It is in the top layer,
 // so it does not make the page longer. The field keeps the focus and gives the list its keys.
 export default function MentionList({
   mention,
@@ -27,7 +27,7 @@ export default function MentionList({
 }: {
   // The name being typed after "@", a new object at each input. null when the cursor is not in a name.
   mention: { query: string } | null;
-  anchor: React.RefObject<HTMLElement | null>;
+  anchor: React.RefObject<Anchor | null>;
   // Gets the user name.
   onPick: React.Dispatch<string>;
   ref?: React.Ref<MentionListHandle>;

@@ -35,7 +35,7 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 - [x] 9. **Line breaks (backend).** Write TC8 to TC10 and see TC8 and TC10 fail. Then `normalizeNewlines` in `limits.ts`, used first in `create` and `update` (Design: F1, F4). Commit: `fix(posts): a line break counts as one character`.
 
-- [ ] 10. **The editor.** Install the Tiptap packages of the design with exact versions, and take `timeago.js` out. `PostEditor` with the five formats and the list of names, and `FormatBar` (Design: C; F5, F7, F13). Commit: `feat(frontend): a text editor for posts`.
+- [x] 10. **The editor.** Install the Tiptap packages of the design with exact versions, and take `timeago.js` out. `PostEditor` with the five formats and the list of names, and `FormatBar` (Design: C; F5, F7, F13). Commit: `feat(frontend): a text editor for posts`.
 
 - [ ] 11. **The window.** `Modal` can stay open (F6). `ComposeWindow` from `Share.tsx`, with the buttons for pictures and videos, the counter and the question before a text is lost. `ComposeBox` on Home and on a community page. The two compose pages use the window, and `Share.tsx` goes away (Design: C; F6, F8, F12). Commit: `feat(frontend): a compose window with pictures, videos and text format`.
 

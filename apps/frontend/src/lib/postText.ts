@@ -37,13 +37,14 @@ function parseLine(line: string): Run[] {
   }
 
   // The marks that switch a format. With an odd number of them, the last one has no partner.
-  const switches = (has: (stars: number) => boolean) => {
-    const at = signs.flatMap((sign, i) => (sign.stars && has(sign.stars) ? [i] : []));
+  const switches = (sizes: number[]) => {
+    const at = signs.flatMap((sign, i) => (sizes.includes(sign.stars ?? 0) ? [i] : []));
     if (at.length % 2) at.pop();
     return new Set(at);
   };
-  const bolds = switches((stars) => stars >= 2);
-  const italics = switches((stars) => stars !== 2);
+  // "**" switches bold, "*" italic, and "***" both.
+  const bolds = switches([2, 3]);
+  const italics = switches([1, 3]);
 
   const runs: Run[] = [];
   let bold = false;

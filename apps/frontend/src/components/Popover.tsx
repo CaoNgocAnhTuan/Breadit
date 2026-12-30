@@ -7,10 +7,13 @@ import { flushSync } from "react-dom";
 const GAP = 4;
 const EDGE = 8;
 
+// An element, or anything else that has a place in the window, such as a line of an editor.
+export type Anchor = { getBoundingClientRect(): DOMRect };
+
 type Props = {
   id: string;
   // What it is put next to: below it, or above when there is no room below.
-  anchor: React.RefObject<HTMLElement | null>;
+  anchor: React.RefObject<Anchor | null>;
   // "auto": the button with popoverTarget opens it, and a click outside or Esc closes it (a menu).
   // "manual": `open` shows and hides it, and `onClose` asks to close it (the list of names).
   mode?: "auto" | "manual";

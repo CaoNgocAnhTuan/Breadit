@@ -18,3 +18,12 @@ body {
   /* The font of the computer: no download. */
   font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
+
+/* The editor of a post (PostEditor.tsx). While it is empty, it shows its placeholder. */
+.post-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: theme("colors.textGray");
+}
