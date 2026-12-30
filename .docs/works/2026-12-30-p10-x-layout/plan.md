@@ -1,6 +1,6 @@
 # Plan: Frontend layout after X
 
-Status: approved · 2026-12-30
+Status: done · 2026-12-30
 Design: [design.md](design.md) · Folder: `.docs/works/2026-12-30-p10-x-layout/`
 
 The work has two parts, with a stop after each one. Sonnet writes the code of a part, and then the main session (Opus) checks it in Chrome. **At Stop A the author looks at Home and says "go on" before Part B starts**, because the other pages copy its look.
@@ -47,13 +47,13 @@ All commits go on `test-app` and are never pushed. Approving this plan approves 
 
 - [x] 13. **Clean up.** No old text size, no `text-md` and no `noAvatar` in the board pages and their components. Remove `noAvatar.png` and every file and icon that nothing uses any more. Commit: `refactor(frontend): remove the old sizes and unused files`.
 
-- [ ] **Stop B.** Sonnet reports. Opus does A11 to A23. The author looks at the pictures (A24).
+- [x] **Stop B.** Sonnet reports. Opus does A11 to A23. The author looks at the pictures (A24).
 
 ### Close
 
 - [x] 14. **Docs (Opus).** `docs/System_Architecture.md` §4.1, `scripts/demo/CHECKLIST.md` and `docs/slides/demo-workflow.md` where a name or a place changed, the note on two of the small things in the Frontend Bugs Report §4.7 if this task fixes them, and implementation plan §5 with a row and a change log line. Commit: `docs: p10-x-layout in the architecture and the demo guides`.
 
-- [ ] 15. **Close the task (Opus).** Fill in Result, with the lines of the thesis that this task makes wrong and the new number of tests, for the author to decide. Commit: `docs: close p10-x-layout`.
+- [x] 15. **Close the task (Opus).** Fill in Result, with the lines of the thesis that this task makes wrong and the new number of tests, for the author to decide. Commit: `docs: close p10-x-layout`.
 
 After every step: typecheck, lint (0 errors, not more than 20 warnings), and a look at the changed pages at 375 and 1440 px.
 
@@ -102,7 +102,7 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 - [x] A21 (F10). A8 again on the final code → the same limits.
 - [x] A22. The first open of 20 pages → the median stays under 150 ms (64 ms today).
 - [x] A23. The steps of `scripts/demo/CHECKLIST.md` in two real windows, and one real window dragged from 1440 to 500 px and back → every expected result is right.
-- [ ] A24 (DW15). The pictures of every page before and after, next to X → the author accepts the look.
+- [x] A24 (DW15). The pictures of every page before and after, next to X → the author accepts the look.
 
 ## Result
 
@@ -144,3 +144,5 @@ Everything is done and checked on 2026-12-30, except A24: the author has not loo
 4. The default **cover** of a profile (`noCover.webp`) also looks like a picture from a film. It was not part of this task.
 5. `/communities` has no Join button in its rows. `GET /api/communities` does not say if the user is a member, and the join call is a toggle, so a button could leave a community by mistake. It needs a small backend change.
 6. Not tried: Windows, Safari and Firefox, a touch screen, and pictures on Cloudinary.
+
+**Closed, 2026-12-30.** The author used the app and accepts the look (A24). The wishes after that look became `p10-compose-format`, which has the newer numbers of tests for the thesis.

@@ -309,7 +309,7 @@ Written on 2026-10-28; the Status column was last updated on 2026-11-25. ✅ mea
 | ✅ 11-23 (run again after the feedback) | 28 | `p10-final-checks` | P10 | 27 | every number a macro, every citation verified in super-plan §10, the abstract matches Chapter 6, a local overlap check against the pre-thesis text and the paper extracts, at most 100 pages | 1 | — | — |
 | ✅ 11-25 | 29 | `p10-security-fixes` (only for a shared server) | P10 | — | the P2 bugs of the Bugs Report | 1 | — | S4, S6, B1, R6, B5, R3 |
 | ✅ 12-30 | 29b | `p10-frontend-fixes` | P10 | 22 | the frontend bugs seen at the demo of 2026-12-28: layout, live updates, lists, windows ([Frontend Bugs Report](Frontend%20Bugs%20Report.md)) | — | — | FE-R1 to FE-R15, FE-S1 to FE-S6, FE-F1 to FE-F14, FE-F16, FE-F17 |
-| 🔄 12-30 (waits for the author's look) | 29c | `p10-x-layout` | P10 | 29b | the board pages follow the proportions, the layout and the philosophy of X: columns, menu, posts, headers, windows, picture viewer, Messages; the backend stores the size of a picture | — | — | — |
+| ✅ 12-30 | 29c | `p10-x-layout` | P10 | 29b | the board pages follow the proportions, the layout and the philosophy of X: columns, menu, posts, headers, windows, picture viewer, Messages; the backend stores the size of a picture | — | — | — |
 | ⬜ | 30 | `p10-defense-package` | P10 | 28 | defense slides from the same figures and macros, the defense demo script; then run `npm run thesis:check` again | 1 | — | — |
 | ⬜ | 31 | Freeze | P10 | 30 | `npm run thesis:check` passes, clean clone, `thesis:repro` if the ranking or eval code changed, tag `v3-thesis-final`, fast-forward `main`, push (each needs the author) | 0.5 | — | — |
 
