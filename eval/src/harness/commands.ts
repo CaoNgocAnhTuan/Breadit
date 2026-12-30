@@ -7,6 +7,7 @@ import { sha256Hex } from "../canonical/csv.ts";
 import { allCutTimes } from "../frozen.ts";
 import { compareRows, densityRows, verdictLines, writeCompareRows, writeDensity } from "./compare.ts";
 import { REQUIRED_PARAMS, isPoolMethod, parseRunConfig, resolveParam } from "./config.ts";
+import { pairRows, pairVerdictLines, writePairs } from "./pairs.ts";
 import type { ParamValue, RunConfig, Variant } from "./config.ts";
 import { computeCutTime, countItems, defaultDataDir, prepare, rankAt, runConfig } from "./run.ts";
 import { positiveEvents } from "./index-data.ts";
@@ -102,6 +103,14 @@ export function harnessCommand(argv: string[], env: CommandEnv = {}): string[] {
     }
     verdicts = verdictLines(rows, cfg);
   }
+  // pairs.csv of round 2, with the H3 lines and the N0 gate. Written before the manifest too.
+  let pairVerdicts: { lines: string[]; gateFailed: boolean } = { lines: [], gateFailed: false };
+  if (cfg.pairs !== undefined) {
+    const stats = statOpts();
+    const rows = pairRows(result, cfg, stats);
+    extraFiles["pairs.csv"] = writePairs(outDir, rows);
+    pairVerdicts = pairVerdictLines(rows, stats);
+  }
   const manifest = writeResults(result, {
     runId,
     outDir,
@@ -114,13 +123,14 @@ export function harnessCommand(argv: string[], env: CommandEnv = {}): string[] {
     const all = d.leftOut.find((r) => r.bucket === "all");
     lines.push(`${d.dataset}  T ${d.T}  ${d.split}  users ${all?.nTestUsers ?? 0}  left out ${all?.nLeftOut ?? 0}  per_user rows ${d.perUser.length}`);
   }
-  lines.push(...verdicts.lines);
+  lines.push(...verdicts.lines, ...pairVerdicts.lines);
   lines.push(`results: ${outDir}`);
   if (manifest.external) lines.push(`not committed (over the limit): ${manifest.external.join(", ")} in ${externalDir}`);
   lines.push(`manifest sha256 ${sha256Hex(readFileSync(join(outDir, "manifest.json")))}`);
   // A failed H0 gate stops the task (super-plan section 1). Every file and the manifest are written first, for the bug hunt, and
   // the error stops a script from going on by mistake.
   if (verdicts.gateFailed) throw new Error(["H0 gate failed: the files are written, and no other test result may be used. Look for a bug or a leak.", ...lines].join("\n"));
+  if (pairVerdicts.gateFailed) throw new Error(["N0 gate failed: the files are written, and no other test result may be used. Look for a bug or a leak.", ...lines].join("\n"));
   return lines;
 }
 

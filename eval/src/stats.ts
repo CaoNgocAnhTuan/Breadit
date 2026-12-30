@@ -59,7 +59,7 @@ export function pairedDifferences(method: ReadonlyMap<number, number>, ref: Read
 }
 
 /** numpy's default ("linear") percentile of a sorted array, q in [0, 1]. */
-function quantileSorted(sorted: Float64Array, q: number): number {
+export function quantileSorted(sorted: Float64Array, q: number): number {
   const pos = q * (sorted.length - 1);
   const lo = Math.floor(pos);
   const hi = Math.min(lo + 1, sorted.length - 1);

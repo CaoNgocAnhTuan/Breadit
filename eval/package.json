@@ -14,6 +14,7 @@
     "check": "node --max-old-space-size=4096 src/cli/check.ts",
     "harness": "node --max-old-space-size=4096 src/cli/harness.ts",
     "freeze": "node src/cli/freeze.ts",
+    "round2": "node src/cli/round2.ts",
     "report": "node src/cli/report.ts",
     "orient": "node --max-old-space-size=4096 src/cli/orient.ts",
     "audit": "node --max-old-space-size=4096 src/cli/audit.ts",
