@@ -87,7 +87,7 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 - [x] A9 (DW24, F26, F27). Scroll 25 posts in each of the five feeds and in Communities, let a followee post, then click the tab again → top of the page, the new post is there, none of the posts from the screen, the rest in the old order. Five fast clicks → one request.
 - [x] A10 (DW25, F31 to F33). Another tab and back → the same list. Reload → unseen posts, and no old post shows for a moment. A new browser tab, and a new sign-in → the full list in the order of `npm run demo:users`.
 - [x] A11 (DW26, F32). User 717, For you → the line and the seen posts under it, no post twice, never an empty page.
-- [ ] A12 (F21). React error 418: 600 loads with six tabs → not more than 8. 40 loads with one new browser → 0.
+- [x] A12 (F21). React error 418: 600 loads with six tabs → not more than 8. 40 loads with one new browser → 0.
 - [x] A13 (DW14, DW27). All Chrome checks of `p10-x-layout`, the steps of `verify.sh`, and the parity test → all pass. A check that changed because of the design is named in Result.
 
 **After part 2**
@@ -107,9 +107,9 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 
 ## Result
 
-**Stop A, 2026-12-30.** Part 1 is built (`9a2cf5f` to `58c3b14`) and checked by Opus. A1 to A11 and A13 pass. A12 passes in part, so it is not ticked.
+**Stop A, 2026-12-30.** Part 1 is built (`9a2cf5f` to `58c3b14`) and checked by Opus. A1 to A11 and A13 pass. A12 passes in part, and the author accepted it as it is.
 
 - **Tests:** 245 unit, 225 IT, 85 ranking, 102 parity, 22 demo, and the eval checks pass. Lint has 0 errors and 18 warnings.
-- **A12:** 4 errors in 600 loads with six tabs (the limit is 8). With one new browser it is 2 in 100 loads, and the plan asks for 0 in 40. The build before this task gave 0 in 60 in the same way, so the two are too close to say that it got worse. React starts before the whole HTML is there, and the error names the left or the right bar. The page was right after each error. The author decides on this limit.
+- **A12:** 4 errors in 600 loads with six tabs (the limit is 8). With one new browser it is 2 in 100 loads, and the plan asks for 0 in 40. The build before this task gave 0 in 60 in the same way, so the two are too close to say that it got worse. React starts before the whole HTML is there, and the error names the left or the right bar. The page was right after each error. **Decision of the author, 2026-12-30:** this level is accepted. A24 measures it again after part 2, and a clear rise goes back to the author.
 - **A13:** five old scripts were changed because the design changed: `shell`, `b-layout` and `x-a` (five tabs, and the row scrolls when it is narrow), `a-state` (a reload hides seen posts), `x-b` (the list of communities is on the second tab, and there are more posts in the test data). `a-live` failed only while a second browser used the same user.
 - **Speed:** the first open of 20 pages has a median of 60 ms and a maximum of 134 ms.
