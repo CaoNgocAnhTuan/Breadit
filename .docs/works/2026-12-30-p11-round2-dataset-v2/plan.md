@@ -1,6 +1,6 @@
 # Plan: Round 2 of the experiment, with dataset v2
 
-Status: approved · 2026-12-30
+Status: done · 2026-12-31
 Design: [design.md](design.md) · Folder: `.docs/works/2026-12-30-p11-round2-dataset-v2/`
 
 ## How to read this plan
@@ -48,7 +48,7 @@ Design: [design.md](design.md) · Folder: `.docs/works/2026-12-30-p11-round2-dat
 - [x] 17. (S) **Repro.** TC17 first. The round-2 steps and the check of the Bluesky files in `thesis-repro.mjs`. Then write the merged manifest again. Commit: `feat(eval): round 2 in thesis:repro`
 - [x] 18. (C) **The report for the supervisor**, second half: the formula and its reason, the diagram of the code, the experiment plan, the final table, the answers to Why, How and When, the limits. Build the PDF and look at every page. Every number is checked against its CSV file. Commit: `docs: round-2 report for the supervisor`
 - [x] 19. (C) **Project docs.** `System_Architecture.md`, Guidance Manual 03, 04, 05 and 11 (en, then vi), `datasets.md`, `CLAUDE.md`, the P11 status in super-plan and implementation-plan. Commit: `docs: round 2 in the architecture and the guides`
-- [ ] 20. (C) **Close.** `verify.sh`, the parity test, `results:manifest`, the Acceptance list and Result. Commit: `docs: close p11-round2-dataset-v2`
+- [x] 20. (C) **Close.** `verify.sh`, the parity test, `results:manifest`, the Acceptance list and Result. Commit: `docs: close p11-round2-dataset-v2`
 
 If time runs short, the cut order is the one of the Spec, and only the author cuts.
 
@@ -81,16 +81,40 @@ Ranking tests are `packages/ranking/src/*.spec.ts`, eval tests are `eval/src/**/
 
 Claude does these.
 
-- [ ] A1 (DW1). `results:manifest` right after Step 8, before any new result is listed → no difference in a P7 folder or a v1 dataset. After Step 17 → "equal".
-- [ ] A2 (DW2). E9 → candidate recall equals `leftout.csv` of `p7-main` (Digg 64,573 of 68,120, W2M 541 of 590). Five users picked by hand have the same reach when counted straight from the CSV files.
-- [ ] A3 (DW3, DW4, DW5, DW11). All ranking and eval tests, `verify.sh` and the parity test → pass.
-- [ ] A4 (DW6). The check output of the 30 datasets → pass, with the size of each group read by Claude.
-- [ ] A5 (DW7). The counts of the Bluesky adapter against the table in the Spec → equal, or each difference is explained in Result. A search for post text and `did:` in every new committed file → nothing.
-- [ ] A6 (DW8). `git log` → lock 1 is older than the first base result, and lock 2 is older than the first test result.
-- [ ] A7 (DW9). The two runs of each test config → the same manifests. Every test config has `testApprovedBy`.
-- [ ] A8 (DW10). The final table → complete. One row for Bluesky and one for S1 computed again with a separate script from `per_user.csv` → the same to 6 decimals.
-- [ ] A9 (DW12). The step list of `thesis:repro` → complete. The full run is not done here: it is long, and it is offered to the author.
-- [ ] A10 (DW13). The report → answers Why, How and When, each number traces to a file, V2 on Digg and `syn-W2M-M` is called exploratory, the failed H1 and H2 are stated, and no sentence says that influence was proved.
+- [x] A1 (DW1). `results:manifest` right after Step 8, before any new result is listed → no difference in a P7 folder or a v1 dataset. After Step 17 → "equal".
+- [x] A2 (DW2). E9 → candidate recall equals `leftout.csv` of `p7-main` (Digg 64,573 of 68,120, W2M 541 of 590). Five users picked by hand have the same reach when counted straight from the CSV files.
+- [x] A3 (DW3, DW4, DW5, DW11). All ranking and eval tests, `verify.sh` and the parity test → pass.
+- [x] A4 (DW6). The check output of the 30 datasets → pass, with the size of each group read by Claude.
+- [x] A5 (DW7). The counts of the Bluesky adapter against the table in the Spec → equal, or each difference is explained in Result. A search for post text and `did:` in every new committed file → nothing.
+- [x] A6 (DW8). `git log` → lock 1 is older than the first base result, and lock 2 is older than the first test result.
+- [x] A7 (DW9). The two runs of each test config → the same manifests. Every test config has `testApprovedBy`.
+- [x] A8 (DW10). The final table → complete. One row for Bluesky and one for S1 computed again with a separate script from `per_user.csv` → the same to 6 decimals.
+- [x] A9 (DW12). The step list of `thesis:repro` → complete. The full run is not done here: it is long, and it is offered to the author.
+- [x] A10 (DW13). The report → answers Why, How and When, each number traces to a file, V2 on Digg and `syn-W2M-M` is called exploratory, the failed H1 and H2 are stated, and no sentence says that influence was proved.
 
 ## Result
 
+Done on 2026-12-31. All 20 steps and 11b are done, and nothing is pushed.
+
+**H3.** It passes on `bluesky2023`: group 0–4 goes from 0.1384 to 0.3903, +0.2519 [0.2021, 0.3029], Holm p 0.0003. It fails on S1: +0.0023 [0.0005, 0.0042], Holm p 0.0248, but seed 1 is below 0 (−0.0003), and the locked rule needs all five seeds above 0. The N0 gate passes.
+
+**What must be said next to it.** On `bluesky2023` the plain following feed (BL0) is better than `B+boost` over all users: 0.4377 against 0.2420, −0.1957 [−0.2191, −0.1727]. `B+boost` makes group 20+ worse than its base (−0.0858). The gain comes from following the author; the part with the engaged followees hurts there. With follows of at least 1 day, the gain over all users is no longer clear (+0.0130 [−0.0092, 0.0354]). On `digg2009` the chosen social weight is 0.
+
+**Delivered.** Hybrid V2 and Time-decay in `packages/ranking` (offline only, the live feed is unchanged), synthetic v2 (30 datasets), `bluesky2023`, the commands `gen2`, `adapt:bluesky`, `audit`, `round2` and `report2`, the results in `.docs/results/p11-*`, round 2 in `thesis:repro`, and the report for the supervisor `docs/Round-2/round2-report.pdf` (9 pages).
+
+**Checks.** `verify.sh`: all nine checks pass (ranking 116, backend unit 246, integration 230, eval 524 tests). Parity test: 102 of 102. `results:manifest`: equal, 603 files in 48 folders and 40 datasets, and no file of round 1 changed. The two runs of the 11 test configs are equal. For A8, all ranks of the base, `B+boost` and BL0 on Bluesky and S1 (41,307) were computed again from the dataset files by a separate Python script: none is different. For A2, all users were counted again and not only five. The one hit of the `did:` search is an invented id in `bluesky.test.ts`.
+
+**Commits.** `5ccf2cc` to `7ddfebf`, and the closing commit. Lock 1 (`88bba16`) is older than the first base result (`7c2a82a`), and lock 2 (`03d7e61`) is older than the first test result (`dddbe61`).
+
+**Different from the plan.**
+- Two amendments, both agreed by the author: the follow-age check (Stop A), and BL0 as a reference (Stop B).
+- Coverage@10 is given for all users only, not for group 0–4 as DW10 asks. The harness counts it over all kept users.
+- The check of the top user (`eval/src/checks/v2.ts`) was corrected at lock 1, before any V2 score existed: the rule did not fit the generator's own parameter.
+- One comparison was made after the test was seen: the author part alone against BL0 (+0.0128 over all users, all of it from users with no followee post in the pool). The report calls it an idea for later.
+
+**Docs updated.** super-plan 0.43, implementation-plan 1.35, `datasets.md` §10, `System_Architecture.md`, Guidance Manual 03, 04, 05 and 11 (en, vi), `CLAUDE.md`.
+
+**Open.**
+- `thesis:repro` with round 2 was not run as a whole (64 steps, about 5 hours by our estimate).
+- T6 (duplicate likes and follows) with its load test is a separate `/bugfix T6`.
+- The text of Draft 3 waits for the supervisor.

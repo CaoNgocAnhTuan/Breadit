@@ -1,6 +1,6 @@
 # Implementation blueprint
 
-Version 1.33 · 2026-12-30 · Status: approved 2026-10-28
+Version 1.35 · 2026-12-31 · Status: approved 2026-10-28
 Super-plan: [super-plan.md](super-plan.md) · Task: `.docs/works/2026-10-28-p2-implementation-blueprint/`
 
 How the pieces of P3 to P10 fit together in the code. A thing is here only if two or more tasks share it. Detail that one task owns stays in that task's `design.md`. Frozen values live in super-plan §7. This file points to them as "§7, <row name>" and does not copy them.
