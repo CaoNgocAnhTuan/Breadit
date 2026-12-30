@@ -56,7 +56,7 @@ function communitySet(uf: UserFeatures): ReadonlySet<number> {
  * trust(f) = (nByAuthor[f] + m / |F_u|) / (nTotal + m).
  * With |F_u| = 0 the prior part is 0. With nTotal + m = 0 (m = 0 and no history) the term is 0, not 0/0.
  */
-function trust(uf: UserFeatures, f: UserId, m: number): number {
+export function trust(uf: UserFeatures, f: UserId, m: number): number {
   const denom = uf.nTotal + m;
   if (denom === 0) return 0;
   const prior = uf.followees.length === 0 ? 0 : m / uf.followees.length;
@@ -80,7 +80,7 @@ function communityTerm(uf: UserFeatures, c: number | null, m: number): number {
  * The sum runs in engagedBy order, which is sorted (super-plan section 2). `author` and `engagers`
  * switch the two parts on and off for the H-noauthor and H-noengager ablations.
  */
-function socialTerm(uf: UserFeatures, post: Post, pf: PostFeatures, m: number, author: boolean, engagers: boolean): number {
+export function socialTerm(uf: UserFeatures, post: Post, pf: PostFeatures, m: number, author: boolean, engagers: boolean): number {
   const followees = followeeSet(uf);
   let sum = 0;
   if (author && followees.has(post.authorId)) sum += trust(uf, post.authorId, m);

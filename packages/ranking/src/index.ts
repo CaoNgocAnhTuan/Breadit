@@ -19,4 +19,4 @@ export { postFeaturesAsOf, userFeaturesAsOf } from './features';
 export { buildPool } from './pool';
 export { computeExploreScoreFixed } from './explore';
 export { rankPool } from './rank';
-export { scorer } from './scorers';
+export { scorer, socialTerm, trust } from './scorers';

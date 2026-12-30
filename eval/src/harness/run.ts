@@ -132,7 +132,8 @@ export function computeCutTime(events: readonly Event[]): number {
   return cutTime(events, String(loadFrozen().cutQuantile));
 }
 
-function resolveT(prep: Prepared, opts: DatasetRunOptions): number {
+/** T of a run: held as given, or computed from the data and checked against the recorded value. */
+export function resolveT(prep: Prepared, opts: DatasetRunOptions): number {
   if (opts.holdT !== undefined) return opts.holdT;
   if (opts.expectedT === undefined) {
     throw new Error(`no recorded T for dataset ${prep.datasetId}: pass expectedT (cutTimes of frozen-v1.json), or record it with --record-t first`);
@@ -191,20 +192,29 @@ export interface ScoredItem {
   ranked: Map<string, PostId[]>;
 }
 
+export interface ItemFeatures {
+  uf: UserFeatures;
+  /** The PostFeatures of any post of the dataset at the item's asOf: the pool posts and, for the audit, the test post. */
+  of: (post: Post) => PostFeatures;
+}
+
+/** The as-of features of one user's item, by the fast or the reference path of the prepared dataset. */
+export function itemFeatures(prep: Prepared, pi: PreparedAt): ItemFeatures {
+  if (prep.mode === "fast") {
+    const uf = userFeaturesAsOf(pi.userId, pi.asOf, userFeatureData(prep.idx, pi.user));
+    const engaged = followeeEngagement(prep.idx, uf.followees, pi.asOf);
+    return { uf, of: (post) => fastPostFeatures(post, pi.asOf, engaged, prep.idx) };
+  }
+  const ref = prep.ref as RefData;
+  const uf = userFeaturesAsOf(pi.userId, pi.asOf, ref.data);
+  return { uf, of: (post) => referencePostFeatures(post, pi.asOf, ref.positives) };
+}
+
 /** Scores the pool of one item with each variant and ranks it with `rankPool` of the package. */
 export function scoreItem(prep: Prepared, pi: PreparedAt, variants: readonly Variant[], tieBreak: TieBreak = "id-desc"): ScoredItem {
-  const idx = prep.idx;
-  let uf: UserFeatures;
+  const { uf, of } = itemFeatures(prep, pi);
   const feats = new Map<PostId, PostFeatures>();
-  if (prep.mode === "fast") {
-    uf = userFeaturesAsOf(pi.userId, pi.asOf, userFeatureData(idx, pi.user));
-    const engaged = followeeEngagement(idx, uf.followees, pi.asOf);
-    for (const post of pi.pool) feats.set(post.id, fastPostFeatures(post, pi.asOf, engaged, idx));
-  } else {
-    const ref = prep.ref as RefData;
-    uf = userFeaturesAsOf(pi.userId, pi.asOf, ref.data);
-    for (const post of pi.pool) feats.set(post.id, referencePostFeatures(post, pi.asOf, ref.positives));
-  }
+  for (const post of pi.pool) feats.set(post.id, of(post));
   const ranked = new Map<string, PostId[]>();
   for (const v of variants) {
     const score = scorer(v.method);
