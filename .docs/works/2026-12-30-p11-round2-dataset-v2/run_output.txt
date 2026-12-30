@@ -7,3 +7,29 @@ Times and memory are Class R: they are never compared.
 - results:manifest: equal, 167 files in 17 folders and 9 datasets
 - ranking tests: 85 passed
 - eval: typecheck ok, 444 tests passed
+
+## Step 2, E9 audit (test split, V1 features only; code of commit a75b798)
+
+$ node --max-old-space-size=4096 eval/src/cli/audit.ts syn-W2M-M --split test
+syn-W2M-M  split test  T 21412417  weights alpha 1024 beta 1024 gravity 0.6
+dataset,split,group_by,group,n_users,n_kept,candidate_recall,share_with_followee,test_author,test_engager,test_both,test_any,kept_test_any,pool_posts,pool_author,pool_engager,pool_both,pool_any
+syn-W2M-M,test,history,0-4,190,174,0.915789,0.494737,0.047368,0.068421,0.000000,0.115789,0.103448,347900,0.009836,0.007304,0.000175,0.016965
+syn-W2M-M,test,history,all,590,541,0.916949,0.493220,0.042373,0.045763,0.005085,0.083051,0.073937,1081837,0.010399,0.006182,0.000343,0.016238
+syn-W2M-M,test,followees,0-4,300,281,0.936667,0.003333,0.000000,0.000000,0.000000,0.000000,0.000000,561923,0.000000,0.000005,0.000000,0.000005
+syn-W2M-M,test,followees,all,590,541,0.916949,0.493220,0.042373,0.045763,0.005085,0.083051,0.073937,1081837,0.010399,0.006182,0.000343,0.016238
+manifest sha256 914ceb74bdf15936c8f65432a9a56b12be91a5021c426012bd7922ad456ba5c9
+time 1.65 s, peak memory 305 MB
+second run (--out a temporary folder): same bytes, time 1.65 s, peak memory 306 MB
+
+$ node --max-old-space-size=4096 eval/src/cli/audit.ts digg2009 --split test
+digg2009  split test  T 1246068297  weights alpha 1024 beta 0 gravity 1.5
+dataset,split,group_by,group,n_users,n_kept,candidate_recall,share_with_followee,test_author,test_engager,test_both,test_any,kept_test_any,pool_posts,pool_author,pool_engager,pool_both,pool_any
+digg2009,test,history,0-4,22028,20644,0.937171,0.452878,0.007263,0.060786,0.005266,0.062784,0.061761,16217651,0.003355,0.035978,0.003087,0.036246
+digg2009,test,history,all,68120,64573,0.947930,0.568100,0.014563,0.096183,0.012728,0.098018,0.096139,48913059,0.006905,0.066501,0.006496,0.066910
+digg2009,test,followees,0-4,50734,48116,0.948398,0.420093,0.000670,0.018883,0.000079,0.019474,0.018996,36678039,0.000106,0.006202,0.000010,0.006298
+digg2009,test,followees,all,68120,64573,0.947930,0.568100,0.014563,0.096183,0.012728,0.098018,0.096139,48913059,0.006905,0.066501,0.006496,0.066910
+manifest sha256 721ea38cc866f42a5a84ad19d5d28b4c5dbd15dfe5cfb4a026c85b78cfce7b56
+time 97.26 s, peak memory 1736 MB
+second run (--out a temporary folder): same bytes, time 105.17 s, peak memory 1561 MB
+
+Candidate recall equals leftout.csv of p7-main: Digg 64,573 of 68,120, syn-W2M-M 541 of 590 (also in each history group).

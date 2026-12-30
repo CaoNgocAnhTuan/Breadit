@@ -1,0 +1,34 @@
+{
+  "files": {
+    "checks.csv": {
+      "rows": 121,
+      "sha256": "5597c909a2c4996f83ceeaebf90cb535a404e966c6e3175ca6763c80f57fd7ee"
+    },
+    "dist.csv": {
+      "rows": 240,
+      "sha256": "ba5111fd812906ca1c395a039d1ae101f45115828a0cb1fa7391e4f8390493fc"
+    },
+    "foryou.csv": {
+      "rows": 12,
+      "sha256": "f34f94258c61b82958271f0e5d5f38552acdfe781a391b728a43714b7f313ab6"
+    },
+    "rank_shift.csv": {
+      "rows": 36,
+      "sha256": "a0788b76db5dc022cd239d5a6231c4243c658de1c63b63ea8b1802e048599593"
+    },
+    "reach.csv": {
+      "rows": 12,
+      "sha256": "274fd7ac444bda5e820abd614badadecdc549005bc56e6ca122d27280e445657"
+    }
+  },
+  "masterSeed": 20261014,
+  "node": "v22.23.4",
+  "runId": "p11-e9-digg",
+  "schemaVersion": 1,
+  "source": {
+    "configSha256": "d90c8735db9c3e501852477d27d672ef458c3444ea4c8c680e6b2540c90f88bc",
+    "datasets": {
+      "digg2009": "923e45e17c40b7fa3ae7356153d7f8813c93fbf24c2ee75e63ed36f89bcc4a85"
+    }
+  }
+}

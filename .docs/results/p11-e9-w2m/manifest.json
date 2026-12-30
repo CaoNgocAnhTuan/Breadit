@@ -1,0 +1,34 @@
+{
+  "files": {
+    "checks.csv": {
+      "rows": 121,
+      "sha256": "7e33114e54cc9e32d2849a7bdc7cfbf581bff3b6633e634dbd64c5bc0615df51"
+    },
+    "dist.csv": {
+      "rows": 240,
+      "sha256": "6e4d40d73200924d65a5044b8be1008dfde526e2673a9451e83428f5565a694f"
+    },
+    "foryou.csv": {
+      "rows": 12,
+      "sha256": "04a4e205014b1481714d6ac058c6bf6e35018ec75a44223725f2fa06c7430f5a"
+    },
+    "rank_shift.csv": {
+      "rows": 36,
+      "sha256": "dd122b88bc9f7da754b1c119f6ec2a74df9aa995618cfae8ae47596e957b208b"
+    },
+    "reach.csv": {
+      "rows": 12,
+      "sha256": "cbc89c7400cf832b6c5d3bb8e3ca200dd332d5d5d3474041ab4ebb8c0eb819d2"
+    }
+  },
+  "masterSeed": 20261014,
+  "node": "v22.23.4",
+  "runId": "p11-e9-w2m",
+  "schemaVersion": 1,
+  "source": {
+    "configSha256": "d90c8735db9c3e501852477d27d672ef458c3444ea4c8c680e6b2540c90f88bc",
+    "datasets": {
+      "syn-W2M-M": "a144074779cbd1187c825a8c872c9d9e196a90da5061067d8488ae63224962ed"
+    }
+  }
+}

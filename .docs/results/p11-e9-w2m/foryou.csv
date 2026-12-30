@@ -1,0 +1,13 @@
+dataset,split,group_by,group,n_users,followee_author,followee_author_share,in_for_you,for_you_recall
+syn-W2M-M,test,history,0,64,2,0.031250,2,0.031250
+syn-W2M-M,test,history,1-4,126,7,0.055556,6,0.047619
+syn-W2M-M,test,history,0-4,190,9,0.047368,8,0.042105
+syn-W2M-M,test,history,5-19,192,7,0.036458,7,0.036458
+syn-W2M-M,test,history,20+,208,9,0.043269,9,0.043269
+syn-W2M-M,test,history,all,590,25,0.042373,24,0.040678
+syn-W2M-M,test,followees,0,299,0,0.000000,0,0.000000
+syn-W2M-M,test,followees,1-4,1,0,0.000000,0,0.000000
+syn-W2M-M,test,followees,0-4,300,0,0.000000,0,0.000000
+syn-W2M-M,test,followees,5-19,181,10,0.055249,9,0.049724
+syn-W2M-M,test,followees,20+,109,15,0.137615,15,0.137615
+syn-W2M-M,test,followees,all,590,25,0.042373,24,0.040678

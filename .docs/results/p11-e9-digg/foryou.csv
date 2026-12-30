@@ -1,0 +1,13 @@
+dataset,split,group_by,group,n_users,followee_author,followee_author_share,in_for_you,for_you_recall
+digg2009,test,history,0,7141,48,0.006722,48,0.006722
+digg2009,test,history,1-4,14887,112,0.007523,112,0.007523
+digg2009,test,history,0-4,22028,160,0.007263,160,0.007263
+digg2009,test,history,5-19,21818,185,0.008479,185,0.008479
+digg2009,test,history,20+,24274,647,0.026654,647,0.026654
+digg2009,test,history,all,68120,992,0.014563,992,0.014563
+digg2009,test,followees,0,29421,0,0.000000,0,0.000000
+digg2009,test,followees,1-4,21313,34,0.001595,34,0.001595
+digg2009,test,followees,0-4,50734,34,0.000670,34,0.000670
+digg2009,test,followees,5-19,11103,71,0.006395,71,0.006395
+digg2009,test,followees,20+,6283,887,0.141175,887,0.141175
+digg2009,test,followees,all,68120,992,0.014563,992,0.014563
