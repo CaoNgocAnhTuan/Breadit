@@ -34,12 +34,14 @@ const InfiniteFeed = ({
   communityId,
   algo,
   initialData,
+  empty,
 }: {
   userProfileId?: string;
   feed?: string;
   communityId?: number;
   algo?: string;
   initialData?: PostPage;
+  empty?: React.ReactNode;
 }) => {
   const { data, error, hasNextPage, fetchNextPage, isFetching, isFetchNextPageError } = useInfiniteQuery<
     PostPage,
@@ -71,7 +73,13 @@ const InfiniteFeed = ({
       isLoading={isFetching}
       isError={isFetchNextPageError}
       onLoadMore={() => fetchNextPage()}
-      end={<p className="p-4 text-center text-body text-textGray">All posts loaded!</p>}
+      end={
+        allPosts.length === 0 && empty ? (
+          empty
+        ) : (
+          <p className="p-4 text-center text-body text-textGray">All posts loaded!</p>
+        )
+      }
     >
       {allPosts.map((post: PostWithDetails) => (
         <Post key={post.id} post={post} inCommunity={!!communityId} />

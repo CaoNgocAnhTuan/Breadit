@@ -5,10 +5,13 @@ const Feed = async ({
   userProfileId,
   feed,
   algo,
+  empty,
 }: {
   userProfileId?: string;
   feed?: string;
   algo?: string;
+  // Shown in place of the end line when the feed has no post.
+  empty?: React.ReactNode;
 }) => {
   const params = new URLSearchParams({ cursor: "1" });
   if (userProfileId) params.set("user", userProfileId);
@@ -24,6 +27,7 @@ const Feed = async ({
       feed={feed}
       algo={algo}
       initialData={initialData}
+      empty={empty}
     />
   );
 };
