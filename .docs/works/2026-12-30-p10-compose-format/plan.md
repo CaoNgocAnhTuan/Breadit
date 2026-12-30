@@ -39,7 +39,7 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 - [x] 11. **The window.** `Modal` can stay open (F6). `ComposeWindow` from `Share.tsx`, with the buttons for pictures and videos, the counter and the question before a text is lost. `ComposeBox` on Home and on a community page. The two compose pages use the window, and `Share.tsx` goes away (Design: C; F6, F8, F12). Commit: `feat(frontend): a compose window with pictures, videos and text format`.
 
-- [ ] 12. **Edit post.** `EditPostModal` with the same editor, loaded on the first click (Design: Code files). Commit: `feat(frontend): Edit post keeps and changes the text format`.
+- [x] 12. **Edit post.** `EditPostModal` with the same editor, loaded on the first click (Design: Code files). Commit: `feat(frontend): Edit post keeps and changes the text format`.
 
 - [ ] **Stop B.** Sonnet reports. Opus does A14 to A24. The author types with Telex and looks at the window (A25).
 

@@ -1,17 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import type { Editor } from "@tiptap/core";
+import FormatBar from "./FormatBar";
 import Image from "./Image";
+import PostEditor from "./PostEditor";
 import Video from "./Video";
 import Window from "./Window";
 import type { PostWithDetails } from "./Post";
 import { apiMultipartWithMethod } from "@/lib/api";
 import { POST_LIST_KEYS, updatePostInCaches } from "@/lib/postCache";
+import { POST_MAX, formatPost, parsePost } from "@/lib/postText";
 import { buttonClass } from "@/lib/ui";
 
 type Media = { id: number; url: string; type: string };
+
+// The window "Edit post". PostInfo loads it at the first click, because it brings the editor.
 
 export default function EditPostModal({
   postId,
@@ -26,15 +32,19 @@ export default function EditPostModal({
 }) {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const [desc, setDesc] = useState(initialDesc ?? "");
+  // What the editor gives for the stored text before a change. It can differ from it: a typed "*" gets "\".
+  const [first] = useState(() => formatPost(parsePost(initialDesc ?? "")));
+  const [text, setText] = useState(first);
+  const [editor, setEditor] = useState<Editor | null>(null);
   const [existingMedia, setExistingMedia] = useState<Media[]>(initialMedia);
   const [removedMediaIds, setRemovedMediaIds] = useState<number[]>([]);
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [newPreviews, setNewPreviews] = useState<string[]>([]);
 
-  const canSave = useMemo(() => {
-    return desc.trim().length > 0 || existingMedia.length > 0 || newFiles.length > 0;
-  }, [desc, existingMedia.length, newFiles.length]);
+  // Without a change the stored text is sent back as it is.
+  const desc = text === first ? (initialDesc ?? "") : text;
+  const left = POST_MAX - [...desc].length;
+  const canSave = left >= 0 && (text !== "" || existingMedia.length > 0 || newFiles.length > 0);
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -68,6 +78,10 @@ export default function EditPostModal({
     },
   });
 
+  const save = () => {
+    if (canSave && !mutation.isPending) mutation.mutate();
+  };
+
   const removeExisting = (id: number) => {
     setRemovedMediaIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setExistingMedia((prev) => prev.filter((m) => m.id !== id));
@@ -93,7 +107,7 @@ export default function EditPostModal({
       action={
         <button
           type="button"
-          onClick={() => mutation.mutate()}
+          onClick={save}
           disabled={mutation.isPending || !canSave}
           className={buttonClass("white", 32)}
         >
@@ -102,12 +116,23 @@ export default function EditPostModal({
       }
     >
       <div className="space-y-4 px-4 pb-4">
-        <textarea
-          value={desc}
-          onChange={(e) => setDesc(e.target.value)}
-          rows={4}
-          className="w-full resize-none rounded border border-borderGray bg-transparent p-2 text-read outline-none focus:border-iconBlue"
-        />
+        <div>
+          <div className="rounded border border-borderGray p-2 focus-within:border-iconBlue">
+            <PostEditor
+              initialText={initialDesc ?? ""}
+              onChange={setText}
+              onSend={save}
+              onEditor={setEditor}
+            />
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <FormatBar editor={editor} />
+            <span className={`text-meta tabular-nums ${left < 0 ? "text-red-400" : "text-textGray"}`}>
+              {left}
+              <span className="sr-only"> characters left</span>
+            </span>
+          </div>
+        </div>
 
         {existingMedia.length > 0 && (
           <div>

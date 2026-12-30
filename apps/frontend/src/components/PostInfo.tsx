@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
@@ -8,10 +9,12 @@ import { POST_LIST_KEYS, removePostFromCaches } from "@/lib/postCache";
 import { useSession } from "@/providers/SessionProvider";
 import Image from "./Image";
 import Menu, { type MenuItem } from "./Menu";
-import EditPostModal from "./EditPostModal";
 import Window from "./Window";
 import Field from "./Field";
 import { buttonClass } from "@/lib/ui";
+
+// Loaded at the first click: the editor in it is not part of the feed.
+const EditPostModal = dynamic(() => import("./EditPostModal"), { ssr: false });
 
 const PostInfo = ({
   postId,
