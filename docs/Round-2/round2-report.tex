@@ -17,7 +17,7 @@
 \renewcommand{\arraystretch}{1.15}
 \title{Breadit: báo cáo vòng 2\\[2pt]\large Vì sao Hybrid V1 chưa hiệu quả, và baseline nào đủ mạnh}
 \author{Cao Ngọc Anh Tuấn}
-\date{Bản sau E9 và E10}
+\date{Bản trước khi mở tập test, 31/12/2026}
 \begin{document}
 \maketitle
 
@@ -25,7 +25,8 @@
 \begin{itemize}
 \item \textbf{Vì sao V1 chưa hiệu quả trên Digg:} (1) Engagement gần như bỏ qua tuổi bài; (2) chỉ 9,8\% bài mục tiêu có tín hiệu xã hội; (3) phần social của V1 cộng quá ít so với khoảng cách engagement giữa bài mục tiêu và top 10.
 \item \textbf{Baseline mạnh:} chỉ cần đổi cách tính tuổi bài, NDCG@10 trên validation của Digg tăng từ 0,093 lên 0,249.
-\item \textbf{Dữ liệu thật mới:} Bluesky dùng được. Trên validation của Bluesky, bài mục tiêu có tín hiệu xã hội nhiều hơn hẳn, và ngay cả V1 cũng vượt các baseline theo thời gian. Kết quả này chưa được kiểm chứng trên tập test.
+\item \textbf{Dữ liệu thật mới:} Bluesky dùng được. Trên validation của Bluesky, bài mục tiêu có tín hiệu xã hội nhiều hơn hẳn, và V2 vượt baseline mạnh ở nhóm 0--4 (0,422 so với 0,156). Nhưng feed follow đơn giản, mới nhất trước, còn cao hơn V2 (0,487).
+\item \textbf{Trên Digg, V2 không thêm được gì:} trọng số tốt nhất của tín hiệu xã hội là 0. Các số của V2 đều từ validation, chưa có số nào từ tập test.
 \end{itemize}
 
 \section{Kết quả vòng 1 và phạm vi của báo cáo}
@@ -202,12 +203,55 @@ Cạnh follow & 137.068 & \quad nhóm 0--4 có bài mục tiêu trong pool & 337
 
 \textbf{Dữ liệu tổng hợp v2} có 5.000 người dùng và 20.000 bài cho mỗi seed, với 5 seed mới. Community không còn trùng với chủ đề: hai community chung một chủ đề chính, và mỗi community có ba chủ đề. Sáu thế giới tách riêng từng yếu tố: không có tín hiệu (N0), chỉ có sở thích chung (B0), chỉ có ảnh hưởng xã hội (S1, S2), chỉ có ảnh hưởng community (C1, C2). Mỗi nhóm followee có ít nhất 196 người dùng test cho mỗi seed.
 
-\section{Bước tiếp theo}
+\section{Đặt tín hiệu xã hội lên baseline mạnh: kết quả validation (E11, E12)}
 
-\begin{enumerate}[nosep]
-\item Đặt Original Trust, Social Boost và Hybrid V2 lên trên baseline mạnh của từng tập, rồi chọn trọng số trên validation (E11, E12).
-\item Khóa giả thuyết, trọng số, nhóm người dùng và quy tắc đạt trước khi mở tập test.
-\item Chạy test một lần (E13, E14). Kết quả trên Bluesky và trên các seed mới của thế giới S1 mang tính \textbf{xác nhận}. Kết quả trên Digg và W2M mang tính \textbf{khám phá}, vì tập test của chúng đã được xem ở vòng 1.
-\end{enumerate}
+Điểm của V2 là tổng có trọng số của hạng theo baseline ($E$) và Social Boost ($S$), tổng trọng số bằng 1. Trọng số được chọn trên validation, tính trên toàn bộ người dùng.
+
+\textbf{Digg:} trọng số tốt nhất của Social Boost là 0. Mọi mức lớn hơn đều làm điểm giảm (0,1 đã giảm từ 0,249 xuống 0,241), nên trên Digg V2 trùng với baseline.
+
+\textbf{Bluesky:} trọng số tốt nhất của Social Boost là 1. V2 vượt baseline rõ ở nhóm 0--4 và 5--19, không hơn ở nhóm 20+. Nhưng BL0, tức feed xếp bài của người mình follow lên trước và bài mới lên trên, còn cao hơn V2 ở mọi nhóm (Bảng~\ref{tab:v2}).
+
+\begin{table}[h]\centering
+\caption{NDCG@10 trên tập \textbf{validation} của Bluesky. Nguồn: \texttt{p11-weights-bluesky/summary.csv}; V1 từ \texttt{p11-base-bluesky}; BL0 và dòng 1 giờ từ \texttt{run\_output.txt}.}\label{tab:v2}
+\begin{tabular}{lrrrr}
+\toprule
+Phương pháp & Tất cả & 0--4 & 5--19 & 20+\\
+\midrule
+Baseline mạnh (Hacker News) & 0,152 & 0,156 & 0,130 & 0,166\\
+Hybrid V1 & 0,187 & 0,262 & 0,174 & 0,076\\
+Baseline + Original Trust & 0,222 & 0,322 & 0,199 & 0,076\\
+Baseline + Social Boost (V2) & 0,317 & 0,422 & 0,305 & 0,156\\
+\quad V2, chỉ tính follow từ 1 giờ trở lên & 0,258 & 0,308 & 0,289 & 0,147\\
+\midrule
+Feed follow, mới nhất trước (BL0) & \textbf{0,463} & \textbf{0,487} & \textbf{0,468} & \textbf{0,419}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Vì sao BL0 mạnh ở đây.} Có 74,2\% bài mục tiêu là của người mà người dùng đang follow, trong khi pool trung vị chỉ có 19 bài như vậy. Tab Following của ứng dụng Bluesky bản beta xếp bài theo thời gian, nên có thể người dùng đã thấy các bài này trước. Dữ liệu không ghi lại bài nào được nhìn thấy, nên đây là cách giải thích, chưa phải kết quả. Khi lấy chính BL0 làm nền cho V2, trọng số Social Boost tốt nhất lại là 0. Trên Bluesky, phần có ích là \emph{đang follow tác giả và bài còn mới}, không phải số người mình follow đã like bài đó.
+
+\textbf{Dữ liệu tổng hợp} (trung bình 5 seed, toàn bộ người dùng): khi ảnh hưởng xã hội mạnh (S2), V2 tăng từ 0,014 lên 0,024. Khi ảnh hưởng yếu (S1), mức tăng rất nhỏ, từ 0,0138 lên 0,0148. Khi ảnh hưởng đến từ community, phần community tăng điểm từ 0,012 lên 0,023 (C1) và từ 0,014 lên 0,047 (C2). Ở thế giới không có tín hiệu (N0), V2 không vượt baseline, đúng như mong đợi.
+
+\section{Kế hoạch test}
+
+\textbf{Giả thuyết H3.} Với người dùng có 0--4 tương tác trước đó, baseline mạnh cộng Social Boost có NDCG@10 cao hơn baseline đó. H3 đạt khi $p$ sau hiệu chỉnh Holm dưới 0,05 và khoảng tin cậy 95\% nằm trên 0. Riêng S1 còn cần mức tăng dương ở cả 5 seed.
+
+\begin{table}[h]\centering
+\caption{Vai trò của từng kết quả, cố định trước khi mở tập test.}\label{tab:plan}
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+Dữ liệu & So sánh & Vai trò\\
+\midrule
+N0 & V2 không được vượt baseline; chạy đầu tiên & Kiểm tra lỗi\\
+Bluesky & H3: V2 và baseline & \textbf{Xác nhận}\\
+S1, gộp 5 seed & H3: V2 và baseline & \textbf{Xác nhận}\\
+Bluesky & V2 và BL0; tuổi follow tối thiểu 1 giờ và 1 ngày; bỏ từng phần của Social Boost & Khám phá\\
+B0, S2, C1, C2 & Khi nào tín hiệu xã hội và community có ích; so với Topic-only & Khám phá\\
+Digg, W2M & V2 và baseline (tập test đã được xem ở vòng 1) & Khám phá\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Dự đoán trước khi chạy.} Trên Bluesky, H3 có khả năng đạt. Trên S1, H3 có khả năng \emph{không} đạt: trên validation, nhóm 0--4 chỉ tăng 0,0003, khoảng tin cậy từ $-0{,}0007$ đến $0{,}0014$. H3 được giữ nguyên, không đổi sang S2 để dễ đạt hơn. Nếu V2 thua BL0 trên tập test của Bluesky, báo cáo sẽ nói rõ điều đó ngay cạnh kết quả H3.
 
 \end{document}

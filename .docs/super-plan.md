@@ -1,6 +1,6 @@
 # Breadit Thesis Super Plan
 
-Version 0.41 · 2026-12-30 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
+Version 0.42 · 2026-12-31 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
 
 This is the blueprint for the whole thesis phase: code, datasets, benchmarks, statistics and writing. It is organized by phase, in the order the work depends on. The supervisor checks progress on **2026-11-30** (2026-11-20 was only the author's own target); the submission and defense dates are not known yet. If time runs short, §8 says what to drop first. The main rule is simple: **every number in the thesis must come from a command that gives the same result every time.**
 
@@ -26,7 +26,9 @@ Hypotheses are frozen before the first test-split run (section 7). If one change
 - **H2 (RQ2).** The gain over BL2 grows with social density (number of followees, amount of friend engagement in the pool). It is about zero when the user follows nobody and has no community.
 - **H0 (sanity).** In the null world W0 (no social influence), H-follow (the hybrid with β = 0, at the α chosen on the middle W2 cell) must not beat BL2. Follows are random in W0, so a win means a bug or a leak. Stop and fix before any other result is used. The full hybrid is not the gate. Its community term counts the user's earlier positives in a community, and in the generator a community is a topic, so the term carries topic interest even in W0. This was found on the validation split on 2026-11-11, before any test-split run. E5 reports H − BL2 on W0 as this topic signal.
 
-If H1 or H2 fails, the thesis reports it as it is. A negative result with a clean protocol is still a valid result.
+- **H3 (RQ1, round 2, phase P11).** For users with 0–4 earlier interactions, the strong base with the Social Boost (`B+boost`) has higher NDCG@10 than the strong base alone. The strong base is the best of BL2, BL4, BL5 and Time-decay on the validation split; none of the four uses the follow graph. Two tests, each judged on its own: `bluesky2023`, and world S1 of synthetic v2 with its five seeds joined. H3 passes on a test when the Holm-adjusted p is below 0.05 and the 95% paired interval is above 0; on S1 the gain must also be above 0 in each of the five seeds. The formulas were fixed by the supervisor's feedback before the reach on Bluesky was counted, but that count was seen before H3 was written.
+
+If H1, H2 or H3 fails, the thesis reports it as it is. A negative result with a clean protocol is still a valid result.
 
 ---
 
@@ -407,6 +409,12 @@ One source of truth. A change needs a new config version and a line in the chang
 | Seeds and size of synthetic v2 | 20270101 to 20270105 · 5,000 users, 20,000 posts | P11 |
 | World parameters of v2 | in `eval/config/synthetic-v2.json` (SHA-256 `d083d9b88b096dedb9784677f1c31db469ed968db7778afba92118ee32bee3fc`) | P11 |
 | T of the new datasets | `q` = 0.8. `syn2-*-r1` 21423654, `syn2-*-r2` 21462843, `syn2-*-r3` 21394121, `syn2-*-r4` 21446498, `syn2-*-r5` 21419593 (seconds from the base epoch); `bluesky2023` 1679446798 (Unix seconds) | P11 |
+| Strong bases of round 2 | `digg2009` TD γ 1, g 1.8 · `syn-W2M-M` BL4 720,000 s · `bluesky2023` BL5 g 0.9 · N0 BL2 · B0 BL4 720,000 s · S1 BL2 · S2 TD γ 1, g 0.6 · C1 TD γ 1, g 0.6 · C2 BL5 g 0.6 (best NDCG@10 over all users on validation) | P11 |
+| Weights of round 2 | in `eval/config/runs/p11-test-*.json`, written by `round2 test` from `p11-weights-*/tuning.csv`. For H3: `bluesky2023` ws 1.0, we 0; S1 ws 0.6, we 0.4 | P11 |
+| Family F3 (H3) | `B+boost` − its base, NDCG@10, groups 0–4, 5–19 and 20+; Holm inside the three rows, one family for each test. Every other row of round 2 is exploratory: an interval and no p-value | P11 |
+| Reference in the test runs of round 2 | BL0 in every run except N0, with BL0 − base and `B+boost` − BL0; exploratory. If the interval of `B+boost` − BL0 over all users of `bluesky2023` lies below 0, the report says so next to the result of H3 and in the summary | P11 |
+| Gate of round 2 | on N0, `B+boost` with the base and weight of S1 must not beat its base: the interval over all users must not lie above 0. It runs first | P11 |
+| Smallest follow age (check on `bluesky2023`) | 3,600 s and 86,400 s, exploratory | P11 |
 
 ---
 
@@ -556,3 +564,4 @@ The thesis results do not need the schema migration: generated data has no dupli
 - 0.39 · 2026-12-23 · §11 item 2: the whole report has 80–95 pages and fewer than 30 references (author's decision); `npm run thesis:check` checks both, and a word limit for each chapter. §10 stays the full record of the sources. No frozen value changed; §5, §6 and §7 are byte-identical.
 - 0.40 · 2026-12-23 · §10 [23], §4 (E5) and §8: the timestamp shuffle is no longer called "our own test". Anagnostopoulos, Kumar and Mahdian (2008) propose the shuffle test (their §3.2); ours shuffles inside each post. The experiment and its result do not change. No frozen value changed; §5, §6 and §7 are byte-identical.
 - 0.41 · 2026-12-30 · New phase P11 (round 2), after the supervisor's feedback of 2026-12-29, approved by the author in task `p11-round2-dataset-v2`. §7 gets six new rows (score unit, Time-decay grid, weight grid, seeds and size, world parameters, T of the new datasets): lock 1. They are in `eval/config/frozen-v2.json`. No old row changed, and H1, H2 and the results of round 1 stay. The hypothesis of round 2 is written at lock 2.
+- 0.42 · 2026-12-31 · Lock 2 of round 2 (task `p11-round2-dataset-v2`, Step 13): H3 in §1, and six new §7 rows (strong bases, weights, family F3, BL0 as a reference, the gate, the follow age), approved by the author. All were chosen on validation, before any test split of `bluesky2023` or synthetic v2 was run. Seen on validation before this lock: S1 will probably fail (gain of group 0–4 +0.0003, interval from −0.0007 to +0.0014), and on `bluesky2023` BL0 is above `B+boost`. H3 was not changed because of either. No old row changed.

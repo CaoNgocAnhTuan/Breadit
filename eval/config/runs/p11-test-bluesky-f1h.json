@@ -11,6 +11,7 @@
     "bluesky2023"
   ],
   "methods": [
+    "BL0",
     "BL5",
     "B+trust",
     "B+boost"
@@ -29,6 +30,14 @@
     {
       "method": "B+trust",
       "ref": "B+boost"
+    },
+    {
+      "method": "BL0",
+      "ref": "base"
+    },
+    {
+      "method": "B+boost",
+      "ref": "BL0"
     }
   ],
   "params": {
@@ -45,5 +54,6 @@
     }
   },
   "pool": "normal",
-  "split": "test"
+  "split": "test",
+  "testApprovedBy": "author"
 }

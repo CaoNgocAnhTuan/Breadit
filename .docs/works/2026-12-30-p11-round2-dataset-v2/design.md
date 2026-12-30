@@ -363,3 +363,12 @@ LaTeX macros for round 2 are not made here. They come with Draft 3, when it is c
 - Code: an optional config key `minFollowAgeSec`, applied where the harness builds the followees for the scores (`run.ts`). Without the key, nothing changes. `round2 test` writes the two configs.
 
 **Two checks on the validation split before Stop B,** so that a bug is found before the test: the N0 gate (`B+boost` with the base and weight of S1 on N0), and the two follow ages on Bluesky.
+
+### Amendment 2 (Stop B, 2026-12-31, agreed by the author)
+
+**Add BL0 as a reference.** BL0 is the production "For You": posts of followed authors first, newest first. It was not a candidate for the strong base, because it already uses the follow graph. On the validation split of `bluesky2023` it is far above V2 (NDCG@10, all users: BL0 0.463, `B+boost` 0.317, base 0.152; group 0–4: 0.487, 0.422, 0.156). Leaving it out of the test table would hide the best simple method.
+
+- BL0 runs in every `p11-test-*` config except N0, with the pairs BL0 − base and `B+boost` − BL0. Intervals, no p-value, not in F3. H3 stays as designed.
+- Rule for the text, fixed now: when the interval of `B+boost` − BL0 over all users of `bluesky2023` lies below 0, the report says next to the result of H3, and in the summary, that the plain following feed is better than V2 there.
+- Why BL0 is strong there (validation): 74.2% of the test posts are by a followed author, and the median pool holds only 19 posts of followed authors. The Following tab of Bluesky's beta app was a timeline by time (PopSci review of the beta), so users probably saw these posts first. The data has no record of what was seen, so this is a reading and not a result.
+- With BL0 as the base of the unchanged V2 formula, the best `ws` on validation is 0 and every other weight is lower, in all three groups (`run_output.txt`, Step 13). So the count of followees who liked a post adds nothing to "followed and new" on this data.

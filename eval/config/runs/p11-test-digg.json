@@ -12,6 +12,7 @@
     "digg2009"
   ],
   "methods": [
+    "BL0",
     "BL2",
     "BL4",
     "BL5",
@@ -27,6 +28,10 @@
   "pairs": [
     {
       "method": "B+boost",
+      "ref": "base"
+    },
+    {
+      "method": "BL0",
       "ref": "base"
     },
     {
@@ -80,6 +85,10 @@
     {
       "method": "H",
       "ref": "BL2"
+    },
+    {
+      "method": "B+boost",
+      "ref": "BL0"
     }
   ],
   "params": {
@@ -121,5 +130,6 @@
     }
   },
   "pool": "normal",
-  "split": "test"
+  "split": "test",
+  "testApprovedBy": "author"
 }
