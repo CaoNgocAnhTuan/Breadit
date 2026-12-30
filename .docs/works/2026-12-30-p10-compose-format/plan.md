@@ -76,19 +76,19 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 
 **After part 1**
 
-- [ ] A1 (DW15, F14). The four menus at the end of a page, at 1440 x 783 and 375 x 600 → the page keeps its height, and the menu is inside the window. A second click on the button closes it.
-- [ ] A2 (DW16). The sort menu → at most 140 px high, and it sorts. Esc in the viewer closes the menu first.
-- [ ] A3 (DW17, DW29). A click on a picture and on a playing video, in a feed, on a profile and on a post page → the viewer opens on that file, the video goes on within one second of the same place, and the page behind does not move.
-- [ ] A4 (DW18, F17 to F19). A post with two pictures and two videos → arrows, keys, trackpad and touch reach all four, the counter is right, the ends have no arrow, a left video stops, and a new window size keeps the slide.
-- [ ] A5 (DW19, F16). ← and → in the comment box → only the cursor moves.
-- [ ] A6 (DW28, F18, F30). A feed with ten videos → one plays, without sound, only while it is in view. The sound button works. With "less motion" and on a sensitive post nothing plays by itself.
-- [ ] A7 (DW20, DW21, F22). Home at 1440, 375 and 320 px → one row with five tabs, the open one in view, no overflow. Explore has the same first 20 posts as before.
-- [ ] A8 (DW22, DW23, F28, F29). Communities of User 787, User 717 and User 64 → the right posts, the two groups, Join and Leave, the role for an owner, and the text for a user with none.
-- [ ] A9 (DW24, F26, F27). Scroll 25 posts in each of the five feeds and in Communities, let a followee post, then click the tab again → top of the page, the new post is there, none of the posts from the screen, the rest in the old order. Five fast clicks → one request.
-- [ ] A10 (DW25, F31 to F33). Another tab and back → the same list. Reload → unseen posts, and no old post shows for a moment. A new browser tab, and a new sign-in → the full list in the order of `npm run demo:users`.
-- [ ] A11 (DW26, F32). User 717, For you → the line and the seen posts under it, no post twice, never an empty page.
+- [x] A1 (DW15, F14). The four menus at the end of a page, at 1440 x 783 and 375 x 600 → the page keeps its height, and the menu is inside the window. A second click on the button closes it.
+- [x] A2 (DW16). The sort menu → at most 140 px high, and it sorts. Esc in the viewer closes the menu first.
+- [x] A3 (DW17, DW29). A click on a picture and on a playing video, in a feed, on a profile and on a post page → the viewer opens on that file, the video goes on within one second of the same place, and the page behind does not move.
+- [x] A4 (DW18, F17 to F19). A post with two pictures and two videos → arrows, keys, trackpad and touch reach all four, the counter is right, the ends have no arrow, a left video stops, and a new window size keeps the slide.
+- [x] A5 (DW19, F16). ← and → in the comment box → only the cursor moves.
+- [x] A6 (DW28, F18, F30). A feed with ten videos → one plays, without sound, only while it is in view. The sound button works. With "less motion" and on a sensitive post nothing plays by itself.
+- [x] A7 (DW20, DW21, F22). Home at 1440, 375 and 320 px → one row with five tabs, the open one in view, no overflow. Explore has the same first 20 posts as before.
+- [x] A8 (DW22, DW23, F28, F29). Communities of User 787, User 717 and User 64 → the right posts, the two groups, Join and Leave, the role for an owner, and the text for a user with none.
+- [x] A9 (DW24, F26, F27). Scroll 25 posts in each of the five feeds and in Communities, let a followee post, then click the tab again → top of the page, the new post is there, none of the posts from the screen, the rest in the old order. Five fast clicks → one request.
+- [x] A10 (DW25, F31 to F33). Another tab and back → the same list. Reload → unseen posts, and no old post shows for a moment. A new browser tab, and a new sign-in → the full list in the order of `npm run demo:users`.
+- [x] A11 (DW26, F32). User 717, For you → the line and the seen posts under it, no post twice, never an empty page.
 - [ ] A12 (F21). React error 418: 600 loads with six tabs → not more than 8. 40 loads with one new browser → 0.
-- [ ] A13 (DW14, DW27). All Chrome checks of `p10-x-layout`, the steps of `verify.sh`, and the parity test → all pass. A check that changed because of the design is named in Result.
+- [x] A13 (DW14, DW27). All Chrome checks of `p10-x-layout`, the steps of `verify.sh`, and the parity test → all pass. A check that changed because of the design is named in Result.
 
 **After part 2**
 
@@ -107,4 +107,9 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 
 ## Result
 
-Not started.
+**Stop A, 2026-12-30.** Part 1 is built (`9a2cf5f` to `58c3b14`) and checked by Opus. A1 to A11 and A13 pass. A12 passes in part, so it is not ticked.
+
+- **Tests:** 245 unit, 225 IT, 85 ranking, 102 parity, 22 demo, and the eval checks pass. Lint has 0 errors and 18 warnings.
+- **A12:** 4 errors in 600 loads with six tabs (the limit is 8). With one new browser it is 2 in 100 loads, and the plan asks for 0 in 40. The build before this task gave 0 in 60 in the same way, so the two are too close to say that it got worse. React starts before the whole HTML is there, and the error names the left or the right bar. The page was right after each error. The author decides on this limit.
+- **A13:** five old scripts were changed because the design changed: `shell`, `b-layout` and `x-a` (five tabs, and the row scrolls when it is narrow), `a-state` (a reload hides seen posts), `x-b` (the list of communities is on the second tab, and there are more posts in the test data). `a-live` failed only while a second browser used the same user.
+- **Speed:** the first open of 20 pages has a median of 60 ms and a maximum of 134 ms.
