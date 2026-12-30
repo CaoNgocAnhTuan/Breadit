@@ -1,5 +1,8 @@
 {
   "datasets": {
+    "bluesky2023": {
+      "manifestSha256": "58ff01a0ef5684bf4a0303ad4650c52846aa9845d5c5a3f7e181e7b1904c3b3c"
+    },
     "digg2009": {
       "manifestSha256": "923e45e17c40b7fa3ae7356153d7f8813c93fbf24c2ee75e63ed36f89bcc4a85"
     },
@@ -26,9 +29,223 @@
     },
     "syn-W2M-S": {
       "manifestSha256": "cc06e0804d652b827149ef04b7c6a9feb266298a616a5fa1b161ed1f899e823c"
+    },
+    "syn2-B0-r1": {
+      "manifestSha256": "da9b6e89e9c052f23a289097515b22a4b778615e61449be12b8b02d5ddb64979"
+    },
+    "syn2-B0-r2": {
+      "manifestSha256": "982a2a03bc29831e64ca12c176672420ff3e91b07f50e9b8a3fa3cf6ed606dcb"
+    },
+    "syn2-B0-r3": {
+      "manifestSha256": "97a715b87603b6c1f8cd211846b3d06117eb4dfcce43152d990a87c816fa0547"
+    },
+    "syn2-B0-r4": {
+      "manifestSha256": "f737c00d3245b6596d2506b8d2424a5c47ac843601d5b542b8fc70fbf49c9cb2"
+    },
+    "syn2-B0-r5": {
+      "manifestSha256": "ef0eeca54a005e770d2a0e629ff932694317aa5596f137d200e4afddb578fd7b"
+    },
+    "syn2-C1-r1": {
+      "manifestSha256": "94edb1712c3c70d4ae219b54c0d6015b950800a33818fa2c60078230c074d513"
+    },
+    "syn2-C1-r2": {
+      "manifestSha256": "90f5dbad30c035a5ab3868f86ddfe70b361ea9b9906d0cb1347deba4e6870f98"
+    },
+    "syn2-C1-r3": {
+      "manifestSha256": "13624891447fb23fa8541445f17e6a670c6968b613b712fb9b669da5668fcfea"
+    },
+    "syn2-C1-r4": {
+      "manifestSha256": "b7fdb82ef2358bc6ff7d731ddf9ccea4fc379bcb5dd38326a414592698b5f9b9"
+    },
+    "syn2-C1-r5": {
+      "manifestSha256": "02bc372f96bbc57b0f2579b41a785e0080cc78db7c280f3ef16fcd4e8d6d04ed"
+    },
+    "syn2-C2-r1": {
+      "manifestSha256": "995371dcfecb7085fcb8e0102d75aef037401f8baab3baeb7516975cbe0ac62b"
+    },
+    "syn2-C2-r2": {
+      "manifestSha256": "b181fda56a9db1230906e5ad2eed74e152cdcba2c89cdca1a0e1fd8ed26754c0"
+    },
+    "syn2-C2-r3": {
+      "manifestSha256": "34eb2bbb5f430df8c6c891eb64251b6a70251a9f827eef1dc950ca58628d8349"
+    },
+    "syn2-C2-r4": {
+      "manifestSha256": "488b2d27cae0d2536950a2c4d6e566c72c6caa5d5b68bcd777f3082ad8d35f99"
+    },
+    "syn2-C2-r5": {
+      "manifestSha256": "4d7e7ca6ce2304e0d4454b1a439a7878f5905201f778a5b7eeec0a0c1e1b06c8"
+    },
+    "syn2-N0-r1": {
+      "manifestSha256": "09e065b6b306a48d3b5c394195501dbeb7bfeb9af4149d48c351f023ad1c77bb"
+    },
+    "syn2-N0-r2": {
+      "manifestSha256": "dec811a60f2bd21db58ce15088f5d783625aaf065fe4fca96926a1a82a0241bd"
+    },
+    "syn2-N0-r3": {
+      "manifestSha256": "030b4a355152892183278c305617790b391f898820094411b1a500c33d05a020"
+    },
+    "syn2-N0-r4": {
+      "manifestSha256": "766bd92a9175338465ee1948fbc46e49d1411525a45daa2298ff5a1fcfd863e4"
+    },
+    "syn2-N0-r5": {
+      "manifestSha256": "c0a7685fb7ee4e8ba6a3a8c3468fcb42e05b3db59b3ad0a127203c705522e29d"
+    },
+    "syn2-S1-r1": {
+      "manifestSha256": "c41e1f40cbb56695ea886d775cfdd64db78139d7569520d019f1b0767b31e65d"
+    },
+    "syn2-S1-r2": {
+      "manifestSha256": "bc43611c90e1e79977011124e84613b61f6e4097ab5c4c034f5e40eb871be31c"
+    },
+    "syn2-S1-r3": {
+      "manifestSha256": "f6786462525ed7975f50d72db5dcc6a4fda3935783d9a3b2e06504d58e5615e7"
+    },
+    "syn2-S1-r4": {
+      "manifestSha256": "7ca289cbd375f17eb6b4c0316693d3b6664aea7ad5a238c77d73ce192b4c1fda"
+    },
+    "syn2-S1-r5": {
+      "manifestSha256": "6716720830800959cfa82591653731ac80af1b1e090e24cf4c9d2b847b489abf"
+    },
+    "syn2-S2-r1": {
+      "manifestSha256": "44403b07691ca999d57e6791250b40b52ff34b6f4f41d5bc30d88a6fe72fe986"
+    },
+    "syn2-S2-r2": {
+      "manifestSha256": "6408cba9c00691316191219738c5462d4c1a10e9fd227d1bacbfd47f46e85341"
+    },
+    "syn2-S2-r3": {
+      "manifestSha256": "e77c90a7988a7b93968e7f107da18a5f4d0de24dd057feb1f21cbca691a180b7"
+    },
+    "syn2-S2-r4": {
+      "manifestSha256": "6ef2645cd254dc871656298e902d6798545f359aca6263df3055e7f822b3c285"
+    },
+    "syn2-S2-r5": {
+      "manifestSha256": "df67bffe7fe9a1cff2da066905d1bdfa305dbde8cd4bc16f5cd5d2998ef5bac3"
     }
   },
   "results": {
+    "p11-base-B0": {
+      "class": "D",
+      "manifestSha256": "929ecc6e1b7fb2bf667040e7b77898aa7083f843aea2c2c0114c593180e606c6"
+    },
+    "p11-base-C1": {
+      "class": "D",
+      "manifestSha256": "989512f2b3d379612b3ba92f681aa849b0fecf72ab9e9a51597bf12b05380817"
+    },
+    "p11-base-C2": {
+      "class": "D",
+      "manifestSha256": "c947c88e1bd939571f7aa76aac7f5cc4c9806b85c74d4145e9018678f314824b"
+    },
+    "p11-base-N0": {
+      "class": "D",
+      "manifestSha256": "0781135afe8ec4a91222f1ef44a167d9f62ee92eab0626c4f3bacf60b3465da0"
+    },
+    "p11-base-S1": {
+      "class": "D",
+      "manifestSha256": "cc082ff1b43a7a90c013e4bd3aa17f18a91a1bfaf7c8113782a19a674ed86cb6"
+    },
+    "p11-base-S2": {
+      "class": "D",
+      "manifestSha256": "74f05b809473ef47de19b6ad29473e4281e874f6249da86ab8cacf790cd9ec60"
+    },
+    "p11-base-bluesky": {
+      "class": "D",
+      "manifestSha256": "7347632ca5aeab271da896ee3b3003aa0a8b810cc1695748adf6f37294fb50ad"
+    },
+    "p11-base-digg": {
+      "class": "D",
+      "manifestSha256": "0331a14c5ca1f87679120980f8fe95e4109c4be27220f690330d3aecded0b5c0"
+    },
+    "p11-base-w2m": {
+      "class": "D",
+      "manifestSha256": "123ba09a2b6278daa1e17d25a097544b023967e231d33b809c7acbc19cb5296e"
+    },
+    "p11-e9-digg": {
+      "class": "D",
+      "manifestSha256": "721ea38cc866f42a5a84ad19d5d28b4c5dbd15dfe5cfb4a026c85b78cfce7b56"
+    },
+    "p11-e9-w2m": {
+      "class": "D",
+      "manifestSha256": "914ceb74bdf15936c8f65432a9a56b12be91a5021c426012bd7922ad456ba5c9"
+    },
+    "p11-report": {
+      "class": "D",
+      "manifestSha256": "02c1b85af18d2dc23ef3fa3e97b7bee1fa2e94d6301e5e150e1eca081f374e5c"
+    },
+    "p11-test-B0": {
+      "class": "D",
+      "manifestSha256": "bd2b0bd980c1d4b293705d188a5601988700a8dd6d5850cf6b3ff4a56c0ba672"
+    },
+    "p11-test-C1": {
+      "class": "D",
+      "manifestSha256": "27554160e81c708a69adc4906e4135c2af7f4fbeda868b0ddd14c24014a1ead3"
+    },
+    "p11-test-C2": {
+      "class": "D",
+      "manifestSha256": "fb5bfcc2a620bc16450e1162e888194864ef50e0c17b442c9562008533bc4648"
+    },
+    "p11-test-N0": {
+      "class": "D",
+      "manifestSha256": "5d9436e45173aa3fb8eccb0089288556e9e34a7bf9fe737416252455221aa5f7"
+    },
+    "p11-test-S1": {
+      "class": "D",
+      "manifestSha256": "d55bc748be2f594a8342964a73bc24019bd6478eda856f4df3af7647e418acc9"
+    },
+    "p11-test-S2": {
+      "class": "D",
+      "manifestSha256": "3f1f86a0663f380cf739d0c652bfadc2748382de71b8934f72767c6b210f3424"
+    },
+    "p11-test-bluesky": {
+      "class": "D",
+      "manifestSha256": "29b5d58ea8000eda4df57e960b633968beec66b09dde41dbec70b11d7d1508cf"
+    },
+    "p11-test-bluesky-f1d": {
+      "class": "D",
+      "manifestSha256": "a27ab674e8c29816308fe5b78f5160fbdeb7353f2a033c53b7ef9ae60bf5696e"
+    },
+    "p11-test-bluesky-f1h": {
+      "class": "D",
+      "manifestSha256": "5c9a13042b34213ba39ad7c1705422229d81f4970521bf6352fc62d4abe98e67"
+    },
+    "p11-test-digg": {
+      "class": "D",
+      "manifestSha256": "8fdc24c81468b654f33c06ff479c25b587923b2cb87824a44ae2418b8b205647"
+    },
+    "p11-test-w2m": {
+      "class": "D",
+      "manifestSha256": "7bb26823cb2cd307e35d77fc5a14209b9200ff8ea0495e7bedb444ebd0b4e3cf"
+    },
+    "p11-weights-B0": {
+      "class": "D",
+      "manifestSha256": "0029a88c8d159f5ee92f443a2dfc624cace476701417dcbffc57d9d35571f5bb"
+    },
+    "p11-weights-C1": {
+      "class": "D",
+      "manifestSha256": "edba7b8859a25d46e6094426da5f8b2ebe5108682d94b1100e9a377f2afba440"
+    },
+    "p11-weights-C2": {
+      "class": "D",
+      "manifestSha256": "e12844f8e1a3e68e4ba780ea63802c2e1fed379a027c3ab639df0e4af8a8a4f6"
+    },
+    "p11-weights-S1": {
+      "class": "D",
+      "manifestSha256": "0cf3e69ba02aae8af9adfcf0c1e977ef129898c110eb6564c5934ed21fa5f392"
+    },
+    "p11-weights-S2": {
+      "class": "D",
+      "manifestSha256": "b1d7faf939b6173b6e46f3b434724bcb105dafe7161a5e046f2f2d7c9e21e8b4"
+    },
+    "p11-weights-bluesky": {
+      "class": "D",
+      "manifestSha256": "a73e85e1dbb7d58216b2ee83f6cba65f3f282e0f1252f7e4117e50c651866a64"
+    },
+    "p11-weights-digg": {
+      "class": "D",
+      "manifestSha256": "0064837f3fa651a0f3e5e1d9392e94657ce24159ddfc39f394db146b24f2e396"
+    },
+    "p11-weights-w2m": {
+      "class": "D",
+      "manifestSha256": "a0e3456ce60a43eb280d74a24ca3955eb1cb9b725c08c761abed53e8b781ef7b"
+    },
     "p5-baseline": {
       "class": "D",
       "manifestSha256": "f76463b298299f6d37a28478a71045ea64fbcfd7eac0f18542ceef297fb61481"

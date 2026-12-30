@@ -782,3 +782,15 @@ manifest sha256 02c1b85af18d2dc23ef3fa3e97b7bee1fa2e94d6301e5e150e1eca081f374e5c
 time 0.27 s, peak memory 136 MB
 A second run into a temporary folder: same bytes. `report2 --check`: 9 files equal
 Coverage@10 is empty for group 0-4: the harness computes it over all kept users of a run, so no results file has it by group.
+
+## Step 17, round 2 in thesis:repro and the merged manifest
+
+$ node --test 'scripts/repro/*.test.mjs' -> 5 of 5 pass (TC17). thesis:repro itself was not run: it deletes results. It now has 64 steps.
+$ checks() alone (writes nothing) -> no line about a Bluesky file (all 135 match); it lists the uncommitted manifest and db and redis down.
+$ npm run results:manifest -w @breadit/eval   (before writing)
+  the tree differs: 62 differences, every one a "not in .docs/results/manifest.json" line (31 p11 results folders, 31 new datasets)
+  so no file of a P7 folder or a v1 dataset changed.
+$ npm run results:manifest -w @breadit/eval -- --write   then the compare again
+equal: 603 files in 48 folders and 40 datasets
+  old entries of the merged manifest (17 results, 9 datasets): all unchanged.
+$ npm run test -w @breadit/eval -> 524 of 524 pass; ranking 116 of 116; typecheck passes.

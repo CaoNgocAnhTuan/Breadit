@@ -1,21 +1,26 @@
 #!/usr/bin/env node
 // thesis:repro (task p8-repro, design "Approach", Part B). Run it with `npm run thesis:repro` from the repo root, with Node from
-// .nvmrc (`nvm use`), `docker compose up db redis -d`, and the two Digg zips in datasets/raw/digg2009/. It takes about 3 hours.
+// .nvmrc (`nvm use`), `docker compose up db redis -d`, the two Digg zips in datasets/raw/digg2009/ and the 135 daily files of
+// Bluesky in datasets/raw/bluesky2023/. It takes about 5 hours: about 2.5 for round 1 and 2.5 for round 2 (an estimate from the
+// times of the single runs).
 //
 //   1. checks (a few seconds, nothing is written): Node, the merged manifest, a clean .docs/results and eval/config, the Digg zips
-//      with their SHA-256, Docker with db and redis ready. All problems are listed together, then the command stops;
+//      and the Bluesky files with their SHA-256, Docker with db and redis ready. All problems are listed together, then the command stops;
 //   2. build: @breadit/ranking, the Prisma client;
 //   3. clean: delete every Class D folder named in .docs/results/manifest.json (.docs/results/<id>/ and eval/results/<id>/) and
 //      eval/data/. p7-e7 (Class R, latency) stays: it is a report input and is never compared;
-//   4. data: gen, adapt:digg, check;
+//   4. data: gen, adapt:digg, gen2 and adapt:bluesky (round 2), check;
 //   5. runs: p5-baseline, the two P7 tuning runs, freeze --check, the ten approved test configs;
 //   6. parity: the sample (alpha and beta from p7-main.json), load and load:check of syn-W2M-M, the backend parity test;
-//   7. orient (the Orientation group comparison, from the per-user ranks of p7-main), report, then the compare with
-//      .docs/results/manifest.json (its exit code is the exit code of this command).
+//   7. orient (the Orientation group comparison, from the per-user ranks of p7-main), report;
+//   8. round 2 (task p11-round2-dataset-v2): E9 (audit), the base runs, the weight runs, then the eleven approved test runs with the
+//      null world and its gate first, and report2. `round2 --check` compares the configs with what the results give;
+//   9. the compare with .docs/results/manifest.json (its exit code is the exit code of this command).
 //
 // Each step writes its output to eval/results/repro/<nn>-<name>.log (git-ignored). The terminal shows one line per step. The run time
 // is printed only and never saved (Class R). The first step that fails stops the command: it prints the last 30 log lines and exits 1.
-// It never imports app code, it never writes a run config (freeze --check only) and it never tunes: the test configs are the approved ones.
+// It never imports app code, it never writes a run config (freeze --check and round2 --check only) and it never picks a new value:
+// the test configs are the approved ones.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -29,6 +34,9 @@ const RAW = join(ROOT, 'eval', 'results');
 const LOG_DIR = join(RAW, 'repro');
 const MERGED = join(RESULTS, 'manifest.json');
 const DIGG_DIR = join(ROOT, 'datasets', 'raw', 'digg2009');
+const BLUESKY_DIR = join(ROOT, 'datasets', 'raw', 'bluesky2023');
+/** How many bad Bluesky files are named one by one. */
+const BLUESKY_NAMED = 5;
 const PRISMA_SCHEMA = 'apps/backend/prisma/schema.prisma';
 /** The Docker URL of the dev database, in the schema of the loader (never `public`). */
 const DATABASE_URL = 'postgresql://breadit:breaditpassword@localhost:5433/breadit?schema=eval_load';
@@ -36,6 +44,11 @@ const PARITY_DATASET = 'syn-W2M-M';
 /** The ten approved P7 test configs. p7-h0 goes first: a failed H0 gate throws (design: Approach, Part B step 5). */
 const TEST_RUNS = ['p7-h0', 'p7-main', 'p7-e5-worlds', 'p7-e4-terms', 'p7-e4-m0', 'p7-e4-m2', 'p7-e4-m10', 'p7-e6-ties', 'p7-e8-pool', 'p7-e5-shuffle'];
 const MIN_MEMORY_BYTES = 8 * 1024 ** 3;
+/** Round 2: the runs that choose the strong base, the weights, and the approved test runs. The null world is run and checked first. */
+const BASE_RUNS = ['w2m', 'bluesky', 'digg', 'N0', 'B0', 'S1', 'S2', 'C1', 'C2'].map((u) => `p11-base-${u}`);
+const WEIGHT_RUNS = ['w2m', 'bluesky', 'digg', 'B0', 'S1', 'S2', 'C1', 'C2'].map((u) => `p11-weights-${u}`);
+const GATE_RUN = 'p11-test-N0';
+const ROUND2_TEST_RUNS = ['bluesky', 'bluesky-f1h', 'bluesky-f1d', 'S1', 'S2', 'B0', 'C1', 'C2', 'w2m', 'digg'].map((u) => `p11-test-${u}`);
 
 function fail(message) {
   throw new Error(message);
@@ -76,17 +89,34 @@ export function parityParams() {
 }
 
 /** The ids of the Class D folders in the merged manifest. Each id is checked, so a bad manifest can never make the clean step delete another path. */
-export function classDFolders() {
-  const merged = JSON.parse(readFileSync(MERGED, 'utf8'));
+export function classDFolders(merged = JSON.parse(readFileSync(MERGED, 'utf8'))) {
   const ids = Object.keys(merged.results ?? {})
     .filter((id) => merged.results[id].class === 'D')
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  for (const id of ids) if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) fail(`.docs/results/manifest.json lists a folder with a bad name: "${id}"`);
+  // Letters, digits and "-" only (p11-test-S1 has a capital): no dot and no slash, so never another path.
+  for (const id of ids) if (!/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(id)) fail(`.docs/results/manifest.json lists a folder with a bad name: "${id}"`);
   return ids;
 }
 
+/** One line for each Bluesky raw file that is missing or has another SHA-256: the first ones by name, the others counted. */
+export function blueskyProblems(dir, files) {
+  const bad = [];
+  for (const file of files) {
+    const path = join(dir, file.name);
+    const shown = `datasets/raw/bluesky2023/${file.name}`;
+    if (!existsSync(path)) {
+      bad.push(`${shown} is missing`);
+      continue;
+    }
+    const got = sha256File(path);
+    if (got !== file.sha256) bad.push(`${shown} has SHA-256 ${got}, expected ${file.sha256}`);
+  }
+  if (bad.length <= BLUESKY_NAMED) return bad;
+  return [...bad.slice(0, BLUESKY_NAMED), `and ${bad.length - BLUESKY_NAMED} more Bluesky files are missing or changed (of ${files.length})`];
+}
+
 /** Step 1. Writes nothing. Returns every problem (the command stops when there is one) and the warnings. */
-export function checks() {
+export function checks({ blueskyDir = BLUESKY_DIR } = {}) {
   const problems = [];
   const warnings = [];
 
@@ -122,6 +152,13 @@ export function checks() {
       const got = sha256File(path);
       if (got !== zip.sha256) problems.push(`${shown} has SHA-256 ${got}, expected ${zip.sha256} (see .docs/datasets.md section 4)`);
     }
+  }
+
+  // Round 2: the raw files of Bluesky, listed with their SHA-256 in eval/config/bluesky2023.json.
+  const bluesky = JSON.parse(readFileSync(join(ROOT, 'eval', 'config', 'bluesky2023.json'), 'utf8'));
+  const badFiles = blueskyProblems(blueskyDir, bluesky.files);
+  if (badFiles.length > 0) {
+    problems.push(...badFiles, `download the Bluesky files from ${bluesky.source.url} (revision ${bluesky.source.revision}) into datasets/raw/bluesky2023/`);
   }
 
   // F3
@@ -172,6 +209,9 @@ export function steps(params) {
     { name: 'clean', fn: () => clean().map((p) => `deleted ${p}`) },
     npm('gen', ev('gen')),
     npm('adapt-digg', ev('adapt:digg')),
+    // The new datasets of round 2, so that the one check below covers every dataset. The P7 runs name their datasets, so they do not see them.
+    npm('gen2', ev('gen2')),
+    npm('adapt-bluesky', ev('adapt:bluesky')),
     npm('check', ev('check')),
     npm('harness-p5-baseline', ev('harness', 'p5-baseline')),
     npm('harness-p7-tune-worlds', ev('harness', 'p7-tune-worlds')),
@@ -185,6 +225,19 @@ export function steps(params) {
     // The Orientation group comparison (task p9-orientation-metrics) reads the per-user ranks of p7-main, so it runs after the harness runs.
     npm('orient', ev('orient')),
     npm('report', ev('report')),
+    // Round 2. E9 reads the V1 features only, with the approved weights of p7-main.
+    npm('audit-digg2009', ev('audit', 'digg2009', '--split', 'test')),
+    npm('audit-syn-W2M-M', ev('audit', PARITY_DATASET, '--split', 'test')),
+    npm('round2-base-check', ev('round2', 'base', '--configs', '--check')),
+    ...BASE_RUNS.map((id) => npm(`harness-${id}`, ev('harness', id))),
+    npm('round2-weights-check', ev('round2', 'weights', '--check')),
+    ...WEIGHT_RUNS.map((id) => npm(`harness-${id}`, ev('harness', id))),
+    npm('round2-test-check', ev('round2', 'test', '--check')),
+    // The null world alone, then its gate: a failed gate stops the command before any other test run (design F14).
+    npm(`harness-${GATE_RUN}`, ev('harness', GATE_RUN)),
+    npm('round2-gate', ev('round2', 'gate')),
+    ...ROUND2_TEST_RUNS.map((id) => npm(`harness-${id}`, ev('harness', id))),
+    npm('report2', ev('report2')),
     npm('compare', ev('results:manifest')),
   ];
 }
@@ -225,19 +278,20 @@ export function runStep(step, logPath) {
   return { ok: code === 0, code, secs: seconds(t0) };
 }
 
-function main() {
+/** The command. The parts can be given, so a test can see that with a problem in the checks no step runs. */
+export function main({ checks: check = checks, runStep: doStep = runStep, log = console.log } = {}) {
   const t0 = Date.now(); // harness-allow: run time printed only (Class R)
 
-  const { problems, warnings } = checks();
-  for (const w of warnings) console.log(`warning: ${w}`);
+  const { problems, warnings } = check();
+  for (const w of warnings) log(`warning: ${w}`);
   if (problems.length > 0) {
-    console.log(`FAIL  checks: ${problems.length} problem${problems.length === 1 ? '' : 's'}. Nothing was written or deleted.`);
-    for (const p of problems) console.log(`  - ${p}`);
+    log(`FAIL  checks: ${problems.length} problem${problems.length === 1 ? '' : 's'}. Nothing was written or deleted.`);
+    for (const p of problems) log(`  - ${p}`);
     process.exitCode = 1;
     return;
   }
-  console.log(`ok    checks (Node ${process.version}, merged manifest, clean tree, Digg zips, db and redis)  ${seconds(t0)} s`);
-  console.log('note  p7-e7 (Class R, latency) is kept as a report input and is not compared');
+  log(`ok    checks (Node ${process.version}, merged manifest, clean tree, Digg zips, Bluesky files, db and redis)  ${seconds(t0)} s`);
+  log('note  p7-e7 (Class R, latency) is kept as a report input and is not compared');
 
   const params = parityParams();
   const all = steps(params);
@@ -249,27 +303,27 @@ function main() {
     const step = all[i];
     const n = String(i + 1).padStart(pad, '0');
     lastLog = join(LOG_DIR, `${n}-${step.name}.log`);
-    const r = runStep(step, lastLog);
+    const r = doStep(step, lastLog);
     if (!r.ok) {
-      console.log(`FAIL  ${n} ${step.name}  exit ${r.code}  ${r.secs} s`);
-      console.log(`--- last 30 lines of ${lastLog.slice(ROOT.length + 1)} ---`);
-      for (const l of tail(lastLog, 30)) console.log(l);
-      console.log('---');
-      console.log('The tree is left as it is. The committed files come back from git; `git status .docs/results eval/config` shows what changed.');
+      log(`FAIL  ${n} ${step.name}  exit ${r.code}  ${r.secs} s`);
+      log(`--- last 30 lines of ${lastLog.slice(ROOT.length + 1)} ---`);
+      for (const l of tail(lastLog, 30)) log(l);
+      log('---');
+      log('The tree is left as it is. The committed files come back from git; `git status .docs/results eval/config` shows what changed.');
       process.exitCode = 1;
       return;
     }
-    console.log(`ok    ${n} ${step.name.padEnd(26)} ${r.secs} s`);
+    log(`ok    ${n} ${step.name.padEnd(26)} ${r.secs} s`);
   }
 
   // The last line of the compare step is its summary: "equal: <n> files in <r> folders and <d> datasets".
   const summary = tail(lastLog, 1)[0] ?? '';
   if (!summary.startsWith('equal:')) {
-    console.log(`FAIL  the compare step did not end with an "equal:" line (see ${lastLog.slice(ROOT.length + 1)})`);
+    log(`FAIL  the compare step did not end with an "equal:" line (see ${lastLog.slice(ROOT.length + 1)})`);
     process.exitCode = 1;
     return;
   }
-  console.log(`every hash is equal: ${summary.slice('equal: '.length)} (total ${seconds(t0)} s)`);
+  log(`every hash is equal: ${summary.slice('equal: '.length)} (total ${seconds(t0)} s)`);
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
