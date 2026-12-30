@@ -46,11 +46,25 @@ export interface Frozen2 {
   seeds: number[];
   /** Users and posts of one synthetic v2 dataset. */
   size: { users: number; posts: number };
+  /** The scores of the new methods are whole numbers in units of 1 / scoreUnit. */
+  scoreUnit: number;
+  /** Tuning grid of TD. */
+  timeDecayGrid: { gamma: number[]; gravity: number[] };
+  /** The weights of the pool methods: whole tenths from this list that add up to weightSum. */
+  weightGrid: number[];
+  weightSum: number;
+  /** T of the new datasets, written at lock 1. */
+  cutTimes: Record<string, number>;
 }
 
 export function loadFrozen2(): Frozen2 {
   const text = readFileSync(new URL("../config/frozen-v2.json", import.meta.url), "utf8");
   return JSON.parse(text) as Frozen2;
+}
+
+/** The recorded T of every dataset: those of round 1 and those of round 2. No id is in both. */
+export function allCutTimes(): Record<string, number> {
+  return { ...loadFrozen().cutTimes, ...loadFrozen2().cutTimes };
 }
 
 export function pinnedNodeVersion(): string {

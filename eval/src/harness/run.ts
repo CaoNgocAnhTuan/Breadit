@@ -1,14 +1,14 @@
-import { buildPool, rankPool, scorer, userFeaturesAsOf } from "@breadit/ranking";
-import type { AsOf, Follow, Membership, Positive, Post, PostFeatures, PostId, TieBreak, UserFeatureData, UserFeatures, UserId } from "@breadit/ranking";
+import { buildPool, combine, poolParts, rankOf, rankPool, scorer, topicCountsAsOf, userFeaturesAsOf } from "@breadit/ranking";
+import type { AsOf, BaseSpec, Follow, Membership, Positive, Post, PostFeatures, PostId, TieBreak, TopicInfo, UserFeatureData, UserFeatures, UserId } from "@breadit/ranking";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
 import { loadDataset } from "../canonical/dataset.ts";
 import { sha256Hex } from "../canonical/csv.ts";
 import { bucketOf, cutTime } from "../checks/buckets.ts";
-import { loadFrozen } from "../frozen.ts";
+import { allCutTimes, loadFrozen } from "../frozen.ts";
 import { CoverageTracker, GROUPS, groupsOf, summarize } from "../metrics.ts";
 import type { CoverageRow, RankRow, SummaryRow } from "../metrics.ts";
-import { validateConfig, variantsFor } from "./config.ts";
+import { isPoolMethod, validateConfig, variantsFor } from "./config.ts";
 import type { ModeName, PoolName, RunConfig, Variant } from "./config.ts";
 import { buildDataIndex, followeeEngagement, positiveEvents, uid, userEventCount, userFollows, userMemberships, windowCandidates } from "./index-data.ts";
 import type { DataIndex } from "./index-data.ts";
@@ -44,6 +44,10 @@ export interface RunParams {
   mode: ModeName;
   /** Order of posts with equal scores. Default "id-desc", the production order. */
   tieBreak?: TieBreak;
+  /** The base of the pool methods of round 2. */
+  base?: BaseSpec;
+  /** Keep nCommunities and poolSocial in the per-user rows, for the special groups of pairs.csv. */
+  specialFields?: boolean;
 }
 
 export interface DatasetRunOptions {
@@ -55,6 +59,11 @@ export interface DatasetRunOptions {
   onlyUsers?: ReadonlySet<number>;
   /** Count items and left-out users, and rank nothing. */
   countOnly?: boolean;
+  /**
+   * Find only the rank of the item (rankOf) and sort no list: the same ranks, faster for many weights. No coverage is
+   * counted. Only the tuning of round 2 uses it.
+   */
+  rankOnly?: boolean;
   /**
    * Keep the per-user rows (default true). When false, no PerUserRow is kept, but the ranks still go to the summary and the
    * coverage. Tuning uses it: it needs only the summary (design "Tuning memory").
@@ -74,6 +83,11 @@ export interface PerUserRow {
   nFollowees: number;
   testPostId: number;
   rank: number;
+  // In memory only (never a column of per_user.csv), and only with `specialFields`.
+  /** Communities the user had joined before the item. */
+  nCommunities?: number;
+  /** True when at least one post of the pool is by a followee or has a followee's earlier positive. */
+  poolSocial?: boolean;
 }
 
 export interface LeftOutRow {
@@ -113,6 +127,8 @@ export interface Prepared {
   mode: ModeName;
   /** Reference mode only: every follow, membership and positive of the dataset. */
   ref: RefData | null;
+  /** The topic of each post, for B+topic. Only a dataset with post_topics.csv has it. */
+  postTopic: Map<PostId, number> | null;
 }
 
 export function prepare(datasetId: string, data: DatasetTables, mode: ModeName): Prepared {
@@ -124,7 +140,8 @@ export function prepare(datasetId: string, data: DatasetTables, mode: ModeName):
     const positives = referencePositives(data);
     ref = { data: { follows, memberships, positives, postInfo: idx.postInfo }, positives };
   }
-  return { datasetId, idx, events: positiveEvents(data), mode, ref };
+  const postTopic = data.postTopics === undefined ? null : new Map<PostId, number>(data.postTopics.map((p) => [p.postId, p.topic]));
+  return { datasetId, idx, events: positiveEvents(data), mode, ref, postTopic };
 }
 
 /** T by the rule of blueprint section 3.1, with the q of super-plan section 7. */
@@ -210,18 +227,66 @@ export function itemFeatures(prep: Prepared, pi: PreparedAt): ItemFeatures {
   return { uf, of: (post) => referencePostFeatures(post, pi.asOf, ref.positives) };
 }
 
-/** Scores the pool of one item with each variant and ranks it with `rankPool` of the package. */
-export function scoreItem(prep: Prepared, pi: PreparedAt, variants: readonly Variant[], tieBreak: TieBreak = "id-desc"): ScoredItem {
+/** The topic counts of the user at asOf, for B+topic. */
+function topicInfo(prep: Prepared, pi: PreparedAt): TopicInfo {
+  if (prep.postTopic === null) throw new Error(`method B+topic needs post_topics.csv, and dataset ${prep.datasetId} has none`);
+  const positives = prep.ref === null ? userFeatureData(prep.idx, pi.user).positives : prep.ref.positives;
+  return { postTopic: prep.postTopic, nByTopic: topicCountsAsOf(pi.userId, pi.asOf, positives, prep.postTopic) };
+}
+
+/**
+ * The scores of the pool of one item, for each variant. The as-of features are built once. The parts of the pool methods
+ * are built once too, and each variant only adds them up with its weights.
+ */
+function poolScores(prep: Prepared, pi: PreparedAt, variants: readonly Variant[], base?: BaseSpec) {
   const { uf, of } = itemFeatures(prep, pi);
   const feats = new Map<PostId, PostFeatures>();
   for (const post of pi.pool) feats.set(post.id, of(post));
-  const ranked = new Map<string, PostId[]>();
-  for (const v of variants) {
+  const pooled = variants.filter((v) => isPoolMethod(v.method));
+  let scoresOf: ((v: Variant) => Int32Array) | null = null;
+  /** Post id to its place in the pool: the scores of a pool method are an array in pool order. */
+  let at: Map<PostId, number> | null = null;
+  if (pooled.length > 0) {
+    if (base === undefined) throw new Error(`method ${(pooled[0] as Variant).method} needs a base`);
+    const topics = pooled.some((v) => v.method === "B+topic") ? topicInfo(prep, pi) : undefined;
+    const ctx = { user: pi.userId, asOf: pi.asOf, uf, params: { m: loadFrozen().priorStrength } };
+    const parts = poolParts(ctx, pi.pool, feats, base, topics);
+    scoresOf = (v) => (isPoolMethod(v.method) ? combine(v.method, parts, v.params) : new Int32Array(0));
+    at = new Map(pi.pool.map((p, i) => [p.id, i]));
+  }
+  /** One score per post, in the order of the variant. For a single-post method it is the scorer of the package. */
+  const scoreFn = (v: Variant): ((post: Post) => number) => {
+    if (isPoolMethod(v.method)) {
+      const scores = (scoresOf as (v: Variant) => Int32Array)(v);
+      return (post) => scores[(at as Map<PostId, number>).get(post.id) as number] as number;
+    }
     const score = scorer(v.method);
     const ctx = { user: pi.userId, asOf: pi.asOf, uf, params: v.params };
-    ranked.set(v.label, rankPool(pi.pool, (post) => score(ctx, post, feats.get(post.id) as PostFeatures), tieBreak));
-  }
+    return (post) => score(ctx, post, feats.get(post.id) as PostFeatures);
+  };
+  /** The same scores as an array aligned with the pool, for rankOf. */
+  const scoreArray = (v: Variant): ArrayLike<number> => {
+    if (isPoolMethod(v.method)) return (scoresOf as (v: Variant) => Int32Array)(v);
+    const one = scoreFn(v);
+    const out = new Float64Array(pi.pool.length);
+    for (let i = 0; i < out.length; i++) out[i] = one(pi.pool[i] as Post);
+    return out;
+  };
+  return { uf, feats, scoreFn, scoreArray };
+}
+
+/** Scores the pool of one item with each variant and ranks it with `rankPool` of the package. */
+export function scoreItem(prep: Prepared, pi: PreparedAt, variants: readonly Variant[], tieBreak: TieBreak = "id-desc", base?: BaseSpec): ScoredItem {
+  const { uf, scoreFn } = poolScores(prep, pi, variants, base);
+  const ranked = new Map<string, PostId[]>();
+  for (const v of variants) ranked.set(v.label, rankPool(pi.pool, scoreFn(v), tieBreak));
   return { nFollowees: uf.followees.length, ranked };
+}
+
+/** True when a post of the pool is by a followee of the user or has an earlier positive of a followee. */
+function hasSocialSignal(uf: UserFeatures, pool: readonly Post[], feats: ReadonlyMap<PostId, PostFeatures>): boolean {
+  const followees = new Set(uf.followees);
+  return pool.some((p) => followees.has(p.authorId) || (feats.get(p.id) as PostFeatures).engagedBy.some((u) => followees.has(u)));
 }
 
 /** One dataset, one split: items, pools, ranks, and the per-user, summary, coverage and left-out rows. */
@@ -250,11 +315,18 @@ export function runDataset(datasetId: string, data: DatasetTables, rp: RunParams
       continue;
     }
     if (opts.countOnly) continue;
-    const scored = scoreItem(prep, pi, rp.variants, rp.tieBreak);
-    cov.addPool(pi.pool.map((p) => p.id));
+    const scores = poolScores(prep, pi, rp.variants, rp.base);
+    const nFollowees = scores.uf.followees.length;
+    const special = rp.specialFields === true ? { nCommunities: scores.uf.communities.length, poolSocial: hasSocialSignal(scores.uf, pi.pool, scores.feats) } : {};
+    if (!opts.rankOnly) cov.addPool(pi.pool.map((p) => p.id));
     for (const v of rp.variants) {
-      const order = scored.ranked.get(v.label) as PostId[];
-      const rank = order.indexOf(ev.post) + 1;
+      let rank: number;
+      if (opts.rankOnly) rank = rankOf(pi.pool, scores.scoreArray(v), ev.post, rp.tieBreak);
+      else {
+        const order = rankPool(pi.pool, scores.scoreFn(v), rp.tieBreak);
+        rank = order.indexOf(ev.post) + 1;
+        cov.addTop(v.label, order.slice(0, maxK));
+      }
       if (keepPerUser) {
         perUser.push({
           dataset: label,
@@ -263,13 +335,13 @@ export function runDataset(datasetId: string, data: DatasetTables, rp: RunParams
           userId: user,
           bucket: pi.bucket,
           nHistory: pi.nHistory,
-          nFollowees: scored.nFollowees,
+          nFollowees,
           testPostId: ev.post,
           rank,
+          ...special,
         });
       }
       (rankRows.get(v.label) as RankRow[]).push({ userId: user, bucket: pi.bucket, rank });
-      cov.addTop(v.label, order.slice(0, maxK));
     }
   }
 
@@ -291,7 +363,7 @@ export function countItems(datasetId: string, data: DatasetTables, split: SplitN
 export interface RunConfigOptions {
   /** The folder with one subfolder per dataset id (default: eval/data). */
   dataDir?: string;
-  /** Dataset id to its recorded T (default: cutTimes of frozen-v1.json). */
+  /** Dataset id to its recorded T (default: cutTimes of frozen-v1.json and frozen-v2.json). */
   cutTimes?: Record<string, number>;
   /** The variants to run for each dataset, from the tuning. A config with a "grid" param needs them. */
   variants?: Record<string, Variant[]>;
@@ -311,7 +383,7 @@ export function defaultDataDir(): string {
 export function runConfig(cfg: RunConfig, o: RunConfigOptions = {}): RunResult {
   validateConfig(cfg);
   const planned = new Map<string, Variant[]>(cfg.datasets.map((id) => [id, o.variants?.[id] ?? variantsFor(cfg, id)]));
-  const cutTimes = o.cutTimes ?? loadFrozen().cutTimes;
+  const cutTimes = o.cutTimes ?? allCutTimes();
   for (const id of cfg.datasets) {
     if (cutTimes[id] === undefined) {
       throw new Error(`dataset ${id} has no T in cutTimes: record it with --record-t, write it in super-plan section 7 and frozen-v1.json, then run`);
@@ -329,7 +401,15 @@ export function runConfig(cfg: RunConfig, o: RunConfigOptions = {}): RunResult {
       runDataset(
         id,
         data,
-        { split: cfg.split, variants: planned.get(id) as Variant[], pool: cfg.pool, mode: cfg.mode, ...(cfg.tieBreak !== undefined ? { tieBreak: cfg.tieBreak } : {}) },
+        {
+          split: cfg.split,
+          variants: planned.get(id) as Variant[],
+          pool: cfg.pool,
+          mode: cfg.mode,
+          ...(cfg.tieBreak !== undefined ? { tieBreak: cfg.tieBreak } : {}),
+          ...(cfg.base?.[id] !== undefined ? { base: cfg.base[id] } : {}),
+          ...(cfg.pairs !== undefined ? { specialFields: true } : {}),
+        },
         { expectedT: cutTimes[id] as number, ...(cfg.shuffle === true ? { label: `${id}-shuffled` } : {}) },
       ),
     );
@@ -339,6 +419,7 @@ export function runConfig(cfg: RunConfig, o: RunConfigOptions = {}): RunResult {
 
 /** The whole pool of a user at asOf in rank order, for one variant. Same code path as the harness (the `rank` command). */
 export function rankAt(prep: Prepared, user: number, asOf: AsOf, variant: Variant, pool: PoolName): PostId[] {
+  if (isPoolMethod(variant.method)) throw new Error(`${variant.method} is a pool method: the rank command does not run it, use a harness run`);
   const at = prepareAt(prep, user, asOf, poolSetting(pool));
   return scoreItem(prep, at, [variant]).ranked.get(variant.label) as PostId[];
 }

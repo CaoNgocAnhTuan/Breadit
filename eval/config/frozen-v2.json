@@ -1,5 +1,10 @@
 {
   "version": 2,
   "seeds": [20270101, 20270102, 20270103, 20270104, 20270105],
-  "size": { "users": 5000, "posts": 20000 }
+  "size": { "users": 5000, "posts": 20000 },
+  "scoreUnit": 1000000,
+  "timeDecayGrid": { "gamma": [0.5, 1.0], "gravity": [0.6, 1.0, 1.5, 1.8, 2.4] },
+  "weightGrid": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "weightSum": 10,
+  "cutTimes": {}
 }

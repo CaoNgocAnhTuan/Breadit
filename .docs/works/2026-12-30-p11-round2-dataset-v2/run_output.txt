@@ -94,3 +94,12 @@ time 0.72 s, peak memory 222 MB
 
 Compared with the table of design.md ("What we checked"): T, test users 1,351, history groups 117/271/377/586, followee groups 52/245/468/586, kept 337 of 388, users with a positive 2,872 are equal.
 Differences: root posts 53,755 (table 53,756): one post written 2023-03-31T21:16:09-07:00 is on 2023-04-01 in UTC. Follow pairs 137,068 (table 137,082): 14 self-follow pairs are dropped.
+
+## Step 7, harness (checks that round 1 did not move; validation split, V1 methods only)
+
+$ npm run harness -w @breadit/eval -- <p7-tune-main with datasets [syn-W2M-M]> --out <temporary folder>
+tuning: 177 grid points, 5 chosen
+syn-W2M-M  T 21412417  validation  users 903  left out 0  per_user rows 8127
+tuning.csv, summary.csv, coverage.csv, leftout.csv and per_user.csv equal the syn-W2M-M rows of p7-tune-main; time 46.16 s, peak memory 274 MB
+The same config with the rank-only tuning path: tuning.csv equals the 177 rows of p7-tune-main; time 22.03 s, 227 MB
+results:manifest: only "not in .docs/results/manifest.json" lines (p11-e9-digg, p11-e9-w2m, eval/data/bluesky2023)

@@ -1,5 +1,5 @@
-import type { MethodId, TieBreak } from "@breadit/ranking";
-import { loadFrozen } from "../frozen.ts";
+import type { MethodId, PoolMethodId, TieBreak } from "@breadit/ranking";
+import { loadFrozen, loadFrozen2 } from "../frozen.ts";
 import { METHOD_ORDER } from "../metrics.ts";
 import type { SplitName } from "./split.ts";
 
@@ -15,6 +15,20 @@ export type CompareMode = "families" | "none";
 export interface CompareConfig {
   mode: CompareMode;
   ref: string;
+}
+/** The methods that can be the strong base of a dataset (round 2). */
+export const BASE_METHODS = ["BL2", "BL4", "BL5", "TD"] as const;
+export interface BaseConfig {
+  method: MethodId;
+  /** Every param of the method, at a point of its grid. */
+  params: Record<string, number>;
+}
+/** One row group of pairs.csv: a method against "base" (the base of the dataset) or against another method. */
+export interface PairConfig {
+  method: string;
+  ref: string;
+  /** "F3" is the confirmatory family of H3, "gate" is the N0 gate. No family: exploratory. */
+  family?: "F3" | "gate";
 }
 
 export interface RunConfig {
@@ -41,10 +55,18 @@ export interface RunConfig {
   density?: boolean;
   /** Check the H0 gate after the run. */
   h0Gate?: boolean;
+  // The keys of round 2.
+  /** Per dataset, the strong base of the pool methods. */
+  base?: Record<string, BaseConfig>;
+  /** Write pairs.csv with these comparisons. */
+  pairs?: PairConfig[];
 }
 
-/** The params each scorer of @breadit/ranking reads (a missing one makes the scorer throw). */
-export const REQUIRED_PARAMS: Readonly<Record<MethodId, readonly string[]>> = {
+/**
+ * The params each method needs (a missing one makes the scorer throw). The order is the order of the tuple in tuning, so a
+ * tie goes to the smaller value of the first one. A pool method takes its weights; its `m` is the frozen prior strength.
+ */
+export const REQUIRED_PARAMS: Readonly<Record<MethodId | PoolMethodId, readonly string[]>> = {
   BL0: [],
   BL1: [],
   BL2: [],
@@ -59,9 +81,22 @@ export const REQUIRED_PARAMS: Readonly<Record<MethodId, readonly string[]>> = {
   "H-noauthor": ["alpha", "beta", "m"],
   "H-noengager": ["alpha", "beta", "m"],
   TD: ["gamma", "gravity"],
+  "B+trust": ["ws", "we"],
+  "B+boost": ["ws", "we"],
+  "B+boost-noauthor": ["ws", "we"],
+  "B+boost-noengager": ["ws", "we"],
+  "B+comm": ["wc", "we"],
+  "B+topic": ["wt", "we"],
+  HV2: ["ws", "wc", "we"],
 };
 
-const KEYS = ["datasets", "split", "methods", "params", "pool", "mode", "testApprovedBy", "datasetParams", "tieBreak", "shuffle", "compare", "density", "h0Gate"];
+const POOL_METHODS: readonly string[] = ["B+trust", "B+boost", "B+boost-noauthor", "B+boost-noengager", "B+comm", "B+topic", "HV2"];
+
+export function isPoolMethod(method: string): method is PoolMethodId {
+  return POOL_METHODS.includes(method);
+}
+
+const KEYS = ["datasets", "split", "methods", "params", "pool", "mode", "testApprovedBy", "datasetParams", "tieBreak", "shuffle", "compare", "density", "h0Gate", "base", "pairs"];
 
 export function parseRunConfig(text: string): RunConfig {
   let raw: unknown;
@@ -109,6 +144,7 @@ export function validateConfig(c: RunConfig): void {
   for (const m of c.methods) {
     const need = REQUIRED_PARAMS[m as MethodId];
     const given = c.params[m] ?? {};
+    const isPool = isPoolMethod(m);
     for (const p of need) if (!(p in given)) throw new Error(`method ${m} needs the param "${p}" in the run config`);
     for (const p of Object.keys(given)) if (!need.includes(p)) throw new Error(`method ${m} has no param "${p}"`);
     for (const p of need) {
@@ -122,11 +158,28 @@ export function validateConfig(c: RunConfig): void {
         throw new Error(`param "${p}" of ${m} must be a finite number, got ${String(v)}`);
       } else if (p === "divisor" && v <= 0) {
         throw new Error(`param "divisor" of ${m} must be above 0, got ${v}`);
+      } else if (isPool) {
+        checkWeight(m, p, v);
       }
     }
+    if (isPool && need.every((p) => typeof given[p] === "number")) checkWeightSum(m, given as Record<string, number>);
   }
   validateDatasetParams(c);
   validateP7Keys(c);
+  validateBase(c);
+  validatePairs(c);
+}
+
+function checkWeight(method: string, param: string, v: number): void {
+  if (!loadFrozen2().weightGrid.includes(v)) {
+    throw new Error(`weight "${param}" of ${method} is not on the grid: it must be a whole number of tenths from 0 to 10, got ${v}`);
+  }
+}
+
+function checkWeightSum(method: string, params: Readonly<Record<string, number>>): void {
+  const sum = REQUIRED_PARAMS[method as PoolMethodId].reduce((a, p) => a + (params[p] as number), 0);
+  const want = loadFrozen2().weightSum;
+  if (sum !== want) throw new Error(`the weights of ${method} must add up to ${want}, got ${sum}`);
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -154,8 +207,88 @@ function validateDatasetParams(c: RunConfig): void {
         if (!need.includes(p)) throw new Error(`datasetParams of ${d}: method ${m} has no param "${p}"`);
         if (!isFiniteNumber(v)) throw new Error(`datasetParams of ${d}: param "${p}" of ${m} must be a finite number, got ${String(v)}`);
         if (p === "divisor" && v <= 0) throw new Error(`datasetParams of ${d}: param "divisor" of ${m} must be above 0, got ${v}`);
+        if (isPoolMethod(m)) checkWeight(m, p, v);
+      }
+      if (isPoolMethod(m)) checkWeightSum(m, paramsFor(c, d, m));
+    }
+  }
+}
+
+/** The fixed params of one method on one dataset. Only for a method whose params are all numbers or "frozen". */
+function paramsFor(c: RunConfig, datasetId: string, method: string): Record<string, number> {
+  const given = c.params[method] ?? {};
+  const over = c.datasetParams?.[datasetId]?.[method] ?? {};
+  const out: Record<string, number> = {};
+  for (const p of REQUIRED_PARAMS[method as MethodId]) out[p] = p in over ? (over[p] as number) : resolveParam(given[p] as ParamValue);
+  return out;
+}
+
+/** The grid a param of a base method must lie on. */
+function baseGrid(method: string, param: string): readonly number[] {
+  if (method === "BL4" && param === "divisor") return loadFrozen().baselineGrids.BL4;
+  if (method === "BL5" && param === "gravity") return loadFrozen().baselineGrids.BL5;
+  if (method === "TD" && param === "gamma") return loadFrozen2().timeDecayGrid.gamma;
+  if (method === "TD" && param === "gravity") return loadFrozen2().timeDecayGrid.gravity;
+  throw new Error(`base method ${method} has no grid for "${param}"`);
+}
+
+function validateBase(c: RunConfig): void {
+  const pool = c.methods.filter(isPoolMethod);
+  if (c.base === undefined) {
+    if (pool.length > 0) throw new Error(`method ${pool[0]} needs a "base" for every dataset in the run config`);
+    return;
+  }
+  if (!isRecord(c.base)) throw new Error('run config "base" must be an object, one { method, params } for each dataset');
+  for (const d of Object.keys(c.base)) if (!c.datasets.includes(d)) throw new Error(`base names the dataset "${d}", which is not in "datasets"`);
+  for (const d of c.datasets) {
+    const b = c.base[d] as unknown;
+    if (b === undefined) throw new Error(`run config "base" has no entry for dataset ${d}`);
+    if (!isRecord(b) || !isRecord(b.params) || Object.keys(b).some((k) => k !== "method" && k !== "params")) {
+      throw new Error(`base of ${d} must be { method, params }`);
+    }
+    const method = b.method as string;
+    if (!(BASE_METHODS as readonly string[]).includes(method)) throw new Error(`base of ${d} must be one of ${BASE_METHODS.join(", ")}, got ${String(method)}`);
+    const need = REQUIRED_PARAMS[method as MethodId];
+    const params = b.params as Record<string, unknown>;
+    for (const p of Object.keys(params)) if (!need.includes(p)) throw new Error(`base of ${d}: method ${method} has no param "${p}"`);
+    for (const p of need) {
+      const v = params[p];
+      if (!isFiniteNumber(v)) throw new Error(`base of ${d}: method ${method} needs a number for "${p}"`);
+      if (!baseGrid(method, p).includes(v)) throw new Error(`base of ${d}: ${p} ${v} of ${method} is not on its grid ${baseGrid(method, p).join(", ")}`);
+    }
+    // The base also shows as a row of its own: it must run with the same params there.
+    if (c.methods.includes(method)) {
+      for (const p of need) {
+        if (c.params[method]?.[p] === "grid" || paramsFor(c, d, method)[p] !== params[p]) {
+          throw new Error(`base of ${d} is ${method} with ${p} ${String(params[p])}, but "methods" runs ${method} with another ${p}`);
+        }
       }
     }
+  }
+}
+
+function validatePairs(c: RunConfig): void {
+  if (c.pairs === undefined) return;
+  if (!Array.isArray(c.pairs) || c.pairs.length === 0) throw new Error('run config "pairs" must be a non-empty list of { method, ref, family }');
+  const seen = new Set<string>();
+  for (const pair of c.pairs as unknown[]) {
+    if (!isRecord(pair)) throw new Error('run config "pairs" must hold objects { method, ref, family }');
+    for (const k of Object.keys(pair)) if (k !== "method" && k !== "ref" && k !== "family") throw new Error(`run config "pairs" has an unknown key "${k}"`);
+    const { method, ref, family } = pair as { method: unknown; ref: unknown; family: unknown };
+    if (typeof method !== "string" || !c.methods.includes(method)) throw new Error(`run config "pairs": method ${String(method)} is not in "methods"`);
+    if (typeof ref !== "string" || (ref !== "base" && !c.methods.includes(ref))) throw new Error(`run config "pairs": ref ${String(ref)} is not "base" or one of "methods"`);
+    if (family !== undefined && family !== "F3" && family !== "gate") throw new Error(`run config "pairs": family must be "F3" or "gate", got ${String(family)}`);
+    if (ref === "base") {
+      for (const d of c.datasets) {
+        const base = c.base?.[d]?.method;
+        if (base === undefined) throw new Error(`run config "pairs" uses ref "base", but there is no "base" for dataset ${d}`);
+        if (!c.methods.includes(base)) throw new Error(`run config "pairs" uses ref "base": the base ${base} of ${d} must be in "methods"`);
+        if (base === method) throw new Error(`run config "pairs": ${method} is compared with itself on ${d}`);
+      }
+    } else if (ref === method) throw new Error(`run config "pairs": ${method} is compared with itself`);
+    const key = `${method} ${ref}`;
+    if (seen.has(key)) throw new Error(`run config "pairs" lists ${method} against ${ref} twice`);
+    seen.add(key);
   }
 }
 
@@ -194,10 +327,10 @@ function validateP7Keys(c: RunConfig): void {
   }
 }
 
-/** One method with its params, ready for a scorer. `label` is the method id in a normal run. */
+/** One method with its params, ready for a scorer or for the pool scorer. `label` is the method id in a normal run. */
 export interface Variant {
   label: string;
-  method: MethodId;
+  method: MethodId | PoolMethodId;
   params: Readonly<Record<string, number>>;
 }
 
@@ -228,6 +361,6 @@ function buildVariants(c: RunConfig, over: Record<string, Record<string, number>
     for (const p of REQUIRED_PARAMS[m as MethodId]) {
       params[p] = p in replaced ? (replaced[p] as number) : resolveParam(given[p] as ParamValue);
     }
-    return { label: m, method: m as MethodId, params };
+    return { label: m, method: m as MethodId | PoolMethodId, params };
   });
 }

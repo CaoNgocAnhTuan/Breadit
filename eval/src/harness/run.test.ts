@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scorer, userFeaturesAsOf } from "@breadit/ranking";
+import type { MethodId } from "@breadit/ranking";
 import { cpSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { countItems, poolSetting, prepare, prepareItem, runConfig, runDataset } from "./run.ts";
@@ -18,7 +19,7 @@ import { loadDataset } from "../canonical/dataset.ts";
 import { tempDir } from "../checks/fixture.ts";
 import { bucketReport } from "../checks/buckets.ts";
 import { loadFrozen } from "../frozen.ts";
-import { METHOD_ORDER, ndcgAt, recallAt, f6 } from "../metrics.ts";
+import { V1_METHOD_ORDER, ndcgAt, recallAt, f6 } from "../metrics.ts";
 import { rng } from "../rng.ts";
 
 const frozen = loadFrozen();
@@ -32,7 +33,7 @@ const GOLDEN_T = 673200;
 const GOLDEN_CONFIG: RunConfig = {
   datasets: ["golden"],
   split: "validation",
-  methods: [...METHOD_ORDER],
+  methods: [...V1_METHOD_ORDER],
   params: {
     BL2t: { ageWeight: 0.5 },
     BL4: { divisor: 45000 },
@@ -395,7 +396,7 @@ test("tieBreak id-asc changes ranks only where scores tie (golden: hand work, an
     const uf = userFeaturesAsOf(pi.userId, pi.asOf, userFeatureData(prep.idx, pi.user));
     const eng = followeeEngagement(prep.idx, uf.followees, pi.asOf);
     for (const v of fixedVariants(GOLDEN_CONFIG)) {
-      const score = scorer(v.method);
+      const score = scorer(v.method as MethodId); // the golden config has the methods of round 1 only
       const ctx = { user: pi.userId, asOf: pi.asOf, uf, params: v.params };
       const scores = pi.pool.map((post) => ({ id: post.id, s: score(ctx, post, fastPostFeatures(post, pi.asOf, eng, prep.idx)) }));
       const mine = scores.find((x) => x.id === pi.ev.post) as { id: number; s: number };

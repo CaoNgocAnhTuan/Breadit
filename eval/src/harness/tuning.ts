@@ -1,11 +1,11 @@
-import type { MethodId } from "@breadit/ranking";
+import type { MethodId, PoolMethodId } from "@breadit/ranking";
 import { join } from "node:path";
 import { loadDataset } from "../canonical/dataset.ts";
 import type { FileEntry } from "../canonical/csv.ts";
-import { loadFrozen } from "../frozen.ts";
+import { allCutTimes, loadFrozen, loadFrozen2 } from "../frozen.ts";
 import { methodIndex } from "../metrics.ts";
 import { csvText, writeCsvText } from "../results-csv.ts";
-import { REQUIRED_PARAMS, resolveParam, validateConfig } from "./config.ts";
+import { REQUIRED_PARAMS, isPoolMethod, resolveParam, validateConfig } from "./config.ts";
 import type { ParamValue, RunConfig, Variant } from "./config.ts";
 import { defaultDataDir, runDataset } from "./run.ts";
 import type { DatasetRunOptions, RunConfigOptions } from "./run.ts";
@@ -22,13 +22,21 @@ function ascending(values: readonly number[]): number[] {
   return [...new Set(values)].sort((a, b) => a - b);
 }
 
-/** The grid of a param, from frozen-v1.json (super-plan section 7). `m` has none: it is a frozen value. */
+/**
+ * The grid of a param, from frozen-v1.json and frozen-v2.json (super-plan section 7). `m` has none: it is a frozen value.
+ * The ablations of B+boost have none: they take the weight of B+boost.
+ */
 export function gridFor(method: string, param: string): number[] {
   const f = loadFrozen();
   if (method === "BL2t" && param === "ageWeight") return ascending(f.baselineGrids.BL2t);
   if (method === "BL4" && param === "divisor") return ascending(f.baselineGrids.BL4);
   if (method === "BL5" && param === "gravity") return ascending(f.baselineGrids.BL5);
   if ((param === "alpha" || param === "beta") && REQUIRED_PARAMS[method as MethodId]?.includes(param)) return ascending(f.alphaBetaGrid);
+  if (method === "TD" && param === "gamma") return ascending(loadFrozen2().timeDecayGrid.gamma);
+  if (method === "TD" && param === "gravity") return ascending(loadFrozen2().timeDecayGrid.gravity);
+  if (isPoolMethod(method) && method !== "B+boost-noauthor" && method !== "B+boost-noengager" && REQUIRED_PARAMS[method].includes(param)) {
+    return ascending(loadFrozen2().weightGrid);
+  }
   throw new Error(`there is no grid for param "${param}" of ${method}`);
 }
 
@@ -69,6 +77,11 @@ export interface Tuned {
   variants: Variant[];
 }
 
+/** True for a config with a method or a key of round 2. Its tuning takes the rank of the item only, with no sorted list. */
+function isRound2(cfg: RunConfig): boolean {
+  return cfg.base !== undefined || cfg.methods.some((m) => m === "TD" || isPoolMethod(m));
+}
+
 function product(grids: readonly (readonly number[])[]): number[][] {
   let out: number[][] = [[]];
   for (const g of grids) out = out.flatMap((prefix) => g.map((v) => [...prefix, v]));
@@ -95,14 +108,20 @@ export function tuneDataset(datasetId: string, data: DatasetTables, cfg: RunConf
     const names = REQUIRED_PARAMS[method as MethodId].filter((p) => given[p] === "grid");
     const fixed: Record<string, number> = {};
     for (const p of REQUIRED_PARAMS[method as MethodId]) if (!names.includes(p)) fixed[p] = resolveParam(given[p] as ParamValue);
-    const tuples = names.length === 0 ? [] : product(names.map((n) => gridFor(method, n)));
+    let tuples = names.length === 0 ? [] : product(names.map((n) => gridFor(method, n)));
+    if (isPoolMethod(method) && names.length > 0) {
+      // Only the points whose weights, with the fixed ones, add up to the frozen sum.
+      const rest = loadFrozen2().weightSum - Object.values(fixed).reduce((a, b) => a + b, 0);
+      tuples = tuples.filter((t) => t.reduce((a, b) => a + b, 0) === rest);
+      if (tuples.length === 0) throw new Error(`no grid point of ${method} has weights that add up to ${loadFrozen2().weightSum}`);
+    }
     const labels = tuples.map((_, i) => `${method}#${i}`);
     tuples.forEach((tuple, i) => {
       const params: Record<string, number> = { ...fixed };
       names.forEach((n, j) => {
         params[n] = tuple[j] as number;
       });
-      gridVariants.push({ label: labels[i] as string, method: method as MethodId, params });
+      gridVariants.push({ label: labels[i] as string, method: method as MethodId | PoolMethodId, params });
     });
     plans.push({ method, names, tuples, fixed, labels });
   }
@@ -110,12 +129,18 @@ export function tuneDataset(datasetId: string, data: DatasetTables, cfg: RunConf
 
   // One pass over the items: the pool and the features are shared by every grid point.
   // The choice needs only the summary, so no per-user row is kept (design "Tuning memory"): on Digg it would be millions of rows.
-  const run = runDataset(datasetId, data, { split: "validation", variants: gridVariants, pool: cfg.pool, mode: cfg.mode }, { keepPerUser: false, ...opts });
+  const base = cfg.base?.[datasetId];
+  const run = runDataset(
+    datasetId,
+    data,
+    { split: "validation", variants: gridVariants, pool: cfg.pool, mode: cfg.mode, ...(base !== undefined ? { base } : {}) },
+    { keepPerUser: false, rankOnly: isRound2(cfg), ...opts },
+  );
   const rows: TuningRow[] = [];
   const variants: Variant[] = [];
   for (const plan of plans) {
     if (plan.tuples.length === 0) {
-      variants.push({ label: plan.method, method: plan.method as MethodId, params: plan.fixed });
+      variants.push({ label: plan.method, method: plan.method as MethodId | PoolMethodId, params: plan.fixed });
       continue;
     }
     const scores = plan.labels.map((label, i) => {
@@ -138,7 +163,7 @@ export function tuneDataset(datasetId: string, data: DatasetTables, cfg: RunConf
     plan.names.forEach((n, j) => {
       params[n] = (plan.tuples[best] as number[])[j] as number;
     });
-    variants.push({ label: plan.method, method: plan.method as MethodId, params });
+    variants.push({ label: plan.method, method: plan.method as MethodId | PoolMethodId, params });
   }
   return { rows, variants };
 }
@@ -161,7 +186,7 @@ export function writeTuning(dir: string, rows: readonly TuningRow[]): FileEntry 
 /** Tunes a config on each of its datasets (each on its own validation items). Task 9 runs it on real data. */
 export function tuneConfig(cfg: RunConfig, o: RunConfigOptions = {}): { rows: TuningRow[]; variants: Record<string, Variant[]> } {
   validateConfig(cfg);
-  const cutTimes = o.cutTimes ?? loadFrozen().cutTimes;
+  const cutTimes = o.cutTimes ?? allCutTimes();
   for (const id of cfg.datasets) {
     if (cutTimes[id] === undefined) throw new Error(`dataset ${id} has no T in cutTimes: record it with --record-t first`);
   }

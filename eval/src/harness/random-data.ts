@@ -4,7 +4,7 @@ import { rng } from "../rng.ts";
 // Test helper: a small random dataset with many ties in time, for tests that compare two code paths.
 // It is not used by the harness. It draws from the "parity" stream of the given seed, which no result file uses.
 
-export type DatasetTables = Pick<Dataset, "users" | "follows" | "communities" | "memberships" | "posts" | "interactions">;
+export type DatasetTables = Pick<Dataset, "users" | "follows" | "communities" | "memberships" | "posts" | "interactions"> & Partial<Pick<Dataset, "postTopics">>;
 
 export interface RandomOptions {
   seed: number;

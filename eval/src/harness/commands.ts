@@ -4,9 +4,9 @@ import { basename, join, resolve } from "node:path";
 import type { MethodId } from "@breadit/ranking";
 import { loadDataset } from "../canonical/dataset.ts";
 import { sha256Hex } from "../canonical/csv.ts";
-import { loadFrozen } from "../frozen.ts";
+import { allCutTimes } from "../frozen.ts";
 import { compareRows, densityRows, verdictLines, writeCompareRows, writeDensity } from "./compare.ts";
-import { REQUIRED_PARAMS, parseRunConfig, resolveParam } from "./config.ts";
+import { REQUIRED_PARAMS, isPoolMethod, parseRunConfig, resolveParam } from "./config.ts";
 import type { ParamValue, RunConfig, Variant } from "./config.ts";
 import { computeCutTime, countItems, defaultDataDir, prepare, rankAt, runConfig } from "./run.ts";
 import { positiveEvents } from "./index-data.ts";
@@ -24,7 +24,7 @@ const REPO_ROOT = new URL("../../../", import.meta.url).pathname;
 export interface CommandEnv {
   /** The folder with one subfolder per dataset id (default: eval/data). */
   dataDir?: string;
-  /** Dataset id to its recorded T (default: cutTimes of frozen-v1.json). For tests, as `RunConfigOptions` has it. */
+  /** Dataset id to its recorded T (default: cutTimes of the frozen files). For tests, as `RunConfigOptions` has it. */
   cutTimes?: Record<string, number>;
 }
 
@@ -57,14 +57,12 @@ export function harnessCommand(argv: string[], env: CommandEnv = {}): string[] {
   const { cfg, text, runId } = loadConfigFile(positionals[0] as string);
   const dataDir = values["data-dir"] !== undefined ? resolve(values["data-dir"]) : (env.dataDir ?? defaultDataDir());
   const lines: string[] = [];
-  const frozen = loadFrozen();
-
   if (values["record-t"]) {
     // T by the rule of blueprint section 3.1, next to the recorded one. No ranking and no result files.
     for (const id of cfg.datasets) {
       const data = loadDataset(join(dataDir, id));
       const T = computeCutTime(positiveEvents(data));
-      const rec = frozen.cutTimes[id];
+      const rec = allCutTimes()[id];
       const state = rec === undefined ? "not recorded" : rec === T ? "equal" : "DIFFERENT";
       lines.push(`${id}  T ${T}  recorded ${rec === undefined ? "none" : rec}  ${state}`);
       const counts = countItems(id, data, cfg.split, cfg.pool, { holdT: T });
@@ -162,6 +160,7 @@ export function rankCommand(argv: string[], env: CommandEnv = {}): string[] {
   }
   const method = values.method as string;
   if (!METHOD_ORDER.includes(method)) throw new Error(`unknown method "${method}"; allowed: ${METHOD_ORDER.join(", ")}`);
+  if (isPoolMethod(method)) throw new Error(`${method} is a pool method: the rank command does not run it, use a harness run`);
   const userArg = values.user as string;
   const user = /^u\d{10}$/.test(userArg) ? Number(userArg.slice(1)) : toInt("user", userArg);
   const asOf = { t: toInt("asof", values.asof), ...(values["before-event"] !== undefined ? { beforeEventId: toInt("before-event", values["before-event"]) } : {}) };

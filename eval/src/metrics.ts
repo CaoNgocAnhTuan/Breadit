@@ -25,8 +25,8 @@ export function ndcgAt(rank: number, k: number): number {
   return rank <= k ? 1 / Math.log2(rank + 1) : 0;
 }
 
-/** The 13 method ids in the order of `MethodId` in @breadit/ranking. Rows of every results file sort by this order. */
-export const METHOD_ORDER: readonly string[] = [
+/** The 13 method ids of round 1, in the order of `MethodId` in @breadit/ranking. */
+export const V1_METHOD_ORDER: readonly string[] = [
   "BL0",
   "BL1",
   "BL2",
@@ -40,6 +40,19 @@ export const METHOD_ORDER: readonly string[] = [
   "H-comm",
   "H-noauthor",
   "H-noengager",
+];
+
+/** Every method id. Rows of every results file sort by this order: round 1 first, then TD and the pool methods of round 2. */
+export const METHOD_ORDER: readonly string[] = [
+  ...V1_METHOD_ORDER,
+  "TD",
+  "B+trust",
+  "B+boost",
+  "B+boost-noauthor",
+  "B+boost-noengager",
+  "B+comm",
+  "B+topic",
+  "HV2",
 ];
 
 export function methodIndex(method: string): number {
