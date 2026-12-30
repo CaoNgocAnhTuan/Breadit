@@ -2,7 +2,8 @@ import Feed from "@/components/Feed";
 import PageHeader from "@/components/PageHeader";
 import Share from "@/components/Share";
 import Search from "@/components/Search";
-import Tabs from "@/components/Tabs";
+import FeedTabs from "@/components/FeedTabs";
+import { feedName } from "@/lib/seenPosts";
 import { redirect } from "next/navigation";
 
 // The tabs of Home. The three in the middle are the rankings of the thesis (BL0, BL2, H).
@@ -39,8 +40,13 @@ const Homepage = async ({
         </>
       ) : (
         <div className="sticky top-0 z-10 bg-black/80 backdrop-blur-md">
-          <Tabs
-            items={TABS.map((t) => ({ label: t.label, href: t.href, active: t.feed === feed && t.algo === algo }))}
+          <FeedTabs
+            items={TABS.map((t) => ({
+              label: t.label,
+              href: t.href,
+              active: t.feed === feed && t.algo === algo,
+              feed: feedName(t.feed, t.algo),
+            }))}
           />
         </div>
       )}

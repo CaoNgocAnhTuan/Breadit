@@ -25,7 +25,7 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 - [x] 6. **The tabs of Home, and Communities.** Five tabs in one row, a header on Explore, and the old address of the community feed leads to `/communities`. That page gets the posts and the list in two groups, with `CommunityRow` (Design: D; F22, F28, F29). Commit: `feat(frontend): one row of feed tabs, and Communities with its posts`.
 
-- [ ] 7. **Load again.** `seenPosts.ts`, `FeedTabs` and `InfiniteFeed`: the posts on the screen are noted, a second click and a reload leave them out, and the seen ones follow at the end. The cookie for the server, and the clean-up at sign-out and ban (Design: D; F27, F31 to F34). Commit: `feat(frontend): a second click on a tab loads posts that were not seen`.
+- [x] 7. **Load again.** `seenPosts.ts`, `FeedTabs` and `InfiniteFeed`: the posts on the screen are noted, a second click and a reload leave them out, and the seen ones follow at the end. The cookie for the server, and the clean-up at sign-out and ban (Design: D; F27, F31 to F34). Commit: `feat(frontend): a second click on a tab loads posts that were not seen`.
 
 - [ ] **Stop A.** Sonnet reports. Opus does A1 to A13. The author tries the app. Part 2 starts when the checks pass and the author says go on.
 

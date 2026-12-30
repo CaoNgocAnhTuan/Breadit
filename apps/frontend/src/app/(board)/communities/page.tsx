@@ -2,7 +2,7 @@ import Link from "next/link";
 import CommunityRow, { type Community } from "@/components/CommunityRow";
 import Feed from "@/components/Feed";
 import PageHeader from "@/components/PageHeader";
-import Tabs from "@/components/Tabs";
+import FeedTabs from "@/components/FeedTabs";
 import { serverFetch } from "@/lib/session";
 import { buttonClass } from "@/lib/ui";
 
@@ -59,9 +59,9 @@ export default async function CommunitiesPage({
           </Link>
         </PageHeader>
         <div className="bg-black/80 backdrop-blur-md">
-          <Tabs
+          <FeedTabs
             items={[
-              { label: "Posts", href: "/communities", active: !list },
+              { label: "Posts", href: "/communities", active: !list, feed: "communities" },
               { label: "Communities", href: "/communities?view=list", active: list },
             ]}
           />

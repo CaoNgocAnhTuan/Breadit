@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import InfiniteFeed from "./InfiniteFeed";
+import { SEEN_COOKIE, feedName, inSeenCookie } from "@/lib/seenPosts";
 import { serverFetch } from "@/lib/session";
 
 const Feed = async ({
@@ -17,8 +19,12 @@ const Feed = async ({
   if (userProfileId) params.set("user", userProfileId);
   if (feed) params.set("feed", feed);
   if (algo) params.set("algo", algo);
-  const res = await serverFetch(`/api/posts?${params}`);
-  const initialData = res.ok ? await res.json() : undefined;
+  // A feed with a memory of seen posts gets no page from here: the server does not know the memory,
+  // so the old posts would show for a moment. The browser loads the right list.
+  const name = userProfileId ? undefined : feedName(feed, algo);
+  const remembered = !!name && inSeenCookie((await cookies()).get(SEEN_COOKIE)?.value, name);
+  const res = remembered ? undefined : await serverFetch(`/api/posts?${params}`);
+  const initialData = res?.ok ? await res.json() : undefined;
 
   return (
     <InfiniteFeed

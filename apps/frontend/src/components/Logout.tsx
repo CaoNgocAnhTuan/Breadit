@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { clear as forgetSeen } from "@/lib/seenPosts";
 import Image from "./Image";
 
 const ROW = "px-4 py-3 hover:bg-white/10";
@@ -33,6 +34,7 @@ const Logout = ({
   const handleLogout = async () => {
     setOpen(false);
     await api("/api/auth/logout", { method: "POST" });
+    forgetSeen();
     // Full page load: the socket logs in once with the cookie, and the query cache belongs to the old user.
     window.location.assign("/sign-in");
   };

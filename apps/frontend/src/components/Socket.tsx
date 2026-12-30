@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { socket } from "../socket";
 import { useSession } from "@/providers/SessionProvider";
 import { api } from "@/lib/api";
+import { clear as forgetSeen } from "@/lib/seenPosts";
 
 export default function Socket() {
   const [isConnected, setIsConnected] = useState(false);
@@ -38,6 +39,7 @@ export default function Socket() {
     // Immediately log out and redirect so the user can't continue acting.
     async function onAccountBanned() {
       await api("/api/auth/logout", { method: "POST" });
+      forgetSeen();
       // Full page load: the socket logs in once with the cookie, and the query cache belongs to the old user.
       window.location.assign("/sign-in?banned=true");
     }

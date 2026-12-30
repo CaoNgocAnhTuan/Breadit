@@ -6,7 +6,7 @@ import Tabs from "@/components/Tabs";
 import { api } from "@/lib/api";
 import { buttonClass } from "@/lib/ui";
 import { useSession } from "@/providers/SessionProvider";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -30,6 +30,7 @@ export default function CommunityHeader({ community, tab }: { tab: "feed" | "abo
   const session = useSession();
   const user = session?.user;
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const role = community.membership?.role ?? null;
   const isStaff = role === "OWNER" || role === "MOD";
@@ -45,6 +46,8 @@ export default function CommunityHeader({ community, tab }: { tab: "feed" | "abo
       return res.json();
     },
     onSuccess: () => {
+      // The posts of the Communities page are not the same any more.
+      queryClient.removeQueries({ queryKey: ["posts", "", "communities"] });
       router.refresh();
     },
     onError: (err: unknown) => {

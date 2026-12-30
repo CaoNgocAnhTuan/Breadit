@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import PendingLabel from "./PendingLabel";
 
-type Tab = { label: string; active: boolean; href?: string; onClick?: () => void };
+type Tab = { label: string; active: boolean; href?: string; onClick?: React.MouseEventHandler };
 
 // A row of 53 px with equal columns, and a blue line as wide as the text of the open one.
 // When the texts do not fit, the row scrolls sideways, never the page.
@@ -38,6 +38,7 @@ export default function Tabs({ items }: { items: Tab[] }) {
           <Link
             key={tab.label}
             href={tab.href}
+            onClick={tab.onClick}
             className={className}
             aria-current={tab.active ? "true" : undefined}
             data-open={mark}

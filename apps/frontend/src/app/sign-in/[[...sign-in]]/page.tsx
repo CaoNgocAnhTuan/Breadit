@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { api } from "@/lib/api";
+import { clear as forgetSeen } from "@/lib/seenPosts";
 import Image from "@/components/Image";
 
 function loginError(status: number | undefined) {
@@ -37,6 +38,8 @@ function SignInForm() {
     } else {
       // Full page load: the socket logs in once with the cookie, and the query cache belongs to the old user.
       // The button stays in its loading state until the page changes.
+      // A new sign-in starts with full feeds, also when the last session ended without a sign-out.
+      forgetSeen();
       window.location.assign("/");
     }
   };
