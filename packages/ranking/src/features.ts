@@ -97,3 +97,22 @@ export function postFeaturesAsOf(
   }
   return { likes, comments, reposts, createdAt: post.createdAt, engagedBy: [...engaged].sort(compareStrings) };
 }
+
+/**
+ * How many of the positives of `user` that are visible at `asOf` are on a post of each topic. A positive on a post with
+ * no topic is not counted.
+ */
+export function topicCountsAsOf(
+  user: UserId,
+  asOf: AsOf,
+  positives: readonly Positive[],
+  postTopic: ReadonlyMap<PostId, number>,
+): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const p of positives) {
+    if (p.userId !== user || !visibleAt(p, asOf)) continue;
+    const topic = postTopic.get(p.postId);
+    if (topic !== undefined) bump(out, topic);
+  }
+  return out;
+}

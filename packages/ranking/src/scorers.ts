@@ -40,7 +40,7 @@ function engagement(pf: PostFeatures, age: number, ageWeight: number): number {
 const followeeSets = new WeakMap<UserFeatures, ReadonlySet<UserId>>();
 const communitySets = new WeakMap<UserFeatures, ReadonlySet<number>>();
 
-function followeeSet(uf: UserFeatures): ReadonlySet<UserId> {
+export function followeeSet(uf: UserFeatures): ReadonlySet<UserId> {
   let s = followeeSets.get(uf);
   if (s === undefined) {
     s = new Set(uf.followees);

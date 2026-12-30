@@ -83,3 +83,37 @@ export type TieBreak = 'id-desc' | 'id-asc';
 
 /** Returns scoreFixed, an integer. */
 export type Scorer = (ctx: ScoreContext, post: Post, pf: PostFeatures) => number;
+
+// ---------------------------------------------------------------- the pool methods of round 2
+// Time-decay looks at one post and is a MethodId. The methods below see the whole pool, so they have their own function
+// (poolScorer) and their own ids. The live feed does not use them.
+
+export type PoolMethodId = 'B+trust' | 'B+boost' | 'B+boost-noauthor' | 'B+boost-noengager' | 'B+comm' | 'B+topic' | 'HV2';
+
+/** The base of a pool method: one scorer of a single post, with its params. */
+export interface BaseSpec {
+  method: MethodId;
+  params: Readonly<Record<string, number>>;
+}
+
+/** The topic of each post, and the number of the user's earlier positives on each topic (topicCountsAsOf). */
+export interface TopicInfo {
+  postTopic: ReadonlyMap<PostId, number>;
+  nByTopic: ReadonlyMap<number, number>;
+}
+
+/** The parts of a pool, one array each, aligned with the pool. Whole numbers in units of 1/1,000,000. */
+export interface PoolParts {
+  /** Percentile of the base score in the pool. */
+  E: Int32Array;
+  /** The Social Boost, and its two halves: S = Sauthor + Sengager. */
+  S: Int32Array;
+  Sauthor: Int32Array;
+  Sengager: Int32Array;
+  /** Half of the V1 social term (the trust sum, at most 2). */
+  T: Int32Array;
+  /** The V1 community term. */
+  C: Int32Array;
+  /** The share of the user's earlier positives on the post's topic. */
+  K: Int32Array;
+}
