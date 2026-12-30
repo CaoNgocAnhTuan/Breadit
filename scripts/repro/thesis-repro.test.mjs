@@ -25,7 +25,7 @@ const ROUND2 = readdirSync(join(ROOT, 'eval', 'config', 'runs'))
   .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
 test('every round-2 run config is run exactly once, and the datasets are made before any of them', () => {
-  assert.equal(ROUND2.length, 28, '9 base, 8 weight and 11 test configs');
+  assert.equal(ROUND2.length, 32, '9 base, 8 weight, 11 test and 4 BL6 configs');
   for (const id of ROUND2) assert.equal(names().filter((n) => n === `harness-${id}`).length, 1, id);
   for (const data of ['gen2', 'adapt-bluesky']) {
     assert.ok(at('clean') < at(data), `${data} runs after clean`);
@@ -50,6 +50,9 @@ test('the round-2 order works: base, the weight configs, weights, the test confi
   assert.equal(at('round2-gate'), at('harness-p11-test-N0') + 1, 'the gate is checked right after the null world');
   for (const id of ROUND2.filter((x) => x.startsWith('p11-test-') && x !== 'p11-test-N0')) assert.ok(at('round2-gate') < at(`harness-${id}`), id);
   assert.ok(Math.max(...of('test')) < at('report2'));
+  // BL6 (Amendment 3): its two tuning runs, then its two test runs, all after the gate.
+  assert.ok(at('round2-gate') < at('harness-p11-bl6-test-bluesky'));
+  assert.ok(Math.max(at('harness-p11-bl6-tune-bluesky'), at('harness-p11-bl6-tune-worlds')) < Math.min(at('harness-p11-bl6-test-bluesky'), at('harness-p11-bl6-test-worlds')));
   assert.ok(at('audit-digg2009') < at('report2'));
   assert.equal(names().at(-1), 'compare');
   assert.ok(at('report2') < at('compare'));

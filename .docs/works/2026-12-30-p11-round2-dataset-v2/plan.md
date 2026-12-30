@@ -112,9 +112,11 @@ Done on 2026-12-31. All 20 steps and 11b are done, and nothing is pushed.
 - The check of the top user (`eval/src/checks/v2.ts`) was corrected at lock 1, before any V2 score existed: the rule did not fit the generator's own parameter.
 - One comparison was made after the test was seen: the author part alone against BL0 (+0.0128 over all users, all of it from users with no followee post in the pool). The report calls it an idea for later.
 
+**Added after the close (Amendment 3, agreed by the author on 2026-12-31, exploratory).** BL6 against the Social Boost, which the feedback asked for and the design had missed. NDCG@10, group 0–4, `B+boost` − BL6: Bluesky +0.1770 [0.1457, 0.2085]; S1 −0.0035 [−0.0050, −0.0021]; S2 −0.0022 [−0.0044, −0.0000]; no clear difference in B0, C1 and C2. The `B+boost` rows equal the main runs, two runs gave the same CSV files byte for byte, and the BL6 ranks of Bluesky, `syn2-S1-r1` and `syn2-S2-r3` were recomputed by a separate script with no difference. The report also got the percentiles of the engagement and social scores, the followee counts by history group, and the two papers the supervisor named (read as abstracts only).
+
 **Docs updated.** super-plan 0.43, implementation-plan 1.35, `datasets.md` §10, `System_Architecture.md`, Guidance Manual 03, 04, 05 and 11 (en, vi), `CLAUDE.md`.
 
 **Open.**
-- `thesis:repro` with round 2 was not run as a whole (64 steps, about 5 hours by our estimate).
+- `thesis:repro` with round 2 was not run as a whole (68 steps with the BL6 runs, more than 5 hours by our estimate).
 - T6 (duplicate likes and follows) with its load test is a separate `/bugfix T6`.
 - The text of Draft 3 waits for the supervisor.

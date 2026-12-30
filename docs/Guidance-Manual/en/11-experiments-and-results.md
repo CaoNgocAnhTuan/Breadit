@@ -285,6 +285,8 @@ On S1 the Holm p is 0.025 and the interval is above 0, but one of the five seeds
 
 **Which part helps?** On Bluesky the author part alone gives 0.451, and the part with the engaged followees alone gives 0.075. With `w_s` = 1, V2 sorts the posts of followed authors by how many followees liked them and not by time, and that costs a lot. In the worlds S1 and S2 it is the other way round, because the generator puts the influence in the engaged followees. The author part is a little above BL0 only because it falls back to Hacker News for the 88 users with no followee post in the pool. That comparison was made after the test was seen, so it is an idea for later.
 
+**Against BL6** (added after the test was seen, so exploratory). BL6 adds α times the number of followees involved to the old engagement score. On Bluesky the Social Boost is clearly better: 0.390 against 0.213 in group 0–4. In S1 and S2 it is the other way round: BL6 has 0.0143 against 0.0108, and 0.0225 against 0.0204. So do not say that the Social Boost is better than BL6 in general. The runs are `p11-bl6-*`.
+
 **Digg.** The best social weight on validation is 0, so V2 equals its base (0.199). The social signal adds nothing there.
 
 **The worlds.** Social Boost adds 0.0108 in S2 (strong social influence). The community term adds 0.0118 in C1 and 0.0350 in C2. In N0, V2 does not beat its base, so the gate passes. In B0, with shared taste and no influence, V2 still gains 0.0014 in group 0–4: a small gain is not proof of influence.

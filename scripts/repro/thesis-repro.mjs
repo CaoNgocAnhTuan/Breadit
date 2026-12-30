@@ -49,6 +49,8 @@ const BASE_RUNS = ['w2m', 'bluesky', 'digg', 'N0', 'B0', 'S1', 'S2', 'C1', 'C2']
 const WEIGHT_RUNS = ['w2m', 'bluesky', 'digg', 'B0', 'S1', 'S2', 'C1', 'C2'].map((u) => `p11-weights-${u}`);
 const GATE_RUN = 'p11-test-N0';
 const ROUND2_TEST_RUNS = ['bluesky', 'bluesky-f1h', 'bluesky-f1d', 'S1', 'S2', 'B0', 'C1', 'C2', 'w2m', 'digg'].map((u) => `p11-test-${u}`);
+/** BL6 against the Social Boost (Amendment 3 of p11): tuned on validation, then the approved test runs. */
+const BL6_RUNS = ['tune-bluesky', 'tune-worlds', 'test-bluesky', 'test-worlds'].map((u) => `p11-bl6-${u}`);
 
 function fail(message) {
   throw new Error(message);
@@ -237,6 +239,7 @@ export function steps(params) {
     npm(`harness-${GATE_RUN}`, ev('harness', GATE_RUN)),
     npm('round2-gate', ev('round2', 'gate')),
     ...ROUND2_TEST_RUNS.map((id) => npm(`harness-${id}`, ev('harness', id))),
+    ...BL6_RUNS.map((id) => npm(`harness-${id}`, ev('harness', id))),
     npm('report2', ev('report2')),
     npm('compare', ev('results:manifest')),
   ];

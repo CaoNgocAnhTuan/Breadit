@@ -139,6 +139,45 @@ Nhóm 0--4, có tín hiệu & 1.275 & 230 & 172 & 69,6\% & 16,7\% & 13,6\%\\
 
 Bảng~\ref{tab:shift} cho thấy tín hiệu có hướng đúng: ở nhóm 0--4, khi bài mục tiêu có tín hiệu, hạng trung vị đi từ 230 lên 172. Nhưng 172 vẫn rất xa top 10. Hai dòng dưới của bảng được chọn theo chính bài mục tiêu, nên chỉ dùng để giải thích, không dùng để kết luận V1 có ích.
 
+\subsection{Phân phối điểm và số followee}
+
+Hình~\ref{fig:dist} cho thấy hai điều. Bài mục tiêu có Engagement trung vị cao hơn cả pool, nhưng vẫn thấp hơn nhiều so với top 10 của BL2 ở mọi mức. Còn Social Score bằng 0 ở ít nhất 90\% số bài: chỉ 9,6\% bài mục tiêu và 6,7\% bài trong pool có điểm khác 0. Tỷ lệ này tính trên người có bài mục tiêu trong pool, nên hơi khác mức 9,8\% tính trên mọi người dùng test.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.5\textwidth,height=5.2cm,axis lines=left,ymode=log,ymin=20,ymax=50000,xmin=-0.2,xmax=3.3,xtick={0,1,2,3},xticklabels={10,50,90,99},xlabel={Phân vị (\%)},ylabel={Engagement (thang log)},legend style={font=\scriptsize,at={(0.97,0.03)},anchor=south east,draw=none,fill=none},legend cell align=left]
+\addplot[cC,thick,mark=triangle*] coordinates {(0,4488.1000) (1,5143.8400) (2,8273.1300) (3,23939.5100)};\addlegendentry{Top 10 của BL2}
+\addplot[cA,thick,mark=*] coordinates {(0,133.8600) (1,736.8400) (2,3183.0900) (3,6946.5700)};\addlegendentry{Bài mục tiêu}
+\addplot[cB,thick,mark=square*] coordinates {(0,204.7500) (1,434.1300) (2,1670.9800) (3,4597.3800)};\addlegendentry{Cả pool}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.46\textwidth,height=5.2cm,axis lines=left,ymin=0,ymax=0.3,xmin=-0.2,xmax=3.3,xtick={0,1,2,3},xticklabels={10,50,90,99},xlabel={Phân vị (\%)},ylabel={Social Score của V1},yticklabel style={/pgf/number format/.cd,fixed,use comma},legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west,draw=none,fill=none},legend cell align=left]
+\addplot[cA,thick,mark=*] coordinates {(0,0.0000) (1,0.0000) (2,0.0000) (3,0.2308)};\addlegendentry{Bài mục tiêu}
+\addplot[cB,thick,mark=square*] coordinates {(0,0.0000) (1,0.0000) (2,0.0000) (3,0.1515)};\addlegendentry{Cả pool}
+\end{axis}
+\end{tikzpicture}
+\caption{Phân phối Engagement và Social Score trên Digg, tính tại thời điểm dự đoán. Social Score là tổng trust, chưa nhân $\alpha$. Nguồn: \texttt{p11-e9-digg/dist.csv}.}\label{fig:dist}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Số followee theo nhóm lịch sử trên Digg, người dùng có bài mục tiêu trong pool. Nguồn: \texttt{per\_user.csv} của \texttt{p11-test-digg}.}\label{tab:fol}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& & \multicolumn{4}{c}{Tỷ lệ người dùng theo số followee} & \multicolumn{2}{c}{Số followee}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}
+Lịch sử & Người dùng & 0 & 1--4 & 5--19 & 20+ & Trung vị & Phân vị 90\\
+\midrule
+0 & 6.638 & 61,5\% & 25,9\% & 8,7\% & 3,9\% & 0 & 6\\
+1--4 & 14.006 & 51,1\% & 31,0\% & 12,7\% & 5,2\% & 0 & 9\\
+5--19 & 20.787 & 43,0\% & 33,3\% & 16,3\% & 7,3\% & 1 & 13\\
+20+ & 23.142 & 33,0\% & 31,5\% & 20,8\% & 14,7\% & 2 & 39\\
+\midrule
+Tất cả & 64.573 & 43,1\% & 31,4\% & 16,4\% & 9,1\% & 1 & 17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Kiểm tra dữ liệu}
 
 \begin{itemize}
@@ -283,6 +322,8 @@ Nhóm & $n$ & Baseline & + Social Boost & Chênh lệch [khoảng tin cậy 95\%
 
 \subsection{V2 thua feed follow đơn giản trên Bluesky}
 
+BL0 ở đây xếp hạng trên cùng pool với các phương pháp khác, nên so sánh này nói về chất lượng xếp hạng, không nói về feed For You thật (feed đó chỉ lấy bài của mình và của followee).
+
 Trên toàn bộ người dùng, V2 thấp hơn BL0 0,196 (khoảng tin cậy [$-$0,219; $-$0,173]). Ở nhóm 0--4, V2 cũng thấp hơn 0,056 ([$-$0,090; $-$0,022]).
 
 \begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
@@ -326,6 +367,28 @@ Feed follow (BL0) & 0,438 & 0,446 & 0,466 & 0,416\\
 \end{table}
 
 Phần follow tác giả còn cao hơn BL0 một chút (0,451 so với 0,438). Mức hơn này đến từ 88 người không có bài nào của followee trong pool: với họ, công thức quay về Hacker News (0,202), còn BL0 chỉ xếp bài mới nhất (0,019). So sánh này được nghĩ ra \emph{sau khi} thấy kết quả test, nên chỉ là một ý tưởng cho lần sau.
+
+\subsection{So với BL6: đếm followee không trọng số}
+
+BL6 cộng $\alpha$ lần số followee có liên quan vào Engagement cũ. Bảng~\ref{tab:bl6} so ba cách dùng tín hiệu xã hội ở nhóm 0--4. So sánh này được thêm vào \emph{sau khi} tập test đã mở, nên chỉ mang tính khám phá; $\alpha$ vẫn được chọn trên validation. BL6 dùng Engagement cũ làm nền, nên một phần chênh lệch có thể đến từ nền chứ không từ cách tính social.
+
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Social Boost và BL6, NDCG@10, tập test (khám phá). Ba cột số đầu là nhóm 0--4; Trust và Boost là baseline mạnh cộng Original Trust và cộng Social Boost. Nguồn: \texttt{p11-bl6-test-*/pairs.csv}.}\label{tab:bl6}
+\begin{tabular}{lrrrll}
+\toprule
+& BL6 & + Trust & + Boost & Boost trừ BL6, nhóm 0--4 & Boost trừ BL6, toàn bộ\\
+\midrule
+Bluesky & 0,213 & 0,304 & 0,390 & +0,177 [0,146; 0,208] & +0,113 [0,099; 0,127]\\
+B0 & 0,0103 & 0,0105 & 0,0110 & +0,0008 [$-$0,0017; 0,0032] & +0,0001 [$-$0,0012; 0,0014]\\
+S1 & 0,0143 & 0,0125 & 0,0108 & $-$0,0035 [$-$0,0050; $-$0,0021] & $-$0,0020 [$-$0,0028; $-$0,0012]\\
+S2 & 0,0225 & 0,0223 & 0,0204 & $-$0,0022 [$-$0,0044; 0,0000] & $-$0,0023 [$-$0,0036; $-$0,0010]\\
+C1 & 0,0104 & 0,0095 & 0,0101 & $-$0,0003 [$-$0,0018; 0,0012] & $-$0,0002 [$-$0,0010; 0,0006]\\
+C2 & 0,0108 & 0,0116 & 0,0122 & +0,0014 [$-$0,0013; 0,0042] & $-$0,0002 [$-$0,0016; 0,0013]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả trái chiều. Trên Bluesky, Social Boost hơn BL6 rõ. Trên S1 và S2 thì BL6 lại cao hơn Social Boost; ở nhóm 0--4 của S2, khoảng tin cậy chỉ vừa nằm dưới 0. Trên B0, C1 và C2 không thấy khác biệt rõ. Một cách giải thích, chưa được kiểm chứng: trong S1 và S2, ảnh hưởng nằm ở số followee đã tương tác. BL6 đếm thẳng số này, còn Social Boost tăng chậm dần theo $n$ và dành một nửa điểm cho việc follow tác giả. Vì vậy chưa thể nói Social Boost tốt hơn BL6 nói chung.
 
 \subsection{Digg: tín hiệu xã hội không thêm được gì}
 
@@ -380,7 +443,7 @@ Trên W2M (khám phá), Hybrid V2 đạt 0,054 và V1 đạt 0,054, đều vư�
 
 \textbf{Why.} V1 đặt tín hiệu xã hội lên một nền yếu, tín hiệu ít khi chạm tới bài mục tiêu, và thang điểm không đủ để đổi thứ hạng.
 
-\textbf{How.} Đưa baseline về thang phần trăm và cộng một Social Boost không chia cho số followee. Cách này hơn Original Trust trên Bluesky ở nhóm 0--4 (0,390 so với 0,304), nhưng không hơn trên S1 (0,0108 so với 0,0125).
+\textbf{How.} Đưa baseline về thang phần trăm và cộng một Social Boost không chia cho số followee. Cách này hơn Original Trust trên Bluesky ở nhóm 0--4 (0,390 so với 0,304), nhưng không hơn trên S1 (0,0108 so với 0,0125). Trên S1 và S2, cách đếm đơn giản của BL6 còn cao hơn Social Boost.
 
 \textbf{When.} Trong dữ liệu hiện có, mức tăng đi cùng ba điều sau. Đây là quan sát, chưa phải quy luật:
 \begin{enumerate}[nosep]
@@ -406,7 +469,8 @@ Trên W2M (khám phá), Hybrid V2 đạt 0,054 và V1 đạt 0,054, đều vư�
 \section{Giới hạn}
 
 \begin{itemize}
-\item \textbf{Không có dữ liệu hiển thị.} Tab Following của Bluesky bản beta xếp bài của người mình follow theo thời gian, nên người dùng có thể đã thấy đúng các bài mà BL0 đặt lên đầu. Kết quả nói về khả năng dự đoán, không chứng minh ảnh hưởng xã hội.
+\item \textbf{Không có dữ liệu hiển thị.} Tab Following của Bluesky bản beta xếp bài của người mình follow theo thời gian, nên người dùng có thể đã thấy đúng các bài mà BL0 đặt lên đầu. Hodas và Lerman (2014) cũng thấy trên Twitter và Digg rằng vị trí của bài trên giao diện ảnh hưởng mạnh đến việc lan truyền. Vì vậy kết quả ở đây nói về khả năng dự đoán, không chứng minh ảnh hưởng xã hội.
+\item \textbf{Sở thích chung và ảnh hưởng.} Shalizi và Thomas (2011) chỉ ra rằng với dữ liệu quan sát, hai điều này thường không tách được nếu không có giả định mạnh. Kết quả ở B0 là một ví dụ.
 \item \textbf{Follow ngay trước khi like.} Mức tăng ở nhóm 0--4 là 0,252. Khi chỉ tính follow từ 1 giờ trở lên, còn 0,155 ([0,110; 0,200]); từ 1 ngày trở lên, còn 0,122 ([0,083; 0,162]). Trên toàn bộ người dùng, với follow từ 1 ngày trở lên, mức tăng 0,013 không còn rõ ([$-$0,009; 0,035]).
 \item \textbf{Bluesky còn nhỏ và còn sớm:} 1.232 người dùng test, giai đoạn mời thử nghiệm, đến 31/3/2023. Có 119 trong 1.351 bài mục tiêu nằm ngoài pool.
 \item \textbf{Độ phủ trên tập test của Bluesky đã được đếm trước khi viết H3.} Công thức đã có từ góp ý của giảng viên trước đó, và chưa phương pháp nào được chạy trên tập test này.
@@ -420,5 +484,12 @@ Trên W2M (khám phá), Hybrid V2 đạt 0,054 và V1 đạt 0,054, đều vư�
 \item Ý tưởng tiếp theo: feed follow xếp theo độ mới, và quay về Hacker News khi không có bài của followee. Ý tưởng này cần một tập dữ liệu mới để kiểm chứng.
 \item Cần thống nhất: kết quả vòng 2 vào chương nào của Draft 3, và có nên tăng giới hạn số trang cho chương đó không.
 \end{enumerate}
+
+\section*{Tài liệu nhắc tới}
+{\small Hai bài dưới đây do giảng viên giới thiệu. Bản này mới dựa trên phần tóm tắt của chúng.
+\begin{itemize}
+\item N. O. Hodas, K. Lerman (2014). The Simple Rules of Social Contagion. \emph{Scientific Reports} 4:4343. \url{https://doi.org/10.1038/srep04343}
+\item C. R. Shalizi, A. C. Thomas (2011). Homophily and Contagion Are Generically Confounded in Observational Social Network Studies. \emph{Sociological Methods \& Research} 40(2):211--239. \url{https://doi.org/10.1177/0049124111404820}
+\end{itemize}}
 
 \end{document}

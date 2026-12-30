@@ -285,6 +285,8 @@ Trên S1, p Holm là 0,025 và khoảng tin cậy nằm trên 0, nhưng một tr
 
 **Phần nào có ích?** Trên Bluesky, chỉ giữ phần tác giả thì được 0,451, còn chỉ giữ phần followee đã tương tác thì được 0,075. Với `w_s` = 1, V2 xếp bài của tác giả được follow theo số followee đã like chứ không theo thời gian, và điều đó làm mất nhiều điểm. Ở thế giới S1 và S2 thì ngược lại, vì generator đặt ảnh hưởng ở phần followee đã tương tác. Phần tác giả cao hơn BL0 một chút chỉ vì nó quay về Hacker News cho 88 user không có bài nào của followee trong pool. So sánh này được làm sau khi đã thấy kết quả test, nên chỉ là ý tưởng cho sau này.
 
+**So với BL6** (thêm vào sau khi đã xem kết quả test, nên mang tính khám phá). BL6 cộng α lần số followee có liên quan vào điểm engagement cũ. Trên Bluesky, Social Boost tốt hơn rõ: 0,390 so với 0,213 ở nhóm 0–4. Ở S1 và S2 thì ngược lại: BL6 đạt 0,0143 so với 0,0108, và 0,0225 so với 0,0204. Vì vậy đừng nói Social Boost tốt hơn BL6 nói chung. Các run là `p11-bl6-*`.
+
 **Digg.** Trọng số social tốt nhất trên validation là 0, nên V2 bằng đúng base (0,199). Tín hiệu xã hội không thêm được gì ở đây.
 
 **Các thế giới.** Social Boost tăng 0,0108 ở S2 (ảnh hưởng xã hội mạnh). Community term tăng 0,0118 ở C1 và 0,0350 ở C2. Ở N0, V2 không thắng base, nên cổng kiểm tra đạt. Ở B0, chỉ có sở thích chung và không có ảnh hưởng, V2 vẫn tăng 0,0014 ở nhóm 0–4: một mức tăng nhỏ không phải là bằng chứng về ảnh hưởng.

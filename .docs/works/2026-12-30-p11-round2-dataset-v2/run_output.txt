@@ -801,3 +801,9 @@ H3 rows recomputed with another bootstrap (2,000 draws): bluesky2023 0-4 +0.2519
 Post hoc, found after the test was seen: B+boost-noengager (author part only) - BL0 on bluesky2023, NDCG@10: all 0.4505 vs 0.4377, +0.0128 [+0.0074, +0.0184]; 0-4 +0.0227 [+0.0097, +0.0373]; 5-19 +0.0192 [+0.0079, +0.0328]; 20+ +0.0029 [-0.0023, +0.0083].
   Where it comes from: 88 users have no post by a followed author in the pool (author part only = Hacker News 0.2024, BL0 0.0185); 34 users are slightly lower (0.0397 vs 0.0526); 1,110 users have the same rank.
   On validation: all +0.0090 [+0.0054, +0.0131]; 0-4 +0.0185 [+0.0118, +0.0265]; 20+ -0.0015 [-0.0045, +0.0007].
+
+=== Amendment 3: BL6 against the Social Boost (exploratory, after the test was seen) ===
+p11-bl6-tune-bluesky, p11-bl6-tune-worlds (validation): alpha bluesky2023 256, B0 8, S1 32, S2 512, C1 16, C2 8
+p11-bl6-test-bluesky: two runs, same manifest fcc43d37...; p11-bl6-test-worlds: two runs, the five CSV files are byte-identical (the manifest differs only in the "external" line, because the second run wrote to a temporary folder)
+B+boost - base equals the main runs: Bluesky 4 of 4 rows, worlds 20 of 20 rows
+BL6 ranks recomputed by a separate Python script (bl6_check.py): bluesky2023 1,232, syn2-S1-r1 2,526, syn2-S2-r3 2,541 users, 0 different

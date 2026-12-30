@@ -1,6 +1,6 @@
 # Breadit Thesis Super Plan
 
-Version 0.43 · 2026-12-31 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
+Version 0.44 · 2026-12-31 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
 
 This is the blueprint for the whole thesis phase: code, datasets, benchmarks, statistics and writing. It is organized by phase, in the order the work depends on. The supervisor checks progress on **2026-11-30** (2026-11-20 was only the author's own target); the submission and defense dates are not known yet. If time runs short, §8 says what to drop first. The main rule is simple: **every number in the thesis must come from a command that gives the same result every time.**
 
@@ -568,3 +568,4 @@ The thesis results do not need the schema migration: generated data has no dupli
 - 0.41 · 2026-12-30 · New phase P11 (round 2), after the supervisor's feedback of 2026-12-29, approved by the author in task `p11-round2-dataset-v2`. §7 gets six new rows (score unit, Time-decay grid, weight grid, seeds and size, world parameters, T of the new datasets): lock 1. They are in `eval/config/frozen-v2.json`. No old row changed, and H1, H2 and the results of round 1 stay. The hypothesis of round 2 is written at lock 2.
 - 0.42 · 2026-12-31 · Lock 2 of round 2 (task `p11-round2-dataset-v2`, Step 13): H3 in §1, and six new §7 rows (strong bases, weights, family F3, BL0 as a reference, the gate, the follow age), approved by the author. All were chosen on validation, before any test split of `bluesky2023` or synthetic v2 was run. Seen on validation before this lock: S1 will probably fail (gain of group 0–4 +0.0003, interval from −0.0007 to +0.0014), and on `bluesky2023` BL0 is above `B+boost`. H3 was not changed because of either. No old row changed.
 - 0.43 · 2026-12-31 · P11 done: the status paragraph in §4 with the result of H3 (passes on `bluesky2023`, fails on S1). No frozen value changed.
+- 0.44 · 2026-12-31 · P11: BL6 against the Social Boost, asked for by the supervisor and added after the test was seen, so exploratory (`p11-bl6-*`). It is worse than the Social Boost on `bluesky2023` and better in S1 and S2. H3 and every frozen value are unchanged.

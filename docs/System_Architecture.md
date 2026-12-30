@@ -381,11 +381,11 @@ The nine datasets of round 1 are the eight synthetic ones (five worlds at size M
 5. **Parity:** `parity` with α and β read from `p7-main.json`, `load` and `load:check` of `syn-W2M-M`, then `npm run test:parity -w @breadit/backend`.
 6. **Report and compare:** `report`, then `npm run results:manifest -w @breadit/eval`. It fails on any difference and names the file.
 
-**Round 2 is part of it** (64 steps in all): the 135 Bluesky files are checked by SHA-256 before anything is deleted, then `gen2`, `adapt:bluesky`, E9, and the base, weight and test runs with the N0 gate first, then `report2`. The whole command with round 2 has not been run yet. Round 1 takes about 3 hours, and we estimate about 5 with round 2.
+**Round 2 is part of it** (68 steps in all): the 135 Bluesky files are checked by SHA-256 before anything is deleted, then `gen2`, `adapt:bluesky`, E9, and the base, weight and test runs with the N0 gate first, then `report2`. The whole command with round 2 has not been run yet. Round 1 takes about 3 hours, and we estimate about 5 with round 2.
 
 Each step writes its output to `eval/results/repro/<nn>-<name>.log` (git-ignored). The terminal shows one line per step. The first failing step stops the command, prints the last 30 lines of its log and exits 1.
 
-**The merged manifest** `.docs/results/manifest.json` holds the SHA-256 of the manifest of each results folder (48 since round 2) and of the 40 dataset manifests (`eval/data/<id>/manifest.json`). Each of those manifests lists its files with their SHA-256, so the compare also checks every file, including the git-ignored ones (`per_user.csv`, `orders.csv`). It also finds a file that a manifest does not list. `p7-e7` is marked Class R: latency is repeatable but never byte-equal, so it is a report input and is not compared. The code is `eval/src/repro/merged.ts`. `npm run results:manifest -w @breadit/eval -- --write` makes the file; without `--write` it checks the tree.
+**The merged manifest** `.docs/results/manifest.json` holds the SHA-256 of the manifest of each results folder (52 since round 2) and of the 40 dataset manifests (`eval/data/<id>/manifest.json`). Each of those manifests lists its files with their SHA-256, so the compare also checks every file, including the git-ignored ones (`per_user.csv`, `orders.csv`). It also finds a file that a manifest does not list. `p7-e7` is marked Class R: latency is repeatable but never byte-equal, so it is a report input and is not compared. The code is `eval/src/repro/merged.ts`. `npm run results:manifest -w @breadit/eval -- --write` makes the file; without `--write` it checks the tree.
 
 ### 6.4 Parity test ✅ (task 8)
 
@@ -520,7 +520,7 @@ Breadit/
 │   │   ├── synthetic-v2.json         # P11 · generator parameters of round 2 · frozen-v2.json: its grids, seeds and T
 │   │   ├── bluesky2023.json          # P11 · the 135 Bluesky files with SHA-256
 │   │   ├── digg2009.json             # Digg zip URLs and SHA-256
-│   │   └── runs/                     # one JSON per harness run · p5-baseline, p7-tune-*, the ten P7 test configs, p11-base-*, p11-weights-*, p11-test-*
+│   │   └── runs/                     # one JSON per harness run · p5-baseline, p7-tune-*, the ten P7 test configs, p11-base-*, p11-weights-*, p11-test-*, p11-bl6-*
 │   ├── src/
 │   │   ├── rng.ts                    # rng(masterSeed, stage): seeded sfc32 streams
 │   │   ├── frozen.ts                 # loads frozen-v1.json, checks the Node version

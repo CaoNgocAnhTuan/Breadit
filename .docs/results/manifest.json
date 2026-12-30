@@ -158,6 +158,22 @@
       "class": "D",
       "manifestSha256": "123ba09a2b6278daa1e17d25a097544b023967e231d33b809c7acbc19cb5296e"
     },
+    "p11-bl6-test-bluesky": {
+      "class": "D",
+      "manifestSha256": "fcc43d37451daf3fa39e29121d55fed5e939b1425a572382ecca7c5c13c02356"
+    },
+    "p11-bl6-test-worlds": {
+      "class": "D",
+      "manifestSha256": "0bb60b9ef4afa524c5e4c8aaccf34ba5fe1593f87da0a6bd020645b36fda924f"
+    },
+    "p11-bl6-tune-bluesky": {
+      "class": "D",
+      "manifestSha256": "526736345dba15d78285dbaeb3603ff578413dd5eb56c38e934cf97fec54555e"
+    },
+    "p11-bl6-tune-worlds": {
+      "class": "D",
+      "manifestSha256": "fe5afd70b54e0dbb791cad3b6f2b56f9910e7ff50cceaef3fb133f7c0f57f2a6"
+    },
     "p11-e9-digg": {
       "class": "D",
       "manifestSha256": "721ea38cc866f42a5a84ad19d5d28b4c5dbd15dfe5cfb4a026c85b78cfce7b56"
