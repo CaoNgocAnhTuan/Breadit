@@ -1,4 +1,4 @@
-import { COMMENT_BODY_MAX, POST_DESC_MAX, codePointLength, isTooLong } from './limits';
+import { COMMENT_BODY_MAX, POST_DESC_MAX, codePointLength, isTooLong, normalizeNewlines } from './limits';
 
 describe('limits', () => {
   it('matches the database column sizes', () => {
@@ -20,5 +20,15 @@ describe('limits', () => {
 
   it('treats undefined as not too long', () => {
     expect(isTooLong(undefined, POST_DESC_MAX)).toBe(false);
+  });
+
+  it('TC8: a line break of a form is one character, not two', () => {
+    expect(normalizeNewlines('a\r\nb\rc\nd')).toBe('a\nb\nc\nd');
+    expect(normalizeNewlines('a\r\n\r\nb')).toBe('a\n\nb');
+    expect(normalizeNewlines('')).toBe('');
+    expect(normalizeNewlines(undefined)).toBeUndefined();
+    const six = [42, 42, 42, 42, 42, 40].map((n) => 'x'.repeat(n)).join('\r\n');
+    expect(isTooLong(six, POST_DESC_MAX)).toBe(true);
+    expect(isTooLong(normalizeNewlines(six), POST_DESC_MAX)).toBe(false);
   });
 });

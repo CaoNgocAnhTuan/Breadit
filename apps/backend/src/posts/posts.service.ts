@@ -11,7 +11,7 @@ import { BlockService } from '../block/block.service';
 import { CacheService } from '../cache/cache.service';
 import { UploadsService, type BufferedFile, type SavedMedia } from '../uploads/uploads.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { POST_DESC_MAX, isTooLong } from '../common/limits';
+import { POST_DESC_MAX, isTooLong, normalizeNewlines } from '../common/limits';
 import { engagementSelect } from './engagement';
 import { canSeePost } from './visibility';
 import { computeExploreScoreFixed } from '@breadit/ranking';
@@ -471,6 +471,8 @@ export class PostsService {
     },
     files: BufferedFile[] = [],
   ) {
+    // First, so the length check, the hashtags and the mentions read the text as it is stored.
+    body = { ...body, desc: normalizeNewlines(body.desc) };
     this.assertPostText(body.desc, files.length + (body.rePostId != null ? 1 : 0));
 
     if (body.rePostId != null) {
@@ -631,6 +633,8 @@ export class PostsService {
     });
     if (!existing || existing.deletedAt) throw new NotFoundException();
     if (existing.userId !== userId) throw new ForbiddenException();
+
+    body = { ...body, desc: normalizeNewlines(body.desc) };
 
     const mediaIdsToRemove = body.mediaIdsToRemove ?? [];
     const mediaToRemove = mediaIdsToRemove.length

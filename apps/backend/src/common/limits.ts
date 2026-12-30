@@ -12,3 +12,8 @@ export function codePointLength(text: string): number {
 export function isTooLong(text: string | null | undefined, max: number): boolean {
   return !!text && codePointLength(text) > max;
 }
+
+/** A browser sends each line break of a form as "\r\n". It is one character of the text. */
+export function normalizeNewlines(text: string | undefined): string | undefined {
+  return text?.replace(/\r\n?/g, '\n');
+}
