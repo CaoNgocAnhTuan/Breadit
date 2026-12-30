@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { shortTime } from "@/lib/format";
+import { plainText } from "@/lib/postText";
 
 type PendingPost = {
   id: number;
@@ -70,7 +71,7 @@ export default function PendingPostsBanner({ communityId }: { communityId: numbe
               )}
             </div>
             {p.desc && (
-              <p className="mb-2 line-clamp-2 break-words text-body text-textGray">{p.desc}</p>
+              <p className="mb-2 line-clamp-2 break-words text-body text-textGray">{plainText(p.desc)}</p>
             )}
             <div className="flex gap-2">
               <button

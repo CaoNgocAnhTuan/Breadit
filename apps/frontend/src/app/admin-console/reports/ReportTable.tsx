@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { plainText } from "@/lib/postText";
 
 type AdminReportItem = {
   id: number;
@@ -68,7 +69,7 @@ export default function ReportTable({
                         @{report.post.user.username}
                       </Link>
                     </div>
-                    <div className="text-textGray text-sm truncate">{report.post.desc || "(Media only)"}</div>
+                    <div className="text-textGray text-sm truncate">{plainText(report.post.desc ?? "") || "(Media only)"}</div>
                     <div className="text-xs text-red-400 mt-1 font-semibold break-words">{report.reason}</div>
                   </div>
                 </td>

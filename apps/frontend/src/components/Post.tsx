@@ -5,7 +5,7 @@ import Image from "./Image";
 import PostInfo from "./PostInfo";
 import PostInteractions from "./PostInteractions";
 import PostMediaGrid from "./PostMediaGrid";
-import RichText from "./RichText";
+import PostText from "./PostText";
 import MediaViewer from "./MediaViewer";
 import LocalTime from "./LocalTime";
 import Link from "next/link";
@@ -121,9 +121,7 @@ const Post = ({
             openPost(e.ctrlKey || e.metaKey);
           }}
         >
-          <p>
-            <RichText text={originalPost.desc!} mentions={originalPost.mentions} />
-          </p>
+          <PostText text={originalPost.desc!} mentions={originalPost.mentions} large={isStatus} />
         </div>
       )}
       {!inViewer && originalPost.media && originalPost.media.length > 0 && (

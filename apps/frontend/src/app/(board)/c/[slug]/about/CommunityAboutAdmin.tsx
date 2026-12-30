@@ -6,6 +6,7 @@ import { api, apiMultipartWithMethod } from "@/lib/api";
 import { shortTime } from "@/lib/format";
 import Image from "@/components/Image";
 import { buttonClass } from "@/lib/ui";
+import { plainText } from "@/lib/postText";
 
 type Member = {
   id: number;
@@ -327,7 +328,7 @@ export default function CommunityAboutAdmin({
                   <span className="text-body font-bold">@{p.user.username}</span>
                   <span className="text-meta text-textGray">{shortTime(p.createdAt)}</span>
                 </div>
-                {p.desc && <p className="text-body mb-2">{p.desc}</p>}
+                {p.desc && <p className="text-body mb-2">{plainText(p.desc)}</p>}
                 {p.media.length > 0 && (
                   <p className="text-meta text-textGray mb-2">[{p.media.length} attachment(s)]</p>
                 )}

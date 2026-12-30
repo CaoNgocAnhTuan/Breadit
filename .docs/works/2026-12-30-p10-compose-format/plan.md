@@ -31,7 +31,7 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 ### Part 2: the compose window
 
-- [ ] 8. **The stored format.** Write TC7 and see it fail. Then `lib/postText.ts`, `PostText`, and `plainText()` in the seven places (Design: C; F2, F3, F10, F11). Commit: `feat(frontend): posts show headings, quotes, lists, bold and italic`.
+- [x] 8. **The stored format.** Write TC7 and see it fail. Then `lib/postText.ts`, `PostText`, and `plainText()` in the seven places (Design: C; F2, F3, F10, F11). Commit: `feat(frontend): posts show headings, quotes, lists, bold and italic`.
 
 - [ ] 9. **Line breaks (backend).** Write TC8 to TC10 and see TC8 and TC10 fail. Then `normalizeNewlines` in `limits.ts`, used first in `create` and `update` (Design: F1, F4). Commit: `fix(posts): a line break counts as one character`.
 

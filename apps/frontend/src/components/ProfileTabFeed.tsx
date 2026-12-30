@@ -7,6 +7,7 @@ import RichText from "./RichText";
 import Link from "next/link";
 import Avatar from "./Avatar";
 import { shortTime } from "@/lib/format";
+import { plainText } from "@/lib/postText";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000";
 
@@ -42,7 +43,7 @@ function ReplyThread({ comment }: { comment: any }) {
             </div>
             {post.desc && (
               <p className="line-clamp-2 text-textGray">
-                <RichText text={post.desc} mentions={post.mentions} />
+                <RichText text={plainText(post.desc)} mentions={post.mentions} />
               </p>
             )}
           </Link>

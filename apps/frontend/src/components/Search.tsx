@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "./Image";
 import Avatar from "./Avatar";
+import { plainText } from "@/lib/postText";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000";
@@ -172,7 +173,7 @@ const Search = () => {
                   className="w-full px-4 py-2 hover:bg-white/5 text-left"
                 >
                   <span className="text-meta text-textGray">@{p.user.username} · </span>
-                  <span className="line-clamp-1">{p.desc}</span>
+                  <span className="line-clamp-1">{plainText(p.desc ?? "")}</span>
                 </button>
               ))}
             </div>

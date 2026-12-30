@@ -3,6 +3,7 @@ import Comments from "@/components/Comments";
 import Post from "@/components/Post";
 import PageHeader from "@/components/PageHeader";
 import { getSession, serverFetch } from "@/lib/session";
+import { plainText } from "@/lib/postText";
 import { notFound } from "next/navigation";
 
 const BACKEND_INTERNAL = process.env.BACKEND_INTERNAL_URL ?? "http://localhost:4000";
@@ -24,7 +25,7 @@ export async function generateMetadata({
   if (!res.ok) return {};
   const post = await res.json();
   const author = post.user?.displayName ?? post.user?.username ?? "";
-  const desc = post.desc ?? "";
+  const desc = plainText(post.desc ?? "");
   const title = `${author}: "${desc.slice(0, 80)}${desc.length > 80 ? "…" : ""}"`;
   const img = resolveImg(post.img) ?? resolveImg(post.user?.img);
   return {

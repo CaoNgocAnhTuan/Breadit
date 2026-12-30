@@ -4,6 +4,7 @@ import Image from "@/components/Image";
 import Search from "@/components/Search";
 import Avatar from "@/components/Avatar";
 import PageHeader from "@/components/PageHeader";
+import { plainText } from "@/lib/postText";
 
 type SearchUser = {
   id: string;
@@ -118,7 +119,7 @@ export default async function SearchPage({
               className="flex flex-col border-b border-borderGray px-4 py-3 text-body hover:bg-white/5"
             >
               <span className="truncate text-textGray">@{p.user.username}</span>
-              <span className="line-clamp-2 break-words">{p.desc}</span>
+              <span className="line-clamp-2 break-words">{plainText(p.desc ?? "")}</span>
             </Link>
           ))}
         </section>
