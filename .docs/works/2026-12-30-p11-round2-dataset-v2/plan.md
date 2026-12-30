@@ -36,7 +36,7 @@ Design: [design.md](design.md) · Folder: `.docs/works/2026-12-30-p11-round2-dat
 
 ### Part 2: the weights (until Stop B)
 
-- [ ] 11b. (S) **Follow age** (Amendment 1 of the design). TC18 first: `minFollowAgeSec`. Commit: `feat(eval): a smallest follow age for the Bluesky check`
+- [x] 11b. (S) **Follow age** (Amendment 1 of the design). TC18 first: `minFollowAgeSec`. Commit: `feat(eval): a smallest follow age for the Bluesky check`
 - [ ] 12. (S) **E11 and E12 on validation.** `round2 weights` writes the configs. Run every `p11-weights-*`, then `round2 test` writes the test configs without an approval. On validation too: the N0 gate and the two follow ages. Commit: `docs: weights of round 2, chosen on validation`
 - [ ] 13. (C) **Stop B.** Write H3, family F3, the pass rule and the N0 gate into super-plan sections 1 and 7, and mark each planned result as confirmatory or exploratory in the report. **Stop. The author approves the test.** Then write the approval into the test configs with `round2 --approve`. Commit: `feat(eval): lock 2, H3 and the approved test configs`
 

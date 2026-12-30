@@ -133,7 +133,14 @@ export function tuneDataset(datasetId: string, data: DatasetTables, cfg: RunConf
   const run = runDataset(
     datasetId,
     data,
-    { split: "validation", variants: gridVariants, pool: cfg.pool, mode: cfg.mode, ...(base !== undefined ? { base } : {}) },
+    {
+      split: "validation",
+      variants: gridVariants,
+      pool: cfg.pool,
+      mode: cfg.mode,
+      ...(base !== undefined ? { base } : {}),
+      ...(cfg.minFollowAgeSec !== undefined ? { minFollowAgeSec: cfg.minFollowAgeSec } : {}),
+    },
     { keepPerUser: false, rankOnly: isRound2(cfg), ...opts },
   );
   const rows: TuningRow[] = [];

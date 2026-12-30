@@ -345,7 +345,29 @@ function gateConfig(unit: Unit, choice: BaseChoice, boost: Record<string, number
   };
 }
 
-/** The nine test configs, with no approval, and the lines that say what was chosen. */
+/** The follow ages of the two extra Bluesky test runs, in seconds: 1 hour and 1 day (design "Amendment 1"). */
+const FOLLOW_AGES: ReadonlyArray<[string, number]> = [["f1h", 3600], ["f1d", 86400]];
+const FOLLOW_AGE_UNIT = "bluesky";
+
+/**
+ * A second Bluesky test run that ignores young follows: the users, the pool, the base and the weights of the main run.
+ * Its comparisons have intervals and belong to no family.
+ */
+function followAgeConfig(main: RunConfig, choice: BaseChoice, minFollowAgeSec: number): RunConfig {
+  return {
+    ...main,
+    methods: inOrder([choice.base.method, "B+trust", "B+boost"]),
+    params: {
+      ...baseParams(choice.base),
+      "B+trust": main.params["B+trust"] as Record<string, ParamValue>,
+      "B+boost": main.params["B+boost"] as Record<string, ParamValue>,
+    },
+    pairs: [{ method: "B+boost", ref: "base" }, { method: "B+trust", ref: "base" }, { method: "B+trust", ref: "B+boost" }],
+    minFollowAgeSec,
+  };
+}
+
+/** The eleven test configs, with no approval, and the lines that say what was chosen. */
 function testConfigs(dirs: Dirs): { configs: Array<[string, RunConfig]>; lines: string[] } {
   const configs: Array<[string, RunConfig]> = [];
   const lines: string[] = [];
@@ -355,7 +377,11 @@ function testConfigs(dirs: Dirs): { configs: Array<[string, RunConfig]>; lines: 
     const weights = chooseWeights(dirs, unit, choice);
     lines.push(`${unit.id}  base ${methodText(choice.base.method, choice.base.params)}  ` + [...weights].map(([m, p]) => `${methodText(m, p.params)} ${f6(p.mean)}`).join(" | "));
     if (unit.id === H3_WORLD) gate = { choice, boost: (weights.get("B+boost") as { params: Record<string, number> }).params };
-    configs.push([runId("test", unit), testConfig(dirs, unit, choice, weights)]);
+    const main = testConfig(dirs, unit, choice, weights);
+    configs.push([runId("test", unit), main]);
+    if (unit.id === FOLLOW_AGE_UNIT) {
+      for (const [suffix, age] of FOLLOW_AGES) configs.push([`${runId("test", unit)}-${suffix}`, followAgeConfig(main, choice, age)]);
+    }
   }
   const nullUnit = units().find((u) => u.id === NULL_WORLD) as Unit;
   if (gate === undefined) throw new Error(`no choice for world ${H3_WORLD}`);

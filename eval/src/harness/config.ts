@@ -60,6 +60,8 @@ export interface RunConfig {
   base?: Record<string, BaseConfig>;
   /** Write pairs.csv with these comparisons. */
   pairs?: PairConfig[];
+  /** A follow counts for the scores only when it is at least this old at the item's time (design "Amendment 1"). */
+  minFollowAgeSec?: number;
 }
 
 /**
@@ -96,7 +98,7 @@ export function isPoolMethod(method: string): method is PoolMethodId {
   return POOL_METHODS.includes(method);
 }
 
-const KEYS = ["datasets", "split", "methods", "params", "pool", "mode", "testApprovedBy", "datasetParams", "tieBreak", "shuffle", "compare", "density", "h0Gate", "base", "pairs"];
+const KEYS = ["datasets", "split", "methods", "params", "pool", "mode", "testApprovedBy", "datasetParams", "tieBreak", "shuffle", "compare", "density", "h0Gate", "base", "pairs", "minFollowAgeSec"];
 
 export function parseRunConfig(text: string): RunConfig {
   let raw: unknown;
@@ -163,6 +165,9 @@ export function validateConfig(c: RunConfig): void {
       }
     }
     if (isPool && need.every((p) => typeof given[p] === "number")) checkWeightSum(m, given as Record<string, number>);
+  }
+  if (c.minFollowAgeSec !== undefined && (!Number.isInteger(c.minFollowAgeSec) || c.minFollowAgeSec < 0)) {
+    throw new Error(`run config "minFollowAgeSec" must be a whole number of seconds from 0, got ${String(c.minFollowAgeSec)}`);
   }
   validateDatasetParams(c);
   validateP7Keys(c);

@@ -154,6 +154,8 @@ const WEIGHT_VALUES: Value = (d, m, v) => {
   return d === "bluesky2023" ? best("5/5") : best("3/2/5");
 };
 
+const FOLLOW_AGE_RUNS = [["p11-test-bluesky-f1h", 3600], ["p11-test-bluesky-f1d", 86400]] as const;
+
 test("round2 test writes test configs with the chosen weights and no approval", () => {
   for (const u of WEIGHT_UNITS) fakeTuning(`p11-weights-${u}`, WEIGHT_VALUES);
   const lines = round2Command(["test", ...dirs]).join("\n");
@@ -200,11 +202,27 @@ test("round2 test writes test configs with the chosen weights and no approval", 
   assert.deepEqual(n0.methods, ["BL4", "B+boost"]);
   assert.deepEqual(n0.params, { BL4: { divisor: 90000 }, "B+boost": { ws: 4, we: 6 } });
   assert.deepEqual(n0.pairs, [{ method: "B+boost", ref: "base", family: "gate" }]);
+
+  // The two follow-age checks of Amendment 1: the base, B+trust and B+boost with the weights of the main run, no family.
+  const main = raw("p11-test-bluesky");
+  assert.equal(main.minFollowAgeSec, undefined);
+  for (const [id, age] of FOLLOW_AGE_RUNS) {
+    const c = raw(id);
+    assert.equal(c.minFollowAgeSec, age, id);
+    assert.equal(c.split, "test", id);
+    assert.throws(() => config(id), /testApprovedBy/, id);
+    assert.deepEqual(c.datasets, ["bluesky2023"], id);
+    assert.deepEqual(c.methods, ["BL2", "B+trust", "B+boost"], id);
+    assert.deepEqual(c.params, { "B+trust": main.params["B+trust"], "B+boost": main.params["B+boost"] }, id);
+    assert.deepEqual(c.base, main.base, id);
+    assert.deepEqual(c.pairs, [{ method: "B+boost", ref: "base" }, { method: "B+trust", ref: "base" }, { method: "B+trust", ref: "B+boost" }], id);
+  }
 });
 
 test("--approve writes the approval, --check compares the files, and every config is valid", () => {
   round2Command(["test", "--approve", "author", ...dirs]);
   for (const u of UNITS) assert.equal(config(`p11-test-${u}`).testApprovedBy, "author", u);
+  for (const [id] of FOLLOW_AGE_RUNS) assert.equal(config(id).testApprovedBy, "author", id);
   round2Command(["--approve", "author", ...dirs]); // the same, without the word "test"
   assert.match(round2Command(["test", "--check", ...dirs]).join("\n"), /equal/);
   const path = join(configDir, "p11-test-S1.json");

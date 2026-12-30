@@ -48,6 +48,8 @@ export interface RunParams {
   base?: BaseSpec;
   /** Keep nCommunities and poolSocial in the per-user rows, for the special groups of pairs.csv. */
   specialFields?: boolean;
+  /** A follow younger than this at the item's time counts for no score (design "Amendment 1"). */
+  minFollowAgeSec?: number;
 }
 
 export interface DatasetRunOptions {
@@ -235,11 +237,25 @@ function topicInfo(prep: Prepared, pi: PreparedAt): TopicInfo {
 }
 
 /**
+ * `uf` with only the followees whose follow was made at least `minFollowAgeSec` seconds before the item (design
+ * "Amendment 1"). Only the followee list changes, so the author part, the engager part and the trust see it. The history,
+ * the pool and the groups of the rows stay those of `uf`.
+ */
+export function agedFollowees(prep: Prepared, pi: PreparedAt, uf: UserFeatures, minFollowAgeSec: number): UserFeatures {
+  const follows = prep.ref === null ? userFollows(prep.idx, pi.user) : prep.ref.data.follows.filter((f) => f.followerId === pi.userId);
+  const old = new Set<UserId>();
+  for (const f of follows) if (pi.asOf.t - f.t >= minFollowAgeSec) old.add(f.followeeId);
+  return { ...uf, followees: uf.followees.filter((f) => old.has(f)) };
+}
+
+/**
  * The scores of the pool of one item, for each variant. The as-of features are built once. The parts of the pool methods
  * are built once too, and each variant only adds them up with its weights.
  */
-function poolScores(prep: Prepared, pi: PreparedAt, variants: readonly Variant[], base?: BaseSpec) {
+function poolScores(prep: Prepared, pi: PreparedAt, variants: readonly Variant[], base?: BaseSpec, minFollowAgeSec?: number) {
   const { uf, of } = itemFeatures(prep, pi);
+  // What the scorers see. The engager lists of the posts are whole: a scorer counts only the engagers it finds in here.
+  const scoring = minFollowAgeSec === undefined ? uf : agedFollowees(prep, pi, uf, minFollowAgeSec);
   const feats = new Map<PostId, PostFeatures>();
   for (const post of pi.pool) feats.set(post.id, of(post));
   const pooled = variants.filter((v) => isPoolMethod(v.method));
@@ -249,7 +265,7 @@ function poolScores(prep: Prepared, pi: PreparedAt, variants: readonly Variant[]
   if (pooled.length > 0) {
     if (base === undefined) throw new Error(`method ${(pooled[0] as Variant).method} needs a base`);
     const topics = pooled.some((v) => v.method === "B+topic") ? topicInfo(prep, pi) : undefined;
-    const ctx = { user: pi.userId, asOf: pi.asOf, uf, params: { m: loadFrozen().priorStrength } };
+    const ctx = { user: pi.userId, asOf: pi.asOf, uf: scoring, params: { m: loadFrozen().priorStrength } };
     const parts = poolParts(ctx, pi.pool, feats, base, topics);
     scoresOf = (v) => (isPoolMethod(v.method) ? combine(v.method, parts, v.params) : new Int32Array(0));
     at = new Map(pi.pool.map((p, i) => [p.id, i]));
@@ -261,7 +277,7 @@ function poolScores(prep: Prepared, pi: PreparedAt, variants: readonly Variant[]
       return (post) => scores[(at as Map<PostId, number>).get(post.id) as number] as number;
     }
     const score = scorer(v.method);
-    const ctx = { user: pi.userId, asOf: pi.asOf, uf, params: v.params };
+    const ctx = { user: pi.userId, asOf: pi.asOf, uf: scoring, params: v.params };
     return (post) => score(ctx, post, feats.get(post.id) as PostFeatures);
   };
   /** The same scores as an array aligned with the pool, for rankOf. */
@@ -276,8 +292,15 @@ function poolScores(prep: Prepared, pi: PreparedAt, variants: readonly Variant[]
 }
 
 /** Scores the pool of one item with each variant and ranks it with `rankPool` of the package. */
-export function scoreItem(prep: Prepared, pi: PreparedAt, variants: readonly Variant[], tieBreak: TieBreak = "id-desc", base?: BaseSpec): ScoredItem {
-  const { uf, scoreFn } = poolScores(prep, pi, variants, base);
+export function scoreItem(
+  prep: Prepared,
+  pi: PreparedAt,
+  variants: readonly Variant[],
+  tieBreak: TieBreak = "id-desc",
+  base?: BaseSpec,
+  minFollowAgeSec?: number,
+): ScoredItem {
+  const { uf, scoreFn } = poolScores(prep, pi, variants, base, minFollowAgeSec);
   const ranked = new Map<string, PostId[]>();
   for (const v of variants) ranked.set(v.label, rankPool(pi.pool, scoreFn(v), tieBreak));
   return { nFollowees: uf.followees.length, ranked };
@@ -315,7 +338,7 @@ export function runDataset(datasetId: string, data: DatasetTables, rp: RunParams
       continue;
     }
     if (opts.countOnly) continue;
-    const scores = poolScores(prep, pi, rp.variants, rp.base);
+    const scores = poolScores(prep, pi, rp.variants, rp.base, rp.minFollowAgeSec);
     const nFollowees = scores.uf.followees.length;
     const special = rp.specialFields === true ? { nCommunities: scores.uf.communities.length, poolSocial: hasSocialSignal(scores.uf, pi.pool, scores.feats) } : {};
     if (!opts.rankOnly) cov.addPool(pi.pool.map((p) => p.id));
@@ -409,6 +432,7 @@ export function runConfig(cfg: RunConfig, o: RunConfigOptions = {}): RunResult {
           ...(cfg.tieBreak !== undefined ? { tieBreak: cfg.tieBreak } : {}),
           ...(cfg.base?.[id] !== undefined ? { base: cfg.base[id] } : {}),
           ...(cfg.pairs !== undefined ? { specialFields: true } : {}),
+          ...(cfg.minFollowAgeSec !== undefined ? { minFollowAgeSec: cfg.minFollowAgeSec } : {}),
         },
         { expectedT: cutTimes[id] as number, ...(cfg.shuffle === true ? { label: `${id}-shuffled` } : {}) },
       ),
