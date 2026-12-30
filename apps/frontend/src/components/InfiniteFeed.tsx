@@ -188,11 +188,7 @@ const InfiniteFeed = ({
   }
 
   const rows = (posts: PostWithDetails[]) =>
-    posts.map((post) => (
-      <div key={post.id} data-post={post.id}>
-        <Post post={post} inCommunity={!!communityId} />
-      </div>
-    ));
+    posts.map((post) => <Post key={post.id} post={post} inCommunity={!!communityId} />);
 
   return (
     <div ref={box}>

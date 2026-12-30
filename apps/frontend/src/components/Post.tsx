@@ -155,7 +155,8 @@ const Post = ({
   );
 
   return (
-    <div className="break-words border-b border-borderGray px-4 py-3 text-body">
+    // `data-post` is the id of the row, which InfiniteFeed notes when the post is on the screen.
+    <div data-post={post.id} className="break-words border-b border-borderGray px-4 py-3 text-body">
       {post.rePost && (
         <ContextLine
           icon={
