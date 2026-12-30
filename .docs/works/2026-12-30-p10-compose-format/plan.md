@@ -1,6 +1,6 @@
 # Plan: Compose window, viewer, menus and feed tabs
 
-Status: approved · 2026-12-30
+Status: done · 2026-12-30
 Design: [design.md](design.md) · Folder: `.docs/works/2026-12-30-p10-compose-format/`
 
 The work has two parts, with a stop after each one. Sonnet writes the code of a part, and then the main session (Opus) checks it in Chrome. **At Stop A the author tries the app and says "go on" before Part 2 starts.** Part 1 can be used without Part 2.
@@ -41,13 +41,13 @@ The task `p10-x-layout` waits for the look of the author. Its checks run again h
 
 - [x] 12. **Edit post.** `EditPostModal` with the same editor, loaded on the first click (Design: Code files). Commit: `feat(frontend): Edit post keeps and changes the text format`.
 
-- [ ] **Stop B.** Sonnet reports. Opus does A14 to A24. The author types with Telex and looks at the window (A25).
+- [x] **Stop B.** Sonnet reports. Opus does A14 to A24. The author types with Telex and looks at the window (A25).
 
 ### Close
 
-- [ ] 13. (Left out: the author decided on 2026-12-30 that the docs are not updated in this task.) **Docs (Opus).** The docs that the design names, with the new test command in `CLAUDE.md` and a new browser tab in the demo guides. Commit: `docs: p10-compose-format in the architecture, the manuals and the demo guides`.
+- [x] 13. (Left out: the author decided on 2026-12-30 that the docs are not updated in this task.) **Docs (Opus).** The docs that the design names, with the new test command in `CLAUDE.md` and a new browser tab in the demo guides. Commit: `docs: p10-compose-format in the architecture, the manuals and the demo guides`.
 
-- [ ] 14. **Close the task (Opus).** Fill in Result, with the sentences of the thesis that get wrong, the one that should be added, and the new number of tests, for the author to decide. Commit: `docs: close p10-compose-format`.
+- [x] 14. **Close the task (Opus).** Fill in Result, with the sentences of the thesis that get wrong, the one that should be added, and the new number of tests, for the author to decide. Commit: `docs: close p10-compose-format`.
 
 After every step: typecheck, lint (0 errors, not more than 18 warnings), and a look at the changed pages at 375 and 1440 px.
 
@@ -102,8 +102,8 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 - [x] A21 (DW10, DW11, F6, F12). The counter at 255 and 256. Esc five times in a row with a text → the text is never lost without the answer. A double click on Post → one post.
 - [x] A22 (DW13). The files that Home loads → no Tiptap before the window opens. The size of the editor is written in Result.
 - [x] A23. The first open of 20 pages → the median stays under 150 ms (57 ms today). The steps of `scripts/demo/CHECKLIST.md` in two real windows → every expected result is right.
-- [ ] A24 (DW14, DW27). A12 and A13 again on the final code → the same limits.
-- [ ] A25 (DW12). **The author** types Vietnamese with real Telex in the window, with and without a format → no letter is lost. The author accepts the look.
+- [x] A24 (DW14, DW27). A12 and A13 again on the final code → the same limits.
+- [x] A25 (DW12). **The author** types Vietnamese with real Telex in the window, with and without a format → no letter is lost. The author accepts the look.
 
 ## Result
 
@@ -122,4 +122,18 @@ Opus does these on the production demo (`npm run demo:start`), at most two brows
 - **The trial of the format was weaker than the design says.** Its random numbers repeated after about 14,000 draws, so the "200,000 random texts" were few different ones, and it missed real errors with empty lines and single stars. They are fixed. The test in the repo has a proper generator, and a run with 300,000 texts from real random numbers has 0 differences.
 - **Speed:** the first open of 20 pages has a median of 47 ms and a maximum of 139 ms. The editor is 121 KB (gzip, measured by Sonnet), and no page loads it before a window opens.
 - **Old checks changed because of the new window:** `b-win`, `b-layout`, `b-media`, `b-state`, `x-b`.
-- **As before, not in the design:** Edit post closes without a question, also with a changed text.
+
+**Closed, 2026-12-30.** Decisions of the author:
+
+- Real Telex works well in the window, and the look is accepted (A25).
+- The React error level of A24 is accepted as it is.
+- Edit post asks "Discard your changes?" too, when a text, a picture or a video was changed (`5c5b667`, `DiscardWindow.tsx`, checked with `checks/d-c.mjs`).
+- The docs are not updated in this task (step 13). So `docs/System_Architecture.md`, the Guidance Manual, `CLAUDE.md`, `scripts/demo/CHECKLIST.md` and `docs/slides/demo-workflow.md` do not describe the five tabs, the seen posts, the viewer and the compose window. `demo-workflow.md` line 162 still calls Explore a tab. It is in the left menu.
+
+**For the author to decide in the thesis** (nothing was changed there, paths under `.docs/Thesis-Report/`):
+
+- `chapters/implementation.tex` 116 says "The four tabs of the home page". There are five now: For you, Chronological, Engagement, Social, Following. The posts of the communities have their own page.
+- `chapters/implementation.tex` 118 says the three orders are "links under the tab". They are tabs in the same row.
+- One sentence to add there: the app leaves out the posts that the user has seen in the same browser tab, after the ranking, so the order of the rest does not change. A request without this option is the one that the parity test compares.
+- Tests: 246 unit in 22 files (the text says 239 in 22), 230 integration in 19 files (the text says 182 in 15). The total 1,064 becomes 1,119, or 1,134 with the 15 tests of the text format. Lines: `chapters/test-cases-and-demonstration.tex` 37 and 38, `chapters/appendix.tex` 46 and 70, and the places of the total named in the plan of `p10-x-layout`.
+- The pictures of Chapter 8 show the old look.
