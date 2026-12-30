@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/core";
 import Avatar from "./Avatar";
+import DiscardWindow from "./DiscardWindow";
 import FormatBar from "./FormatBar";
 import Image from "./Image";
 import ImageEditor from "./ImageEditor";
@@ -234,18 +235,7 @@ export default function ComposeWindow({
           setSettings={setSettings}
         />
       )}
-      {asking && (
-        <Window title="Discard this post?" size="sm" onClose={keep} closeOnBackdrop>
-          <div className="flex justify-end gap-2 px-4 pb-4">
-            <button type="button" data-autofocus onClick={keep} className={buttonClass("border", 36)}>
-              Keep editing
-            </button>
-            <button type="button" onClick={onClose} className={buttonClass("white", 36)}>
-              Discard
-            </button>
-          </div>
-        </Window>
-      )}
+      {asking && <DiscardWindow title="Discard this post?" onKeep={keep} onDiscard={onClose} />}
     </>
   );
 }

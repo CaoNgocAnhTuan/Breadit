@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { Editor } from "@tiptap/core";
+import DiscardWindow from "./DiscardWindow";
 import FormatBar from "./FormatBar";
 import Image from "./Image";
 import PostEditor from "./PostEditor";
@@ -40,6 +41,7 @@ export default function EditPostModal({
   const [removedMediaIds, setRemovedMediaIds] = useState<number[]>([]);
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [newPreviews, setNewPreviews] = useState<string[]>([]);
+  const [asking, setAsking] = useState(false);
 
   // Without a change the stored text is sent back as it is.
   const desc = text === first ? (initialDesc ?? "") : text;
@@ -82,6 +84,20 @@ export default function EditPostModal({
     if (canSave && !mutation.isPending) mutation.mutate();
   };
 
+  // Esc, the close button and a click beside the window: they ask when a change would be lost.
+  const leave = () => {
+    if (mutation.isPending) return false;
+    if (text === first && removedMediaIds.length === 0 && newFiles.length === 0) return onClose();
+    setAsking(true);
+    return false;
+  };
+
+  // "Keep editing": back to the text.
+  const keep = () => {
+    setAsking(false);
+    editor?.commands.focus();
+  };
+
   const removeExisting = (id: number) => {
     setRemovedMediaIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setExistingMedia((prev) => prev.filter((m) => m.id !== id));
@@ -100,105 +116,108 @@ export default function EditPostModal({
   };
 
   return (
-    <Window
-      title="Edit post"
-      onClose={onClose}
-      closeOnBackdrop
-      action={
-        <button
-          type="button"
-          onClick={save}
-          disabled={mutation.isPending || !canSave}
-          className={buttonClass("white", 32)}
-        >
-          {mutation.isPending ? "Saving..." : "Save"}
-        </button>
-      }
-    >
-      <div className="space-y-4 px-4 pb-4">
-        <div>
-          <div className="rounded border border-borderGray p-2 focus-within:border-iconBlue">
-            <PostEditor
-              initialText={initialDesc ?? ""}
-              onChange={setText}
-              onSend={save}
-              onEditor={setEditor}
+    <>
+      <Window
+        title="Edit post"
+        onClose={leave}
+        closeOnBackdrop
+        action={
+          <button
+            type="button"
+            onClick={save}
+            disabled={mutation.isPending || !canSave}
+            className={buttonClass("white", 32)}
+          >
+            {mutation.isPending ? "Saving..." : "Save"}
+          </button>
+        }
+      >
+        <div className="space-y-4 px-4 pb-4">
+          <div>
+            <div className="rounded border border-borderGray p-2 focus-within:border-iconBlue">
+              <PostEditor
+                initialText={initialDesc ?? ""}
+                onChange={setText}
+                onSend={save}
+                onEditor={setEditor}
+              />
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <FormatBar editor={editor} />
+              <span className={`text-meta tabular-nums ${left < 0 ? "text-red-400" : "text-textGray"}`}>
+                {left}
+                <span className="sr-only"> characters left</span>
+              </span>
+            </div>
+          </div>
+
+          {existingMedia.length > 0 && (
+            <div>
+              <p className="mb-2 text-meta text-textGray">Current media</p>
+              <div className="flex flex-wrap gap-2">
+                {existingMedia.map((m) => (
+                  <div
+                    key={m.id}
+                    className="relative overflow-hidden rounded-xl border border-borderGray"
+                  >
+                    {m.type === "VIDEO" ? (
+                      <Video path={m.url} className="w-[220px] h-[220px] object-cover" />
+                    ) : (
+                      <div className="relative w-[220px] h-[220px]">
+                        <Image path={m.url} alt="" fill className="object-cover" />
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeExisting(m.id)}
+                      className="absolute top-2 right-2 bg-black/70 text-white rounded-full w-7 h-7 text-body"
+                      aria-label="Remove media"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {newPreviews.length > 0 && (
+            <div>
+              <p className="mb-2 text-meta text-textGray">New media</p>
+              <div className="flex flex-wrap gap-2">
+                {newPreviews.map((src, i) => (
+                  <div
+                    key={src}
+                    className="relative overflow-hidden rounded-xl border border-borderGray w-[110px] h-[110px]"
+                  >
+                    <img src={src} alt="" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => removeNew(i)}
+                      className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-6 h-6 text-meta"
+                      aria-label="Remove new media"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <label className="inline-block cursor-pointer text-body text-iconBlue hover:underline">
+            Add media
+            <input
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              className="hidden"
+              onChange={(e) => pickNewFiles(e.target.files)}
             />
-          </div>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <FormatBar editor={editor} />
-            <span className={`text-meta tabular-nums ${left < 0 ? "text-red-400" : "text-textGray"}`}>
-              {left}
-              <span className="sr-only"> characters left</span>
-            </span>
-          </div>
+          </label>
         </div>
-
-        {existingMedia.length > 0 && (
-          <div>
-            <p className="mb-2 text-meta text-textGray">Current media</p>
-            <div className="flex flex-wrap gap-2">
-              {existingMedia.map((m) => (
-                <div
-                  key={m.id}
-                  className="relative overflow-hidden rounded-xl border border-borderGray"
-                >
-                  {m.type === "VIDEO" ? (
-                    <Video path={m.url} className="w-[220px] h-[220px] object-cover" />
-                  ) : (
-                    <div className="relative w-[220px] h-[220px]">
-                      <Image path={m.url} alt="" fill className="object-cover" />
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeExisting(m.id)}
-                    className="absolute top-2 right-2 bg-black/70 text-white rounded-full w-7 h-7 text-body"
-                    aria-label="Remove media"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {newPreviews.length > 0 && (
-          <div>
-            <p className="mb-2 text-meta text-textGray">New media</p>
-            <div className="flex flex-wrap gap-2">
-              {newPreviews.map((src, i) => (
-                <div
-                  key={src}
-                  className="relative overflow-hidden rounded-xl border border-borderGray w-[110px] h-[110px]"
-                >
-                  <img src={src} alt="" className="w-full h-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => removeNew(i)}
-                    className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-6 h-6 text-meta"
-                    aria-label="Remove new media"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <label className="inline-block cursor-pointer text-body text-iconBlue hover:underline">
-          Add media
-          <input
-            type="file"
-            accept="image/*,video/*"
-            multiple
-            className="hidden"
-            onChange={(e) => pickNewFiles(e.target.files)}
-          />
-        </label>
-      </div>
-    </Window>
+      </Window>
+      {asking && <DiscardWindow title="Discard your changes?" onKeep={keep} onDiscard={onClose} />}
+    </>
   );
 }
