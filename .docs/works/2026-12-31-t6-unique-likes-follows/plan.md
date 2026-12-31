@@ -22,10 +22,10 @@ Steps 1 to 8 are for the implementer. The load test comes first, so it can be me
 
 **Part 2: the fix**
 
-- [ ] 4. Write the new tests and see them fail for the right reason: TC1 to TC9 below. The duplicate rows and the 404 answers must be in the failure output. (Design: Code files, the test rows)
-- [ ] 5. Write the migration and change `schema.prisma`, then generate the client. The SQL has the order of the second sequence diagram: explicit `BEGIN` and `COMMIT`, the lock, the deletes, the soft-delete of double plain reposts, the 4 unique indexes, the CHECK. Table names have no schema prefix. Name the migration `unique_interactions`, with a time after the last one. Never `db push`. Do not run it on the schema `public`: that is A9. (Design: Approach 1; F1, F2, F3, F7)
-- [ ] 6. Change the four toggles. Keep the first read, the signatures, the answers and the cache lines. A quote repost does not change. (Design: Approach 2; F4, F5)
-- [ ] 7. Change the two old integration tests that store a double follow. In `feed-algo.it-spec.ts` remove `v2` and the test "a follow stored twice counts once", and check that `features.spec.ts` in `packages/ranking` still covers it. In `feed-seen.it-spec.ts` remove the second follow row and its comment. No other test is made weaker. All unit and integration tests pass. Commit (steps 4 to 7 together, so every commit passes its tests): `fix(backend): one like, save, repost and follow per pair (T6)`
+- [x] 4. Write the new tests and see them fail for the right reason: TC1 to TC9 below. The duplicate rows and the 404 answers must be in the failure output. (Design: Code files, the test rows)
+- [x] 5. Write the migration and change `schema.prisma`, then generate the client. The SQL has the order of the second sequence diagram: explicit `BEGIN` and `COMMIT`, the lock, the deletes, the soft-delete of double plain reposts, the 4 unique indexes, the CHECK. Table names have no schema prefix. Name the migration `unique_interactions`, with a time after the last one. Never `db push`. Do not run it on the schema `public`: that is A9. (Design: Approach 1; F1, F2, F3, F7)
+- [x] 6. Change the four toggles. Keep the first read, the signatures, the answers and the cache lines. A quote repost does not change. (Design: Approach 2; F4, F5)
+- [x] 7. Change the two old integration tests that store a double follow. In `feed-algo.it-spec.ts` remove `v2` and the test "a follow stored twice counts once", and check that `features.spec.ts` in `packages/ranking` still covers it. In `feed-seen.it-spec.ts` remove the second follow row and its comment. No other test is made weaker. All unit and integration tests pass. Commit (steps 4 to 7 together, so every commit passes its tests): `fix(backend): one like, save, repost and follow per pair (T6)`
 
 **Part 3: the docs**
 

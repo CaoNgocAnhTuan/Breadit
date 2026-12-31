@@ -26,15 +26,18 @@ export class InteractionsService {
     return post;
   }
 
+  // T6: in each toggle the first read only chooses between add and remove. Another request can write between the two,
+  // so no write may fail on that: an insert skips a row that is there, and a delete takes the pair, not one id.
   async toggleLike(userId: string, postId: number) {
     const post = await this.assertPostLive(postId, userId);
     const existing = await this.prisma.like.findFirst({ where: { userId, postId } });
 
     if (existing) {
-      await this.prisma.like.delete({ where: { id: existing.id } });
+      await this.prisma.like.deleteMany({ where: { userId, postId } });
     } else {
-      await this.prisma.like.create({ data: { userId, postId } });
-      void this.notificationsService.emit('LIKE', userId, post.userId, postId);
+      const added = await this.prisma.like.createMany({ data: [{ userId, postId }], skipDuplicates: true });
+      // 0 rows: another request was first, and it sends the notification.
+      if (added.count > 0) void this.notificationsService.emit('LIKE', userId, post.userId, postId);
     }
 
     const count = await this.prisma.like.count({ where: { postId } });
@@ -48,9 +51,9 @@ export class InteractionsService {
     });
 
     if (existing) {
-      await this.prisma.savedPosts.delete({ where: { id: existing.id } });
+      await this.prisma.savedPosts.deleteMany({ where: { userId, postId } });
     } else {
-      await this.prisma.savedPosts.create({ data: { userId, postId } });
+      await this.prisma.savedPosts.createMany({ data: [{ userId, postId }], skipDuplicates: true });
     }
 
     return { saved: !existing };
@@ -85,8 +88,9 @@ export class InteractionsService {
         data: { deletedAt: new Date() },
       });
     } else {
-      await this.prisma.post.create({ data: { userId, rePostId: postId } });
-      void this.notificationsService.emit('REPOST', userId, originalPost.userId, postId);
+      // The unique index on plain reposts is what makes this skip a second one.
+      const added = await this.prisma.post.createMany({ data: [{ userId, rePostId: postId }], skipDuplicates: true });
+      if (added.count > 0) void this.notificationsService.emit('REPOST', userId, originalPost.userId, postId);
     }
 
     const count = await this.prisma.post.count({

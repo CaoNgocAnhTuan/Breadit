@@ -311,7 +311,8 @@ export class UsersService {
     });
 
     if (existing) {
-      await this.prisma.follow.delete({ where: { id: existing.id } });
+      // T6: by the pair, so a row that another request already removed is not an error.
+      await this.prisma.follow.deleteMany({ where: { followerId, followingId } });
       // Following graph for this follower changed -> invalidate cached followees ids.
       await this.cache.del('graph:follows', [followerId]);
       // User view changed for both follower (feed/search) and followee (notifications).
@@ -320,15 +321,17 @@ export class UsersService {
       return { following: false };
     }
 
-    await this.prisma.follow.create({
-      data: { followerId, followingId, notify: notify ?? false },
+    // T6: skips the insert when another request followed first. That request sends the notification.
+    const added = await this.prisma.follow.createMany({
+      data: [{ followerId, followingId, notify: notify ?? false }],
+      skipDuplicates: true,
     });
     // Following graph for this follower changed -> invalidate cached followees ids.
     await this.cache.del('graph:follows', [followerId]);
     // User view changed for both follower (feed/search) and followee (notifications).
     await this.cache.incrNumber('v:user', [followerId]);
     await this.cache.incrNumber('v:user', [followingId]);
-    void this.notificationsService.emit('FOLLOW', followerId, followingId);
+    if (added.count > 0) void this.notificationsService.emit('FOLLOW', followerId, followingId);
     return { following: true };
   }
 

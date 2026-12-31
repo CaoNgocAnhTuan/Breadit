@@ -136,6 +136,9 @@ model Post {
 
   communityId Int?
   community   Community? @relation(fields: [communityId], references: [id])
+
+  // T6: one live plain repost per user and post. That is the partial unique index "Post_plain_repost_key", which Prisma
+  // cannot describe: it is only in the migration unique_interactions.
 }
 
 model Hashtag {
@@ -166,6 +169,9 @@ model Like {
 
   user User @relation(fields: [userId], references: [id])
   post Post @relation(fields: [postId], references: [id])
+
+  // T6: one like per user and post.
+  @@unique([userId, postId])
 }
 
 model SavedPosts {
@@ -178,6 +184,9 @@ model SavedPosts {
 
   user User @relation(fields: [userId], references: [id])
   post Post @relation(fields: [postId], references: [id])
+
+  // T6: one save per user and post.
+  @@unique([userId, postId])
 }
 
 enum NotificationType {
@@ -219,6 +228,10 @@ model Follow {
 
   follower  User @relation("UserFollowers", fields: [followerId], references: [id])
   following User @relation("UserFollowings", fields: [followingId], references: [id])
+
+  // T6: one follow per pair. Nobody follows themselves: that is the CHECK "Follow_no_self_follow", which Prisma cannot
+  // describe: it is only in the migration unique_interactions.
+  @@unique([followerId, followingId])
 }
 
 model Block {

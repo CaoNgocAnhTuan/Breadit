@@ -261,8 +261,6 @@ describe('TC1 to TC6: the option seen and the communities of a user', () => {
       me = await createUserWithCookie({ username: uniq('mine') });
       const [f1, f2, f3] = await users('t6f', 3);
       for (const f of [f1, f2, f3]) await follow(me.user.id, f, nowSec() - DAY);
-      // Follow has no unique key yet (bug T6), so a followee must not count twice.
-      await follow(me.user.id, f1, nowSec() - HOUR);
 
       const others = await users('t6o', 30);
       const member = await community([me.user.id, f1, others[0]], uniq('b_joined'));

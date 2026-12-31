@@ -8,7 +8,7 @@ function setup() {
     follow: {
       findFirst: jest.fn(),
       findMany: jest.fn().mockResolvedValue([]),
-      create: jest.fn().mockResolvedValue({}),
+      createMany: jest.fn().mockResolvedValue({ count: 1 }),
       delete: jest.fn().mockResolvedValue({}),
       deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
     },
@@ -35,7 +35,7 @@ describe('UsersService.toggleFollow', () => {
   it('T5: rejects following yourself with 400 and touches nothing', async () => {
     const { service, prisma } = setup();
     await expect(service.toggleFollow('u1', 'u1')).rejects.toBeInstanceOf(BadRequestException);
-    expect(prisma.follow.create).not.toHaveBeenCalled();
+    expect(prisma.follow.createMany).not.toHaveBeenCalled();
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
   });
 
@@ -43,23 +43,53 @@ describe('UsersService.toggleFollow', () => {
     const { service, prisma } = setup();
     prisma.user.findUnique.mockResolvedValue(null);
     await expect(service.toggleFollow('u1', 'ghost')).rejects.toBeInstanceOf(NotFoundException);
-    expect(prisma.follow.create).not.toHaveBeenCalled();
+    expect(prisma.follow.createMany).not.toHaveBeenCalled();
   });
 
-  it('follows, then unfollows, and sends one notification', async () => {
-    const { service, prisma, notifications } = setup();
+  /** The cache lines of a follow or an unfollow: the followees of the follower, and `v:user` of both. */
+  function expectCacheDropped(cache: ReturnType<typeof setup>['cache']) {
+    expect(cache.del).toHaveBeenCalledWith('graph:follows', ['u1']);
+    expect(cache.incrNumber).toHaveBeenCalledWith('v:user', ['u1']);
+    expect(cache.incrNumber).toHaveBeenCalledWith('v:user', ['u2']);
+  }
+
+  it('T6: follows with one insert that skips duplicates, and sends one notification', async () => {
+    const { service, prisma, notifications, cache } = setup();
     prisma.user.findUnique.mockResolvedValue({ id: 'u2' });
-    prisma.follow.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 7 });
+    prisma.follow.findFirst.mockResolvedValue(null);
 
     await expect(service.toggleFollow('u1', 'u2')).resolves.toEqual({ following: true });
-    expect(prisma.follow.create).toHaveBeenCalledWith({
-      data: { followerId: 'u1', followingId: 'u2', notify: false },
+    expect(prisma.follow.createMany).toHaveBeenCalledWith({
+      data: [{ followerId: 'u1', followingId: 'u2', notify: false }],
+      skipDuplicates: true,
     });
+    expect(notifications.emit).toHaveBeenCalledTimes(1);
     expect(notifications.emit).toHaveBeenCalledWith('FOLLOW', 'u1', 'u2');
+    expectCacheDropped(cache);
+  });
+
+  it('T6: unfollows by the pair, also when the row is already gone', async () => {
+    const { service, prisma, notifications, cache } = setup();
+    prisma.user.findUnique.mockResolvedValue({ id: 'u2' });
+    prisma.follow.findFirst.mockResolvedValue({ id: 7 });
+    // Another request was first: there is nothing left to delete. A delete by id would throw here.
+    prisma.follow.delete.mockRejectedValue(new Error('P2025: record to delete does not exist'));
 
     await expect(service.toggleFollow('u1', 'u2')).resolves.toEqual({ following: false });
-    expect(prisma.follow.delete).toHaveBeenCalledWith({ where: { id: 7 } });
-    expect(notifications.emit).toHaveBeenCalledTimes(1);
+    expect(prisma.follow.deleteMany).toHaveBeenCalledWith({ where: { followerId: 'u1', followingId: 'u2' } });
+    expect(notifications.emit).not.toHaveBeenCalled();
+    expectCacheDropped(cache);
+  });
+
+  it('T6: when another request made the follow first, there is no notification and the cache is still dropped', async () => {
+    const { service, prisma, notifications, cache } = setup();
+    prisma.user.findUnique.mockResolvedValue({ id: 'u2' });
+    prisma.follow.findFirst.mockResolvedValue(null);
+    prisma.follow.createMany.mockResolvedValue({ count: 0 });
+
+    await expect(service.toggleFollow('u1', 'u2')).resolves.toEqual({ following: true });
+    expect(notifications.emit).not.toHaveBeenCalled();
+    expectCacheDropped(cache);
   });
 });
 

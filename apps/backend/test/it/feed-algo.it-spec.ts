@@ -83,7 +83,6 @@ describe('TC7: the algo feeds', () => {
   describe('DW5: the fixture rules', () => {
     const ASOF = utc(2020, 6, 1);
     let v: U;
-    let v2: U; // the same as v, but the follow is stored once
     let pA: number;
     let pB: number;
     let pComm: number;
@@ -92,7 +91,6 @@ describe('TC7: the algo feeds', () => {
 
     beforeAll(async () => {
       v = await createUserWithCookie({ username: uniq('v') });
-      v2 = await createUserWithCookie({ username: uniq('v2') });
       const [a, b, c, d] = await Promise.all(['a', 'b', 'c', 'd'].map((n) => createUser({ username: uniq(n) })));
       const k = await prisma().community.create({ data: { name: uniq('club'), slug: uniq('club') } });
 
@@ -124,20 +122,11 @@ describe('TC7: the algo feeds', () => {
       await prisma().comment.create({
         data: { body: 'c', userId: a.id, postId: comm.id, createdAt: sec(ASOF - 120 * 60) },
       });
-      // v follows a (twice, T6), v2 follows a once. Both block c.
-      await prisma().follow.createMany({
-        data: [
-          { followerId: v.user.id, followingId: a.id, createdAt: sec(ASOF - 30 * DAY) },
-          { followerId: v.user.id, followingId: a.id, createdAt: sec(ASOF - 29 * DAY) },
-          { followerId: v2.user.id, followingId: a.id, createdAt: sec(ASOF - 30 * DAY) },
-        ],
+      // v follows a and blocks c.
+      await prisma().follow.create({
+        data: { followerId: v.user.id, followingId: a.id, createdAt: sec(ASOF - 30 * DAY) },
       });
-      await prisma().block.createMany({
-        data: [
-          { blockerId: v.user.id, blockedId: c.id },
-          { blockerId: v2.user.id, blockedId: c.id },
-        ],
-      });
+      await prisma().block.create({ data: { blockerId: v.user.id, blockedId: c.id } });
     });
 
     it.each(ALGOS)('%s: leaves out blocked, own, deleted, pending, repost-row, reply, old and future posts', async (algo) => {
@@ -150,16 +139,6 @@ describe('TC7: the algo feeds', () => {
       const { ids } = await walk(v, algo, ASOF);
       const ranked = await feed.rank(v.user.id, algo, ASOF);
       expect(ids).toEqual(ranked.map((r) => r.id));
-    });
-
-    it('T6: a follow stored twice counts once (social)', async () => {
-      const r1 = await feed.rank(v.user.id, 'social', ASOF);
-      const r2 = (await feed.rank(v2.user.id, 'social', ASOF)).filter((r) => r.id !== pV); // v2 has no own post to hide
-      expect(r1.length).toBe(3);
-      expect(r2).toEqual(r1);
-      // and over HTTP
-      const viaHttp = (await walk(v2, 'social', ASOF)).ids.filter((id) => id !== pV);
-      expect(viaHttp).toEqual(r1.map((r) => r.id));
     });
   });
 
