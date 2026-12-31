@@ -1,6 +1,6 @@
 # Breadit Thesis Super Plan
 
-Version 0.44 · 2026-12-31 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
+Version 0.45 · 2026-12-31 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
 
 This is the blueprint for the whole thesis phase: code, datasets, benchmarks, statistics and writing. It is organized by phase, in the order the work depends on. The supervisor checks progress on **2026-11-30** (2026-11-20 was only the author's own target); the submission and defense dates are not known yet. If time runs short, §8 says what to drop first. The main rule is simple: **every number in the thesis must come from a command that gives the same result every time.**
 
@@ -65,7 +65,7 @@ These facts were checked in the code on 2026-10-22, after the bug sweep (Bugs Re
 
 **Data**
 - Every event table has a `createdAt` column (`Like`, `Follow`, `CommunityMember`, `Comment`, `Post`, `SavedPosts`), so features can be computed as of a past time. But unlike, unfollow and leaving a community are hard deletes, so the live database loses history. Only generated data has the full history.
-- `Like`, `Follow` and `SavedPosts` have no unique constraint, and the clean seed already has duplicates (T6). Generated data has none.
+- `Like`, `Follow` and `SavedPosts` had no unique constraint, and the clean seed had duplicates (T6, fixed on 2026-12-31, §9). Generated data has none.
 - `seed.ts` is not deterministic (the admin id is a `cuid()`, bcrypt salts are random, a batch shares one timestamp, no `orderBy` before the PRNG picks). `humans_v1` has 0 follows and 0 likes. Neither can be used for evaluation.
 - `User.followers` in the Prisma schema counts the accounts a user **follows**, not their followers. Always query the `Follow` table directly.
 - `Thesis_Orientation.md` (step 1 of Hướng A) says: with no real users, simulate the interactions with a Pareto distribution (20% of users make 80% of the actions). The generator in P3 does exactly that, so the data choice follows the Orientation.
@@ -405,6 +405,7 @@ One source of truth. A change needs a new config version and a line in the chang
 | Synthetic world parameters | in `eval/config/synthetic-v1.json` (SHA-256 `70341fd94eb40d549e8217fb8c39bcb105277afd25cd39d6b178273e5ff48007`, frozen 2026-11-02), calibrated to `.docs/datasets.md` where possible; W2 has three cells: low, middle and high influence at the middle homophily | P3 |
 | Primary W2 cell for H1 | the middle cell | P3 |
 | k6 runs / load profile | 5 runs, first dropped / one virtual user, 100 requests per run (page 1 of one `algo` for the 100 pairs of `.docs/results/p6-parity/pairs.csv`, in file order, no sleep), page cache off, seed 20261014 (the parity sample's); set 2026-11-12 (task `p7-cost-benchmark`) | P7 |
+| Load test profile (`npm run test:load`) | 50 virtual users on 10 accounts (the users of the first 10 pairs of `.docs/results/p6-parity/pairs.csv`), 5 on each; 60 s with the page cache on, then 60 s with it off, and `syn-W2M-M` loaded again before each; of 10 steps 8 × page 1 of `algo=social`, 1 × like and 1 × follow, each like and follow sent twice at the same moment on one post and one user per account; no sleep. It passes with 0 failed requests and 0 duplicate like or follow rows; latency is only reported. Set 2026-12-31 (task `t6-unique-likes-follows`) | now |
 | Score unit of the new methods | integer, 1/1,000,000 | P11 |
 | Time-decay grid | γ 0.5, 1.0 · g 0.6, 1.0, 1.5, 1.8, 2.4 | P11 |
 | Weight grid | 0 to 1 in steps of 0.1, sum 1 | P11 |
@@ -449,7 +450,9 @@ DiffNet or other graph neural networks, a learned social baseline (SoRec, Social
 
 Cut in v0.2: the Epinions dataset, the schema migration (T6, N3, N10, the schema part of R4), the `reasons` field, dataset size L, and the full W2 grid. These can go into future work.
 
-The thesis results do not need the schema migration: generated data has no duplicate rows, and the live social feed counts distinct followees (P6). If it comes back, the plan is: remove duplicates (keep the lowest `id`), add unique keys on `Like(userId, postId)`, `SavedPosts(userId, postId)` and `Follow(followerId, followingId)`, and add indexes on `Like(postId)`, `Like(userId, createdAt)`, `Follow(followerId)`, `Follow(followingId)`, `Post(createdAt, id)` and `Post(communityId, createdAt)`.
+**T6 is done** (2026-12-31, task `t6-unique-likes-follows`): the supervisor asked for it (feedback of 2026-12-29, section 7). N3, N10 and the schema part of R4 stay cut.
+
+The thesis results did not need that migration: generated data has no duplicate rows, and the live social feed counts distinct followees (P6). The migration removes the duplicates (keeps the lowest `id`), adds unique keys on `Like(userId, postId)`, `SavedPosts(userId, postId)` and `Follow(followerId, followingId)`, a partial unique index for one live plain repost per user and post, and a CHECK against self-follow. The other indexes of the old plan (`Like(postId)`, `Like(userId, createdAt)`, `Follow(followerId)`, `Follow(followingId)`, `Post(createdAt, id)` and `Post(communityId, createdAt)`) are not added.
 
 ---
 
@@ -569,3 +572,4 @@ The thesis results do not need the schema migration: generated data has no dupli
 - 0.42 · 2026-12-31 · Lock 2 of round 2 (task `p11-round2-dataset-v2`, Step 13): H3 in §1, and six new §7 rows (strong bases, weights, family F3, BL0 as a reference, the gate, the follow age), approved by the author. All were chosen on validation, before any test split of `bluesky2023` or synthetic v2 was run. Seen on validation before this lock: S1 will probably fail (gain of group 0–4 +0.0003, interval from −0.0007 to +0.0014), and on `bluesky2023` BL0 is above `B+boost`. H3 was not changed because of either. No old row changed.
 - 0.43 · 2026-12-31 · P11 done: the status paragraph in §4 with the result of H3 (passes on `bluesky2023`, fails on S1). No frozen value changed.
 - 0.44 · 2026-12-31 · P11: BL6 against the Social Boost, asked for by the supervisor and added after the test was seen, so exploratory (`p11-bl6-*`). It is worse than the Social Boost on `bluesky2023` and better in S1 and S2. H3 and every frozen value are unchanged.
+- 0.45 · 2026-12-31 · Task `t6-unique-likes-follows` (bug T6, section 7 of the supervisor's feedback of 2026-12-29): one like, save, plain repost and follow per pair (migration `unique_interactions` and new writes in the four toggles), and a load test (`npm run test:load`). §3 and §9: T6 is done; N3, N10 and the schema part of R4 stay cut. **§7:** one new row, the profile of the load test, approved by the author with the task. No old row and no thesis result changed.

@@ -13,16 +13,16 @@ How the report was made: first I read the code and listed 26 suspected problems.
 | | Count |
 |---|---|
 | Findings in the review | 36 (T1–T10, S1–S6, B1–B10, N1–N10) |
-| **Resolved** | **40** (14 in the bug sweep, T3, T4 and B6 in task `p6-social-feed`, N6 in task `p7-cost-benchmark`, 11 in task `p9-bug-quick-wins`: R2, S5, N2, R1, B7, B10, B2, B9, N5, N8, R7, 5 in task `p10-demo-fixes`: V1–V5, and 6 in task `p10-security-fixes`: B1, S4, S6, B5, R3, R6) |
-| **Still open** | **6 of the 36, plus 2 found later (R4, R5) = 8** |
+| **Resolved** | **41** (14 in the bug sweep, T3, T4 and B6 in task `p6-social-feed`, N6 in task `p7-cost-benchmark`, 11 in task `p9-bug-quick-wins`: R2, S5, N2, R1, B7, B10, B2, B9, N5, N8, R7, 5 in task `p10-demo-fixes`: V1–V5, 6 in task `p10-security-fixes`: B1, S4, S6, B5, R3, R6, and T6 in task `t6-unique-likes-follows`) |
+| **Still open** | **5 of the 36, plus 2 found later (R4, R5) = 7** |
 | Open decision | 0 (D1 decided on 2026-10-28 and built on 2026-11-10, section 4) |
 
-Open items by priority: **P1 = 1, P2 = 0, P3 = 1, P4 = 6.** What the levels mean is in section 2.
+Open items by priority: **P1 = 0, P2 = 0, P3 = 1, P4 = 6.** What the levels mean is in section 2.
 
 The fixes were checked like this:
 - The same curl script ran on the unfixed code (**42 passed, 53 failed**) and on the final code on a freshly seeded database (**95 passed, 0 failed**). Output: [works/2026-10-21-bugs-sweep/sweep-before.txt](works/2026-10-21-bugs-sweep/sweep-before.txt) and [works/2026-10-21-bugs-sweep/sweep-after.txt](works/2026-10-21-bugs-sweep/sweep-after.txt).
 - 99 unit tests and 108 integration tests pass. Each fix started with a test that failed.
-- Task `p9-bug-quick-wins` (2026-11-20) added 7 unit tests and 22 integration tests (`quick-wins.it-spec.ts`). Task `p10-demo-fixes` (2026-11-20) added 3 integration tests (`demo-fixes.it-spec.ts`). Task `p10-security-fixes` (2026-11-25) added 28 unit tests and 11 integration tests (`security-fixes.it-spec.ts`). The backend now has 239 unit tests and 182 integration tests.
+- Task `p9-bug-quick-wins` (2026-11-20) added 7 unit tests and 22 integration tests (`quick-wins.it-spec.ts`). Task `p10-demo-fixes` (2026-11-20) added 3 integration tests (`demo-fixes.it-spec.ts`). Task `p10-security-fixes` (2026-11-25) added 28 unit tests and 11 integration tests (`security-fixes.it-spec.ts`). Task `t6-unique-likes-follows` (2026-12-31) added 11 unit tests and 13 integration tests (`toggle-race.it-spec.ts`), and removed one that stored a double follow. The backend now has 257 unit tests and 242 integration tests.
 - In Chrome: B4, T1 and T8 were confirmed in the UI. A sweep of 26 page checks gave the expected status codes.
 - The demo sweep (task `p10-demo-sweep`, 2026-11-20) walked all 28 pages and 15 flows in Chrome: 5 new findings (V1–V5, fixed in task `p10-demo-fixes`, §5.5) and a new symptom of T6. Record: [works/2026-11-20-p10-demo-sweep/sweep.md](works/2026-11-20-p10-demo-sweep/sweep.md).
 
@@ -32,7 +32,7 @@ The fixes were checked like this:
 
 | Level | Meaning | When to fix |
 |---|---|---|
-| **P1** | On the thesis path. It changes thesis results or a thesis phase needs it. | Inside the phase named in the row (P6 or E7 of the super plan). T6 is the exception: its schema migration was cut from the super plan (v0.2, §9). |
+| **P1** | On the thesis path. It changes thesis results or a thesis phase needs it. | Inside the phase named in the row (P6 or E7 of the super plan). T6 was the exception: its schema migration had been cut from the super plan (v0.2, §9), and it was fixed after P11. |
 | **P2** | Security or data loss. Harmless on one local machine. | **Before** anyone else uses the app: a demo on a shared server, or any deploy. |
 | **P3** | A bug that users see: wrong or broken behavior. | When time allows. |
 | **P4** | Small wrong behavior, cleanup or performance. | Last. |
@@ -40,7 +40,7 @@ The fixes were checked like this:
 Effort guess: **XS** under 30 min, **S** under 2 hours, **M** half a day, **L** over a day.
 
 **Suggested order**
-1. **By thesis phase:** T4, T3, B6, the pool part of R2 and the D1 product rule are done in **P6** (task `p6-social-feed`, 2026-11-10). N6 is done in **E7** (task `p7-cost-benchmark`, 2026-11-12). The interaction part of R2 is done in **P9** (task `p9-bug-quick-wins`, 2026-11-20). T6 waits for the schema migration, which the super plan cut (v0.2, §9); the social feed counts distinct followees instead.
+1. **By thesis phase:** T4, T3, B6, the pool part of R2 and the D1 product rule are done in **P6** (task `p6-social-feed`, 2026-11-10). N6 is done in **E7** (task `p7-cost-benchmark`, 2026-11-12). The interaction part of R2 is done in **P9** (task `p9-bug-quick-wins`, 2026-11-20). T6, which needed the schema migration that the super plan had cut (v0.2, §9), is done in task `t6-unique-likes-follows` (2026-12-31).
 2. **Before sharing the app:** B1, S4, S6, B5, R3, R6. Done in **P10** (task `p10-security-fixes`, 2026-11-25). (The S5 HTTP part was done in P9.)
 3. **Quick wins** (each XS or S, about half a day together). Done in **P9** (task `p9-bug-quick-wins`, 2026-11-20): R2 (interaction part), S5 (HTTP part), N2, R1, B7, B10, B2, B9, N5, N8, R7. Still open from this list: N7.
 4. The rest of P3 and P4.
@@ -53,9 +53,7 @@ Code locations use function and file names, because line numbers moved during th
 
 ### 3.1 P1: thesis path
 
-| ID | Problem and effect | Evidence from the run | How to fix | Effort |
-|---|---|---|---|---|
-| **T6** | `interactions.service.ts` (like, save) and `users.service.ts` (follow) do "check, then write" and the tables have no unique key. Two fast requests make duplicate rows and wrong counts. Until fixed, `\|F_u\|` in the trust formula counts duplicates twice. | 6 parallel likes made 6 rows. 6 parallel follows made 6 rows, and one unfollow left 5. **The clean seed already has duplicates:** 53 like pairs (54 extra rows), 45 follow pairs (48 extra), 3 saved pairs (3 extra). Demo sweep (2026-11-20): the followers and following pages show a user twice and React logs "Encountered two children with the same key" (`/user2/followers`: `user15` has 3 follow rows to `user2`). | **The schema migration** (cut from the super plan in v0.2, kept in its §9): delete duplicates (keep the lowest `id`), add unique keys, add a CHECK against self-follow. The toggles must catch the unique-key error. The seed is a ready test for the migration. | M |
+None. T6 is resolved in task `t6-unique-likes-follows` (2026-12-31), see §5.1.
 
 ### 3.2 P2: before anyone else uses the app
 
@@ -65,7 +63,7 @@ None. B1, S4, S6, B5 and R3 are resolved in task `p10-security-fixes` (2026-11-2
 
 | ID | Problem and effect | Evidence from the run | How to fix | Effort |
 |---|---|---|---|---|
-| **N3** | `findOrCreateConversation` checks, then creates, with no unique pair. Parallel requests make duplicate threads. | 5 parallel creates made 5 conversations. DM search returned the same person 4 times. | A unique pair key with an upsert (fits the schema migration), or a lock. | M |
+| **N3** | `findOrCreateConversation` checks, then creates, with no unique pair. Parallel requests make duplicate threads. | 5 parallel creates made 5 conversations. DM search returned the same person 4 times. | A unique pair key with an upsert (needs a new migration), or a lock. | M |
 
 ### 3.4 P4: minor
 
@@ -73,9 +71,9 @@ None. B1, S4, S6, B5 and R3 are resolved in task `p10-security-fixes` (2026-11-2
 |---|---|---|---|---|
 | **B8** | A comment like is sent as `LIKE` with the post ID, so the text says "liked your post". `Notification.commentId` is never filled. | New `LIKE` rows had `postId` set and no `commentId`. | Fill `commentId` and use text "liked your comment". | S |
 | **N7** | Small API mistakes: an unknown profile name returns 200 with an empty list, `%` in search works as a wildcard, and an empty search returns no `communities` key. | `GET /api/users/user1_nope/posts` gave 200. `q=%` returned 5 posts. `q=` returned only `hashtags`, `posts`, `users`. | Return 404, escape `%` and `_`, keep one response shape. | S |
-| **N9** | Every new follow row sends a notification, so follow, unfollow, follow again repeats it. | bob had 8 FOLLOW notifications from 3 people (6 from alice's parallel requests). | Skip the notification if one from the same actor already exists. Easier after the schema migration. | S |
-| **N10** | One user can report the same post many times, and each report notifies every admin. | carol's two reports on one post made 2 rows and 2 notifications. | Unique key on (reporter, post) with an upsert (fits the schema migration). | S |
-| **R4** | Dead code and unused config: the `Account` and `Session` models, `Post.parentPostId` and its relation (queries still filter `parentPostId: null`), the `resend` npm package, the env names `STORAGE_DRIVER`, `RESEND_API_KEY` and `EMAIL_FROM`, and frontend lint warnings (unused variables in six components). | From code and `npm run lint` (warnings only, 0 errors). | Remove them. The schema parts belong in the schema migration. | S–M |
+| **N9** | Every new follow row sends a notification, so follow, unfollow, follow again repeats it. | bob had 8 FOLLOW notifications from 3 people (6 from alice's parallel requests). | Skip the notification if one from the same actor already exists. Since the T6 fix, parallel requests send only one. | S |
+| **N10** | One user can report the same post many times, and each report notifies every admin. | carol's two reports on one post made 2 rows and 2 notifications. | Unique key on (reporter, post) with an upsert (needs a new migration). | S |
+| **R4** | Dead code and unused config: the `Account` and `Session` models, `Post.parentPostId` and its relation (queries still filter `parentPostId: null`), the `resend` npm package, the env names `STORAGE_DRIVER`, `RESEND_API_KEY` and `EMAIL_FROM`, and frontend lint warnings (unused variables in six components). | From code and `npm run lint` (warnings only, 0 errors). | Remove them. The schema parts need a new migration. | S–M |
 | **R5** | `getConnectUsers` builds the whole user list in memory and slices it. Fine now, slow at 5,000 users. | Code only. The connect list had 9 pages for 107 users. | Page in the database. | M |
 
 ### 3.5 Found in the demo sweep (task `p10-demo-sweep`, 2026-11-20)
@@ -92,7 +90,7 @@ V1–V5 are resolved in task `p10-demo-fixes` (2026-11-20). See §5.5.
 
 ## 5. Resolved bugs
 
-The 40 items below are fixed on `test-app`: 14 in the bug sweep, T3, T4 and B6 in task `p6-social-feed` (2026-11-10), N6 in task `p7-cost-benchmark` (2026-11-12), 11 in task `p9-bug-quick-wins` (2026-11-20): R2, S5, N2, R1, B7, B10, B2, B9, N5, N8, R7, 5 in task `p10-demo-fixes` (2026-11-20): V1–V5, and 6 in task `p10-security-fixes` (2026-11-25): B1, S4, S6, B5, R3, R6. "Where" is the code at the tag `v1-prethesis`. Details of each sweep test are in [Pre-thesis verify.md](Pre-thesis%20verify.md).
+The 41 items below are fixed on `test-app`: 14 in the bug sweep, T3, T4 and B6 in task `p6-social-feed` (2026-11-10), N6 in task `p7-cost-benchmark` (2026-11-12), 11 in task `p9-bug-quick-wins` (2026-11-20): R2, S5, N2, R1, B7, B10, B2, B9, N5, N8, R7, 5 in task `p10-demo-fixes` (2026-11-20): V1–V5, 6 in task `p10-security-fixes` (2026-11-25): B1, S4, S6, B5, R3, R6, and T6 in task `t6-unique-likes-follows` (2026-12-31). "Where" is the code at the tag `v1-prethesis`. Details of each sweep test are in [Pre-thesis verify.md](Pre-thesis%20verify.md).
 
 ### 5.1 Thesis path
 
@@ -101,6 +99,7 @@ The 40 items below are fixed on `test-app`: 14 in the bug sweep, T3, T4 and B6 i
 | **T1** | Repost count and the "I reposted" flag counted soft-deleted reposts (`posts.service.ts`, and the same include in `users`, `search` and `hashtags` services). The Explore score reads the count. | After un-repost, the API said `count:0` but the post still showed `_count.rePosts:1` and my flag. In Chrome, after "Undo Repost" and a reload, it showed `1` and a green icon. | One `engagementSelect()` (`posts/engagement.ts`) counts only live reposts and is used by posts, profile tabs, search and hashtag pages. After the fix: count 0 and a grey icon (checked in Chrome). | `e48a289` |
 | **T2** | The comment count included deleted comments. | A comment and a reply gave 2. After deleting the reply it stayed 2 while the thread showed 1. | The same helper counts non-deleted comments (replies included). | `e48a289` |
 | **T5** | Self-follow and self-block were allowed. An unknown user ID gave 500 (`users.service.ts`). | alice following herself returned `following:true` and made 1 row. Self-block returned `blocked:true`. | 400 for yourself, 404 for an unknown user. The block and the follow clean-up run in one transaction. | `db5a8f4` |
+| **T6** | Like, save, plain repost and follow did "check, then write" and the database had no rule against a second row (`toggleLike`, `toggleSave`, `toggleRepost` in `interactions.service.ts`, `toggleFollow` in `users.service.ts`). The repost part was found on 2026-12-31. | 6 parallel requests: like 2 rows and 2 answers of 404; save, plain repost and follow 6 rows each; one unfollow left 5 rows. The clean seed already had duplicates: 54 extra like rows, 48 extra follow rows, 3 extra saved rows. The followers page showed a user twice (demo sweep), and the duplicates changed the Explore top 10 of 8 of 8 seed users. `npm run test:load` on the old code: 6,762 answers of 404 and 57 duplicate rows. | Migration `20261231120000_unique_interactions` deletes the duplicates (the lowest `id` stays), marks a double plain repost as deleted, and adds unique keys on `Like(userId, postId)`, `SavedPosts(userId, postId)` and `Follow(followerId, followingId)`, a partial unique index for one live plain repost per user and post, and a CHECK against self-follow. The four toggles insert with `skipDuplicates` and delete by the pair, so colliding requests get 200, and only the one that made the row sends a notification. IT test `toggle-race.it-spec.ts`, load test `npm run test:load`. | `0ad6b82` |
 | **T7** | Missing or deleted posts and comments were not checked. Bad IDs and cursors gave 500. | Missing post 99999999: like, save, repost, report gave 500. `/api/posts/abc` gave 500. On a deleted post: like, save, repost 200 and comment 201. Bad `cursor` on notifications, admin users, profile posts, hashtag pages: 500. Unknown user in follow, block or DM: 500. | `ParseIntPipe` on IDs and a `@Cursor()` decorator (400). Existence checks (404). Prisma errors map to 404, 409 or 400 in `AllExceptionsFilter`. | `c4d5d46` |
 | **T8** | "Most popular" users were sorted by `_count.followers`, which in this schema means "accounts this user follows" (`users.service.ts`). | Recommendations: user32, user3, user48. The most followed: user16, user40, user31. | Rank by followers received, with `id` as tie-break. Connect keeps the field `_count.followers` that the UI reads, now with the real number. Chrome now shows User 16, 31, 40. | `db5a8f4` |
 | **T9** | Recommendations and Connect showed blocked and banned users. | After carol blocked user32, it was still in recommendations and on the connect list (9 pages, 107 users). A banned user was in connect. | Exclude yourself, people you follow, blocked peers (both directions) and banned accounts. | `db5a8f4` |
@@ -145,6 +144,7 @@ The 40 items below are fixed on `test-app`: 14 in the bug sweep, T3, T4 and B6 i
 - The P9 fixes (`p9-bug-quick-wins`) do not change the harness results either: the harness reads events, not the API, and the synthetic data have no pending interactions, deleted tags or blocked comments.
 - The `p10-demo-fixes` changes do not change the harness results either: they touch the approve path of a community post and four frontend files, not the ranking or the pool.
 - The `p10-security-fixes` changes do not change the harness results either: they touch moderation, bans, uploads, sessions, the email code and the dependencies, not the ranking or the pool. The parity test gives 102 of 102.
+- The `t6-unique-likes-follows` changes do not change the harness results either: the harness reads dataset files, which have no duplicate rows. In the live app, counts and feed order change only where duplicate rows existed.
 - The setup commit `84e84a7` added the Jest tests, `app.setup.ts` and the two verify scripts (`scripts/verify-bug-sweep.sh`, `scripts/verify-socket.cjs`). No behavior change.
 
 ### 5.5 Demo fixes (task `p10-demo-fixes`, 2026-11-20)
@@ -184,7 +184,8 @@ Done so the app can be shown on a shared server. Each fix started with a test th
 
 | Phase | Bugs |
 |---|---|
-| **Schema migration** (cut from the super plan in v0.2, §9) | T6, and with the same migration: N3, N10, R4 (schema part) |
+| **A later schema migration** | N3, N10, R4 (schema part) |
+| **After P11** (task `t6-unique-likes-follows`) | done on 2026-12-31: T6 |
 | **P6** (hybrid scorer) | done in task `p6-social-feed` (2026-11-10): T4, T3, B6, the pool part of R2, and the D1 product rule. The interaction part of R2 was done in `p9-bug-quick-wins` |
 | **E7** (cost run) | done in task `p7-cost-benchmark` (2026-11-12): N6, and the T3 note (E7 ran with the cache off) |
 | **P9, before the demo** (task `p9-bug-quick-wins`, implementation-plan §5 row 20) | done on 2026-11-20: R2 (interaction part), N5, N8, B9, B10, B2, R1, N2, B7, S5 (HTTP part), R7, and the README corrections of section 7 |

@@ -76,6 +76,17 @@ docker compose exec db psql -U breadit -d breadit -q -f /tmp/demo.sql
 
 **Sẽ thấy:** dòng cuối có `demo data ready`, 1001 user (1.000 user và một admin) và 22212 bài (20.000 bài và 2.212 repost).
 
+Sau đó chạy các migration (thay đổi cấu trúc database) mà file SQL chưa có. Chúng thêm luật chặn like, save, repost và follow trùng (bug T6):
+
+```powershell
+$env:DATABASE_URL="postgresql://breadit:breaditpassword@localhost:5433/breadit?schema=eval_demo"
+npx prisma migrate deploy --schema=apps/backend/prisma/schema.prisma
+```
+
+**Sẽ thấy:** `20261231120000_unique_interactions` trong danh sách, rồi `All migrations have been successfully applied.`
+
+Luôn chạy đủ cả hai dòng: thiếu dòng `$env:`, lệnh sẽ chạy trên database thường. Mỗi lần nạp lại file SQL phải chạy lại, vì file đưa `eval_demo` về cấu trúc cũ.
+
 Hãy nạp lại file này **ngay trước mỗi buổi demo**. File tự dời thời gian để hoạt động mới nhất rơi vào lúc nạp, vì feed chỉ xếp hạng các bài trong 7 ngày gần nhất. Nó chỉ thay dữ liệu trong schema `eval_demo` (một vùng riêng trong database), không đụng tới dữ liệu khác.
 
 ### 3.2 Cửa sổ 1: backend
@@ -244,6 +255,8 @@ Ngày 2026-12-28, trên **macOS**, với một bản clone mới từ GitHub và
 - Một script đã gọi backend và tải các trang của frontend. Danh sách bài ở bước 2 và 3 đúng như trong hướng dẫn. Tín hiệu đang gõ, tin nhắn, thông báo và lệnh buộc đăng xuất đều tới nơi. Sau khi nạp lại file SQL, ban và tin nhắn cũ đã mất.
 - Đã thử như trên với cả Node 22.23.4 và Node 24.24.0, kết quả giống nhau. Riêng việc nạp lại dữ liệu sau khi ban chỉ thử với Node 22.
 - Các số ở mục 6 được chạy lại trên máy của tác giả và vẫn đúng.
+
+Ngày 2026-12-31, mục 3.1 có thêm bước chạy migration (bug T6). **Bước này chưa được thử trên Windows.**
 
 Ngày 2026-12-29, mục 3.3 đổi sang bản production (`npm run build`, rồi `npm run start`). Trên macOS, hai lệnh này đã chạy được và trang đăng nhập mở được. **Chúng chưa được thử trên Windows.**
 

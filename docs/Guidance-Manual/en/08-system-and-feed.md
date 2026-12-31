@@ -143,7 +143,7 @@ sequenceDiagram
 | Data | From | Used for |
 |---|---|---|
 | Candidate posts | `Post`: root posts (`parentPostId` and `rePostId` null) created in `[t − W, t)`, **community posts included**, with `isApproved` and `deletedAt`. No row limit | the pool. `buildPool` drops deleted and pending posts (R2) and keeps the newest N_max |
-| The user's follows | `Follow` where the user is the follower, with `createdAt` | followees (counted once, Bugs Report T6) |
+| The user's follows | `Follow` where the user is the follower, with `createdAt` | followees (counted once; the database also refuses a double follow, Bugs Report T6) |
 | The user's memberships | `CommunityMember`, with `createdAt` | communities |
 | The user's earlier positives | the user's likes, live comments and live reposts before t, plus author and community of each touched post | trust, community counts, and removing posts already touched |
 | Blocked peers | `BlockService.getAllBlockedPeerIds` | removed from the pool |

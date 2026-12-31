@@ -143,7 +143,7 @@ sequenceDiagram
 | Dữ liệu | Lấy từ | Dùng cho |
 |---|---|---|
 | Bài ứng viên | `Post`: bài gốc (`parentPostId` và `rePostId` là null) tạo trong `[t − W, t)`, **có cả bài community**, kèm `isApproved` và `deletedAt`. Không giới hạn số dòng | pool. `buildPool` loại bài đã xoá và bài chờ duyệt (R2) và giữ N_max bài mới nhất |
-| Follow của user | `Follow` với user là người follow, kèm `createdAt` | followee (mỗi người chỉ tính một lần, Bugs Report T6) |
+| Follow của user | `Follow` với user là người follow, kèm `createdAt` | followee (mỗi người chỉ tính một lần; database cũng từ chối follow trùng, Bugs Report T6) |
 | Membership của user | `CommunityMember`, kèm `createdAt` | community |
 | Positive trước đây của user | like, comment chưa xoá và repost chưa xoá của user trước t, cùng tác giả và community của mỗi bài đã tương tác | trust, số đếm community, và loại các bài đã tương tác |
 | Người bị block | `BlockService.getAllBlockedPeerIds` | loại khỏi pool |

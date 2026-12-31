@@ -19,7 +19,7 @@ Read [12](12-platform-and-real-time.md) for the request pipeline, the socket and
 | `packages/shared` | TypeScript types that the frontend imports |
 | `packages/ranking` | The ranking code of the thesis. Pure: no database, clock or randomness |
 | `eval` | The offline evaluation. Nothing imports it |
-| `scripts` | Demo, repro, the E7 benchmark and the thesis checks |
+| `scripts` | Demo, repro, the E7 benchmark, the load test and the thesis checks |
 | `docs`, `.docs` | Documents. No application code |
 
 **The one rule:** ranking logic lives only in `packages/ranking`. The backend and `eval` both call it.
@@ -181,11 +181,11 @@ For uploads, `Content-Type` is not set, so the browser adds the multipart bounda
 2. Posts and comments are **soft-deleted** (`deletedAt`). A like or an unfollow is a **hard delete**.
 3. `communityId` is empty for a post outside communities. `isApproved` is false while a community post waits.
 4. `Follow` and `CommunityMember` have a `createdAt`. The as-of ranking needs it.
-5. **`Follow`, `Like` and `SavedPosts` have no unique key** (open bug T6). Two fast requests can make a duplicate row. The ranking counts each followee once.
+5. **A like, a save, a follow and a plain repost are stored once.** The database refuses a second row (a unique key on `Like`, `SavedPosts` and `Follow`, a partial unique index for plain reposts) and a self-follow. Bug T6, fixed on 2026-12-31.
 
 **What the ranking reads:** root posts, the user's follows and memberships with their times, likes, live comments, reposts, and the blocked peers.
 
-**Changing the schema** needs a real migration, because Docker runs `prisma migrate deploy`. The thesis added one column: `User.passwordVersion`.
+**Changing the schema** needs a real migration, because Docker runs `prisma migrate deploy`. The thesis added one column, `User.passwordVersion`, and the rules of point 5.
 
 ## 6. What Redis holds
 
@@ -217,19 +217,20 @@ For uploads, `Content-Type` is not set, so the browser adds the multipart bounda
 
 ## 8. Weak points: say them before you are asked
 
-- **No unique keys** on `Follow`, `Like`, `SavedPosts` (T6), and none for the pair of a conversation (N3). The open list is in `.docs/Bugs Report.md`.
+- **No unique key for the pair of a conversation** (N3), so requests at the same moment can make two threads. The open list is in `.docs/Bugs Report.md`.
 - **`BannedUserGuard` is not on every route.** Its test covers writes such as posting, commenting, uploading and messaging. Some read routes, and "mark notifications as read", have only `JwtAuthGuard`. So a banned user with a valid cookie can still read through them.
 - **`RolesGuard` trusts the role in the token.** The app has no route that changes a role.
 - **The email code is stored as plain text** in `VerificationToken`, for 15 minutes. It is limited by the 5 tries.
 - **A socket that is already open** stays open after a logout or a password reset.
 - **No automatic frontend tests**, and no test of how fast a message arrives.
-- **The `algo` feeds load the whole 7-day window** with no row limit, so that the pool equals the evaluation's. This works at demo size; it was not load-tested with many users.
+- **The `algo` feeds load the whole 7-day window** with no row limit, so that the pool equals the evaluation's. This works at demo size. The load test (`npm run test:load`) sends many requests at once on the 1,000-user data, but no larger data was tried.
 
 ## 9. Check it yourself
 
 ```bash
 npm run test -w @breadit/backend          # unit tests
 npm run test:it -w @breadit/backend       # real app on Postgres and Redis (needs db and redis up)
+npm run test:load                         # many requests at once (also needs k6 and syn-W2M-M)
 ```
 
 | Flow | Test file in `apps/backend/test/it/` |
@@ -239,13 +240,14 @@ npm run test:it -w @breadit/backend       # real app on Postgres and Redis (need
 | who can see a waiting post | `visibility.it-spec.ts` |
 | the `algo` feeds | `feed-algo.it-spec.ts`, `feed-default.it-spec.ts`, `feed-options.it-spec.ts` |
 | community posts | `community-post.it-spec.ts` |
+| like, save, repost and follow at the same moment | `toggle-race.it-spec.ts` |
 
 ## 10. Questions
 
 1. A user resets the password on the phone. What happens to the session on the laptop, and which line of code decides it?
 2. Why is the notification row saved before the push?
 3. Why does the frontend have two fetch functions?
-4. Which three tables lack a unique key, and what can go wrong?
+4. A user likes a post in two browser tabs at the same moment. What stops a double like, and what does each request get?
 5. An admin bans a user whose browser is offline. What stops that user from posting later?
 
-**Answers.** 1: it stops working at its next request, because its `pwv` is old (`readSession`, `session.ts`); a socket that is already open stays. 2: an offline user still finds it in the list. 3: server code runs inside the server network and must copy the cookie; browser code uses the public address and the browser sends the cookie. 4: `Follow`, `Like`, `SavedPosts`: duplicate rows. 5: `BannedUserGuard`, which reads the database on the write routes.
+**Answers.** 1: it stops working at its next request, because its `pwv` is old (`readSession`, `session.ts`); a socket that is already open stays. 2: an offline user still finds it in the list. 3: server code runs inside the server network and must copy the cookie; browser code uses the public address and the browser sends the cookie. 4: the unique key on `Like(userId, postId)`: the insert skips a row that is there, so both get 200 and `liked: true`, and only the request that made the row sends a notification. 5: `BannedUserGuard`, which reads the database on the write routes.

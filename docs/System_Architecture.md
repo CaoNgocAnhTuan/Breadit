@@ -179,10 +179,11 @@ What the thesis changes:
 - **Test-only `asOf` parameter** ✅. Unix seconds, accepted only when `FEED_ASOF_ENABLED=true`. The backend refuses to start with the flag on and `NODE_ENV=production`, and Docker Compose never passes it. It lets the parity test ask "what would the feed have been at time t". Only creates can be replayed: a delete or an unlike that happened after t is already gone.
 - **Bugs fixed on the way** (task 8):
   - Pending community posts stay out of the pool (R2, the pool part).
-  - Followees are counted once (T6).
+  - Followees are counted once (T6). Since 2026-12-31 the database also refuses a double follow (next point).
   - A community ban or delete clears the cached community list and bumps `v:user` (B6).
   - Creating or deleting a post bumps the author's `v:user` (T3).
   - A community post needs membership (D1).
+- **One row for each like, save, plain repost and follow** ✅ (bug T6, task `t6-unique-likes-follows`, 2026-12-31). The database has a unique key on `Like(userId, postId)`, `SavedPosts(userId, postId)` and `Follow(followerId, followingId)`, a partial unique index for one live plain repost per user and post (quotes and undone reposts are outside it), and a CHECK against a self-follow. The migration `unique_interactions` first deletes the duplicates (the lowest `id` stays) and only marks a double repost as deleted. The four toggles insert with `skipDuplicates` and delete by the pair, so requests that arrive together all get 200, and a notification is sent only by the request that made the row.
 
 ### 4.3 Ranking package (`packages/ranking`, `@breadit/ranking`) ✅
 
@@ -245,10 +246,12 @@ ESM. The `.ts` files run directly on the pinned Node 22 (type stripping), tests 
 | PostgreSQL 16, schema `it_test` | integration test data | backend IT tests |
 | PostgreSQL 16, schema `eval_load` | a loaded synthetic dataset with explicit ids, emptied and refilled by each `npm run load` (task 7 chose a separate schema) | parity test, E7 |
 | PostgreSQL 16, schema `eval_demo` | `syn-W2M-M` loaded with `--rebase-to` the current time, plus one extra admin user (`demo_admin`); emptied and refilled by each `npm run demo:start` | demo |
+| PostgreSQL 16, schema `eval_loadtest` | `syn-W2M-M`, loaded again by `npm run test:load` before each of its two modes, then written to by the test | load test |
 | Redis 7, db 0 | JSON cache, rate limit, Socket.IO adapter, token blacklist, the copy of `User.passwordVersion` (`auth:pwv:<userId>`, 1 hour) and the tries of the email code (`auth:verify-tries:<email>`, 15 minutes) | backend |
 | Redis 7, db 1 | integration tests | backend IT tests |
 | Redis 7, db 2 | parity test and the E7 prepare step | backend parity test, E7 |
 | Redis 7, db 3 | the demo backend's cache, login counters and logout blacklist; emptied by `demo:start` and `demo:stop` (E7 also uses db 3, and the two never run together) | demo, E7 |
+| Redis 7, db 4 | the load test backend's cache and counters; emptied before each k6 run | load test |
 | `eval/data/<datasetId>/` | canonical CSVs and `manifest.json` (git-ignored, rebuilt from the seed or the zips) | harness, checks, loader |
 | `.docs/results/<runId>/` | committed results CSVs and run manifest | thesis, report |
 | `datasets/breadit-demo.sql` | dump of the schema `eval_demo` (`syn-W2M-M` plus `demo_admin`, no real user data); loading it with `psql` replaces `eval_demo` and moves all times to now | demo on Windows |
@@ -418,6 +421,14 @@ Result on one machine (Apple M1, Postgres and Redis in Docker), page cache off, 
 
 The three feeds run the same queries (17 to 21 for a request, by user) and the intervals overlap, so the formula adds little to the cost of loading the pool. The query count is Class D. The latency is Class R: it compares the feeds on one machine and is not absolute speed. The numbers are in `.docs/results/p7-report/` (macros `eSeven*`, table e7).
 
+### 6.6 Load test with many requests at once ✅ (task `t6-unique-likes-follows`)
+
+E7 has one virtual user, so it cannot show what happens when requests arrive together. `npm run test:load` (scripts in `scripts/load/`) does. It does not change E7 or its load profile. For each of two modes, page cache on and then off, it loads `syn-W2M-M` into the schema `eval_loadtest`, empties Redis database 4, starts the backend with `run-safe.sh`, runs k6 and counts the duplicate rows with SQL.
+
+The profile (super-plan §7): 50 virtual users on 10 accounts, 60 s per mode. Of 10 steps, 8 read page 1 of `algo=social`, 1 likes and 1 follows. Each like and follow is sent twice at the same moment, on one post and one user per account. It passes with 0 failed requests and 0 duplicate like or follow rows. The latency is only reported (Class R, one machine), and it is not a thesis result.
+
+On the code before the fix (2026-12-31) the test failed: 6,762 requests answered 404 and 57 duplicate rows were left, over the two modes. The recorded runs are in `.docs/works/2026-12-31-t6-unique-likes-follows/load-test/`.
+
 ---
 
 ## 7. Determinism
@@ -483,7 +494,7 @@ Breadit/
 │   └── backend/                      # @breadit/backend · NestJS 10 on Fastify, Prisma 6 (port 4000)
 │       ├── prisma/
 │       │   ├── schema.prisma         # data model: User, Post, Follow, Like, Comment, Community, ...
-│       │   ├── migrations/           # 18 migrations · a committed one never changes
+│       │   ├── migrations/           # 20 migrations · a committed one never changes
 │       │   └── seed.ts               # dev seed: admin + user1–user50 · not deterministic, not for evaluation
 │       ├── src/
 │       │   ├── posts/                # PostsController, PostsService.findAll (all feeds), Explore via @breadit/ranking
@@ -564,7 +575,7 @@ Breadit/
 │   ├── Guidance-Manual/              # guidance manual
 │   └── Pre-thesis/                   # the pre-thesis package: report chapters, diagrams, ADRs, k6 scripts, its LaTeX in Latex/ · frozen
 ├── .claude/                          # workflow harness: /task, /bugfix, /approve, hooks, rules, templates
-├── scripts/                          # verify-bug-sweep.sh, verify-socket.cjs, dataset-humans.ps1, e7/ (E7 k6 script and runner), repro/ (thesis-repro.mjs, `npm run thesis:repro`), demo/ (demo.mjs: `npm run demo:start`, `demo:users`, `demo:stop`; CHECKLIST.md for the presenter), thesis-check/ (check.mjs: `npm run thesis:check`, the final checks of the thesis; lib.mjs with its tests; allow-numbers.tsv)
+├── scripts/                          # verify-bug-sweep.sh, verify-socket.cjs, dataset-humans.ps1, e7/ (E7 k6 script and runner), load/ (the load test: run-load.mjs and mix.k6.js, `npm run test:load`), repro/ (thesis-repro.mjs, `npm run thesis:repro`), demo/ (demo.mjs: `npm run demo:start`, `demo:users`, `demo:stop`; CHECKLIST.md for the presenter), thesis-check/ (check.mjs: `npm run thesis:check`, the final checks of the thesis; lib.mjs with its tests; allow-numbers.tsv)
 ├── docker-compose.yml                # db (Postgres 16), redis (Redis 7), backend, frontend
 ├── Makefile                          # rebuild, backend-rebuild, frontend-rebuild, logs
 ├── package.json                      # npm workspaces: apps/*, packages/*, eval
@@ -592,4 +603,5 @@ Breadit/
 | Default `algo`: For You stays as it is (H1 failed on both main tests) | P8 · task 11 | ✅ no code change |
 | Round 2: E9–E14, Hybrid V2, Bluesky, synthetic v2 (offline only) | P11 · `p11-round2-dataset-v2` | ✅ |
 | Demo script (`npm run demo:start`, checklist) | P10 · `p10-demo-script` | ✅ |
+| Unique likes, saves, reposts and follows; load test (`npm run test:load`) | bug T6 · `t6-unique-likes-follows` | ✅ |
 | Slides | P10 · task 13 | 🔜 |

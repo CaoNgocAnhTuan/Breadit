@@ -19,7 +19,7 @@
 | `packages/shared` | Các kiểu TypeScript mà frontend import |
 | `packages/ranking` | Code xếp hạng của thesis. Thuần: không database, đồng hồ hay ngẫu nhiên |
 | `eval` | Phần đánh giá offline. Không ai import nó |
-| `scripts` | Demo, repro, benchmark E7 và các kiểm tra thesis |
+| `scripts` | Demo, repro, benchmark E7, load test và các kiểm tra thesis |
 | `docs`, `.docs` | Tài liệu. Không có code ứng dụng |
 
 **Một quy tắc:** logic xếp hạng chỉ nằm trong `packages/ranking`. Backend và `eval` đều gọi nó.
@@ -181,11 +181,11 @@ Khi tải file lên, không đặt `Content-Type`, để trình duyệt tự th�
 2. Bài và comment bị **xoá mềm** (`deletedAt`). Bỏ like hoặc unfollow là **xoá cứng**.
 3. `communityId` để trống với bài không thuộc community. `isApproved` là false khi bài community đang chờ duyệt.
 4. `Follow` và `CommunityMember` có `createdAt`. Việc xếp hạng as-of cần cột này.
-5. **`Follow`, `Like` và `SavedPosts` không có unique key** (bug T6 còn mở). Hai request liên tiếp thật nhanh có thể tạo dòng trùng. Phần xếp hạng đếm mỗi followee một lần.
+5. **Like, save, follow và plain repost chỉ được lưu một lần.** Database từ chối dòng thứ hai (unique key trên `Like`, `SavedPosts` và `Follow`, và một partial unique index cho plain repost) và từ chối tự follow mình. Bug T6, sửa ngày 2026-12-31.
 
 **Phần xếp hạng đọc gì:** các bài gốc, follow và membership của user kèm thời gian, like, comment còn sống, repost, và danh sách người bị block.
 
-**Đổi schema** phải có migration thật, vì Docker chạy `prisma migrate deploy`. Thesis chỉ thêm một cột: `User.passwordVersion`.
+**Đổi schema** phải có migration thật, vì Docker chạy `prisma migrate deploy`. Thesis thêm một cột, `User.passwordVersion`, và các luật ở điểm 5.
 
 ## 6. Redis chứa gì
 
@@ -217,19 +217,20 @@ Khi tải file lên, không đặt `Content-Type`, để trình duyệt tự th�
 
 ## 8. Điểm yếu: hãy tự nói trước khi bị hỏi
 
-- **Không có unique key** ở `Follow`, `Like`, `SavedPosts` (T6), và cũng không có cho cặp người của một cuộc trò chuyện (N3). Danh sách còn mở nằm trong `.docs/Bugs Report.md`.
+- **Không có unique key cho cặp người của một cuộc trò chuyện** (N3), nên các request cùng lúc có thể tạo hai luồng chat. Danh sách còn mở nằm trong `.docs/Bugs Report.md`.
 - **`BannedUserGuard` không nằm trên mọi route.** Test của nó phủ các thao tác ghi như đăng bài, comment, tải file và nhắn tin. Một số route đọc, và "đánh dấu thông báo đã đọc", chỉ có `JwtAuthGuard`. Vì vậy user bị ban mà còn cookie hợp lệ vẫn đọc được qua các route đó.
 - **`RolesGuard` tin vào vai trò ghi trong token.** App không có route nào đổi vai trò.
 - **Mã email được lưu dạng chữ thường** trong `VerificationToken`, trong 15 phút. Nó được giới hạn bằng 5 lần thử.
 - **Socket đã mở sẵn** vẫn mở sau khi đăng xuất hoặc đặt lại mật khẩu.
 - **Không có test tự động cho frontend**, và không có test đo tin nhắn đến nhanh thế nào.
-- **Các feed `algo` nạp cả cửa sổ 7 ngày** không giới hạn số dòng, để pool giống hệt phần đánh giá. Cách này chạy được ở cỡ demo; nó chưa được load test với nhiều user.
+- **Các feed `algo` nạp cả cửa sổ 7 ngày** không giới hạn số dòng, để pool giống hệt phần đánh giá. Cách này chạy được ở cỡ demo. Load test (`npm run test:load`) gửi nhiều request cùng lúc trên dữ liệu 1.000 user, nhưng chưa thử dữ liệu lớn hơn.
 
 ## 9. Tự kiểm chứng
 
 ```bash
 npm run test -w @breadit/backend          # unit test
 npm run test:it -w @breadit/backend       # app thật trên Postgres và Redis (cần bật db và redis)
+npm run test:load                         # nhiều request cùng lúc (cần thêm k6 và syn-W2M-M)
 ```
 
 | Luồng | File test trong `apps/backend/test/it/` |
@@ -239,13 +240,14 @@ npm run test:it -w @breadit/backend       # app thật trên Postgres và Redis 
 | ai thấy được bài đang chờ duyệt | `visibility.it-spec.ts` |
 | các feed `algo` | `feed-algo.it-spec.ts`, `feed-default.it-spec.ts`, `feed-options.it-spec.ts` |
 | bài community | `community-post.it-spec.ts` |
+| like, save, repost và follow cùng một lúc | `toggle-race.it-spec.ts` |
 
 ## 10. Câu hỏi
 
 1. Một user đặt lại mật khẩu trên điện thoại. Phiên trên laptop sẽ ra sao, và dòng code nào quyết định?
 2. Vì sao dòng thông báo được lưu trước khi đẩy?
 3. Vì sao frontend có hai hàm gọi dữ liệu?
-4. Ba bảng nào thiếu unique key, và có thể xảy ra lỗi gì?
+4. Một user bấm like cùng một bài ở hai tab cùng một lúc. Cái gì chặn like trùng, và mỗi request nhận được gì?
 5. Admin ban một user trong lúc trình duyệt của người đó đang offline. Sau này cái gì chặn người đó đăng bài?
 
-**Đáp án.** 1: nó ngừng hoạt động ở request kế tiếp, vì `pwv` của nó đã cũ (`readSession`, `session.ts`); socket đã mở thì vẫn còn. 2: user offline vẫn tìm thấy nó trong danh sách. 3: code server chạy trong mạng nội bộ và phải tự chép cookie; code trình duyệt dùng địa chỉ công khai và trình duyệt tự gửi cookie. 4: `Follow`, `Like`, `SavedPosts`: sinh dòng trùng. 5: `BannedUserGuard`, vốn đọc database trên các route ghi.
+**Đáp án.** 1: nó ngừng hoạt động ở request kế tiếp, vì `pwv` của nó đã cũ (`readSession`, `session.ts`); socket đã mở thì vẫn còn. 2: user offline vẫn tìm thấy nó trong danh sách. 3: code server chạy trong mạng nội bộ và phải tự chép cookie; code trình duyệt dùng địa chỉ công khai và trình duyệt tự gửi cookie. 4: unique key trên `Like(userId, postId)`: lệnh insert bỏ qua dòng đã có, nên cả hai nhận 200 và `liked: true`, và chỉ request tạo ra dòng đó mới gửi thông báo. 5: `BannedUserGuard`, vốn đọc database trên các route ghi.
