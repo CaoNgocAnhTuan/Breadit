@@ -1,0 +1,3 @@
+dataset,split,group,n_targets,n_in_pool,pool_recall,n_by_followee,for_you_recall,n_by_followee_in_pool,ndcg10_for_you,ndcg10_bl0,ndcg10_v2,ndcg10_bl5
+bluesky2023,test,0-4,388,337,0.8686,238,0.6134,208,0.3849,0.3874,0.3390,0.1202
+bluesky2023,test,all,1351,1232,0.9119,950,0.7032,879,0.3976,0.3992,0.2207,0.1682

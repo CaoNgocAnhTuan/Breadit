@@ -33,7 +33,7 @@
 
 \section{Kết quả vòng 1 và phạm vi của báo cáo}
 
-Kết quả vòng 1 được giữ nguyên: H1 không đạt trên cả hai tập, và H2 chưa được ủng hộ. Bảng~\ref{tab:v1} nhắc lại các số chính trên Digg.
+Kết quả vòng 1 được giữ nguyên: H1 không đạt trên cả hai tập, và H2 chưa được ủng hộ. ``Không đạt'' không có nghĩa là đã chứng minh không có tác động: nhóm 0--4 của W2M chỉ có 174 người, và H2 mới được đo một phần. Bảng~\ref{tab:v1} nhắc lại các số chính trên Digg.
 
 \begin{table}[h]\centering
 \caption{NDCG@10 và Recall@10 của vòng 1 trên Digg 2009, tập test. Nguồn: \texttt{p7-main/summary.csv}.}\label{tab:v1}
@@ -50,6 +50,8 @@ Hacker News (BL5) & 0,199 & 0,337 & 0,206 & 0,342\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\textbf{Cách đánh giá} theo một trục thời gian chung: bài test của mỗi người nằm sau một mốc $T$ cố định, bài validation nằm trước $T$, và mọi đặc trưng chỉ dùng sự kiện xảy ra trước thời điểm dự đoán. Ji và cộng sự (2020b) khuyến nghị nguyên tắc này để tránh data leakage.
 
 Phần E9 dưới đây phân tích lại các tập test cũ, nên mang tính \textbf{khám phá}. E10 và việc chọn trọng số chỉ dùng tập validation. Giả thuyết, trọng số và quy tắc đạt được khóa trước khi mở tập test của dữ liệu mới.
 
@@ -77,6 +79,24 @@ BL2 trừ 0,25 điểm cho mỗi giờ, nên trong cửa sổ 7 ngày mức tr�
 \end{tikzpicture}
 \caption{Tuổi và số like (trung vị) trên Digg, tính tại thời điểm dự đoán. Nguồn: \texttt{p11-e9-digg/dist.csv}.}\label{fig:age}
 \end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Phân phối số like và tuổi bài trên Digg, tính tại thời điểm dự đoán. Nguồn: \texttt{p11-e9-digg/dist.csv}.}\label{tab:pct}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{4}{c}{Số like, theo phân vị} & \multicolumn{4}{c}{Tuổi bài (giờ), theo phân vị}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+& 10 & 50 & 90 & 99 & 10 & 50 & 90 & 99\\
+\midrule
+Bài mục tiêu & 137 & 742 & 3.198 & 6.966 & 4,5 & 17,9 & 51,1 & 145,0\\
+Cả pool & 225 & 457 & 1.692 & 4.621 & 19,7 & 83,3 & 152,2 & 166,7\\
+Top 10 của BL2 & 4.507 & 5.161 & 8.297 & 23.980 & 37,5 & 97,4 & 155,5 & 166,8\\
+Top 10 của BL5 & 220 & 1.481 & 4.609 & 23.239 & 3,2 & 13,2 & 34,4 & 83,8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Thứ hạng của bài mục tiêu} cũng cho thấy điều này. Hạng trung vị là 193 khi chỉ đếm like, 189 với BL2 và 188 với V1, nhưng chỉ là 73 khi xếp theo bài mới nhất. Dù vậy, cả bốn cách đều chỉ đưa khoảng 5\% bài mục tiêu vào top 10, nên phải kết hợp độ phổ biến với tuổi bài (\texttt{rank\_shift.csv}).
 
 \subsection{Nguyên nhân 2: tín hiệu xã hội ít khi chạm tới bài mục tiêu}
 
@@ -215,7 +235,7 @@ Hybrid V1 & 0,093 & 0,094 & $\alpha=1.024$ & 0,187 & 0,262 & $\alpha=1.024$\\
 \end{tabular}
 \end{table}
 
-\textbf{Nguyên nhân 1 được kiểm chứng trên validation.} Trên Digg chỉ có vote, nên BL2 và Time-decay với $\gamma=1$ dùng cùng một số đếm và chỉ khác cách đưa tuổi vào. Time-decay cao hơn BL2 ở cả năm mức $g$, từ 0,174 đến 0,249 so với 0,093. Chỉ tăng hệ số tuổi của BL2 thì không đủ: khi hệ số được chọn lại trong vòng 1, NDCG@10 cũng chỉ đạt 0,097.
+\textbf{Nguyên nhân 1 được kiểm chứng trên validation.} Trên Digg chỉ có vote, nên BL2 và Time-decay với $\gamma=1$ dùng cùng một số đếm và chỉ khác cách đưa tuổi vào. Time-decay cao hơn BL2 ở cả năm mức $g$, từ 0,174 đến 0,249 so với 0,093. Chỉ tăng hệ số tuổi của BL2 thì không đủ: khi hệ số được chọn lại trong vòng 1, NDCG@10 cũng chỉ đạt 0,097. Ji và cộng sự (2020a) cũng thấy điều tương tự trên MovieLens: khi độ phổ biến được giảm dần theo thời gian, NDCG@10 tăng từ 0,025 lên 0,044.
 
 \textbf{Baseline được chọn:} Time-decay cho Digg và Hacker News cho Bluesky. Trên cả hai tập, hai công thức này gần như bằng nhau (chênh dưới 0,001), nên không nên kết luận công thức nào tốt hơn.
 
@@ -225,7 +245,7 @@ Hybrid V1 & 0,093 & 0,094 & $\alpha=1.024$ & 0,187 & 0,262 & $\alpha=1.024$\\
 
 \section{Dữ liệu cho vòng 2}
 
-\textbf{Bluesky User Events Stream} đạt hai tiêu chí bắt buộc đã dùng để chọn Digg: follow có thời gian trên cùng trục với tương tác, và tương tác có thời gian với tác giả đã biết. Tập này không có community. Dữ liệu tải được dừng ở 31/3/2023, sớm hơn mô tả trong dataset card.
+\textbf{Bluesky User Events Stream} đạt hai tiêu chí bắt buộc đã dùng để chọn Digg: follow có thời gian trên cùng trục với tương tác, và tương tác có thời gian với tác giả đã biết. Tập này không có community. Dữ liệu tải được dừng ở 31/3/2023, sớm hơn mô tả trong dataset card. Dữ liệu có giấy phép Apache-2.0; báo cáo và repo không chứa nội dung bài hay danh tính người dùng.
 
 \begin{table}[h]\centering
 \caption{Bluesky sau khi chuyển đổi. Nguồn: bộ chuyển đổi và bước kiểm tra dữ liệu (\texttt{run\_output.txt}).}\label{tab:bsky}
@@ -237,6 +257,8 @@ Cạnh follow & 137.068 & \quad nhóm 0--4 có bài mục tiêu trong pool & 337
 \bottomrule
 \end{tabular}
 \end{table}
+
+Candidate recall trên tập test là 91,2\%, và 86,9\% ở nhóm 0--4.
 
 \textbf{Giới hạn cần nêu rõ.} Feed theo dõi của Bluesky hiện bài của những người mình follow, nên tín hiệu xã hội cũng phản ánh việc người dùng \emph{nhìn thấy} bài nào. Ngoài ra, có người vừa follow tác giả xong là like ngay. Trên validation, ở nhóm 0--4, 81\% bài mục tiêu có tín hiệu xã hội; nếu chỉ tính các lượt follow đã có hơn 1 giờ thì còn 57\%, và hơn 1 ngày thì còn 42\%.
 
@@ -255,7 +277,13 @@ Cạnh follow & 137.068 & \quad nhóm 0--4 có bài mục tiêu trong pool & 337
 \item $C$ là phần community của V1. Khi dữ liệu không có community thì $w_c=0$.
 \end{itemize}
 
-Khi cả pool không có tín hiệu nào, V2 giữ nguyên thứ tự của baseline. ``Baseline + Social Boost'' là công thức trên với $w_c=0$. ``Baseline + Original Trust'' thay $S$ bằng phần trust của V1. Hình~\ref{fig:code} cho thấy vị trí của V2 trong code.
+Khi cả pool không có tín hiệu nào, V2 giữ nguyên thứ tự của baseline. ``Baseline + Social Boost'' là công thức trên với $w_c=0$. ``Baseline + Original Trust'' thay $S$ bằng phần trust của V1. V1 được giữ nguyên trong code.
+
+\textbf{Hai hệ số 0,5 chưa được tối ưu.} Chúng giữ đúng giá trị khởi đầu do giảng viên đề xuất. Báo cáo này chỉ thử hai trường hợp đầu mút, tức là bỏ hẳn một trong hai phần (Bảng~\ref{tab:abl}).
+
+\textbf{Unit test} cho V2 có các trường hợp: không có tín hiệu xã hội, đồng điểm, tương tác trùng, rất nhiều followee, người chưa có lịch sử, và sự kiện xảy ra sau thời điểm dự đoán.
+
+Hình~\ref{fig:code} cho thấy vị trí của V2 trong code.
 
 \begin{figure}[h]\centering
 \begin{tikzpicture}[node distance=5mm and 9mm,every node/.style={font=\small},b/.style={draw=cB,rounded corners=2pt,align=center,inner sep=5pt},n/.style={b,draw=cA,thick},->,>={Stealth}]
@@ -326,6 +354,8 @@ Nhóm & $n$ & Baseline & + Social Boost & Chênh lệch [khoảng tin cậy 95\%
 BL0 ở đây xếp hạng trên cùng pool với các phương pháp khác, nên so sánh này nói về chất lượng xếp hạng, không nói về feed For You thật (feed đó chỉ lấy bài của mình và của followee).
 
 Trên toàn bộ người dùng, V2 thấp hơn BL0 0,196 (khoảng tin cậy [$-$0,219; $-$0,173]). Ở nhóm 0--4, V2 cũng thấp hơn 0,056 ([$-$0,090; $-$0,022]).
+
+\textbf{Feed For You thật, đo riêng (khám phá).} For You chỉ chứa bài của followee và của chính mình. Trên Bluesky, 70,3\% bài mục tiêu do followee viết (61,3\% ở nhóm 0--4), nên candidate recall của For You cao nhất là mức này, thấp hơn mức 91,2\% của pool chung. Dù vậy, chất lượng đầu cuối của nó vẫn cao hơn: khi tính trên cả 1.351 bài mục tiêu và cho 0 điểm với bài không được xếp hạng, NDCG@10 của For You là 0,398, so với 0,221 của V2 và 0,168 của Hacker News. Phép đo này chỉ xếp hạng bài trong 7 ngày gần nhất, và bỏ qua các bài của chính người dùng. Nguồn: \texttt{foryou-bluesky.csv}.
 
 \begin{table}[h]\centering\small\setlength{\tabcolsep}{3pt}
 \caption{Bluesky, tập test, $K=10$. Dòng Baseline + Social Boost ở nhóm 0--4 là kết quả xác nhận, các dòng khác là khám phá. Khi không có community, Hybrid V2 trùng với Baseline + Social Boost.}\label{tab:bsky-final}
@@ -455,6 +485,22 @@ Trên W2M (khám phá), Hybrid V2 đạt 0,054 và V1 đạt 0,054, đều vư�
 \item Phần tín hiệu được dùng đúng với cách người dùng tìm thấy bài: tác giả được follow trên Bluesky, followee đã tương tác trong thế giới S2.
 \end{enumerate}
 
+\textbf{Người chưa có lịch sử nhưng đã follow.} Đây là nhóm mà Social Boost nhắm tới. Bảng~\ref{tab:cold} cho thấy mức tăng rõ trên Bluesky và S2, chưa rõ trên S1, và không có trên Digg. Còn với người không follow ai và không tham gia community nào (46 người trên Bluesky, 27.824 trên Digg), Social Boost không đổi gì: họ nhận đúng thứ tự của baseline.
+
+\begin{table}[h]\centering\small
+\caption{Người dùng có 0 tương tác trước đó và có ít nhất một followee, NDCG@10, tập test (khám phá). Nguồn: \texttt{pairs.csv}, nhóm \texttt{cold\_with\_followee}.}\label{tab:cold}
+\begin{tabular}{lrrrl}
+\toprule
+& $n$ & Baseline mạnh & + Social Boost & Chênh lệch [khoảng tin cậy 95\%]\\
+\midrule
+Bluesky & 75 & 0,073 & 0,518 & +0,445 [0,338; 0,549]\\
+Digg & 2.557 & 0,197 & 0,197 & 0,000 [0,000; 0,000]\\
+S1 & 745 & 0,0096 & 0,0154 & +0,0058 [$-$0,0003; 0,0126]\\
+S2 & 745 & 0,0139 & 0,0309 & +0,0170 [0,0073; 0,0271]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{figure}[h]\centering
 \begin{tikzpicture}
 \begin{axis}[width=0.46\textwidth,height=5cm,ybar,bar width=16pt,xmin=-0.6,xmax=2.6,axis lines=left,ylabel={Chênh lệch NDCG@10},xlabel={Số tương tác trước đó},xtick={0,1,2},xticklabels={0--4,5--19,20+},ymin=-0.2,ymax=0.5,scaled y ticks=false,yticklabel style={/pgf/number format/.cd,fixed,use comma},extra y ticks={0},extra y tick labels={},extra y tick style={grid=major,grid style={black!60}}]
@@ -469,7 +515,7 @@ Trên W2M (khám phá), Hybrid V2 đạt 0,054 và V1 đạt 0,054, đều vư�
 \caption{Mức tăng của V2 so với baseline mạnh trên Bluesky, tập test. Vạch đen là khoảng tin cậy 95\%. Bên trái là các nhóm của H3, bên phải là khám phá.}\label{fig:when}
 \end{figure}
 
-\textbf{Đối chiếu với Hodas và Lerman (2014).} Trên Twitter và Digg, họ thấy người có nhiều bạn bè phản ứng yếu hơn với mỗi lần một bài xuất hiện, vì bài trôi khỏi tầm mắt nhanh hơn. Điều này phù hợp với Hình~\ref{fig:when}: trong số người có followee, mức tăng trên Bluesky giảm khi số followee tăng. Họ cũng thấy trên Digg, người dùng dường như cân theo \emph{tỷ lệ} bạn bè đã giới thiệu bài, không theo số lượng tuyệt đối. Social Boost dùng số lượng $n$, nên thử dùng tỷ lệ là một ý tưởng cho lần sau.
+\textbf{Đối chiếu với Hodas và Lerman (2014).} Trên Twitter và Digg, họ thấy người có nhiều bạn bè phản ứng yếu hơn với mỗi lần một bài xuất hiện, vì bài trôi khỏi tầm mắt nhanh hơn. Điều này phù hợp với Hình~\ref{fig:when}: trong số người có followee, mức tăng trên Bluesky giảm khi số followee tăng. Trong S2 thì ngược lại: mức tăng là +0,012 ở nhóm 1--4 followee và +0,029 ở nhóm 20+. Vì vậy đây mới là quan sát trên Bluesky, chưa phải quy luật chung. Họ cũng thấy trên Digg, người dùng dường như cân theo \emph{tỷ lệ} bạn bè đã giới thiệu bài, không theo số lượng tuyệt đối. Social Boost dùng số lượng $n$, nên thử dùng tỷ lệ là một ý tưởng cho lần sau.
 
 \section{Độ tin cậy của hệ thống}\label{sec:rel}
 
@@ -522,9 +568,11 @@ Mỗi dòng chỉ là một lần chạy trên một máy, nên bảng này khô
 \end{enumerate}
 
 \section*{Tài liệu nhắc tới}
-{\small Hai bài dưới đây do giảng viên giới thiệu. Các ý trích trong báo cáo lấy từ toàn văn bản arXiv (1308.5015 và 1004.4704), chưa đối chiếu với bản in của tạp chí.
+{\small Bốn bài dưới đây do giảng viên giới thiệu. Các ý trích trong báo cáo lấy từ bản arXiv (1308.5015, 1004.4704, 2005.13829 và 2010.11060), chưa đối chiếu với bản in.
 \begin{itemize}
 \item N. O. Hodas, K. Lerman (2014). The Simple Rules of Social Contagion. \emph{Scientific Reports} 4:4343. \url{https://doi.org/10.1038/srep04343}
+\item Y. Ji, A. Sun, J. Zhang, C. Li (2020a). A Re-visit of the Popularity Baseline in Recommender Systems. \emph{SIGIR 2020}. \url{https://doi.org/10.1145/3397271.3401233}
+\item Y. Ji, A. Sun, J. Zhang, C. Li (2020b). A Critical Study on Data Leakage in Recommender System Offline Evaluation. \url{https://arxiv.org/abs/2010.11060}
 \item C. R. Shalizi, A. C. Thomas (2011). Homophily and Contagion Are Generically Confounded in Observational Social Network Studies. \emph{Sociological Methods \& Research} 40(2):211--239. \url{https://doi.org/10.1177/0049124111404820}
 \end{itemize}}
 
