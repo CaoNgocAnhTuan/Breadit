@@ -384,7 +384,7 @@ The nine datasets of round 1 are the eight synthetic ones (five worlds at size M
 5. **Parity:** `parity` with α and β read from `p7-main.json`, `load` and `load:check` of `syn-W2M-M`, then `npm run test:parity -w @breadit/backend`.
 6. **Report and compare:** `report`, then `npm run results:manifest -w @breadit/eval`. It fails on any difference and names the file.
 
-**Round 2 is part of it** (68 steps in all): the 135 Bluesky files are checked by SHA-256 before anything is deleted, then `gen2`, `adapt:bluesky`, E9, and the base, weight and test runs with the N0 gate first, then `report2`. The whole command with round 2 has not been run yet. Round 1 takes about 3 hours, and we estimate about 5 with round 2.
+**Round 2 is part of it** (69 steps in all): the 135 Bluesky files are checked by SHA-256 before anything is deleted, then `gen2`, `adapt:bluesky`, E9, and the base, weight and test runs with the N0 gate first, then `report2`. The whole command with round 2 has not been run yet. Round 1 takes about 3 hours, and we estimate about 5 with round 2.
 
 Each step writes its output to `eval/results/repro/<nn>-<name>.log` (git-ignored). The terminal shows one line per step. The first failing step stops the command, prints the last 30 lines of its log and exits 1.
 
@@ -539,6 +539,7 @@ Breadit/
 │   │   ├── generator/                # users, follows, communities, posts, interactions (+ interest, alloc helpers)
 │   │   ├── adapters/                 # zip.ts (ZipCrypto reader), digg-parse.ts, digg.ts, bluesky.ts (P11)
 │   │   ├── audit.ts · report2.ts     # P11 · E9, and the tables and figure data of round 2
+│   │   ├── boost-split.ts            # P11 · other splits of the Social Boost, validation only (exploratory)
 │   │   ├── checks/                   # format, calibration, social lift, cut time T and bucket table
 │   │   ├── harness/                  # split, index-data, post-features, run, tuning, write, config, commands, compare, shuffle, freeze
 │   │   ├── metrics.ts                # Recall@K, NDCG@K, coverage

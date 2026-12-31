@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { poolParts, rankOf } from "@breadit/ranking";
+import { poolParts } from "@breadit/ranking";
 import type { BaseSpec, PoolParts, PostFeatures, PostId } from "@breadit/ranking";
 import { sha256Hex } from "./canonical/csv.ts";
 import { loadDataset } from "./canonical/dataset.ts";
@@ -60,6 +60,57 @@ export function splitScores(parts: PoolParts, p: Point): Int32Array {
   return out;
 }
 
+/**
+ * The rank of the post `ids[target]` at every point: the same as rankOf on splitScores, but it does not score every post
+ * for every point. The posts with no signal differ only in E, so they are sorted once and counted with a binary search.
+ */
+export function pointRanks(parts: PoolParts, ids: ArrayLike<number>, target: number): number[] {
+  const id = ids[target] as number;
+  const E = parts.E;
+  const own = E[target] as number;
+  let baseRank = 1;
+  const signal: number[] = [];
+  let author = false;
+  let engager = false;
+  for (let i = 0; i < E.length; i++) {
+    if ((E[i] as number) > own || (E[i] === own && (ids[i] as number) > id)) baseRank++;
+    if (parts.Sauthor[i] !== 0) author = true;
+    if (parts.Sengager[i] !== 0) engager = true;
+    if (parts.Sauthor[i] !== 0 || parts.Sengager[i] !== 0) signal.push(i);
+  }
+  if (signal.length === 0) return new Array<number>(WIDTH).fill(baseRank);
+  const loud = new Set(signal);
+  const quiet: number[] = [];
+  let newerQuiet = 0;
+  for (let i = 0; i < E.length; i++) {
+    if (loud.has(i)) continue;
+    quiet.push(i);
+    if ((ids[i] as number) > id) newerQuiet++;
+  }
+  quiet.sort((x, y) => (E[y] as number) - (E[x] as number) || (ids[y] as number) - (ids[x] as number));
+  return POINTS.map((p) => {
+    const a = 2 * p.ws * p.share;
+    const e = 2 * p.ws * (10 - p.share);
+    if ((a === 0 || !author) && (e === 0 || !engager)) return baseRank; // the rule of splitScores for a silent pool
+    const w = 10 * (10 - p.ws);
+    const score = (i: number): number => w * (E[i] as number) + a * (parts.Sauthor[i] as number) + e * (parts.Sengager[i] as number);
+    const mine = score(target);
+    const above = (i: number, s: number): boolean => s > mine || (s === mine && (ids[i] as number) > id);
+    let rank = 1;
+    for (const i of signal) if (above(i, score(i))) rank++;
+    if (w === 0) return rank + (mine === 0 ? newerQuiet : 0); // every quiet post scores 0
+    let lo = 0;
+    let hi = quiet.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      const i = quiet[mid] as number;
+      if (above(i, w * (E[i] as number))) lo = mid + 1;
+      else hi = mid;
+    }
+    return rank + lo;
+  });
+}
+
 /** The rank of the item of every kept validation user of one dataset at every point: user u, point i is ranks[u * WIDTH + i]. */
 export interface SeedRanks {
   dataset: string;
@@ -73,6 +124,7 @@ export function seedRanks(datasetId: string, dataDir: string, cfg: RunConfig): S
   if (cfg.split !== "validation") throw new Error("the split of the Social Boost is tried on validation only");
   const base = cfg.base?.[datasetId] as BaseSpec | undefined;
   if (base === undefined) throw new Error(`the config has no base for ${datasetId}`);
+  if (cfg.tieBreak !== undefined && cfg.tieBreak !== "id-desc") throw new Error("only the production order of equal scores is supported");
   const prep = prepare(datasetId, loadDataset(join(dataDir, datasetId)), cfg.mode);
   const T = resolveT(prep, { expectedT: allCutTimes()[datasetId] as number });
   const items = splitItems(prep.events, T, "validation");
@@ -89,7 +141,7 @@ export function seedRanks(datasetId: string, dataDir: string, cfg: RunConfig): S
     for (const post of pi.pool) feats.set(post.id, of(post));
     const parts = poolParts({ user: pi.userId, asOf: pi.asOf, uf, params }, pi.pool, feats, base);
     const at = users.length * WIDTH;
-    for (let i = 0; i < WIDTH; i++) ranks[at + i] = rankOf(pi.pool, splitScores(parts, POINTS[i] as Point), pi.ev.post, cfg.tieBreak);
+    ranks.set(pointRanks(parts, pi.pool.map((p) => p.id), pi.pool.findIndex((p) => p.id === pi.ev.post)), at);
     users.push(user);
     cold.push(pi.nHistory <= 4 ? 1 : 0);
   }

@@ -161,6 +161,8 @@ If no post of the pool has a signal, the score is E alone, so the order is the o
 | `B+boost-noauthor`, `B+boost-noengager` | `B+boost` without the author part, or without the followees who engaged |
 | `B+topic` | E and the hidden topic of the synthetic data. A reference only: a real app does not know it |
 
+**Is 0.5 the best split?** No single split is. On validation (`npm run boost-split -w @breadit/eval`, exploratory), Bluesky prefers the author half alone, and the worlds S1 and S2 prefer mostly the other half. V2 keeps 0.5, because it was locked before the test.
+
 The code is in `packages/ranking/src/pool-scorer.ts`. These methods need the whole pool at once (for the percentile), so they are not a `Scorer` like the others. The app does not use them: `algo=social` is still V1. The results are in [11 §14](11-experiments-and-results.md).
 
 ## 9. Check yourself

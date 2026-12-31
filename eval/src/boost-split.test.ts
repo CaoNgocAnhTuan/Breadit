@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { combine } from "@breadit/ranking";
-import type { PoolParts } from "@breadit/ranking";
-import { POINTS, choosePoint, crossRanks, foldOf, mergeUnit, splitScores } from "./boost-split.ts";
+import { combine, rankOf } from "@breadit/ranking";
+import type { PoolParts, Post } from "@breadit/ranking";
+import { POINTS, choosePoint, crossRanks, foldOf, mergeUnit, pointRanks, splitScores } from "./boost-split.ts";
+import { rng } from "./rng.ts";
 import type { SeedRanks } from "./boost-split.ts";
 
 // The split of the Social Boost (Amendment 4 of p11, exploratory): the score at each point, the choice and the two halves.
@@ -92,4 +93,24 @@ test("mergeUnit: a world takes the mean of its seeds, not of its users", () => {
   const u = mergeUnit([seed("a", 2, () => 1), seed("b", 20, () => 50)]);
   assert.equal(u.all[at(5, 5)], 500_000);
   assert.equal(u.n, 22);
+});
+
+test("pointRanks: the same rank as rankOf on splitScores, for every point, with many equal scores", () => {
+  const random = rng(1, "shuffle");
+  const pick = (n: number): number => random.int(n);
+  for (let round = 0; round < 60; round++) {
+    const n = 2 + pick(40);
+    const p = parts(n, false);
+    const mode = round % 4; // no signal, authors only, engagers only, both
+    for (let i = 0; i < n; i++) {
+      p.E[i] = pick(4) * 250_000;
+      if (mode % 2 === 1 && pick(3) === 0) p.Sauthor[i] = 500_000;
+      if (mode >= 2 && pick(3) === 0) p.Sengager[i] = Math.floor(((pick(3) + 1) * 1_000_000) / (2 * (pick(3) + 2)));
+    }
+    const ids = Array.from({ length: n }, (_, i) => ((i * 17) % 101) + 1); // not in order
+    const pool = ids.map((id) => ({ id }) as Post);
+    const target = pick(n);
+    const got = pointRanks(p, ids, target);
+    POINTS.forEach((point, i) => assert.equal(got[i], rankOf(pool, splitScores(p, point), ids[target] as number), `round ${round}, ws ${point.ws}, share ${point.share}`));
+  }
 });

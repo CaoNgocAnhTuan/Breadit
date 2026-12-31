@@ -1,0 +1,65 @@
+{
+  "files": {
+    "choice.csv": {
+      "rows": 16,
+      "sha256": "2cb96322f884d6fff082d5c1724f64272a9d02eb341fc813817e112f0a841943"
+    },
+    "grid.csv": {
+      "rows": 888,
+      "sha256": "a9e41dbc2edefc750e8fe9a33d8d3946e6a5b4ff29abb1e121387e197c636970"
+    }
+  },
+  "masterSeed": 20261014,
+  "node": "v22.23.4",
+  "runId": "p11-boost-split",
+  "schemaVersion": 1,
+  "source": {
+    "inputs": {
+      "bluesky2023/manifest.json": "58ff01a0ef5684bf4a0303ad4650c52846aa9845d5c5a3f7e181e7b1904c3b3c",
+      "digg2009/manifest.json": "923e45e17c40b7fa3ae7356153d7f8813c93fbf24c2ee75e63ed36f89bcc4a85",
+      "p11-weights-B0.json": "a6e819214681fdfedb7513e99cf3025951ff42d3e1bbab4041b3792434eb3092",
+      "p11-weights-B0/tuning.csv": "f503d59bdd92344d0c98541c6782b6b3f0b956652b8473853ed05dfac65908a4",
+      "p11-weights-C1.json": "781243bd9d7a2b2450a0f19f4ed64ab4a0bc2b96fd6a11896e8cf11542161521",
+      "p11-weights-C1/tuning.csv": "9c559d551932f93d0a70644ee19a1d1972e7e884bf174d36dbcb6563f65c0c37",
+      "p11-weights-C2.json": "f37b3283ea6077c5e81ae4ad5b43d8f75655ca8f1e50881f89b576dea3b300a2",
+      "p11-weights-C2/tuning.csv": "484549f72b6673615c91d7bfda320e076c3b71e170a6bf7944324ab11f42fb35",
+      "p11-weights-S1.json": "87d93cf496a3b4d6886b7046c04149f84119c10a01a4adbadd991aa29edd848b",
+      "p11-weights-S1/tuning.csv": "2b32a1bf2d4ff27550d04e9f11b882b1a43bb368097440639159d3d8b13d036c",
+      "p11-weights-S2.json": "148ee9b4caf1717d2c5e38ea7b6d2c4b58e356ac40c2a4e878e71d56c8b32ecd",
+      "p11-weights-S2/tuning.csv": "9e83eecc60ad49d51eacf4434c220e7b17d9291c5ca471111290d544ca1f81b0",
+      "p11-weights-bluesky.json": "579037bcbb585efe88c3ed65a9104892d8b9c8512d5a0ac02e18841de82782c0",
+      "p11-weights-bluesky/tuning.csv": "09aa7d735aaba3c36400da36b888a9648dd1785946c4119e63ce7de4195900fb",
+      "p11-weights-digg.json": "956ba9bdbaabd3149e0afa4799c36a7dd9eafa02628dfd82f8838c63000cd932",
+      "p11-weights-digg/tuning.csv": "c2066d32b6df582fb9e471d8257261be05fac56854b56f6c6ac4c9ce7fd32f97",
+      "p11-weights-w2m.json": "391162f3a7caf198b4bb12d40bfca4632118e9185114fcc51803de4660ca5923",
+      "p11-weights-w2m/tuning.csv": "7befbf721c1daf309fb19d1f311db00773f664d116f817f8dd730c4dc5e5eeb3",
+      "syn-W2M-M/manifest.json": "a144074779cbd1187c825a8c872c9d9e196a90da5061067d8488ae63224962ed",
+      "syn2-B0-r1/manifest.json": "da9b6e89e9c052f23a289097515b22a4b778615e61449be12b8b02d5ddb64979",
+      "syn2-B0-r2/manifest.json": "982a2a03bc29831e64ca12c176672420ff3e91b07f50e9b8a3fa3cf6ed606dcb",
+      "syn2-B0-r3/manifest.json": "97a715b87603b6c1f8cd211846b3d06117eb4dfcce43152d990a87c816fa0547",
+      "syn2-B0-r4/manifest.json": "f737c00d3245b6596d2506b8d2424a5c47ac843601d5b542b8fc70fbf49c9cb2",
+      "syn2-B0-r5/manifest.json": "ef0eeca54a005e770d2a0e629ff932694317aa5596f137d200e4afddb578fd7b",
+      "syn2-C1-r1/manifest.json": "94edb1712c3c70d4ae219b54c0d6015b950800a33818fa2c60078230c074d513",
+      "syn2-C1-r2/manifest.json": "90f5dbad30c035a5ab3868f86ddfe70b361ea9b9906d0cb1347deba4e6870f98",
+      "syn2-C1-r3/manifest.json": "13624891447fb23fa8541445f17e6a670c6968b613b712fb9b669da5668fcfea",
+      "syn2-C1-r4/manifest.json": "b7fdb82ef2358bc6ff7d731ddf9ccea4fc379bcb5dd38326a414592698b5f9b9",
+      "syn2-C1-r5/manifest.json": "02bc372f96bbc57b0f2579b41a785e0080cc78db7c280f3ef16fcd4e8d6d04ed",
+      "syn2-C2-r1/manifest.json": "995371dcfecb7085fcb8e0102d75aef037401f8baab3baeb7516975cbe0ac62b",
+      "syn2-C2-r2/manifest.json": "b181fda56a9db1230906e5ad2eed74e152cdcba2c89cdca1a0e1fd8ed26754c0",
+      "syn2-C2-r3/manifest.json": "34eb2bbb5f430df8c6c891eb64251b6a70251a9f827eef1dc950ca58628d8349",
+      "syn2-C2-r4/manifest.json": "488b2d27cae0d2536950a2c4d6e566c72c6caa5d5b68bcd777f3082ad8d35f99",
+      "syn2-C2-r5/manifest.json": "4d7e7ca6ce2304e0d4454b1a439a7878f5905201f778a5b7eeec0a0c1e1b06c8",
+      "syn2-S1-r1/manifest.json": "c41e1f40cbb56695ea886d775cfdd64db78139d7569520d019f1b0767b31e65d",
+      "syn2-S1-r2/manifest.json": "bc43611c90e1e79977011124e84613b61f6e4097ab5c4c034f5e40eb871be31c",
+      "syn2-S1-r3/manifest.json": "f6786462525ed7975f50d72db5dcc6a4fda3935783d9a3b2e06504d58e5615e7",
+      "syn2-S1-r4/manifest.json": "7ca289cbd375f17eb6b4c0316693d3b6664aea7ad5a238c77d73ce192b4c1fda",
+      "syn2-S1-r5/manifest.json": "6716720830800959cfa82591653731ac80af1b1e090e24cf4c9d2b847b489abf",
+      "syn2-S2-r1/manifest.json": "44403b07691ca999d57e6791250b40b52ff34b6f4f41d5bc30d88a6fe72fe986",
+      "syn2-S2-r2/manifest.json": "6408cba9c00691316191219738c5462d4c1a10e9fd227d1bacbfd47f46e85341",
+      "syn2-S2-r3/manifest.json": "e77c90a7988a7b93968e7f107da18a5f4d0de24dd057feb1f21cbca691a180b7",
+      "syn2-S2-r4/manifest.json": "6ef2645cd254dc871656298e902d6798545f359aca6263df3055e7f822b3c285",
+      "syn2-S2-r5/manifest.json": "df67bffe7fe9a1cff2da066905d1bdfa305dbde8cd4bc16f5cd5d2998ef5bac3"
+    },
+    "split": "validation"
+  }
+}

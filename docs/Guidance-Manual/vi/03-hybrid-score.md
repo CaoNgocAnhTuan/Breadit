@@ -161,6 +161,8 @@ Nếu không bài nào trong pool có tín hiệu thì điểm chỉ là E, nên
 | `B+boost-noauthor`, `B+boost-noengager` | `B+boost` bỏ phần tác giả, hoặc bỏ phần followee đã tương tác |
 | `B+topic` | E và topic ẩn của dữ liệu synthetic. Chỉ để tham chiếu: app thật không biết topic này |
 
+**0,5 có phải là tỷ lệ tốt nhất không?** Không có tỷ lệ nào tốt cho mọi tập. Trên validation (`npm run boost-split -w @breadit/eval`, chỉ để khám phá), Bluesky thích chỉ dùng phần follow tác giả, còn thế giới S1 và S2 lại thích phần kia nhiều hơn. V2 giữ mức 0,5, vì mức này đã được khóa trước khi mở tập test.
+
 Code ở `packages/ranking/src/pool-scorer.ts`. Các phương pháp này cần cả pool cùng lúc (để tính phần trăm), nên chúng không phải là một `Scorer` như các phương pháp khác. App chưa dùng chúng: `algo=social` vẫn là V1. Kết quả ở [11 §14](11-experiments-and-results.md).
 
 ## 9. Tự kiểm tra

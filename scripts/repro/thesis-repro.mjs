@@ -240,6 +240,8 @@ export function steps(params) {
     npm('round2-gate', ev('round2', 'gate')),
     ...ROUND2_TEST_RUNS.map((id) => npm(`harness-${id}`, ev('harness', id))),
     ...BL6_RUNS.map((id) => npm(`harness-${id}`, ev('harness', id))),
+    // Other splits of the Social Boost (Amendment 4 of p11), validation only. It reads the tuning of the weight runs.
+    npm('boost-split', ev('boost-split')),
     npm('report2', ev('report2')),
     npm('compare', ev('results:manifest')),
   ];

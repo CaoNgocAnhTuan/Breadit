@@ -1,6 +1,6 @@
 # Breadit Thesis Super Plan
 
-Version 0.45 · 2026-12-31 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
+Version 0.46 · 2026-12-31 · Direction: Hướng A, Social-Graph-Aware Hybrid "For You" feed
 
 This is the blueprint for the whole thesis phase: code, datasets, benchmarks, statistics and writing. It is organized by phase, in the order the work depends on. The supervisor checks progress on **2026-11-30** (2026-11-20 was only the author's own target); the submission and defense dates are not known yet. If time runs short, §8 says what to drop first. The main rule is simple: **every number in the thesis must come from a command that gives the same result every time.**
 
@@ -573,3 +573,4 @@ The thesis results did not need that migration: generated data has no duplicate 
 - 0.43 · 2026-12-31 · P11 done: the status paragraph in §4 with the result of H3 (passes on `bluesky2023`, fails on S1). No frozen value changed.
 - 0.44 · 2026-12-31 · P11: BL6 against the Social Boost, asked for by the supervisor and added after the test was seen, so exploratory (`p11-bl6-*`). It is worse than the Social Boost on `bluesky2023` and better in S1 and S2. H3 and every frozen value are unchanged.
 - 0.45 · 2026-12-31 · Task `t6-unique-likes-follows` (bug T6, section 7 of the supervisor's feedback of 2026-12-29): one like, save, plain repost and follow per pair (migration `unique_interactions` and new writes in the four toggles), and a load test (`npm run test:load`). §3 and §9: T6 is done; N3, N10 and the schema part of R4 stay cut. **§7:** one new row, the profile of the load test, approved by the author with the task. No old row and no thesis result changed.
+- 0.46 · 2026-12-31 · P11, Amendment 4 (agreed by the author after the test was seen, so exploratory): other splits of the two halves of the Social Boost, on validation only (`p11-boost-split`). No split is best everywhere: `bluesky2023` takes the author half alone (which orders followee posts by time, like BL0), S1 and S2 take mostly the other half. V2, H3 and every frozen value are unchanged, and no test split was run.

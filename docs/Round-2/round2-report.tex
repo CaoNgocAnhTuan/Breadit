@@ -279,7 +279,7 @@ Candidate recall trên tập test là 91,2\%, và 86,9\% ở nhóm 0--4.
 
 Khi cả pool không có tín hiệu nào, V2 giữ nguyên thứ tự của baseline. ``Baseline + Social Boost'' là công thức trên với $w_c=0$. ``Baseline + Original Trust'' thay $S$ bằng phần trust của V1. V1 được giữ nguyên trong code.
 
-\textbf{Hai hệ số 0,5 chưa được tối ưu.} Chúng giữ đúng giá trị khởi đầu do giảng viên đề xuất. Báo cáo này chỉ thử hai trường hợp đầu mút, tức là bỏ hẳn một trong hai phần (Bảng~\ref{tab:abl}).
+\textbf{Hai hệ số 0,5} giữ đúng giá trị khởi đầu do giảng viên đề xuất, và đã được khóa cùng công thức trước khi mở tập test. Các tỷ lệ khác được thử sau đó, chỉ trên validation (Mục~\ref{sec:split}).
 
 \textbf{Unit test} cho V2 có các trường hợp: không có tín hiệu xã hội, đồng điểm, tương tác trùng, rất nhiều followee, người chưa có lịch sử, và sự kiện xảy ra sau thời điểm dự đoán.
 
@@ -400,6 +400,34 @@ Feed follow (BL0) & 0,438 & 0,446 & 0,466 & 0,416\\
 \end{table}
 
 Phần follow tác giả còn cao hơn BL0 một chút (0,451 so với 0,438). Mức hơn này đến từ 88 người không có bài nào của followee trong pool: với họ, công thức quay về Hacker News (0,202), còn BL0 chỉ xếp bài mới nhất (0,019). So sánh này được nghĩ ra \emph{sau khi} thấy kết quả test, nên chỉ là một ý tưởng cho lần sau.
+
+\subsection{Thử các tỷ lệ khác trong Social Boost (chỉ trên validation)}\label{sec:split}
+
+Thay hai hệ số 0,5 bằng $\lambda$ và $1-\lambda$: $S=\lambda A+(1-\lambda)\,n/(n+1)$. Mỗi tập thử 11 giá trị $\lambda$ cùng 10 mức $w_s$. Vì chọn điểm tốt nhất trong 110 điểm luôn cho số đẹp hơn thực tế, mức tăng được đo chéo: người dùng được chia làm hai nửa, và mỗi nửa được chấm bằng điểm do nửa kia chọn. Quy tắc này được ghi lại trước khi chạy.
+
+\begin{table}[h]\centering\small
+\caption{Chọn lại tỷ lệ $\lambda$ trên validation, NDCG@10, toàn bộ người dùng (khám phá). $\lambda=1$ là chỉ dùng phần follow tác giả, $\lambda=0$ là chỉ dùng phần followee đã tương tác. Nguồn: \texttt{p11-boost-split/choice.csv}.}\label{tab:split}
+\begin{tabular}{lrrrrrl}
+\toprule
+& \multicolumn{2}{c}{$\lambda=0{,}5$ (hiện tại)} & \multicolumn{3}{c}{Điểm tốt nhất} & Mức tăng đo chéo\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Tập & $w_s$ & NDCG & $w_s$ & $\lambda$ & NDCG & [khoảng tin cậy 95\%]\\
+\midrule
+Bluesky & 1,0 & 0,317 & 1,0 & 1,0 & 0,472 & +0,155 [0,138; 0,171]\\
+Digg & 0,0 & 0,249 & 0,0 & -- & 0,249 & 0,000 [0,000; 0,000]\\
+W2M & 0,4 & 0,0187 & 0,7 & 0,2 & 0,0239 & +0,0033 [$-$0,0011; 0,0078]\\
+S1 & 0,6 & 0,0148 & 0,9 & 0,0 & 0,0172 & +0,0024 [0,0017; 0,0032]\\
+S2 & 0,6 & 0,0241 & 0,9 & 0,1 & 0,0258 & +0,0019 [0,0010; 0,0027]\\
+B0 & 0,1 & 0,0126 & 0,1 & 0,8 & 0,0127 & 0,0000 [$-$0,0002; 0,0002]\\
+C1 & 0,1 & 0,0121 & 0,1 & 0,1 & 0,0123 & +0,0004 [0,0001; 0,0006]\\
+C2 & 0,1 & 0,0143 & 0,1 & 0,6 & 0,0145 & +0,0001 [$-$0,0003; 0,0005]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Không có một tỷ lệ tốt chung.} Bluesky chọn $\lambda=1$, tức là bỏ hẳn phần followee đã tương tác. S1 và S2 thì ngược lại, chọn $\lambda$ gần 0. Trên Digg, trọng số social vẫn là 0 với mọi $\lambda$. Mức 0,5 vì vậy chỉ là một điểm giữa: đổi $\lambda$ cho mức tăng rõ ở Bluesky, S1 và S2, và một mức rất nhỏ ở C1. Ở W2M, B0 và C2 thì không thấy khác biệt rõ.
+
+\textbf{Vấn đề trên Bluesky không nằm ở tỷ lệ.} Với $w_s=1$, mọi $\lambda$ từ 0,5 đến 0,9 cho cùng NDCG@10 là 0,317, rồi nhảy lên 0,472 ở $\lambda=1$ (\texttt{grid.csv}). Lý do: khi $\lambda\geq 0{,}5$, bài của tác giả được follow luôn đứng trên các bài khác, và bên trong nhóm đó thứ tự vẫn theo số followee đã tương tác. Chỉ khi bỏ hẳn phần này, các bài đó mới được xếp theo độ mới, giống BL0. Vì vậy kết quả này xác nhận điều đã thấy ở Bảng~\ref{tab:abl}, chứ không cho thấy một Hybrid tốt hơn feed follow. V2 và kết luận về H3 được giữ nguyên, và tập test không được chạy lại.
 
 \subsection{So với BL6: đếm followee không trọng số}
 

@@ -53,6 +53,8 @@ test('the round-2 order works: base, the weight configs, weights, the test confi
   // BL6 (Amendment 3): its two tuning runs, then its two test runs, all after the gate.
   assert.ok(at('round2-gate') < at('harness-p11-bl6-test-bluesky'));
   assert.ok(Math.max(at('harness-p11-bl6-tune-bluesky'), at('harness-p11-bl6-tune-worlds')) < Math.min(at('harness-p11-bl6-test-bluesky'), at('harness-p11-bl6-test-worlds')));
+  // The splits of the Social Boost (Amendment 4) are checked against the tuning of the weight runs.
+  assert.ok(Math.max(...of('weights')) < at('boost-split') && at('boost-split') < at('compare'));
   assert.ok(at('audit-digg2009') < at('report2'));
   assert.equal(names().at(-1), 'compare');
   assert.ok(at('report2') < at('compare'));
