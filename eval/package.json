@@ -15,6 +15,7 @@
     "harness": "node --max-old-space-size=4096 src/cli/harness.ts",
     "freeze": "node src/cli/freeze.ts",
     "round2": "node src/cli/round2.ts",
+    "boost-split": "node --max-old-space-size=4096 src/cli/boost-split.ts",
     "report": "node src/cli/report.ts",
     "report2": "node src/cli/report2.ts",
     "orient": "node --max-old-space-size=4096 src/cli/orient.ts",

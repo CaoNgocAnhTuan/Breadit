@@ -382,3 +382,14 @@ LaTeX macros for round 2 are not made here. They come with Draft 3, when it is c
 - Runs: `p11-bl6-tune-bluesky`, `p11-bl6-tune-worlds` (validation), `p11-bl6-test-bluesky`, `p11-bl6-test-worlds` (test). The base and the weights of `B+trust` and `B+boost` are those of the main runs, so their numbers must be the same again.
 - The report also gets what the feedback asks for and it did not have: the percentiles of the engagement and the social score, the number of followees by history group, and the two papers the supervisor named (Hodas and Lerman 2014; Shalizi and Thomas 2011).
 
+### Amendment 4 (after the close, 2026-12-31, agreed by the author)
+
+**Try other splits of the two halves of the Social Boost, on validation only.** The feedback says that the two 0.5 factors are a first guess and need validation (section 3.2 and the E12 slide). This design kept them fixed, and the ablations only tried the two ends. The rules below were written before any number was seen.
+
+- **Formula.** S = λ A + (1 − λ) n / (n + 1), with λ from 0 to 1 in steps of 0.1. λ = 0.5 is the Social Boost of round 2. The weight `ws` runs over the same frozen grid, so there are 110 points and the base alone.
+- **Choice.** The rule of round 2: the best NDCG@10 over all validation users, for a world the mean of its five seeds. On a tie the smaller `ws` wins, then the λ closest to 0.5, then the smaller λ.
+- **An honest gain.** The best of 110 points looks better than it is on the users who chose it. So the users are split in two halves by the parity of their id: each half is scored with the point chosen on the other half, for λ free and for λ = 0.5. The difference has a paired bootstrap interval. This number is the one to report, not the best cell of the grid.
+- **What it can show.** The gain is called clear only when that interval is above 0. Group 0–4 is reported next to it, and nothing is chosen on it.
+- **Validation only.** No test split is run. V2, H3, the frozen values and every result of round 2 stay as they are. A new λ would need new data to be confirmed.
+- **Checks.** At λ = 0.5 every point must equal the committed `tuning.csv` of the weight runs, or the command stops.
+- **Code.** `eval/src/boost-split.ts` with its test and `src/cli/boost-split.ts` (`npm run boost-split -w @breadit/eval`). It uses the parts that `poolParts` already gives, so `packages/ranking` does not change. Output: `.docs/results/p11-boost-split/`. One more step of `thesis:repro`.
