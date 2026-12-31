@@ -17,6 +17,7 @@
     "thesis:repro": "node scripts/repro/thesis-repro.mjs",
     "thesis:check": "node scripts/thesis-check/check.mjs",
     "test:backend": "npm run test -w @breadit/backend && npm run test:it -w @breadit/backend",
+    "test:load": "node scripts/load/run-load.mjs",
     "dataset:humans": "powershell -ExecutionPolicy Bypass -File scripts/dataset-humans.ps1",
     "prepare":   "husky"
   },
