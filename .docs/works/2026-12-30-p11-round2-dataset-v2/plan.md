@@ -108,7 +108,7 @@ Done on 2026-12-31. All 20 steps and 11b are done, and nothing is pushed.
 
 **Different from the plan.**
 - Two amendments, both agreed by the author: the follow-age check (Stop A), and BL0 as a reference (Stop B).
-- Coverage@10 is given for all users only, not for group 0–4 as DW10 asks. The harness counts it over all kept users.
+- Coverage@10 was given for all users only, not for group 0–4 as DW10 asks. Added on 2026-12-31 after the author asked: [coverage-0-4.csv](coverage-0-4.csv), for Bluesky, Digg and `syn-W2M-M`. It is `runDataset` of the harness with its option `onlyUsers` and the approved test configs, so the pool is that of the group. All 232,879 ranks equal the committed runs, and the same script over all users of Bluesky gives the committed coverage. It was a one-off script outside the repo: a command that makes this file is needed before the numbers go into the thesis.
 - The check of the top user (`eval/src/checks/v2.ts`) was corrected at lock 1, before any V2 score existed: the rule did not fit the generator's own parameter.
 - One comparison was made after the test was seen: the author part alone against BL0 (+0.0128 over all users, all of it from users with no followee post in the pool). The report calls it an idea for later.
 

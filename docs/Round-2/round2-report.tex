@@ -327,27 +327,29 @@ BL0 ở đây xếp hạng trên cùng pool với các phương pháp khác, nê
 
 Trên toàn bộ người dùng, V2 thấp hơn BL0 0,196 (khoảng tin cậy [$-$0,219; $-$0,173]). Ở nhóm 0--4, V2 cũng thấp hơn 0,056 ([$-$0,090; $-$0,022]).
 
-\begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{3pt}
 \caption{Bluesky, tập test, $K=10$. Dòng Baseline + Social Boost ở nhóm 0--4 là kết quả xác nhận, các dòng khác là khám phá. Khi không có community, Hybrid V2 trùng với Baseline + Social Boost.}\label{tab:bsky-final}
-\begin{tabular}{lrrrrrl}
+\begin{tabular}{lrrrrrrl}
 \toprule
-& \multicolumn{3}{c}{Toàn bộ (1.232 người)} & \multicolumn{3}{c}{Nhóm 0--4 (337 người)}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Phương pháp & NDCG & Recall & Coverage & NDCG & Recall & So với baseline mạnh\\
+& \multicolumn{3}{c}{Toàn bộ (1.232 người)} & \multicolumn{4}{c}{Nhóm 0--4 (337 người)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Phương pháp & NDCG & Recall & Coverage & NDCG & Recall & Coverage & So với baseline mạnh\\
 \midrule
-Engagement (BL2) & 0,057 & 0,119 & 0,9\% & 0,055 & 0,125 & $-$0,083 [$-$0,111; $-$0,057]\\
-Hybrid V1 & 0,143 & 0,242 & 15,7\% & 0,223 & 0,356 & +0,085 [0,040; 0,132]\\
-Reddit Hot (BL4) & 0,177 & 0,280 & 5,6\% & 0,138 & 0,223 & 0,000 [$-$0,008; 0,008]\\
-Hacker News (BL5) & 0,184 & 0,289 & 5,2\% & 0,138 & 0,237 & baseline mạnh\\
-Time-decay & 0,185 & 0,291 & 7,0\% & 0,132 & 0,214 & $-$0,006 [$-$0,014; 0,002]\\
-Baseline + Original Trust & 0,181 & 0,287 & 24,1\% & 0,304 & 0,454 & +0,165 [0,117; 0,214]\\
-Baseline + Social Boost & 0,242 & 0,407 & 25,2\% & 0,390 & 0,593 & +0,252 [0,202; 0,303]\\
-Hybrid V2 & 0,242 & 0,407 & 25,2\% & 0,390 & 0,593 & +0,252 [0,202; 0,303]\\
+Engagement (BL2) & 0,057 & 0,119 & 0,9\% & 0,055 & 0,125 & 0,7\% & $-$0,083 [$-$0,111; $-$0,057]\\
+Hybrid V1 & 0,143 & 0,242 & 15,7\% & 0,223 & 0,356 & 7,5\% & +0,085 [0,040; 0,132]\\
+Reddit Hot (BL4) & 0,177 & 0,280 & 5,6\% & 0,138 & 0,223 & 4,7\% & 0,000 [$-$0,008; 0,008]\\
+Hacker News (BL5) & 0,184 & 0,289 & 5,2\% & 0,138 & 0,237 & 4,2\% & baseline mạnh\\
+Time-decay & 0,185 & 0,291 & 7,0\% & 0,132 & 0,214 & 5,4\% & $-$0,006 [$-$0,014; 0,002]\\
+Baseline + Original Trust & 0,181 & 0,287 & 24,1\% & 0,304 & 0,454 & 14,1\% & +0,165 [0,117; 0,214]\\
+Baseline + Social Boost & 0,242 & 0,407 & 25,2\% & 0,390 & 0,593 & 14,3\% & +0,252 [0,202; 0,303]\\
+Hybrid V2 & 0,242 & 0,407 & 25,2\% & 0,390 & 0,593 & 14,3\% & +0,252 [0,202; 0,303]\\
 \midrule
-Feed follow (BL0) & 0,438 & 0,613 & 40,1\% & 0,446 & 0,596 & +0,308 [0,253; 0,363]\\
+Feed follow (BL0) & 0,438 & 0,613 & 40,1\% & 0,446 & 0,596 & 20,5\% & +0,308 [0,253; 0,363]\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\textbf{Coverage} là tỷ lệ bài khác nhau xuất hiện trong top 10, trên tổng số bài trong pool của chính nhóm đó. Hai nhóm có số người khác nhau, nên chỉ so Coverage giữa các phương pháp trong cùng một nhóm. Ở nhóm 0--4 của Bluesky, Social Boost tăng Coverage từ 4,2\% lên 14,3\%, vẫn thấp hơn BL0 (20,5\%). Nguồn cho nhóm 0--4: \texttt{coverage-0-4.csv}.
 
 \textbf{Phần nào của Social Boost có ích?} Bảng~\ref{tab:abl} tách $S$ thành hai phần. Chỉ giữ phần ``đang follow tác giả'' thì NDCG@10 cao gần gấp đôi V2. Chỉ giữ phần ``followee đã tương tác'' thì kém cả baseline. Lý do: với $w_s=1$, bài của các tác giả được follow được xếp theo số followee đã like chứ không theo độ mới, trong khi trên Bluesky độ mới quan trọng hơn.
 
@@ -393,24 +395,24 @@ Kết quả trái chiều. Trên Bluesky, Social Boost hơn BL6 rõ. Trên S1 v�
 
 \subsection{Digg: tín hiệu xã hội không thêm được gì}
 
-\begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{3pt}
 \caption{Digg 2009, tập test, $K=10$ (khám phá). Trọng số social được chọn là 0, nên ba dòng dùng baseline mạnh trùng với Time-decay.}\label{tab:digg-final}
-\begin{tabular}{lrrrrrl}
+\begin{tabular}{lrrrrrrl}
 \toprule
-& \multicolumn{3}{c}{Toàn bộ (64.573 người)} & \multicolumn{3}{c}{Nhóm 0--4 (20.644 người)}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Phương pháp & NDCG & Recall & Coverage & NDCG & Recall & So với baseline mạnh\\
+& \multicolumn{3}{c}{Toàn bộ (64.573 người)} & \multicolumn{4}{c}{Nhóm 0--4 (20.644 người)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Phương pháp & NDCG & Recall & Coverage & NDCG & Recall & Coverage & So với baseline mạnh\\
 \midrule
-Engagement (BL2) & 0,024 & 0,050 & 14,4\% & 0,029 & 0,055 & $-$0,176 [$-$0,181; $-$0,172]\\
-Hybrid V1 & 0,024 & 0,050 & 14,4\% & 0,029 & 0,055 & $-$0,176 [$-$0,181; $-$0,172]\\
-Reddit Hot (BL4) & 0,197 & 0,333 & 21,8\% & 0,208 & 0,340 & +0,003 [0,001; 0,005]\\
-Hacker News (BL5) & 0,199 & 0,337 & 19,2\% & 0,206 & 0,342 & +0,001 [0,000; 0,001]\\
-Time-decay & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & baseline mạnh\\
-Baseline + Original Trust & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 0,000 [0,000; 0,000]\\
-Baseline + Social Boost & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 0,000 [0,000; 0,000]\\
-Hybrid V2 & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 0,000 [0,000; 0,000]\\
+Engagement (BL2) & 0,024 & 0,050 & 14,4\% & 0,029 & 0,055 & 2,2\% & $-$0,176 [$-$0,181; $-$0,172]\\
+Hybrid V1 & 0,024 & 0,050 & 14,4\% & 0,029 & 0,055 & 2,5\% & $-$0,176 [$-$0,181; $-$0,172]\\
+Reddit Hot (BL4) & 0,197 & 0,333 & 21,8\% & 0,208 & 0,340 & 15,1\% & +0,003 [0,001; 0,005]\\
+Hacker News (BL5) & 0,199 & 0,337 & 19,2\% & 0,206 & 0,342 & 12,9\% & +0,001 [0,000; 0,001]\\
+Time-decay & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 12,1\% & baseline mạnh\\
+Baseline + Original Trust & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 12,1\% & 0,000 [0,000; 0,000]\\
+Baseline + Social Boost & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 12,1\% & 0,000 [0,000; 0,000]\\
+Hybrid V2 & 0,199 & 0,337 & 18,0\% & 0,206 & 0,341 & 12,1\% & 0,000 [0,000; 0,000]\\
 \midrule
-Feed follow (BL0) & 0,026 & 0,050 & 83,5\% & 0,022 & 0,045 & $-$0,183 [$-$0,188; $-$0,179]\\
+Feed follow (BL0) & 0,026 & 0,050 & 83,5\% & 0,022 & 0,045 & 73,8\% & $-$0,183 [$-$0,188; $-$0,179]\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -467,6 +469,8 @@ Trên W2M (khám phá), Hybrid V2 đạt 0,054 và V1 đạt 0,054, đều vư�
 \caption{Mức tăng của V2 so với baseline mạnh trên Bluesky, tập test. Vạch đen là khoảng tin cậy 95\%. Bên trái là các nhóm của H3, bên phải là khám phá.}\label{fig:when}
 \end{figure}
 
+\textbf{Đối chiếu với Hodas và Lerman (2014).} Trên Twitter và Digg, họ thấy người có nhiều bạn bè phản ứng yếu hơn với mỗi lần một bài xuất hiện, vì bài trôi khỏi tầm mắt nhanh hơn. Điều này phù hợp với Hình~\ref{fig:when}: trong số người có followee, mức tăng trên Bluesky giảm khi số followee tăng. Họ cũng thấy trên Digg, người dùng dường như cân theo \emph{tỷ lệ} bạn bè đã giới thiệu bài, không theo số lượng tuyệt đối. Social Boost dùng số lượng $n$, nên thử dùng tỷ lệ là một ý tưởng cho lần sau.
+
 \section{Độ tin cậy của hệ thống}\label{sec:rel}
 
 \textbf{Lỗi.} Khi nhiều request đến cùng lúc, ứng dụng kiểm tra ``đã có chưa'' rồi mới ghi, và database không có ràng buộc nào chặn dòng thứ hai. Vì vậy một like hoặc follow có thể được ghi nhiều lần. Save và repost cũng mắc lỗi này.
@@ -502,7 +506,7 @@ Mỗi dòng chỉ là một lần chạy trên một máy, nên bảng này khô
 
 \begin{itemize}
 \item \textbf{Không có dữ liệu hiển thị.} Tab Following của Bluesky bản beta xếp bài của người mình follow theo thời gian, nên người dùng có thể đã thấy đúng các bài mà BL0 đặt lên đầu. Hodas và Lerman (2014) cũng thấy trên Twitter và Digg rằng vị trí của bài trên giao diện ảnh hưởng mạnh đến việc lan truyền. Vì vậy kết quả ở đây nói về khả năng dự đoán, không chứng minh ảnh hưởng xã hội.
-\item \textbf{Sở thích chung và ảnh hưởng.} Shalizi và Thomas (2011) chỉ ra rằng với dữ liệu quan sát, hai điều này thường không tách được nếu không có giả định mạnh. Kết quả ở B0 là một ví dụ.
+\item \textbf{Sở thích chung và ảnh hưởng.} Shalizi và Thomas (2011) chỉ ra rằng khi một sở thích không quan sát được vừa quyết định ai follow ai, vừa quyết định hành vi, thì không tách được nó khỏi ảnh hưởng nếu không có giả định mạnh. Họ đề nghị so với một mô hình trung tính, tức là không có cơ chế đang xét. B0 đóng vai trò gần như vậy: ở đó không có ảnh hưởng xã hội, mà V2 vẫn tăng nhẹ.
 \item \textbf{Follow ngay trước khi like.} Mức tăng ở nhóm 0--4 là 0,252. Khi chỉ tính follow từ 1 giờ trở lên, còn 0,155 ([0,110; 0,200]); từ 1 ngày trở lên, còn 0,122 ([0,083; 0,162]). Trên toàn bộ người dùng, với follow từ 1 ngày trở lên, mức tăng 0,013 không còn rõ ([$-$0,009; 0,035]).
 \item \textbf{Bluesky còn nhỏ và còn sớm:} 1.232 người dùng test, giai đoạn mời thử nghiệm, đến 31/3/2023. Có 119 trong 1.351 bài mục tiêu nằm ngoài pool.
 \item \textbf{Độ phủ trên tập test của Bluesky đã được đếm trước khi viết H3.} Công thức đã có từ góp ý của giảng viên trước đó, và chưa phương pháp nào được chạy trên tập test này.
@@ -518,7 +522,7 @@ Mỗi dòng chỉ là một lần chạy trên một máy, nên bảng này khô
 \end{enumerate}
 
 \section*{Tài liệu nhắc tới}
-{\small Hai bài dưới đây do giảng viên giới thiệu. Bản này mới dựa trên phần tóm tắt của chúng.
+{\small Hai bài dưới đây do giảng viên giới thiệu. Các ý trích trong báo cáo lấy từ toàn văn bản arXiv (1308.5015 và 1004.4704), chưa đối chiếu với bản in của tạp chí.
 \begin{itemize}
 \item N. O. Hodas, K. Lerman (2014). The Simple Rules of Social Contagion. \emph{Scientific Reports} 4:4343. \url{https://doi.org/10.1038/srep04343}
 \item C. R. Shalizi, A. C. Thomas (2011). Homophily and Contagion Are Generically Confounded in Observational Social Network Studies. \emph{Sociological Methods \& Research} 40(2):211--239. \url{https://doi.org/10.1177/0049124111404820}
