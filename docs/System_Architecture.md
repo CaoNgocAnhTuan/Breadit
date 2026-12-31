@@ -427,7 +427,7 @@ E7 has one virtual user, so it cannot show what happens when requests arrive tog
 
 The profile (super-plan §7): 50 virtual users on 10 accounts, 60 s per mode. Of 10 steps, 8 read page 1 of `algo=social`, 1 likes and 1 follows. Each like and follow is sent twice at the same moment, on one post and one user per account. It passes with 0 failed requests and 0 duplicate like or follow rows. The latency is only reported (Class R, one machine), and it is not a thesis result.
 
-On the code before the fix (2026-12-31) the test failed: 6,762 requests answered 404 and 57 duplicate rows were left, over the two modes. The recorded runs are in `.docs/works/2026-12-31-t6-unique-likes-follows/load-test/`.
+On the code before the fix (2026-12-31) the test failed: of 38,991 requests, 6,762 answered 404, and 57 duplicate rows were left, over the two modes. After the fix it passes: 51,299 requests, 0 failed and 0 duplicate rows. Each is one run, so the latencies of the two are not compared. The recorded runs are in `.docs/works/2026-12-31-t6-unique-likes-follows/load-test/`.
 
 ---
 

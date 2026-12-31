@@ -1,0 +1,36 @@
+{
+  "os": "Darwin 25.6.0 arm64",
+  "cpuModel": "Apple M1",
+  "cores": 8,
+  "memoryBytes": 17179869184,
+  "loadAverageAtStart": [
+    2.96,
+    6.72,
+    7.98
+  ],
+  "node": "v22.23.4",
+  "k6": "k6 v1.7.1 (commit/devel, go1.26.1, darwin/arm64)",
+  "docker": "29.9.2",
+  "postgres": "postgres (PostgreSQL) 16.15",
+  "postgresImage": "postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea id sha256:ef738a34a8651d11b2bace81c55c7e2187f786b484add6c83070884340074368",
+  "redisImage": "redis:7-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499 id sha256:ec4f171e9ff071bb2a1c936057d3be00206069b028b6c0d61df2477e1dd02c42",
+  "backend": "node dist/main.js, built and started by .claude/hooks/run-safe.sh on localhost",
+  "commit": "fa43ef7afb534ef9e71e839d470e628f0e79b4d7",
+  "lastMigration": "20261231120000_unique_interactions",
+  "dataset": "syn-W2M-M",
+  "schema": "eval_loadtest",
+  "redisDatabase": 4,
+  "asOfEnabled": true,
+  "throttleLimit": 1000000,
+  "secondsPerMode": 60,
+  "loadProfile": {
+    "executor": "constant-vus",
+    "vus": 50,
+    "accounts": "10 (the users of the first 10 pairs of .docs/results/p6-parity/pairs.csv), 5 virtual users on each",
+    "mix": "of 10 steps: 8 x GET /api/posts?algo=social&asOf=<as_of_unix of the pair> (page 1), 1 x like, 1 x follow",
+    "writes": "each like and follow is sent twice at the same moment, on one post and one user per account",
+    "sleep": "none",
+    "modes": "page cache on, then page cache off; the data is loaded again before each",
+    "passRule": "0 failed requests and 0 duplicate like or follow rows. Latency is only reported"
+  }
+}

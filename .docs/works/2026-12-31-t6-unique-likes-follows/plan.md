@@ -1,6 +1,6 @@
 # Plan: Duplicate likes, saves, reposts and follows
 
-Status: approved · 2026-12-31
+Status: done · 2026-12-31
 Design: [design.md](design.md) · Folder: `.docs/works/2026-12-31-t6-unique-likes-follows/`
 
 The author approved the Design with its two suggestions: the migration also runs on the dev schema `public` at the end (A9), and the load test has two runs of 1 minute, page cache on and off.
@@ -29,7 +29,7 @@ Steps 1 to 8 are for the implementer. The load test comes first, so it can be me
 
 **Part 3: the docs**
 
-- [ ] 8. Update the docs. Simple words, and the Vietnamese files say the same as the English ones. (Design: Code files, "Docs") Commit: `docs: T6 is fixed`
+- [x] 8. Update the docs. Simple words, and the Vietnamese files say the same as the English ones. (Design: Code files, "Docs") Commit: `docs: T6 is fixed`
   - `docs/System_Architecture.md`: the T6 line, the new schema `eval_loadtest`, Redis database 4, `scripts/load/`, and the new command next to E7.
   - Guidance Manual 13 (en, vi): the data model rule, the weak points, the quiz question and its answer. N3 stays open. Guidance Manual 08 (en, vi): the row on follows.
   - `docs/slides/demo-workflow.md`: after loading the dump, run the migrations on `eval_demo` (F10).
@@ -39,7 +39,7 @@ Steps 1 to 8 are for the implementer. The load test comes first, so it can be me
 
 **Part 4: verify and close (Claude)**
 
-- [ ] 9. Review the diff against the design, run `verify.sh`, and do the acceptance items. Fill in Result and close the task. Commit: `docs: close t6-unique-likes-follows`
+- [x] 9. Review the diff against the design, run `verify.sh`, and do the acceptance items. Fill in Result and close the task. Commit: `docs: close t6-unique-likes-follows`
 
 ## Tests
 
@@ -61,17 +61,53 @@ Unit tests mock Prisma. The integration tests (IT) use the schema `it_test` and 
 
 Claude does these after step 8. A1 to A5 use temporary schemas, which are dropped at the end.
 
-- [ ] A1 (DW4). A temporary schema with the old migrations and a clean seed, then the new migration → exactly 54 likes, 3 saves and 48 follows are deleted, the lowest `id` of each pair stays, 0 duplicate pairs. A second deploy does nothing.
-- [ ] A2 (DW5). A temporary schema with all migrations, then the seed → no error, 1,946 likes, 497 saves, 440 follows, 0 duplicate pairs.
-- [ ] A3 (F7). Compare a migrated schema with `schema.prisma` → Prisma finds no difference.
-- [ ] A4 (DW8). Two copies of one seeded schema: one cleaned by hand with SQL, one with the migration. Read Explore, `engagement` and `social` for 8 users at one `asOf` → the orders are equal.
-- [ ] A5 (F10). The Windows dump loaded under a temporary schema name, then the migrations → they apply with no error and delete 0 rows.
-- [ ] A6 (DW7). The migration on `eval_load`, then the parity test → 0 rows deleted, all parity tests pass.
-- [ ] A7 (DW1). The reproduce steps of the Spec against the running backend: 6 parallel requests to each toggle → 0 or 1 row, every answer is 200. One unfollow ends the follow.
-- [ ] A8 (DW9). The load test on the new code, 60 s per mode, saved as "after" → 0 failed requests and 0 duplicate rows in both modes. If a request fails for another reason, report it and do not change the profile to make it pass.
-- [ ] A9. The dev schema `public`: first count the duplicates and save the rows that will go to a file outside the repo, then run the migration → 54 likes, 3 saves and 48 follows deleted, 0 duplicate pairs. If the numbers are different, stop and ask the author.
-- [ ] A10 (DW3). `verify.sh` → all checks PASS.
-- [ ] A11 (DW10). Every doc of step 8 → no line still says that T6 is open, except the thesis chapters. They are listed in Impact and wait for Draft 3.
+- [x] A1 (DW4). A temporary schema with the old migrations and a clean seed, then the new migration → exactly 54 likes, 3 saves and 48 follows are deleted, the lowest `id` of each pair stays, 0 duplicate pairs. A second deploy does nothing.
+- [x] A2 (DW5). A temporary schema with all migrations, then the seed → no error, 1,946 likes, 497 saves, 440 follows, 0 duplicate pairs.
+- [x] A3 (F7). Compare a migrated schema with `schema.prisma` → Prisma finds no difference.
+- [x] A4 (DW8). Two copies of one seeded schema: one cleaned by hand with SQL, one with the migration. Read Explore, `engagement` and `social` for 8 users at one `asOf` → the orders are equal.
+- [x] A5 (F10). The Windows dump loaded under a temporary schema name, then the migrations → they apply with no error and delete 0 rows.
+- [x] A6 (DW7). The migration on `eval_load`, then the parity test → 0 rows deleted, all parity tests pass.
+- [x] A7 (DW1). The reproduce steps of the Spec against the running backend: 6 parallel requests to each toggle → 0 or 1 row, every answer is 200. One unfollow ends the follow.
+- [x] A8 (DW9). The load test on the new code, 60 s per mode, saved as "after" → 0 failed requests and 0 duplicate rows in both modes. If a request fails for another reason, report it and do not change the profile to make it pass.
+- [x] A9. The dev schema `public`: first count the duplicates and save the rows that will go to a file outside the repo, then run the migration → 54 likes, 3 saves and 48 follows deleted, 0 duplicate pairs. If the numbers are different, stop and ask the author.
+- [x] A10 (DW3). `verify.sh` → all checks PASS.
+- [x] A11 (DW10). Every doc of step 8 → no line still says that T6 is open, except the thesis chapters. They are listed in Impact and wait for Draft 3.
 
 ## Result
 
+**T6 is fixed.** The database now stores a like, save, follow and plain repost at most once, and the four toggles answer 200 when requests collide. Done on 2026-12-31. Steps 1 to 8 by the Sonnet agent, except the `CLAUDE.md` text, which Claude wrote. Review and A1 to A11 by Claude.
+
+**Commits on `test-app`, not pushed:** `d184968` load test · `0ad6b82` fix · `fa43ef7` docs · and the commit that closes the task.
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| New tests on the old code | 10 of the new unit tests and 12 of 13 integration tests failed, with duplicate rows and 404 answers |
+| `verify.sh` (A10) | All PASS: ranking 116, backend unit 257, integration 242, eval |
+| Migration on a clean seed (A1) | 54 likes, 3 saves and 48 follows deleted, the lowest `id` stays, a second deploy does nothing |
+| New seed (A2), Prisma diff (A3) | 1,946 likes, 497 saves, 440 follows, 0 duplicates. No difference |
+| Feed order after the migration (A4) | 24 of 24 lists equal to the copy cleaned by hand |
+| Windows dump (A5) | The migration applies and deletes 0 rows. Checked on this Mac, not on Windows |
+| `eval_load` (A6) | 0 rows deleted, parity 102 of 102, all 6 files equal the dataset manifest |
+| 6 parallel requests to each toggle (A7) | Every answer is 200, 0 or 1 row, and one unfollow ends the follow |
+| Dev schema `public` (A9) | 54, 3 and 48 rows deleted, all of seed users. Users, posts, comments and notifications have the same counts as before |
+
+**Load test (A8), 60 s per mode**
+
+| Run | Requests | Failed (404) | Duplicate rows | Feed median / p95, cache on | Feed median / p95, cache off |
+|---|---|---|---|---|---|
+| Before | 38,991 | 6,762 | 57 | 55 / 351 ms | 518 / 1,012 ms |
+| After | 51,299 | 0 | 0 | 40 / 275 ms | 434 / 651 ms |
+
+Each is one run on one machine, so the lower latency does not prove that the app became faster. What the test shows is the two columns with 0.
+
+**Differences from the plan**
+- Without `--name`, the load test writes to the git-ignored `eval/results/load/`, so later runs do not change this folder.
+- `.docs/implementation-plan.md` also had a line that listed T6 as future work. It is corrected.
+
+**Open points**
+- The thesis sentences named in Impact still say that T6 is open. They change with Draft 3.
+- `POST /api/posts` with `rePostId` and an empty text field stores an empty text, not "no text", so the index does not cover it. Found by reading the code, not tried. The web app never sends this.
+- `.claude/rules/task-docs.md` line 17 still says that the three tables have no unique key. It is a rule file outside this plan, so the author decides.
+- The test counts in Guidance Manual 12 are dated 2026-12-30 and belong to the count in Chapter 8. They change with Draft 3.
