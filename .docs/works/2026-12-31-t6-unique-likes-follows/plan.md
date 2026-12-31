@@ -109,5 +109,5 @@ Each is one run on one machine, so the lower latency does not prove that the app
 **Open points**
 - The thesis sentences named in Impact still say that T6 is open. They change with Draft 3.
 - `POST /api/posts` with `rePostId` and an empty text field stores an empty text, not "no text", so the index does not cover it. Found by reading the code, not tried. The web app never sends this.
-- `.claude/rules/task-docs.md` line 17 still says that the three tables have no unique key. It is a rule file outside this plan, so the author decides.
+- Closed after the task, with the author's OK: the old line about unique keys in `.claude/rules/task-docs.md`, and a section on this fix in `docs/Round-2/round2-report.tex`.
 - The test counts in Guidance Manual 12 are dated 2026-12-30 and belong to the count in Chapter 8. They change with Draft 3.

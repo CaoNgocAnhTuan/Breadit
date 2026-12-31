@@ -14,7 +14,7 @@ Follow "How to write" in CLAUDE.md: short sentences, simple words, exact names a
 - **Signatures, not code.** TypeScript types and function signatures, Prisma model changes, migration SQL when it matters, cache keys. Short snippets only.
 - **Diagrams.** One Mermaid `sequenceDiagram` per main flow. A `classDiagram` when there are three or more classes.
 - **Failure modes.** Each one has what goes wrong, how we notice, and how the code resolves it. Think about:
-  - two fast requests (`Like`, `Follow` and `SavedPosts` have no unique key yet, Bugs Report T6);
+  - two fast requests (`Like`, `SavedPosts`, `Follow` and plain reposts have a unique key since T6; a new "check, then write" needs its own);
   - the 10 s feed cache and the `v:user` version (T3);
   - blocked users, soft-deleted rows (`deletedAt`), pending community posts (`isApproved`), banned users;
   - empty and very large input;

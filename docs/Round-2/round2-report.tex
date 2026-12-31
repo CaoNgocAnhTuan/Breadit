@@ -28,6 +28,7 @@
 \item \textbf{Giả thuyết xác nhận H3:} \emph{đạt} trên Bluesky (nhóm 0--4: NDCG@10 từ 0,138 lên 0,390), và \emph{không đạt} trên thế giới tổng hợp S1 (chỉ 4 trong 5 seed có mức tăng dương).
 \item \textbf{Nhưng trên Bluesky, V2 vẫn thua feed follow đơn giản} (BL0: bài của người mình follow lên trước, mới nhất lên trên): 0,242 so với 0,438 trên toàn bộ người dùng. V2 cũng làm kết quả kém đi ở nhóm có từ 20 tương tác trở lên.
 \item \textbf{Trên Digg, tín hiệu xã hội không thêm được gì} vào baseline mạnh: trọng số tốt nhất của nó là 0.
+\item \textbf{Lỗi ghi trùng like và follow đã được sửa} (mục~\ref{sec:rel}). Lỗi này không ảnh hưởng tới các kết quả trong báo cáo.
 \end{itemize}
 
 \section{Kết quả vòng 1 và phạm vi của báo cáo}
@@ -465,6 +466,37 @@ Trên W2M (khám phá), Hybrid V2 đạt 0,054 và V1 đạt 0,054, đều vư�
 \end{tikzpicture}
 \caption{Mức tăng của V2 so với baseline mạnh trên Bluesky, tập test. Vạch đen là khoảng tin cậy 95\%. Bên trái là các nhóm của H3, bên phải là khám phá.}\label{fig:when}
 \end{figure}
+
+\section{Độ tin cậy của hệ thống}\label{sec:rel}
+
+\textbf{Lỗi.} Khi nhiều request đến cùng lúc, ứng dụng kiểm tra ``đã có chưa'' rồi mới ghi, và database không có ràng buộc nào chặn dòng thứ hai. Vì vậy một like hoặc follow có thể được ghi nhiều lần. Save và repost cũng mắc lỗi này.
+
+\textbf{Cách sửa.} Một migration xóa các dòng trùng, rồi thêm unique constraint cho cả bốn loại. Khi hai request đụng nhau, database chỉ giữ một dòng và cả hai đều nhận kết quả thành công.
+
+\textbf{Concurrency test.} Mỗi loại được thử 20 vòng, mỗi vòng 6 request cùng lúc. Code cũ tạo dòng trùng ở cả bốn loại; code mới không bao giờ có quá một dòng.
+
+\textbf{Thứ hạng sau khi sửa.} Dòng trùng từng làm đổi thứ hạng: trên dữ liệu mẫu của ứng dụng, top 10 của feed Explore khác đi ở cả 8 người dùng được thử. Sau khi sửa, 24 danh sách (8 người dùng, 3 feed) giống hệt bản dữ liệu được dọn trùng bằng tay. Thứ tự feed của ứng dụng cũng vẫn khớp với chương trình đánh giá trên 100 cặp người dùng và thời điểm.
+
+\textbf{Load test.} Bảng~\ref{tab:load} là kết quả với 50 người dùng ảo gửi request liên tục, chủ yếu đọc feed Hybrid V1, xen kẽ like và follow.
+
+\begin{table}[h]\centering\small
+\caption{Load test trước và sau khi sửa, 60 giây cho mỗi dòng. Cache tắt là trường hợp nặng nhất, vì mỗi lần đọc đều phải xếp hạng lại. Nguồn: \texttt{before-runs.csv} và \texttt{after-runs.csv}.}\label{tab:load}
+\begin{tabular}{llrrrrr}
+\toprule
+& Cache & Request & Bị lỗi (404) & Dòng trùng & Feed, trung vị (ms) & Feed, p95 (ms)\\
+\midrule
+Trước khi sửa & bật & 32.101 & 5.850 & 43 & 55 & 351\\
+& tắt & 6.890 & 912 & 14 & 518 & 1.012\\
+\midrule
+Sau khi sửa & bật & 42.652 & 0 & 0 & 40 & 275\\
+& tắt & 8.647 & 0 & 0 & 434 & 651\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mỗi dòng chỉ là một lần chạy trên một máy, nên bảng này không chứng minh rằng ứng dụng nhanh hơn. Điều nó cho thấy là không còn request lỗi và không còn dòng trùng.
+
+\textbf{Kết quả nghiên cứu không đổi}, vì các tập dữ liệu dùng để đánh giá không có dòng trùng. Ứng dụng còn 7 lỗi nhỏ chưa sửa, và không lỗi nào tác động tới xếp hạng.
 
 \section{Giới hạn}
 
